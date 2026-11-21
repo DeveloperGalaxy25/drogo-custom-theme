@@ -1,0 +1,161 @@
+/* ==========================================================================
+   DROGO DESIGN SYSTEM — FOUNDATION TOKENS
+   Version: 1.0.0
+   Brand-approved values are marked APPROVED. Layout values marked PROPOSED
+   are implementation defaults pending final responsive Figma sign-off.
+   ========================================================================== */
+
+:root {
+  /* Brand colors — APPROVED */
+  --drogo-color-tiger-flame: #F25A2F;
+  --drogo-color-black: #000000;
+  --drogo-color-white: #FFFFFF;
+  --drogo-color-primary-0: #FFFFFF;
+  --drogo-color-primary-0-5: #FEEFEA;
+  --drogo-color-primary-1: #FCDED5;
+  --drogo-color-primary-1-5: #FBCEC1;
+  --drogo-color-primary-2: #FABDAC;
+  --drogo-color-primary-3: #F79C82;
+  --drogo-color-primary-4: #F57B59;
+  --drogo-color-primary-5: #F25A2F;
+  --drogo-color-primary-6: #C24826;
+  --drogo-color-primary-7: #91361C;
+  --drogo-color-primary-8: #612413;
+  --drogo-color-primary-8-5: #491B0E;
+  --drogo-color-primary-9: #301209;
+  --drogo-color-primary-9-5: #180905;
+  --drogo-color-primary-10: #000000;
+
+  /* Semantic colors — mapped to approved brand palette */
+  --drogo-color-text: var(--drogo-color-black);
+  --drogo-color-text-inverse: var(--drogo-color-white);
+  --drogo-color-surface: var(--drogo-color-white);
+  --drogo-color-surface-subtle: #F7F7F6;
+  --drogo-color-border: #C3C3C8;
+  --drogo-color-action: var(--drogo-color-tiger-flame);
+  --drogo-color-action-hover: var(--drogo-color-primary-6);
+
+  /* Typography — family names approved; local font files still required */
+  --drogo-font-family: 'Forma DJR', 'Helvetica Neue', Arial, sans-serif;
+  --drogo-font-regular: 400;
+  --drogo-font-medium: 500;
+
+  /* Type scale — PROPOSED responsive web defaults */
+  --drogo-type-display: clamp(2.5rem, 5vw, 4rem);
+  --drogo-type-h1: clamp(2.25rem, 4vw, 3rem);
+  --drogo-type-h2: clamp(1.875rem, 3vw, 2.25rem);
+  --drogo-type-h3: clamp(1.5rem, 2.5vw, 1.75rem);
+  --drogo-type-h4: 1.375rem;
+  --drogo-type-h5: 1.125rem;
+  --drogo-type-h6: 1rem;
+  --drogo-type-body-lg: 1.125rem;
+  --drogo-type-body: 1rem;
+  --drogo-type-body-sm: 0.875rem;
+  --drogo-type-caption: 0.75rem;
+  --drogo-type-label: 0.6875rem;
+  --drogo-leading-heading: 1.05;
+  --drogo-leading-body: 1.15;
+
+  /* Spacing — PROPOSED 4px base */
+  --drogo-space-1: 0.25rem;
+  --drogo-space-2: 0.5rem;
+  --drogo-space-3: 0.75rem;
+  --drogo-space-4: 1rem;
+  --drogo-space-5: 1.25rem;
+  --drogo-space-6: 1.5rem;
+  --drogo-space-8: 2rem;
+  --drogo-space-10: 2.5rem;
+  --drogo-space-12: 3rem;
+  --drogo-space-16: 4rem;
+  --drogo-space-20: 5rem;
+  --drogo-space-24: 6rem;
+
+  /* Layout — PROPOSED pending Figma measurement */
+  --drogo-container-max: 90rem;
+  --drogo-page-gutter: 3rem;
+  --drogo-grid-gap: 1.5rem;
+  --drogo-section-space: 5rem;
+
+  /* Shape and interaction — PROPOSED */
+  --drogo-radius-sm: 0.25rem;
+  --drogo-radius-md: 0.5rem;
+  --drogo-radius-lg: 0.75rem;
+  --drogo-radius-pill: 999px;
+  --drogo-control-height: 3rem;
+  --drogo-transition-fast: 150ms ease;
+  --drogo-transition-standard: 200ms ease;
+
+  /* Horizon compatibility layer: keep existing component presets intact. */
+  --font-body--family: var(--drogo-font-family);
+  --font-subheading--family: var(--drogo-font-family);
+  --font-heading--family: var(--drogo-font-family);
+  --font-accent--family: var(--drogo-font-family);
+  --font-body--weight: var(--drogo-font-regular);
+  --font-subheading--weight: var(--drogo-font-medium);
+  --font-heading--weight: var(--drogo-font-medium);
+  --font-accent--weight: var(--drogo-font-medium);
+  --font-heading--spacing: 0;
+  --font-h1--spacing: 0;
+  --font-h2--spacing: 0;
+  --font-h3--spacing: 0;
+  --font-h4--spacing: 0;
+  --font-h5--spacing: 0;
+  --font-h6--spacing: 0;
+
+  /* Horizon palette bridge */
+  --color-background: var(--drogo-color-surface);
+  --color-background-rgb: 255 255 255;
+  --color-foreground: var(--drogo-color-text);
+  --color-foreground-rgb: 0 0 0;
+  --color-primary-button-background: var(--drogo-color-action);
+  --color-primary-button-text: var(--drogo-color-white);
+  --color-primary-button-border: var(--drogo-color-action);
+  --color-primary-button-hover-background: var(--drogo-color-action-hover);
+  --color-primary-button-hover-text: var(--drogo-color-white);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  color: var(--drogo-color-text);
+  background: var(--drogo-color-surface);
+  font-family: var(--drogo-font-family);
+  font-weight: var(--drogo-font-regular);
+  line-height: var(--drogo-leading-body);
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:where(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6) {
+  font-family: var(--drogo-font-family);
+  font-weight: var(--drogo-font-medium);
+  line-height: var(--drogo-leading-heading);
+  letter-spacing: 0;
+}
+
+:where(button, .button, [type='button'], [type='submit']) {
+  font-family: var(--drogo-font-family);
+  transition: background-color var(--drogo-transition-fast), border-color var(--drogo-transition-fast), color var(--drogo-transition-fast);
+}
+
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--drogo-color-tiger-flame);
+  outline-offset: 3px;
+}
+
+@media (max-width: 749px) {
+  :root {
+    --drogo-page-gutter: 1rem;
+    --drogo-grid-gap: 1rem;
+    --drogo-section-space: 3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
