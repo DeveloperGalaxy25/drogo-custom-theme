@@ -4,54 +4,13 @@
  *
  * This file may be updated by the Shopify admin theme editor
  * or related systems. Please exercise caution as any changes
- * made may be overwritten.
+ * made to this file may be overwritten.
  * ------------------------------------------------------------
  */
 {
   "type": "header",
   "name": "t:names.header",
   "sections": {
-    "header_announcements_9jGBFp": {
-      "type": "header-announcements",
-      "blocks": {
-        "announcement_drogo_1": {
-          "type": "_announcement",
-          "settings": {
-            "text": "🔥 FESTIVE SALE IS LIVE | USE CODE 'DROGO' FOR EXTRA ₹500 OFF",
-            "link": ""
-          },
-          "blocks": {}
-        }
-      },
-      "block_order": [
-        "announcement_drogo_1"
-      ],
-      "name": "t:names.announcement_bar",
-      "settings": {
-        "speed": 5,
-        "design_preset": "bold-promo",
-        "section_width": "full-width",
-        "background_color": "#000000",
-        "announcement_text_color": "#FFFFFF",
-        "desktop_font_size": 13,
-        "desktop_font_weight": "700",
-        "desktop_letter_spacing": "0.025",
-        "desktop_alignment": "center",
-        "desktop_padding_block": 10,
-        "desktop_padding_inline": 20,
-        "mobile_font_size": 11,
-        "mobile_font_weight": "700",
-        "mobile_letter_spacing": "0.025",
-        "mobile_alignment": "center",
-        "mobile_padding_block": 8,
-        "mobile_padding_inline": 16,
-        "transition_duration": 500,
-        "transition_easing": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "pause_on_hover": true,
-        "show_on_mobile": true,
-        "show_on_desktop": true
-      }
-    },
     "header_section": {
       "type": "header",
       "blocks": {
@@ -70,6 +29,8 @@
           "static": true,
           "settings": {
             "menu": "main-menu",
+            "background_color": "{{ settings.color_palette.background }}",
+            "text_color": "",
             "type_font_primary_size": "0.875rem",
             "menu_font_style": "inverse",
             "type_font_primary_link": "body",
@@ -79,17 +40,22 @@
             "featured_collections_aspect_ratio": "16 / 9",
             "image_border_radius": 0,
             "navigation_bar": false,
+            "background_color_navigation_bar": "{{ settings.color_palette.background }}",
+            "text_color_navigation_bar": "",
             "drawer_accordion": false,
             "drawer_accordion_expand_first": false,
-            "drawer_dividers": false
+            "drawer_dividers": false,
+            "drawer_divider_color": ""
           },
           "blocks": {}
         }
       },
+      "disabled": true,
       "settings": {
         "logo_position": "left",
         "menu_position": "center",
         "menu_row": "top",
+        "customer_account_menu": "customer-account-main-menu",
         "show_search": true,
         "search_position": "right",
         "search_row": "top",
@@ -105,19 +71,111 @@
         "enable_sticky_header": "always",
         "divider_width": 0,
         "divider_size": "page-width",
+        "divider_color": "",
         "border_width": 1,
-        "bottom_border_color": "#EEEEEE",
+        "bottom_border_color": "#eeeeee",
+        "actions_display_style": "icon",
+        "actions_font_size": "0.875rem",
+        "actions_font": "body",
+        "actions_text_case": "none",
+        "background_color_top": "",
+        "text_color_top": "",
+        "background_color_bottom": "",
+        "text_color_bottom": "",
         "bubble_style": "custom",
-        "bubble_background_color": "#F25A2F",
-        "bubble_text_color": "#FFFFFF",
+        "bubble_background_color": "#f25a2f",
+        "bubble_text_color": "#ffffff",
         "enable_transparent_header_home": false,
+        "home_inverse_logo": false,
+        "text_color_transparent_home": "",
         "enable_transparent_header_product": false,
-        "enable_transparent_header_collection": false
+        "product_inverse_logo": false,
+        "text_color_transparent_product": "",
+        "enable_transparent_header_collection": false,
+        "collection_inverse_logo": false,
+        "text_color_transparent_collection": ""
+      }
+    },
+    "header_announcements_aBDnet": {
+      "type": "header-announcements",
+      "blocks": {
+        "announcement_Kykak6": {
+          "type": "_announcement",
+          "settings": {
+            "text": "Shop our latest arrivals!",
+            "link": "",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "weight": "",
+            "letter_spacing": "normal",
+            "case": "none",
+            "text_color": ""
+          },
+          "blocks": {}
+        },
+        "announcement_kVHV3H": {
+          "type": "_announcement",
+          "settings": {
+            "text": "Shop our latest arrivals!",
+            "link": "",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "weight": "",
+            "letter_spacing": "normal",
+            "case": "none",
+            "text_color": ""
+          },
+          "blocks": {}
+        },
+        "announcement_zbzNCB": {
+          "type": "_announcement",
+          "settings": {
+            "text": "Shop our latest arrivals!",
+            "link": "",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "weight": "",
+            "letter_spacing": "normal",
+            "case": "none",
+            "text_color": ""
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "announcement_Kykak6",
+        "announcement_kVHV3H",
+        "announcement_zbzNCB"
+      ],
+      "name": "Drogo announcement bar",
+      "settings": {
+        "speed": 5,
+        "design_preset": "bold-promo",
+        "section_width": "full-width",
+        "background_color": "#000000",
+        "announcement_text_color": "#ffffff",
+        "desktop_font_size": 13,
+        "desktop_font_weight": "700",
+        "desktop_letter_spacing": "0",
+        "desktop_alignment": "center",
+        "desktop_padding_block": 16,
+        "desktop_padding_inline": 20,
+        "mobile_font_size": 11,
+        "mobile_font_weight": "700",
+        "mobile_letter_spacing": "0",
+        "mobile_alignment": "center",
+        "mobile_padding_block": 12,
+        "mobile_padding_inline": 16,
+        "transition_duration": 500,
+        "transition_easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "pause_on_hover": true,
+        "show_on_mobile": true,
+        "show_on_desktop": true
       }
     }
   },
   "order": [
-    "header_announcements_9jGBFp",
-    "header_section"
+    "header_section",
+    "header_announcements_aBDnet"
   ]
 }
