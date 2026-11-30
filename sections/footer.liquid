@@ -31,24 +31,13 @@
     --df-radius: {{ section.settings.input_radius }}px;
     --df-button-bg: {{ section.settings.button_background }};
     --df-button-text: {{ section.settings.button_text }};
-    {% if footer_background_image != blank %}background-image: linear-gradient(rgba(4, 9, 7, .72), rgba(4, 9, 7, .96)), url('{{ footer_background_image | image_url: width: 2400 }}'); background-size: cover; background-position: center;{% endif %}
+    {% if footer_background_image != blank %}background-image: linear-gradient(rgba(4, 9, 7, {{ section.settings.background_overlay | divided_by: 100.0 }}), rgba(4, 9, 7, .96)), url('{{ footer_background_image | image_url: width: 2400 }}'); background-size: cover; background-position: center;{% endif %}
   "
 >
-  {% if section.settings.top_note != blank %}
-    <div class="drogo-footer__top-note">{{ section.settings.top_note }}</div>
-  {% endif %}
-
-  {% assign footer_brand_logo = blank %}
-  {% for footer_block in section.blocks %}
-    {% if footer_block.type == 'brand' and footer_block.settings.logo != blank %}
-      {% assign footer_brand_logo = footer_block.settings.logo %}
-      {% break %}
-    {% endif %}
-  {% endfor %}
-
   <div class="drogo-footer__inner">
     <div class="drogo-footer__main">
       {% for block in section.blocks %}
+        {% unless block.type == 'utility_item' %}
         <div
           class="drogo-footer__block drogo-footer__block--{{ block.type }}"
           style="--df-block-width: {{ block.settings.column_width | default: 1 }};"
@@ -195,70 +184,116 @@
               </div>
           {% endcase %}
         </div>
+        {% endunless %}
       {% endfor %}
     </div>
-
   </div>
+
   <div class="drogo-footer__utility">
     <div class="drogo-footer__utility-inner">
-      <div class="drogo-footer__utility-top">
-        <div class="drogo-footer__localization">
-          {% form 'localization' %}
-            {% if localization.available_countries.size > 1 %}
-              <label class="visually-hidden" for="DrogoFooterCountry-{{ section.id }}">Country or region</label>
-              <span aria-hidden="true">🌐</span>
-              <select id="DrogoFooterCountry-{{ section.id }}" name="country_code" aria-label="Country or region" onchange="this.form.submit()">
-                {% for country in localization.available_countries %}
-                  <option value="{{ country.iso_code }}" {% if country.iso_code == localization.country.iso_code %}selected{% endif %}>{{ country.name }} · {{ country.currency.iso_code }}</option>
-                {% endfor %}
-              </select>
-            {% else %}
-              <span aria-hidden="true">🌐</span><span>{{ localization.country.name | default: 'India' }}</span>
-            {% endif %}
-          {% endform %}
-        </div>
-        <div class="drogo-footer__copyright">
-          {% if section.settings.copyright_text != blank %}
-            {{ section.settings.copyright_text | escape }}
-          {% else %}
-            &copy; {{ 'now' | date: '%Y' }} {{ shop.name | escape }}. All rights reserved.
-          {% endif %}
-        </div>
-        {% if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0 %}
-          <div class="drogo-footer__payments" aria-label="Accepted payment methods">
-            {% for type in shop.enabled_payment_types %}
-              {{ type | payment_type_svg_tag: class: 'drogo-footer__payment-icon' }}
-            {% endfor %}
-          </div>
-        {% endif %}
-      </div>
-      <div class="drogo-footer__utility-bottom">
-        <div class="drogo-footer__bottom-brand">
-          {% if footer_brand_logo != blank %}
-            <a href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">
-              {{ footer_brand_logo | image_url: width: 600 | image_tag: class: 'drogo-footer__bottom-logo', widths: '180, 300, 450, 600', loading: 'lazy', alt: shop.name }}
-            </a>
-          {% else %}
-            <a class="drogo-footer__bottom-wordmark" href="{{ routes.root_url }}">{{ shop.name | escape }}</a>
-          {% endif %}
-        </div>
-        <div class="drogo-footer__bottom-social">
-          {% for social_block in section.blocks %}
-            {% if social_block.type == 'social_links' %}
-              {% assign utility_socials = 'youtube,facebook,twitter,linkedin,tiktok,instagram' | split: ',' %}
-              {% for platform in utility_socials %}
-                {% assign utility_url_key = platform | append: '_url' %}
-                {% assign utility_url = social_block.settings[utility_url_key] %}
-                {% if utility_url != blank %}
-                  <a href="{{ utility_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ platform | capitalize | escape }}">
-                    <span aria-hidden="true">{{ platform | replace: 'youtube', '▶' | replace: 'facebook', 'f' | replace: 'twitter', '𝕏' | replace: 'linkedin', 'in' | replace: 'tiktok', '♪' | replace: 'instagram', '◎' }}</span>
-                  </a>
-                {% endif %}
-              {% endfor %}
+      {% assign drogo_utility_rows = 'top,bottom' | split: ',' %}
+      {% for utility_row in drogo_utility_rows %}
+        <div class="drogo-footer__utility-row drogo-footer__utility-row--{{ utility_row }}">
+          {% for block in section.blocks %}
+            {% if block.type == 'utility_item' and block.settings.row == utility_row %}
+              <div class="drogo-footer__utility-item drogo-footer__utility-item--{{ block.settings.content_type }} drogo-footer__utility-item--{{ block.settings.alignment }}" {{ block.shopify_attributes }}>
+                {% case block.settings.content_type %}
+                  {% when 'country' %}
+                    <div class="drogo-footer__localization">
+                      {% form 'localization' %}
+                        {% if localization.available_countries.size > 1 %}
+                          <label class="visually-hidden" for="DrogoFooterCountry-{{ section.id }}-{{ block.id }}">Country or region</label>
+                          <span aria-hidden="true">{{ block.settings.prefix_icon | escape }}</span>
+                          <select id="DrogoFooterCountry-{{ section.id }}-{{ block.id }}" name="country_code" aria-label="Country or region" onchange="this.form.submit()">
+                            {% for country in localization.available_countries %}
+                              <option value="{{ country.iso_code }}" {% if country.iso_code == localization.country.iso_code %}selected{% endif %}>{{ country.name }}{% if block.settings.show_currency %} · {{ country.currency.iso_code }}{% endif %}</option>
+                            {% endfor %}
+                          </select>
+                        {% else %}
+                          <span aria-hidden="true">{{ block.settings.prefix_icon | escape }}</span><span>{{ localization.country.name | default: 'India' }}</span>
+                        {% endif %}
+                      {% endform %}
+                    </div>
+                  {% when 'copyright' %}
+                    {% assign footer_current_year = 'now' | date: '%Y' %}
+                    <div class="drogo-footer__copyright">
+                      {% if block.settings.content != blank %}
+                        {{ block.settings.content | escape | replace: '[year]', footer_current_year }}
+                      {% else %}
+                        &copy; {{ 'now' | date: '%Y' }} {{ shop.name | escape }}. {{ block.settings.default_copyright | escape }}
+                      {% endif %}
+                    </div>
+                  {% when 'payments' %}
+                    {% assign footer_payment_types = shop.enabled_payment_types %}
+                    {% if block.settings.payment_mode == 'manual' and block.settings.manual_payment_types != blank %}
+                      {% assign footer_payment_types = block.settings.manual_payment_types | downcase | replace: ' ', '' | split: ',' %}
+                    {% endif %}
+                    {% if footer_payment_types.size > 0 %}
+                      <div class="drogo-footer__payments" aria-label="{{ block.settings.heading | default: 'Accepted payment methods' | escape }}">
+                        {% for type in footer_payment_types %}
+                          {{ type | payment_type_svg_tag: class: 'drogo-footer__payment-icon' }}
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+                  {% when 'custom_payment_icon' %}
+                    {% if block.settings.payment_icon_image != blank %}
+                      {% assign custom_payment_alt = block.settings.payment_icon_alt | default: 'Payment method' %}
+                      {% if block.settings.payment_icon_link != blank %}<a class="drogo-footer__custom-payment" href="{{ block.settings.payment_icon_link }}" aria-label="{{ custom_payment_alt | escape }}">{% endif %}
+                      {{ block.settings.payment_icon_image | image_url: width: 240 | image_tag: class: 'drogo-footer__payment-icon drogo-footer__payment-icon--custom', loading: 'lazy', alt: custom_payment_alt }}
+                      {% if block.settings.payment_icon_link != blank %}</a>{% endif %}
+                    {% endif %}
+                  {% when 'logo' %}
+                    {% if block.settings.logo != blank %}
+                      {% assign utility_logo_alt = block.settings.alt | default: shop.name %}
+                      {% assign utility_logo_link = block.settings.link | default: routes.root_url %}
+                      <a href="{{ utility_logo_link }}" aria-label="{{ utility_logo_alt | escape }}">
+                        {{ block.settings.logo | image_url: width: 700 | image_tag: class: 'drogo-footer__bottom-logo', widths: '140, 220, 360, 500, 700', loading: 'lazy', alt: utility_logo_alt }}
+                      </a>
+                    {% elsif block.settings.show_shop_name %}
+                      <a class="drogo-footer__bottom-wordmark" href="{{ routes.root_url }}">{{ shop.name | escape }}</a>
+                    {% endif %}
+                  {% when 'social' %}
+                    <nav class="drogo-footer__bottom-social" aria-label="{{ block.settings.heading | default: 'Social media' | escape }}">
+                      {% assign utility_socials = 'youtube,facebook,twitter,linkedin,tiktok,instagram' | split: ',' %}
+                      {% for platform in utility_socials %}
+                        {% assign utility_url_key = platform | append: '_url' %}
+                        {% assign utility_url = block.settings[utility_url_key] %}
+                        {% if utility_url != blank %}
+                          <a href="{{ utility_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ platform | capitalize | escape }}"><span aria-hidden="true">{{ platform | replace: 'youtube', '▶' | replace: 'facebook', 'f' | replace: 'twitter', '𝕏' | replace: 'linkedin', 'in' | replace: 'tiktok', '♪' | replace: 'instagram', '◎' }}</span></a>
+                        {% endif %}
+                      {% endfor %}
+                    </nav>
+                  {% when 'policies' %}
+                    {% if shop.policies.size > 0 %}
+                      <ul class="drogo-footer__policies" role="list">
+                        {% for policy in shop.policies %}
+                          {% if policy != blank %}<li><a href="{{ policy.url }}">{{ policy.title | escape }}</a></li>{% endif %}
+                        {% endfor %}
+                      </ul>
+                    {% endif %}
+                  {% when 'custom_text' %}
+                    {% if block.settings.heading != blank %}<h2 class="drogo-footer__utility-heading">{{ block.settings.heading | escape }}</h2>{% endif %}
+                    <div class="drogo-footer__utility-custom rte">{{ block.settings.rich_text }}</div>
+                  {% when 'button' %}
+                    {% if block.settings.label != blank and block.settings.link != blank %}
+                      <a class="drogo-footer__utility-button" href="{{ block.settings.link }}">{{ block.settings.label | escape }}</a>
+                    {% endif %}
+                  {% when 'divider' %}
+                    <span class="drogo-footer__utility-divider" aria-hidden="true"></span>
+                  {% when 'powered_by' %}
+                    <div class="drogo-footer__powered-by">{{ powered_by_link }}</div>
+                  {% when 'image' %}
+                    {% if block.settings.image != blank %}
+                      {% if block.settings.link != blank %}<a href="{{ block.settings.link }}">{% endif %}
+                      {{ block.settings.image | image_url: width: 1000 | image_tag: loading: 'lazy', alt: block.settings.alt }}
+                      {% if block.settings.link != blank %}</a>{% endif %}
+                    {% endif %}
+                {% endcase %}
+              </div>
             {% endif %}
           {% endfor %}
         </div>
-      </div>
+      {% endfor %}
     </div>
   </div>
 </footer>
@@ -376,15 +411,15 @@
 }
 
 /* Utility area: white, separated from the dark content area */
-#{{ footer_id }} .drogo-footer__utility { background:#fff; color:#111; }
-#{{ footer_id }} .drogo-footer__utility-inner { width:min(calc(100% - 48px),1140px); margin-inline:auto; }
+#{{ footer_id }} .drogo-footer__utility { background:{{ section.settings.utility_background_color }}; color:{{ section.settings.utility_text_color }}; }
+#{{ footer_id }} .drogo-footer__utility-inner { width:min(calc(100% - {{ section.settings.desktop_side_padding }}px * 2),var(--df-max-width)); margin-inline:auto; }
 #{{ footer_id }} .drogo-footer__utility-top { display:grid; grid-template-columns:1fr 2fr 1fr; align-items:center; gap:22px; padding:28px 0 18px; }
 #{{ footer_id }} .drogo-footer__localization form { display:flex; align-items:center; gap:8px; margin:0; }
 #{{ footer_id }} .drogo-footer__localization select { max-width:200px; border:0; background:transparent; color:#111; font:inherit; cursor:pointer; }
 #{{ footer_id }} .drogo-footer__copyright { color:#333; font-size:12px; }
 #{{ footer_id }} .drogo-footer__payments { display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:7px; margin:0; }
 #{{ footer_id }} .drogo-footer__payment-icon { width:34px; height:auto; }
-#{{ footer_id }} .drogo-footer__utility-bottom { display:flex; justify-content:space-between; align-items:center; gap:24px; padding:26px 0; border-top:1px solid #e7e7e7; }
+#{{ footer_id }} .drogo-footer__utility-bottom { display:flex; justify-content:space-between; align-items:center; gap:24px; padding:26px 0; border-top:1px solid {{ section.settings.utility_border_color }}; }
 #{{ footer_id }} .drogo-footer__bottom-logo { display:block; width:min(220px,40vw); height:auto; }
 #{{ footer_id }} .drogo-footer__bottom-wordmark { color:#111; font-size:28px; font-weight:900; font-style:italic; }
 #{{ footer_id }} .drogo-footer__bottom-social { display:flex; align-items:center; gap:16px; }
@@ -392,11 +427,34 @@
 #{{ footer_id }} .drogo-footer__bottom-social a:hover { opacity:.65; }
 #{{ footer_id }} .drogo-footer__social-utility { display:none; }
 @media(max-width:749px) {
- #{{ footer_id }} .drogo-footer__utility-inner { width:calc(100% - 48px); }
+ #{{ footer_id }} .drogo-footer__utility-inner { width:calc(100% - {{ section.settings.mobile_side_padding }}px * 2); }
  #{{ footer_id }} .drogo-footer__utility-top { display:flex; flex-direction:column; align-items:flex-start; gap:14px; padding:22px 0 20px; }
  #{{ footer_id }} .drogo-footer__payments { justify-content:flex-start; }
  #{{ footer_id }} .drogo-footer__utility-bottom { flex-direction:column; align-items:flex-start; gap:24px; padding:28px 0 34px; }
  #{{ footer_id }} .drogo-footer__bottom-logo { width:min(190px,65vw); }
+ #{{ footer_id }} .drogo-footer__bottom-social { gap:18px; }
+}
+
+
+#{{ footer_id }} .drogo-footer__utility-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; gap:22px; padding:24px 0 18px; }
+#{{ footer_id }} .drogo-footer__utility-row--bottom { grid-template-columns:1fr 1fr; padding:26px 0; border-top:1px solid {{ section.settings.utility_border_color }}; }
+#{{ footer_id }} .drogo-footer__utility-item { min-width:0; }
+#{{ footer_id }} .drogo-footer__utility-item--left { text-align:left; justify-self:start; }
+#{{ footer_id }} .drogo-footer__utility-item--center { text-align:center; justify-self:center; }
+#{{ footer_id }} .drogo-footer__utility-item--right { text-align:right; justify-self:end; }
+#{{ footer_id }} .drogo-footer__utility-item--copyright { color:#333; font-size:12px; }
+#{{ footer_id }} .drogo-footer__utility-button { display:inline-flex; align-items:center; justify-content:center; padding:10px 18px; border:1px solid currentColor; border-radius:999px; }
+#{{ footer_id }} .drogo-footer__utility-divider { display:block; width:100%; height:1px; background:var(--df-border); }
+#{{ footer_id }} .drogo-footer__utility-custom { color:inherit; }
+#{{ footer_id }} .drogo-footer__utility-heading { margin:0 0 10px; font-size:var(--df-heading-size); }
+#{{ footer_id }} .drogo-footer__utility-item--image img { display:block; max-width:100%; height:auto; }
+@media(max-width:749px) {
+ #{{ footer_id }} .drogo-footer__utility-row { display:flex; flex-direction:column; align-items:stretch; gap:14px; padding:22px 0 20px; }
+ #{{ footer_id }} .drogo-footer__utility-row--bottom { align-items:flex-start; gap:24px; padding:28px 0 34px; }
+ #{{ footer_id }} .drogo-footer__utility-item--left,
+ #{{ footer_id }} .drogo-footer__utility-item--center,
+ #{{ footer_id }} .drogo-footer__utility-item--right { text-align:left; justify-self:auto; }
+ #{{ footer_id }} .drogo-footer__bottom-logo { width:min(220px,65vw); }
  #{{ footer_id }} .drogo-footer__bottom-social { gap:18px; }
 }
 
@@ -453,7 +511,7 @@
   "name": "Drogo: Footer",
   "tag": "section",
   "class": "section-drogo-footer",
-  "max_blocks": 12,
+  "max_blocks": 25,
   "settings": [
     {
       "type": "header",
@@ -815,11 +873,6 @@
       "label": "Dark footer background image"
     },
     {
-      "type": "richtext",
-      "id": "top_note",
-      "label": "Optional top note"
-    },
-    {
       "type": "header",
       "content": "Footer bottom"
     },
@@ -844,30 +897,8 @@
       "unit": "px"
     },
     {
-      "type": "text",
-      "id": "copyright_text",
-      "label": "Custom copyright text"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_policy_links",
-      "label": "Show store policy links",
-      "default": true
-    },
-    {
-      "type": "richtext",
-      "id": "bottom_custom_text",
-      "label": "Additional bottom text"
-    },
-    {
       "type": "header",
       "content": "Payment icons"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_payment_icons",
-      "label": "Show accepted payment icons",
-      "default": true
     },
     {
       "type": "select",
@@ -888,6 +919,34 @@
           "label": "Right"
         }
       ]
+    },
+    {
+      "type": "color",
+      "id": "utility_background_color",
+      "label": "Utility area background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "utility_text_color",
+      "label": "Utility area text",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "utility_border_color",
+      "label": "Utility area divider",
+      "default": "#E7E7E7"
+    },
+    {
+      "type": "range",
+      "id": "background_overlay",
+      "label": "Background image overlay opacity",
+      "min": 0,
+      "max": 90,
+      "step": 10,
+      "default": 70,
+      "unit": "%"
     }
   ],
   "blocks": [
@@ -1079,28 +1138,327 @@
           "default": 1
         }
       ]
-    }
-,
+    },
     {
       "type": "social_links",
       "name": "Footer utilities",
       "settings": [
-        {"type": "text", "id": "heading", "label": "Social links heading", "default": "Follow us"},
-        {"type": "checkbox", "id": "show_powered_by", "label": "Show Powered by Shopify", "default": false},
-        {"type": "url", "id": "facebook_url", "label": "Facebook URL"},
-        {"type": "url", "id": "instagram_url", "label": "Instagram URL"},
-        {"type": "url", "id": "youtube_url", "label": "YouTube URL"},
-        {"type": "url", "id": "tiktok_url", "label": "TikTok URL"},
-        {"type": "url", "id": "twitter_url", "label": "X / Twitter URL"},
-        {"type": "url", "id": "threads_url", "label": "Threads URL"},
-        {"type": "url", "id": "linkedin_url", "label": "LinkedIn URL"},
-        {"type": "url", "id": "bluesky_url", "label": "Bluesky URL"},
-        {"type": "url", "id": "snapchat_url", "label": "Snapchat URL"},
-        {"type": "url", "id": "pinterest_url", "label": "Pinterest URL"},
-        {"type": "url", "id": "tumblr_url", "label": "Tumblr URL"},
-        {"type": "url", "id": "vimeo_url", "label": "Vimeo URL"},
-        {"type": "url", "id": "custom_url", "label": "Custom social / website URL"},
-        {"type": "range", "id": "column_width", "label": "Grid span", "min": 1, "max": 3, "step": 1, "default": 1}
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Social links heading",
+          "default": "Follow us"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_powered_by",
+          "label": "Show Powered by Shopify",
+          "default": false
+        },
+        {
+          "type": "url",
+          "id": "facebook_url",
+          "label": "Facebook URL"
+        },
+        {
+          "type": "url",
+          "id": "instagram_url",
+          "label": "Instagram URL"
+        },
+        {
+          "type": "url",
+          "id": "youtube_url",
+          "label": "YouTube URL"
+        },
+        {
+          "type": "url",
+          "id": "tiktok_url",
+          "label": "TikTok URL"
+        },
+        {
+          "type": "url",
+          "id": "twitter_url",
+          "label": "X / Twitter URL"
+        },
+        {
+          "type": "url",
+          "id": "threads_url",
+          "label": "Threads URL"
+        },
+        {
+          "type": "url",
+          "id": "linkedin_url",
+          "label": "LinkedIn URL"
+        },
+        {
+          "type": "url",
+          "id": "bluesky_url",
+          "label": "Bluesky URL"
+        },
+        {
+          "type": "url",
+          "id": "snapchat_url",
+          "label": "Snapchat URL"
+        },
+        {
+          "type": "url",
+          "id": "pinterest_url",
+          "label": "Pinterest URL"
+        },
+        {
+          "type": "url",
+          "id": "tumblr_url",
+          "label": "Tumblr URL"
+        },
+        {
+          "type": "url",
+          "id": "vimeo_url",
+          "label": "Vimeo URL"
+        },
+        {
+          "type": "url",
+          "id": "custom_url",
+          "label": "Custom social / website URL"
+        },
+        {
+          "type": "range",
+          "id": "column_width",
+          "label": "Grid span",
+          "min": 1,
+          "max": 3,
+          "step": 1,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "type": "utility_item",
+      "name": "Footer utility item",
+      "settings": [
+        {
+          "type": "select",
+          "id": "row",
+          "label": "Utility row",
+          "options": [
+            {
+              "value": "top",
+              "label": "Top row (country, copyright, payments)"
+            },
+            {
+              "value": "bottom",
+              "label": "Bottom row (logo, socials, etc.)"
+            }
+          ],
+          "default": "top"
+        },
+        {
+          "type": "select",
+          "id": "content_type",
+          "label": "Content",
+          "options": [
+            {
+              "value": "country",
+              "label": "Country / region selector"
+            },
+            {
+              "value": "copyright",
+              "label": "Copyright"
+            },
+            {
+              "value": "payments",
+              "label": "Payment icons"
+            },
+            {
+              "value": "logo",
+              "label": "Footer logo"
+            },
+            {
+              "value": "social",
+              "label": "Social icons"
+            },
+            {
+              "value": "policies",
+              "label": "Policy links"
+            },
+            {
+              "value": "custom_text",
+              "label": "Rich text"
+            },
+            {
+              "value": "button",
+              "label": "Button / link"
+            },
+            {
+              "value": "divider",
+              "label": "Divider"
+            },
+            {
+              "value": "powered_by",
+              "label": "Powered by Shopify"
+            },
+            {
+              "value": "image",
+              "label": "Image"
+            },
+            {
+              "value": "custom_payment_icon",
+              "label": "Custom payment icon (image)"
+            }
+          ],
+          "default": "copyright"
+        },
+        {
+          "type": "select",
+          "id": "alignment",
+          "label": "Alignment",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "select",
+          "id": "payment_mode",
+          "label": "Payment icon source",
+          "options": [
+            {
+              "value": "automatic",
+              "label": "Automatic (Shopify enabled methods)"
+            },
+            {
+              "value": "manual",
+              "label": "Manual (choose payment types below)"
+            }
+          ],
+          "default": "automatic"
+        },
+        {
+          "type": "text",
+          "id": "manual_payment_types",
+          "label": "Manual payment types",
+          "info": "Comma-separated Shopify payment identifiers, e.g. visa, mastercard, paypal, apple_pay. Use separate Custom payment icon blocks for uploaded logos."
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Optional heading"
+        },
+        {
+          "type": "text",
+          "id": "content",
+          "label": "Copyright text",
+          "info": "Use [year] to insert the current year."
+        },
+        {
+          "type": "text",
+          "id": "default_copyright",
+          "label": "Default copyright ending",
+          "default": "All rights reserved."
+        },
+        {
+          "type": "checkbox",
+          "id": "show_currency",
+          "label": "Show currency with country",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "prefix_icon",
+          "label": "Country selector icon / prefix",
+          "default": "🌐"
+        },
+        {
+          "type": "image_picker",
+          "id": "logo",
+          "label": "Logo image"
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Image alt text"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_shop_name",
+          "label": "Show shop name if no logo",
+          "default": true
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Image or button link"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Button label"
+        },
+        {
+          "type": "richtext",
+          "id": "rich_text",
+          "label": "Rich text content"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "url",
+          "id": "facebook_url",
+          "label": "Facebook URL"
+        },
+        {
+          "type": "url",
+          "id": "instagram_url",
+          "label": "Instagram URL"
+        },
+        {
+          "type": "url",
+          "id": "youtube_url",
+          "label": "YouTube URL"
+        },
+        {
+          "type": "url",
+          "id": "tiktok_url",
+          "label": "TikTok URL"
+        },
+        {
+          "type": "url",
+          "id": "twitter_url",
+          "label": "X / Twitter URL"
+        },
+        {
+          "type": "url",
+          "id": "linkedin_url",
+          "label": "LinkedIn URL"
+        },
+        {
+          "type": "image_picker",
+          "id": "payment_icon_image",
+          "label": "Custom payment icon image"
+        },
+        {
+          "type": "text",
+          "id": "payment_icon_alt",
+          "label": "Payment icon alt text"
+        },
+        {
+          "type": "url",
+          "id": "payment_icon_link",
+          "label": "Optional payment icon link"
+        }
       ]
     }
   ],
@@ -1122,6 +1480,46 @@
         },
         {
           "type": "social_links"
+        },
+        {
+          "type": "utility_item",
+          "settings": {
+            "row": "top",
+            "content_type": "country",
+            "alignment": "left"
+          }
+        },
+        {
+          "type": "utility_item",
+          "settings": {
+            "row": "top",
+            "content_type": "copyright",
+            "alignment": "center"
+          }
+        },
+        {
+          "type": "utility_item",
+          "settings": {
+            "row": "top",
+            "content_type": "payments",
+            "alignment": "right"
+          }
+        },
+        {
+          "type": "utility_item",
+          "settings": {
+            "row": "bottom",
+            "content_type": "logo",
+            "alignment": "left"
+          }
+        },
+        {
+          "type": "utility_item",
+          "settings": {
+            "row": "bottom",
+            "content_type": "social",
+            "alignment": "right"
+          }
         }
       ]
     }

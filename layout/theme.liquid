@@ -149,8 +149,11 @@
 
       <footer>
         {% sections 'footer-group' %}
+
       </footer>
     </div>
+
+    {% sections 'overlay-group' %}
 
     {% render 'cart-drawer', render_wrapper: true %}
     {% render 'theme-drawer' %}
@@ -160,5 +163,6 @@
     {% if settings.quick_add or settings.mobile_quick_add %}
       {% render 'quick-add-modal' %}
     {% endif %}
+      {{ 'drogo-offers-modal.js' | asset_url | script_tag }}
   </body>
 </html>

@@ -1,0 +1,112 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "custom.overlay",
+  "name": "Drogo overlay group",
+  "sections": {
+    "drogoOffersModal": {
+      "type": "drogo-offers-modal",
+      "blocks": {
+        "comboOffers": {
+          "type": "offer_card",
+          "settings": {
+            "image_alt": "",
+            "title": "Combo Offers",
+            "link": "",
+            "card_background": "#a71945",
+            "card_text_color": "#ffffff"
+          }
+        },
+        "flashSales": {
+          "type": "offer_card",
+          "settings": {
+            "image_alt": "",
+            "title": "Flash Sales",
+            "link": "",
+            "card_background": "#104f50",
+            "card_text_color": "#ffffff"
+          }
+        },
+        "bestDeals": {
+          "type": "offer_card",
+          "settings": {
+            "image_alt": "",
+            "title": "Best Deals",
+            "link": "",
+            "card_background": "#9c85c0",
+            "card_text_color": "#ffffff"
+          }
+        },
+        "shopNow": {
+          "type": "offer_card",
+          "settings": {
+            "image_alt": "",
+            "title": "Shop Now",
+            "link": "",
+            "card_background": "#30374c",
+            "card_text_color": "#ffffff"
+          }
+        }
+      },
+      "block_order": [
+        "comboOffers",
+        "flashSales",
+        "bestDeals",
+        "shopNow"
+      ],
+      "settings": {
+        "title": "Best Offers For You",
+        "header_icon_alt": "Offers",
+        "header_icon_size": 48,
+        "default_icon_color": "#f04a24",
+        "title_size": 24,
+        "mobile_title_size": 18,
+        "title_weight": "500",
+        "heading_gap": 20,
+        "close_size": 32,
+        "modal_presentation": "bottom_sheet",
+        "modal_width": 820,
+        "corner_radius": 24,
+        "header_padding": 32,
+        "mobile_header_padding": 24,
+        "content_padding": 24,
+        "mobile_content_padding": 16,
+        "vertical_gutter": 24,
+        "side_gutter": 16,
+        "mobile_nav_reserve": 66,
+        "desktop_breakpoint": 990,
+        "columns_mobile": 2,
+        "card_gap": 20,
+        "mobile_card_gap": 12,
+        "card_aspect_ratio": "3 / 4",
+        "card_radius": 8,
+        "card_footer_padding": 20,
+        "mobile_card_footer_padding": 12,
+        "card_title_size": 22,
+        "mobile_card_title_size": 16,
+        "card_title_weight": "500",
+        "card_arrow_size": 44,
+        "mobile_arrow_size": 36,
+        "arrow_background": "#ffffff",
+        "arrow_color": "#111111",
+        "panel_background": "#ffffff",
+        "panel_text_color": "#111111",
+        "grabber_color": "#777777",
+        "overlay_color": "#000000",
+        "overlay_opacity": 55,
+        "animation_duration": 350,
+        "z_index": 45
+      }
+    }
+  },
+  "order": [
+    "drogoOffersModal"
+  ]
+}

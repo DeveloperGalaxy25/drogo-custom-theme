@@ -16,19 +16,58 @@
     {% for block in section.blocks %}
       {% liquid
         assign item_is_active = false
-        if block.settings.active
-          assign item_is_active = true
+        assign current_path = request.path | default: '/' | split: '?' | first | split: '#' | first
+        assign current_path_last = current_path | slice: -1, 1
+        if current_path != '/' and current_path_last == '/'
+          assign current_path = current_path | remove_last: '/'
         endif
-        if block.settings.link != blank and request.path == block.settings.link
+
+        assign nav_link = block.settings.link | default: ''
+        assign nav_link_path = nav_link | remove_first: shop.url | remove_first: shop.secure_url
+        assign nav_link_path = nav_link_path | split: '?' | first | split: '#' | first
+        if nav_link_path == blank
+          assign nav_link_path = '/'
+        endif
+        assign nav_link_last = nav_link_path | slice: -1, 1
+        if nav_link_path != '/' and nav_link_last == '/'
+          assign nav_link_path = nav_link_path | remove_last: '/'
+        endif
+
+        if nav_link_path == current_path
+          assign item_is_active = true
+        elsif nav_link_path != '/' and current_path contains nav_link_path
+          assign nav_link_prefix = nav_link_path | append: '/'
+          if current_path contains nav_link_prefix
+            assign item_is_active = true
+          endif
+        endif
+
+        if block.settings.active and nav_link == blank
           assign item_is_active = true
         endif
       %}
-      <a
-        class="drogo-mobile-nav__item{% if item_is_active %} is-active{% endif %}"
-        href="{{ block.settings.link | default: routes.root_url }}"
-        {% if item_is_active %}aria-current="page"{% endif %}
-        {{ block.shopify_attributes }}
-      >
+      {% assign is_offers_trigger = false %}
+      {% if block.settings.icon == 'offers' %}
+        {% assign is_offers_trigger = true %}
+        {% assign item_is_active = false %}
+      {% endif %}
+      {% if is_offers_trigger %}
+        <button
+          type="button"
+          class="drogo-mobile-nav__item drogo-mobile-nav__item--button"
+          data-drogo-offers-open
+          aria-haspopup="dialog"
+          aria-controls="drogo-offers-modal"
+          {{ block.shopify_attributes }}
+        >
+      {% else %}
+        <a
+          class="drogo-mobile-nav__item{% if item_is_active %} is-active{% endif %}"
+          href="{{ block.settings.link | default: routes.root_url }}"
+          {% if item_is_active %}aria-current="page"{% endif %}
+          {{ block.shopify_attributes }}
+        >
+      {% endif %}
         <span class="drogo-mobile-nav__icon" aria-hidden="true">
           {% case block.settings.icon %}
             {% when 'home' %}
@@ -54,7 +93,11 @@
           {% endcase %}
         </span>
         <span class="drogo-mobile-nav__label">{{ block.settings.label | escape }}</span>
-      </a>
+      {% if is_offers_trigger %}
+        </button>
+      {% else %}
+        </a>
+      {% endif %}
     {% endfor %}
   </div>
 </nav>
@@ -98,6 +141,17 @@
       text-decoration: none;
       text-align: center;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    #{{ nav_section_id }} .drogo-mobile-nav__item--button {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      margin: 0;
+      border: 0;
+      background: transparent;
+      font: inherit;
+      cursor: pointer;
     }
 
     #{{ nav_section_id }} .drogo-mobile-nav__icon {

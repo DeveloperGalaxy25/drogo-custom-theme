@@ -11,6 +11,251 @@
   "type": "footer",
   "name": "t:names.footer",
   "sections": {
+    "footer_qYw63Q": {
+      "type": "footer",
+      "blocks": {
+        "brand_nJaXWT": {
+          "type": "brand",
+          "settings": {
+            "logo": "shopify://shop_images/Drogo_New_Logo.png",
+            "heading": "",
+            "description": "",
+            "show_social": true,
+            "column_width": 1
+          }
+        },
+        "menu_DLKYWd": {
+          "type": "menu",
+          "settings": {
+            "heading": "Shop",
+            "menu": "main-menu",
+            "fallback_links": "",
+            "column_width": 1
+          }
+        },
+        "menu_qLrrfH": {
+          "type": "menu",
+          "settings": {
+            "heading": "Quick links",
+            "menu": "footer",
+            "fallback_links": "",
+            "column_width": 1
+          }
+        },
+        "menu_69dNGV": {
+          "type": "menu",
+          "settings": {
+            "heading": "Policies",
+            "menu": "policies",
+            "fallback_links": "",
+            "column_width": 1
+          }
+        },
+        "newsletter_68UAU7": {
+          "type": "newsletter",
+          "disabled": true,
+          "settings": {
+            "heading": "Join our email list",
+            "description": "<p>Get exclusive deals and early access to new products.</p>",
+            "email_label": "Email address",
+            "email_placeholder": "Email address",
+            "button_label": "Subscribe",
+            "success_message": "Thanks for subscribing!",
+            "column_width": 1
+          }
+        },
+        "social_links_cJGVgQ": {
+          "type": "social_links",
+          "settings": {
+            "heading": "Follow us",
+            "show_powered_by": false,
+            "facebook_url": "",
+            "instagram_url": "",
+            "youtube_url": "",
+            "tiktok_url": "",
+            "twitter_url": "",
+            "threads_url": "",
+            "linkedin_url": "",
+            "bluesky_url": "",
+            "snapchat_url": "",
+            "pinterest_url": "",
+            "tumblr_url": "",
+            "vimeo_url": "",
+            "custom_url": "",
+            "column_width": 1
+          }
+        },
+        "utility_item_cjDQiV": {
+          "type": "utility_item",
+          "disabled": true,
+          "settings": {
+            "row": "top",
+            "content_type": "country",
+            "alignment": "left",
+            "payment_mode": "automatic",
+            "manual_payment_types": "",
+            "heading": "",
+            "content": "",
+            "default_copyright": "All rights reserved.",
+            "show_currency": true,
+            "prefix_icon": "🌐",
+            "alt": "",
+            "show_shop_name": true,
+            "link": "",
+            "label": "",
+            "rich_text": "",
+            "facebook_url": "https://www.facebook.com/drogoindia/",
+            "instagram_url": "https://www.instagram.com/drogoindia/",
+            "youtube_url": "",
+            "tiktok_url": "",
+            "twitter_url": "",
+            "linkedin_url": "",
+            "payment_icon_alt": "",
+            "payment_icon_link": ""
+          }
+        },
+        "utility_item_7xVGhP": {
+          "type": "utility_item",
+          "disabled": true,
+          "settings": {
+            "row": "top",
+            "content_type": "payments",
+            "alignment": "left",
+            "payment_mode": "manual",
+            "manual_payment_types": "mastecard",
+            "heading": "",
+            "content": "",
+            "default_copyright": "All rights reserved.",
+            "show_currency": true,
+            "prefix_icon": "🌐",
+            "alt": "",
+            "show_shop_name": true,
+            "link": "",
+            "label": "",
+            "rich_text": "",
+            "facebook_url": "",
+            "instagram_url": "",
+            "youtube_url": "",
+            "tiktok_url": "",
+            "twitter_url": "",
+            "linkedin_url": "",
+            "payment_icon_alt": "",
+            "payment_icon_link": ""
+          }
+        },
+        "utility_item_AJyHTn": {
+          "type": "utility_item",
+          "settings": {
+            "row": "top",
+            "content_type": "copyright",
+            "alignment": "center",
+            "payment_mode": "automatic",
+            "manual_payment_types": "",
+            "heading": "",
+            "content": "",
+            "default_copyright": "All rights reserved.",
+            "show_currency": true,
+            "prefix_icon": "🌐",
+            "alt": "",
+            "show_shop_name": true,
+            "link": "",
+            "label": "",
+            "rich_text": "",
+            "facebook_url": "",
+            "instagram_url": "",
+            "youtube_url": "",
+            "tiktok_url": "",
+            "twitter_url": "",
+            "linkedin_url": "",
+            "payment_icon_alt": "",
+            "payment_icon_link": ""
+          }
+        },
+        "utility_item_TNninE": {
+          "type": "utility_item",
+          "disabled": true,
+          "settings": {
+            "row": "bottom",
+            "content_type": "social",
+            "alignment": "right",
+            "payment_mode": "automatic",
+            "manual_payment_types": "",
+            "heading": "",
+            "content": "",
+            "default_copyright": "All rights reserved.",
+            "show_currency": true,
+            "prefix_icon": "🌐",
+            "alt": "",
+            "show_shop_name": true,
+            "link": "",
+            "label": "",
+            "rich_text": "",
+            "facebook_url": "",
+            "instagram_url": "",
+            "youtube_url": "",
+            "tiktok_url": "",
+            "twitter_url": "",
+            "linkedin_url": "",
+            "payment_icon_alt": "",
+            "payment_icon_link": ""
+          }
+        }
+      },
+      "block_order": [
+        "brand_nJaXWT",
+        "menu_DLKYWd",
+        "menu_qLrrfH",
+        "menu_69dNGV",
+        "newsletter_68UAU7",
+        "social_links_cJGVgQ",
+        "utility_item_cjDQiV",
+        "utility_item_7xVGhP",
+        "utility_item_AJyHTn",
+        "utility_item_TNninE"
+      ],
+      "name": "Drogo: Footer",
+      "settings": {
+        "logo_width": 220,
+        "mobile_logo_width": 180,
+        "content_width": 1200,
+        "desktop_columns": "4",
+        "mobile_columns": "1",
+        "desktop_column_gap": 36,
+        "mobile_column_gap": 24,
+        "desktop_side_padding": 40,
+        "mobile_side_padding": 20,
+        "desktop_top_padding": 65,
+        "desktop_bottom_padding": 50,
+        "mobile_top_padding": 40,
+        "mobile_bottom_padding": 32,
+        "desktop_text_size": 14,
+        "mobile_text_size": 14,
+        "heading_size": 18,
+        "mobile_heading_size": 16,
+        "heading_weight": "600",
+        "link_spacing": 10,
+        "mobile_accordion": true,
+        "mobile_button_full_width": true,
+        "mobile_bottom_alignment": "center",
+        "mobile_text_alignment": "center",
+        "background_color": "#000000",
+        "text_color": "#ffffff",
+        "muted_color": "#bdbdbd",
+        "border_color": "#383838",
+        "link_hover_color": "#f4512b",
+        "input_background": "#222222",
+        "button_background": "#f4512b",
+        "button_text": "#ffffff",
+        "input_radius": 12,
+        "bottom_top_spacing": 32,
+        "bottom_border_spacing": 20,
+        "payment_alignment": "flex-end",
+        "utility_background_color": "#ffffff",
+        "utility_text_color": "#111111",
+        "utility_border_color": "#e7e7e7",
+        "background_overlay": 70
+      }
+    },
     "drogo_mobile_navigation_wzxkgY": {
       "type": "drogo-mobile-navigation",
       "blocks": {
@@ -80,12 +325,12 @@
         "icon_size": 24,
         "label_size": 12,
         "label_weight": "400",
-        "background_color": "#FFFFFF",
-        "border_color": "#EAEAEA",
+        "background_color": "#ffffff",
+        "border_color": "#eaeaea",
         "icon_color": "#999999",
         "label_color": "#888888",
-        "active_icon_color": "#F24A2F",
-        "active_label_color": "#F24A2F",
+        "active_icon_color": "#f24a2f",
+        "active_label_color": "#f24a2f",
         "shadow_opacity": 5,
         "z_index": 50
       }
@@ -138,6 +383,7 @@
         "policy_list",
         "social_icons"
       ],
+      "disabled": true,
       "settings": {
         "section_width": "page-width",
         "gap": 24,
@@ -150,6 +396,7 @@
     }
   },
   "order": [
+    "footer_qYw63Q",
     "drogo_mobile_navigation_wzxkgY",
     "utilities"
   ]
