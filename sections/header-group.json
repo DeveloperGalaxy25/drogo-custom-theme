@@ -91,6 +91,63 @@
     "drogo_custom_header": {
       "type": "drogo-custom-header",
       "blocks": {
+        "quick_link_mnad6h": {
+          "type": "quick_link",
+          "settings": {
+            "group": "quick_access",
+            "symbol": "↗",
+            "title": "Track Orders",
+            "link": ""
+          }
+        },
+        "quick_link_wzC6Uq": {
+          "type": "quick_link",
+          "settings": {
+            "group": "quick_access",
+            "symbol": "↗",
+            "title": "Track Orders",
+            "link": ""
+          }
+        },
+        "quick_link_YmPgLp": {
+          "type": "quick_link",
+          "settings": {
+            "group": "quick_access",
+            "symbol": "↗",
+            "title": "Track Orders",
+            "link": ""
+          }
+        },
+        "quick_link_rfWDPT": {
+          "type": "quick_link",
+          "settings": {
+            "group": "quick_access",
+            "symbol": "↗",
+            "title": "Track Orders",
+            "link": ""
+          }
+        },
+        "mobile_feature_AqfkbB": {
+          "type": "mobile_feature",
+          "settings": {
+            "title": "Bestsellers",
+            "link": ""
+          }
+        },
+        "mobile_feature_7zXEHW": {
+          "type": "mobile_feature",
+          "settings": {
+            "title": "Bestsellers",
+            "link": ""
+          }
+        },
+        "mobile_feature_nPxbEU": {
+          "type": "mobile_feature",
+          "settings": {
+            "title": "Bestsellers",
+            "link": ""
+          }
+        },
         "dch_all_categories": {
           "type": "nav_item",
           "settings": {
@@ -100,6 +157,7 @@
             "product_count": 8,
             "layout": "category_grid",
             "show_chevron": true,
+            "show_view_all": true,
             "view_all_label": "View all"
           }
         },
@@ -232,6 +290,7 @@
             "product_count": 8,
             "layout": "promo_cards",
             "show_chevron": true,
+            "show_view_all": true,
             "view_all_label": "View all"
           }
         },
@@ -245,7 +304,7 @@
             "subtitle": "",
             "link": "",
             "show_mobile": true,
-            "mobile_group": "none"
+            "mobile_group": "combos"
           }
         },
         "promo_card_jaMeJt": {
@@ -296,6 +355,7 @@
             "product_count": 4,
             "layout": "product_grid",
             "show_chevron": true,
+            "show_view_all": true,
             "view_all_label": "View all"
           }
         },
@@ -303,12 +363,145 @@
           "type": "nav_item",
           "settings": {
             "label": "Offers",
-            "menu": "combos",
+            "menu": "",
             "product_collection": "",
             "product_count": 8,
-            "layout": "link_columns",
+            "layout": "offers_cards",
             "show_chevron": true,
+            "show_view_all": false,
             "view_all_label": "View all"
+          }
+        },
+        "offer_card_qbGFUX": {
+          "type": "offer_card",
+          "settings": {
+            "parent_menu": "Offers",
+            "title": "Explore Deals",
+            "link": "",
+            "card_color": "#c51d42",
+            "text_color": "#ffffff",
+            "show_arrow": true,
+            "desktop_width": 230,
+            "mobile_width": 190,
+            "card_radius": 12,
+            "image_padding": 9,
+            "title_size": 17,
+            "title_weight": "650",
+            "title_line_height": 125,
+            "title_lines": "2",
+            "title_align": "left",
+            "arrow_size": 34,
+            "arrow_bg": "#ffffff",
+            "arrow_color": "#c51d42",
+            "notch_size": 7,
+            "notch_gap": 22,
+            "notch_color": "#ffffff"
+          }
+        },
+        "offer_card_NtVPdV": {
+          "type": "offer_card",
+          "disabled": true,
+          "settings": {
+            "parent_menu": "Offers",
+            "title": "Explore Deals",
+            "link": "",
+            "card_color": "#c51d42",
+            "text_color": "#ffffff",
+            "show_arrow": true,
+            "desktop_width": 230,
+            "mobile_width": 190,
+            "card_radius": 12,
+            "image_padding": 9,
+            "title_size": 17,
+            "title_weight": "650",
+            "title_line_height": 125,
+            "title_lines": "2",
+            "title_align": "left",
+            "arrow_size": 34,
+            "arrow_bg": "#ffffff",
+            "arrow_color": "#c51d42",
+            "notch_size": 7,
+            "notch_gap": 22,
+            "notch_color": "#ffffff"
+          }
+        },
+        "offer_card_8ewfnX": {
+          "type": "offer_card",
+          "disabled": true,
+          "settings": {
+            "parent_menu": "Offers",
+            "title": "Explore Deals",
+            "link": "",
+            "card_color": "#c51d42",
+            "text_color": "#ffffff",
+            "show_arrow": true,
+            "desktop_width": 230,
+            "mobile_width": 190,
+            "card_radius": 12,
+            "image_padding": 9,
+            "title_size": 17,
+            "title_weight": "650",
+            "title_line_height": 125,
+            "title_lines": "2",
+            "title_align": "left",
+            "arrow_size": 34,
+            "arrow_bg": "#ffffff",
+            "arrow_color": "#c51d42",
+            "notch_size": 7,
+            "notch_gap": 22,
+            "notch_color": "#ffffff"
+          }
+        },
+        "offer_card_3hNJGq": {
+          "type": "offer_card",
+          "settings": {
+            "parent_menu": "Offers",
+            "title": "Explore Deals",
+            "link": "",
+            "card_color": "#c51d42",
+            "text_color": "#ffffff",
+            "show_arrow": true,
+            "desktop_width": 230,
+            "mobile_width": 190,
+            "card_radius": 12,
+            "image_padding": 9,
+            "title_size": 17,
+            "title_weight": "650",
+            "title_line_height": 125,
+            "title_lines": "2",
+            "title_align": "left",
+            "arrow_size": 34,
+            "arrow_bg": "#ffffff",
+            "arrow_color": "#c51d42",
+            "notch_size": 7,
+            "notch_gap": 22,
+            "notch_color": "#ffffff"
+          }
+        },
+        "offer_card_kUgiwV": {
+          "type": "offer_card",
+          "settings": {
+            "parent_menu": "Offers",
+            "title": "Explore Deals",
+            "link": "",
+            "card_color": "#c51d42",
+            "text_color": "#ffffff",
+            "show_arrow": true,
+            "desktop_width": 230,
+            "mobile_width": 190,
+            "card_radius": 12,
+            "image_padding": 9,
+            "title_size": 17,
+            "title_weight": "650",
+            "title_line_height": 125,
+            "title_lines": "2",
+            "title_align": "left",
+            "arrow_size": 34,
+            "arrow_bg": "#ffffff",
+            "arrow_color": "#c51d42",
+            "notch_size": 7,
+            "notch_gap": 22,
+            "notch_color": "#ffffff"
           }
         },
         "dch_new_launches": {
@@ -316,22 +509,24 @@
           "settings": {
             "label": "New Launches",
             "menu": "",
-            "product_collection": "",
-            "product_count": 8,
+            "product_collection": "best-for-work",
+            "product_count": 4,
             "layout": "product_grid",
             "show_chevron": true,
-            "view_all_label": "View all"
+            "show_view_all": false,
+            "view_all_label": ""
           }
         },
         "dch_shop_by_chair": {
           "type": "nav_item",
           "settings": {
             "label": "Shop By Chair",
-            "menu": "",
+            "menu": "all-categories",
             "product_collection": "",
             "product_count": 8,
             "layout": "chair_tabs",
             "show_chevron": true,
+            "show_view_all": true,
             "view_all_label": "View all"
           }
         },
@@ -344,43 +539,8 @@
             "product_count": 8,
             "layout": "link_columns",
             "show_chevron": true,
-            "view_all_label": "View all"
-          }
-        },
-        "icon_text_link_CK3pgT": {
-          "type": "icon_text_link",
-          "settings": {
-            "parent_menu": "More",
-            "desktop_visibility": true,
-            "fallback_icon": "♧",
-            "title": "Track Orders",
-            "link": "",
-            "mobile_group": "more",
-            "mobile_visibility": true
-          }
-        },
-        "icon_text_link_zJHz3z": {
-          "type": "icon_text_link",
-          "settings": {
-            "parent_menu": "More",
-            "desktop_visibility": true,
-            "fallback_icon": "♧",
-            "title": "Track Orders",
-            "link": "",
-            "mobile_group": "more",
-            "mobile_visibility": true
-          }
-        },
-        "icon_text_link_W9PYpM": {
-          "type": "icon_text_link",
-          "settings": {
-            "parent_menu": "More",
-            "desktop_visibility": true,
-            "fallback_icon": "♧",
-            "title": "Track Orders",
-            "link": "",
-            "mobile_group": "more",
-            "mobile_visibility": true
+            "show_view_all": true,
+            "view_all_label": ""
           }
         },
         "icon_text_link_rnrjLp": {
@@ -442,33 +602,16 @@
             "mobile_group": "more",
             "mobile_visibility": true
           }
-        },
-        "icon_text_link_C4Ltp7": {
-          "type": "icon_text_link",
-          "settings": {
-            "parent_menu": "More",
-            "desktop_visibility": true,
-            "fallback_icon": "♧",
-            "title": "Track Orders",
-            "link": "",
-            "mobile_group": "more",
-            "mobile_visibility": true
-          }
-        },
-        "icon_text_link_zLKBQL": {
-          "type": "icon_text_link",
-          "settings": {
-            "parent_menu": "More",
-            "desktop_visibility": true,
-            "fallback_icon": "♧",
-            "title": "Track Orders",
-            "link": "",
-            "mobile_group": "more",
-            "mobile_visibility": true
-          }
         }
       },
       "block_order": [
+        "quick_link_mnad6h",
+        "quick_link_wzC6Uq",
+        "quick_link_YmPgLp",
+        "quick_link_rfWDPT",
+        "mobile_feature_AqfkbB",
+        "mobile_feature_7zXEHW",
+        "mobile_feature_nPxbEU",
         "dch_all_categories",
         "category_tile_J8NCj9",
         "category_tile_3ejhqd",
@@ -489,19 +632,19 @@
         "promo_card_gF8eMt",
         "dch_bestsellers",
         "dch_offers",
+        "offer_card_qbGFUX",
+        "offer_card_NtVPdV",
+        "offer_card_8ewfnX",
+        "offer_card_3hNJGq",
+        "offer_card_kUgiwV",
         "dch_new_launches",
         "dch_shop_by_chair",
         "dch_more",
-        "icon_text_link_CK3pgT",
-        "icon_text_link_zJHz3z",
-        "icon_text_link_W9PYpM",
         "icon_text_link_rnrjLp",
         "icon_text_link_WmK7HT",
         "icon_text_link_kPADKe",
         "icon_text_link_yXLkai",
-        "icon_text_link_VfJ6Ki",
-        "icon_text_link_C4Ltp7",
-        "icon_text_link_zLKBQL"
+        "icon_text_link_VfJ6Ki"
       ],
       "name": "Drogo custom header",
       "settings": {
