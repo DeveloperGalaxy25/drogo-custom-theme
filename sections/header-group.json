@@ -526,7 +526,7 @@
             "product_count": 8,
             "layout": "chair_tabs",
             "show_chevron": true,
-            "show_view_all": true,
+            "show_view_all": false,
             "view_all_label": "View all"
           }
         },
