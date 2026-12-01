@@ -1,0 +1,138 @@
+{% comment %} Drogo customer trust strip {% endcomment %}
+<section id="DrogoTrustStrip-{{ section.id }}" class="drogo-trust-strip" style="
+  --dts-bg: {{ section.settings.background }};
+  --dts-border: {{ section.settings.border_color }};
+  --dts-muted: {{ section.settings.muted_color }};
+  --dts-number: {{ section.settings.number_color }};
+  --dts-avatar-size: {{ section.settings.avatar_size }}px;
+  --dts-overlap: {{ section.settings.avatar_overlap }}px;
+  --dts-text-size: {{ section.settings.text_size }}px;
+  --dts-number-size: {{ section.settings.number_size }}px;
+  --dts-width: {{ section.settings.content_width }}px;
+  --dts-pt: {{ section.settings.padding_top }}px;
+  --dts-pb: {{ section.settings.padding_bottom }}px;
+  --dts-mobile-avatar: {{ section.settings.mobile_avatar_size }}px;
+  --dts-mobile-text: {{ section.settings.mobile_text_size }}px;
+">
+  <div class="dts__inner{% if section.settings.full_width %} dts__inner--full{% endif %}">
+    <div class="dts__content dts__content--{{ section.settings.alignment }}">
+      {% if section.settings.show_avatars and section.blocks.size > 0 %}
+        <div class="dts__avatars" aria-hidden="true">
+          {% for block in section.blocks %}
+            {% if block.settings.avatar != blank %}
+              <span class="dts__avatar" {{ block.shopify_attributes }}>
+                {{ block.settings.avatar | image_url: width: 160 | image_tag: loading: 'lazy', class: 'dts__avatar-image', alt: '' }}
+              </span>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+      <p class="dts__message">
+        {% if section.settings.prefix != blank %}<span class="dts__prefix">{{ section.settings.prefix | escape }}</span>{% endif %}
+        {% if section.settings.customer_count != blank %}<strong class="dts__number">{{ section.settings.customer_count | escape }}</strong>{% endif %}
+        {% if section.settings.suffix != blank %}<span class="dts__suffix">{{ section.settings.suffix | escape }}</span>{% endif %}
+      </p>
+    </div>
+  </div>
+</section>
+
+{% style %}
+  #DrogoTrustStrip-{{ section.id }} {
+    background: var(--dts-bg);
+    border-block: {% if section.settings.show_border %}1px solid var(--dts-border){% else %}0 solid transparent{% endif %};
+    padding-block: var(--dts-pt) var(--dts-pb);
+    color: var(--dts-muted);
+    box-sizing: border-box;
+  }
+  #DrogoTrustStrip-{{ section.id }} .dts__inner {
+    width: min(calc(100% - 48px), var(--dts-width));
+    margin-inline: auto;
+  }
+  #DrogoTrustStrip-{{ section.id }} .dts__inner--full { width: calc(100% - 48px); max-width: none; }
+  #DrogoTrustStrip-{{ section.id }} .dts__content {
+    display: flex; align-items: center; gap: {{ section.settings.content_gap }}px;
+    min-width: 0; flex-wrap: wrap;
+  }
+  #DrogoTrustStrip-{{ section.id }} .dts__content--left { justify-content: flex-start; }
+  #DrogoTrustStrip-{{ section.id }} .dts__content--center { justify-content: center; }
+  #DrogoTrustStrip-{{ section.id }} .dts__content--right { justify-content: flex-end; }
+  #DrogoTrustStrip-{{ section.id }} .dts__avatars {
+    display: flex; align-items: center; flex: 0 0 auto; padding-inline-start: 2px;
+  }
+  #DrogoTrustStrip-{{ section.id }} .dts__avatar {
+    display: block; position: relative; width: var(--dts-avatar-size); height: var(--dts-avatar-size);
+    flex: 0 0 var(--dts-avatar-size); border-radius: 50%; overflow: hidden;
+    border: {{ section.settings.avatar_border_width }}px solid {{ section.settings.avatar_border_color }};
+    background: #e9e9e9; box-sizing: border-box;
+  }
+  #DrogoTrustStrip-{{ section.id }} .dts__avatar + .dts__avatar { margin-inline-start: calc(-1 * var(--dts-overlap)); }
+  #DrogoTrustStrip-{{ section.id }} .dts__avatar-image { display: block; width: 100%; height: 100%; object-fit: cover; }
+  #DrogoTrustStrip-{{ section.id }} .dts__message {
+    display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: {{ section.settings.word_gap }}px;
+    margin: 0; font-size: var(--dts-text-size); line-height: 1.25; font-weight: {{ section.settings.text_weight }};
+    letter-spacing: {{ section.settings.letter_spacing }}px; text-align: {{ section.settings.text_alignment }};
+  }
+  #DrogoTrustStrip-{{ section.id }} .dts__prefix,
+  #DrogoTrustStrip-{{ section.id }} .dts__suffix { color: var(--dts-muted); }
+  #DrogoTrustStrip-{{ section.id }} .dts__number {
+    color: var(--dts-number); font-size: var(--dts-number-size); font-weight: {{ section.settings.number_weight }};
+    letter-spacing: {{ section.settings.number_letter_spacing }}px;
+  }
+  @media (max-width: 749px) {
+    #DrogoTrustStrip-{{ section.id }} .dts__inner { width: calc(100% - {{ section.settings.mobile_side_padding | times: 2 }}px); }
+    #DrogoTrustStrip-{{ section.id }} .dts__inner--full { width: calc(100% - {{ section.settings.mobile_side_padding | times: 2 }}px); }
+    #DrogoTrustStrip-{{ section.id }} .dts__content { gap: {{ section.settings.mobile_content_gap }}px; }
+    #DrogoTrustStrip-{{ section.id }} .dts__avatar {
+      width: var(--dts-mobile-avatar); height: var(--dts-mobile-avatar); flex-basis: var(--dts-mobile-avatar);
+    }
+    #DrogoTrustStrip-{{ section.id }} .dts__message { font-size: var(--dts-mobile-text); justify-content: {{ section.settings.mobile_text_alignment }}; }
+    #DrogoTrustStrip-{{ section.id }} .dts__number { font-size: {{ section.settings.mobile_number_size }}px; }
+  }
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "Drogo: Customer trust strip",
+  "settings": [
+    {"type":"checkbox","id":"show_avatars","label":"Show uploaded customer avatar images","default":true},
+    {"type":"paragraph","content":"Add a Customer avatar image block below and use its image picker to upload each customer photo. Images are displayed as overlapping circular avatars."},
+    {"type":"text","id":"prefix","label":"Text before number","default":"Trusted by"},
+    {"type":"text","id":"customer_count","label":"Customer number","default":"25,42,819+"},
+    {"type":"text","id":"suffix","label":"Text after number","default":"happy customers"},
+    {"type":"select","id":"alignment","label":"Content alignment","options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}],"default":"center"},
+    {"type":"select","id":"text_alignment","label":"Text alignment","options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}],"default":"left"},
+    {"type":"select","id":"mobile_text_alignment","label":"Mobile text alignment","options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}],"default":"left"},
+    {"type":"checkbox","id":"full_width","label":"Use full width container","default":false},
+    {"type":"range","id":"content_width","label":"Content max width","min":600,"max":1800,"step":50,"unit":"px","default":1200},
+    {"type":"range","id":"content_gap","label":"Desktop avatar/text gap","min":0,"max":40,"step":2,"unit":"px","default":10},
+    {"type":"range","id":"mobile_content_gap","label":"Mobile avatar/text gap","min":0,"max":28,"step":2,"unit":"px","default":8},
+    {"type":"range","id":"word_gap","label":"Gap between text parts","min":0,"max":12,"step":1,"unit":"px","default":3},
+    {"type":"range","id":"avatar_size","label":"Desktop avatar size","min":20,"max":72,"step":2,"unit":"px","default":36},
+    {"type":"range","id":"mobile_avatar_size","label":"Mobile avatar size","min":16,"max":56,"step":2,"unit":"px","default":26},
+    {"type":"range","id":"avatar_overlap","label":"Avatar overlap","min":0,"max":24,"step":1,"unit":"px","default":8},
+    {"type":"range","id":"avatar_border_width","label":"Avatar border width","min":0,"max":5,"step":1,"unit":"px","default":2},
+    {"type":"color","id":"avatar_border_color","label":"Avatar border color","default":"#FFFFFF"},
+    {"type":"range","id":"text_size","label":"Desktop text size","min":12,"max":36,"step":1,"unit":"px","default":18},
+    {"type":"range","id":"number_size","label":"Desktop number size","min":12,"max":40,"step":1,"unit":"px","default":19},
+    {"type":"range","id":"mobile_text_size","label":"Mobile text size","min":10,"max":24,"step":1,"unit":"px","default":12},
+    {"type":"range","id":"mobile_number_size","label":"Mobile number size","min":10,"max":26,"step":1,"unit":"px","default":12},
+    {"type":"select","id":"text_weight","label":"Text weight","options":[{"value":"400","label":"Regular"},{"value":"500","label":"Medium"},{"value":"600","label":"Semibold"}],"default":"400"},
+    {"type":"select","id":"number_weight","label":"Number weight","options":[{"value":"500","label":"Medium"},{"value":"600","label":"Semibold"},{"value":"700","label":"Bold"}],"default":"600"},
+    {"type":"range","id":"letter_spacing","label":"Text letter spacing","min":-1,"max":2,"step":0.1,"unit":"px","default":0},
+    {"type":"range","id":"number_letter_spacing","label":"Number letter spacing","min":-1,"max":2,"step":0.1,"unit":"px","default":0},
+    {"type":"range","id":"mobile_side_padding","label":"Mobile side padding","min":8,"max":36,"step":2,"unit":"px","default":16},
+    {"type":"color","id":"background","label":"Background","default":"#F7F7F7"},
+    {"type":"color","id":"muted_color","label":"Text color","default":"#929292"},
+    {"type":"color","id":"number_color","label":"Number color","default":"#111820"},
+    {"type":"checkbox","id":"show_border","label":"Show top and bottom border","default":false},
+    {"type":"color","id":"border_color","label":"Border color","default":"#E5E5E5"},
+    {"type":"range","id":"padding_top","label":"Desktop top padding","min":0,"max":100,"step":2,"unit":"px","default":18},
+    {"type":"range","id":"padding_bottom","label":"Desktop bottom padding","min":0,"max":100,"step":2,"unit":"px","default":18}
+  ],
+  "blocks":[
+    {"type":"avatar","name":"Customer avatar image","settings":[{"type":"image_picker","id":"avatar","label":"Upload customer avatar image"}]}
+  ],
+  "max_blocks":5,
+  "presets":[{"name":"Drogo: Customer trust strip","blocks":[{"type":"avatar"},{"type":"avatar"},{"type":"avatar"}]}]
+}
+{% endschema %}

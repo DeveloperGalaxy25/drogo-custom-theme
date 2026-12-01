@@ -110,8 +110,8 @@
         "show_arrows": true,
         "desktop_controls_position": "inside",
         "mobile_controls_position": "inside",
-        "active_dot_color": "#F24A2F",
-        "inactive_dot_color": "#FFFFFF",
+        "active_dot_color": "#f24a2f",
+        "inactive_dot_color": "#ffffff",
         "arrow_size": 40,
         "arrow_icon_size": 20,
         "arrow_background": "#ffffff",
@@ -120,9 +120,81 @@
         "autoplay_interval": 5,
         "transition_duration": 500
       }
+    },
+    "drogo_trust_badges_wABxGx": {
+      "type": "drogo-trust-badges",
+      "blocks": {
+        "avatar_jUC7di": {
+          "type": "avatar",
+          "settings": {
+            "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
+          }
+        },
+        "avatar_UjhCkY": {
+          "type": "avatar",
+          "settings": {
+            "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
+          }
+        },
+        "avatar_tJBdDb": {
+          "type": "avatar",
+          "settings": {
+            "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
+          }
+        },
+        "avatar_TGHRe6": {
+          "type": "avatar",
+          "settings": {
+            "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
+          }
+        }
+      },
+      "block_order": [
+        "avatar_jUC7di",
+        "avatar_UjhCkY",
+        "avatar_tJBdDb",
+        "avatar_TGHRe6"
+      ],
+      "name": "Drogo: Customer trust",
+      "settings": {
+        "show_avatars": true,
+        "prefix": "Trusted by",
+        "customer_count": "25,42,819+",
+        "suffix": "happy customers",
+        "alignment": "center",
+        "text_alignment": "left",
+        "mobile_text_alignment": "left",
+        "full_width": false,
+        "content_width": 1200,
+        "content_gap": 10,
+        "mobile_content_gap": 8,
+        "word_gap": 3,
+        "avatar_size": 36,
+        "mobile_avatar_size": 26,
+        "avatar_overlap": 8,
+        "avatar_border_width": 2,
+        "avatar_border_color": "{{ settings.color_palette.background }}",
+        "text_size": 18,
+        "number_size": 19,
+        "mobile_text_size": 12,
+        "mobile_number_size": 12,
+        "text_weight": "400",
+        "number_weight": "600",
+        "letter_spacing": 0,
+        "number_letter_spacing": 0,
+        "mobile_side_padding": 16,
+        "background": "#FFFFFF",
+        "muted_color": "#727272",
+        "number_color": "#111820",
+        "show_border": false,
+        "border_color": "#E5E5E5",
+        "padding_top": 18,
+        "padding_bottom": 18
+      }
     }
   },
   "order": [
-    "drogo_hero_banner_MQcrjA"
+    "drogo_hero_banner_MQcrjA",
+    "drogo_trust_badges_wABxGx"
   ]
 }

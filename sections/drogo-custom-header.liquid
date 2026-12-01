@@ -6,6 +6,7 @@
   assign quick_blocks = section.blocks | where: 'type', 'quick_link'
   assign icon_text_blocks = section.blocks | where: 'type', 'icon_text_link'
   assign offer_card_blocks = section.blocks | where: 'type', 'offer_card'
+  assign combo_offer_blocks = section.blocks | where: 'type', 'combo_product_offer'
 -%}
 <header id="DrogoHeader-{{ section.id }}" class="drogo-header" data-section-id="{{ section.id }}" style="--dch-content-width: {{ section.settings.desktop_content_width | default: '1440' }}px;">
   <div class="dch-desktop">
@@ -21,7 +22,8 @@
               {{ block.settings.label | default: nav_menu.title | escape }}{% if block.settings.show_chevron %}<span class="dch-chevron" aria-hidden="true"></span>{% endif %}
             </button>
             <div class="dch-mega dch-mega--{{ block.settings.layout }}" id="DCHMega-{{ section.id }}-{{ block.id }}" hidden>
-              {% if block.settings.layout == 'chair_tabs' %}
+              {% if block.settings.layout != 'none' %}
+{% if block.settings.layout == 'chair_tabs' %}
                 {%- comment -%}
                   Collection-driven Shop by chair layout.
                   Shopify menu links are the source of truth: collection links and
@@ -198,7 +200,7 @@
                         <span class="dch-offer-card__footer">
                           <span class="dch-offer-card__label">{{ offer.settings.title | default: 'Explore Deals' | escape }}</span>
                           {% if offer.settings.show_arrow %}
-                            <span class="dch-offer-card__arrow" aria-hidden="true">{% render 'icon-left' %}</span>
+                            <span class="dch-offer-card__arrow" aria-hidden="true">{% render 'icon-right' %}</span>
                           {% endif %}
                         </span>
                       </a>
@@ -216,6 +218,77 @@
                   {% for item in quick_blocks %}{% if item.settings.group == 'more' %}<a class="dch-desktop-quicklink" href="{{ item.settings.link | default: '#' }}">{% if item.settings.icon %}{{ item.settings.icon | image_url: width: 90 | image_tag: loading: 'lazy', alt: '' }}{% else %}<span>{{ item.settings.symbol | escape }}</span>{% endif %}<b>{{ item.settings.title | escape }}</b></a>{% endif %}{% endfor %}
                   {% for item in icon_text_blocks %}{% if item.settings.parent_menu == block.settings.label and item.settings.desktop_visibility %}<a class="dch-icon-text-link" href="{{ item.settings.link | default: '#' }}" {{ item.shopify_attributes }}>{% if item.settings.icon != blank %}{{ item.settings.icon | image_url: width: 96 | image_tag: loading: 'lazy', alt: '', class: 'dch-icon-text-link__icon' }}{% else %}<span class="dch-icon-text-link__fallback" aria-hidden="true">{{ item.settings.fallback_icon | escape }}</span>{% endif %}<span class="dch-icon-text-link__label">{{ item.settings.title | escape }}</span><span class="dch-icon-text-link__arrow" aria-hidden="true">›</span></a>{% endif %}{% endfor %}
                 </div>
+              {% endif %}
+
+{% endif %}
+
+              {% assign dch_combo_collection = block.settings.product_collection %}
+              {% assign dch_use_collection_cards = false %}
+              {% if block.settings.label == 'Combos' or block.settings.layout == 'collection_cards' %}
+                {% assign dch_use_collection_cards = true %}
+              {% endif %}
+              {% if dch_use_collection_cards and dch_combo_collection != blank %}
+                <div class="dch-combo-offers" data-dch-combo-offers>
+                  {% assign dch_combo_limit = block.settings.product_count | default: 8 %}
+                  {% assign dch_combo_rendered_count = 0 %}
+                  {% for dch_combo_product in dch_combo_collection.products %}
+                    {% if dch_combo_product.available and dch_combo_rendered_count < dch_combo_limit %}
+                      {% assign dch_combo_rendered_count = dch_combo_rendered_count | plus: 1 %}
+                    {% assign dch_combo_metafield_parts = 'custom.transparent_image' | split: '.' %}
+                    {% assign dch_combo_image_field = dch_combo_product.metafields[dch_combo_metafield_parts[0]][dch_combo_metafield_parts[1]] %}
+                    {% assign dch_combo_image = dch_combo_image_field.value | default: dch_combo_product.featured_image | default: dch_combo_product.images.first %}
+                    {% assign dch_combo_variant = dch_combo_product.selected_or_first_available_variant %}
+                    {% assign dch_combo_badge = dch_combo_product.metafields.custom.badge.value %}
+                    {% if block.settings.label == 'Combos' and dch_combo_badge == blank %}{% assign dch_combo_badge = 'Combo Offer' %}{% endif %}
+                    <a class="dch-combo-offer-card" href="{{ dch_combo_product.url }}" style="--dch-combo-bg: #FFE66D; --dch-combo-text: #655300; --dch-combo-title: #796300; --dch-combo-badge-bg: #262626; --dch-combo-badge-text: #FFFFFF;">
+                      <span class="dch-combo-offer-card__copy">
+                        {% if dch_combo_badge != blank %}<span class="dch-combo-offer-card__badge">{{ dch_combo_badge | escape }}</span>{% endif %}
+                        <span class="dch-combo-offer-card__title">{{ dch_combo_product.title | escape }}</span>
+                        {% if dch_combo_variant.compare_at_price > dch_combo_variant.price %}<span class="dch-combo-offer-card__mrp">MRP {{ dch_combo_variant.compare_at_price | money }}</span>{% endif %}
+                        <span class="dch-combo-offer-card__price">Offer Price {{ dch_combo_variant.price | money }}</span>
+                      </span>
+                      <span class="dch-combo-offer-card__media">
+                        {% if dch_combo_image != blank %}{{ dch_combo_image | image_url: width: 500 | image_tag: loading: 'lazy', alt: dch_combo_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}
+                      </span>
+                    </a>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              {% else %}
+              {% assign dch_combo_offer_count = 0 %}
+              {% for combo_offer in combo_offer_blocks %}
+                {% if combo_offer.settings.parent_menu == block.settings.label and combo_offer.settings.product != blank %}
+                  {% assign dch_combo_offer_count = dch_combo_offer_count | plus: 1 %}
+                {% endif %}
+              {% endfor %}
+              {% if dch_combo_offer_count > 0 %}
+                <div class="dch-combo-offers" data-dch-combo-offers>
+                  {% for combo_offer in combo_offer_blocks %}
+                    {% if combo_offer.settings.parent_menu == block.settings.label and combo_offer.settings.product != blank %}
+                      {% assign dch_combo_product = combo_offer.settings.product %}
+                      {% assign dch_combo_metafield_parts = 'custom.transparent_image' | split: '.' %}
+                      {% assign dch_combo_image_field = dch_combo_product.metafields[dch_combo_metafield_parts[0]][dch_combo_metafield_parts[1]] %}
+                      {% assign dch_combo_image = dch_combo_image_field.value | default: dch_combo_product.featured_image | default: dch_combo_product.images.first %}
+                      {% assign dch_combo_variant = dch_combo_product.selected_or_first_available_variant %}
+                      <a class="dch-combo-offer-card" href="{{ combo_offer.settings.link | default: dch_combo_product.url }}" style="--dch-combo-bg: {{ combo_offer.settings.card_bg | default: '#FFE66D' }}; --dch-combo-text: {{ combo_offer.settings.text_color | default: '#655300' }}; --dch-combo-title: {{ combo_offer.settings.title_color | default: '#796300' }}; --dch-combo-badge-bg: {{ combo_offer.settings.badge_bg | default: '#262626' }}; --dch-combo-badge-text: {{ combo_offer.settings.badge_text_color | default: '#FFFFFF' }};" {{ combo_offer.shopify_attributes }}>
+                        <span class="dch-combo-offer-card__copy">
+                          {% if combo_offer.settings.badge != blank %}<span class="dch-combo-offer-card__badge">{{ combo_offer.settings.badge | escape }}</span>{% endif %}
+                          <span class="dch-combo-offer-card__title">{{ combo_offer.settings.custom_title | default: dch_combo_product.title | escape }}</span>
+                          {% assign dch_combo_mrp = combo_offer.settings.mrp_text %}
+                          {% if dch_combo_mrp == blank and dch_combo_variant.compare_at_price > dch_combo_variant.price %}{% assign dch_combo_mrp = dch_combo_variant.compare_at_price | money %}{% endif %}
+                          {% if dch_combo_mrp != blank %}<span class="dch-combo-offer-card__mrp">MRP {{ dch_combo_mrp | escape }}</span>{% endif %}
+                          {% assign dch_combo_offer_price = combo_offer.settings.offer_price %}
+                          {% if dch_combo_offer_price == blank %}{% assign dch_combo_offer_price = dch_combo_variant.price | money %}{% endif %}
+                          {% if dch_combo_offer_price != blank %}<span class="dch-combo-offer-card__price">Offer Price {{ dch_combo_offer_price | escape }}</span>{% endif %}
+                        </span>
+                        <span class="dch-combo-offer-card__media">
+                          {% if dch_combo_image != blank %}{{ dch_combo_image | image_url: width: 500 | image_tag: loading: 'lazy', alt: dch_combo_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}
+                        </span>
+                      </a>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              {% endif %}
               {% endif %}
               {% if block.settings.show_view_all and block.settings.view_all_label != blank %}
                 {% assign dch_view_all_collection = block.settings.product_collection %}
@@ -257,7 +330,13 @@
                 <a class="dch-mobile-category" href="{{ tile.settings.link | default: '#' }}">{% if tile.settings.image != blank %}{{ tile.settings.image | image_url: width: 320 | image_tag: loading: 'lazy', alt: tile.settings.title }}{% endif %}<span>{{ tile.settings.title | escape }}</span></a>
               {% endif %}{% endfor %}
             {% else %}
-              {% assign dch_mobile_menu = nav_blocks.first.settings.menu %}
+              {% assign dch_mobile_menu = blank %}
+              {% for dch_mobile_category_nav in nav_blocks %}
+                {% if dch_mobile_category_nav.settings.show_on_mobile and dch_mobile_category_nav.settings.menu != blank %}
+                  {% assign dch_mobile_menu = dch_mobile_category_nav.settings.menu %}
+                  {% break %}
+                {% endif %}
+              {% endfor %}
               {% if dch_mobile_menu != blank %}
                 {% for dch_mobile_link in dch_mobile_menu.links %}
                   {% assign dch_mobile_resource = dch_mobile_link.object %}
@@ -271,17 +350,179 @@
           </div>
         </section>
       {% endif %}
-      {% if section.settings.mobile_combos_title != blank %}<section class="dch-drawer-section"><div class="dch-section-title"><h2>{{ section.settings.mobile_combos_title | escape }}</h2>{% if section.settings.mobile_combos_view_all != blank %}<a href="{{ section.settings.mobile_combos_view_all }}">View all</a>{% endif %}</div><div class="dch-mobile-promos">{% for tile in promo_blocks %}{% if tile.settings.show_mobile and tile.settings.mobile_group == 'combos' %}<a class="dch-mobile-promo" href="{{ tile.settings.link | default: '#' }}">{% if tile.settings.image %}{{ tile.settings.image | image_url: width: 700 | image_tag: loading: 'lazy', alt: tile.settings.title }}{% endif %}<span>{{ tile.settings.title | escape }}</span></a>{% endif %}{% endfor %}</div></section>{% endif %}
+      {% assign dch_mobile_combo_enabled = false %}
+      {% for dch_mobile_combo_nav in nav_blocks %}
+        {% if dch_mobile_combo_nav.settings.label == 'Combos' and dch_mobile_combo_nav.settings.show_on_mobile %}
+          {% assign dch_mobile_combo_enabled = true %}
+          {% break %}
+        {% endif %}
+      {% endfor %}
+      {% if section.settings.mobile_combos_title != blank and dch_mobile_combo_enabled %}<section class="dch-drawer-section"><div class="dch-section-title"><h2>{{ section.settings.mobile_combos_title | escape }}</h2>{% if section.settings.mobile_combos_view_all != blank %}<a href="{{ section.settings.mobile_combos_view_all }}">View all</a>{% endif %}</div><div class="dch-mobile-promos">{% for tile in promo_blocks %}{% if tile.settings.show_mobile and tile.settings.mobile_group == 'combos' %}<a class="dch-mobile-promo" href="{{ tile.settings.link | default: '#' }}">{% if tile.settings.image %}{{ tile.settings.image | image_url: width: 700 | image_tag: loading: 'lazy', alt: tile.settings.title }}{% endif %}<span>{{ tile.settings.title | escape }}</span></a>{% endif %}{% endfor %}</div>
+          {% assign dch_mobile_combo_collection = blank %}
+          {% assign dch_mobile_combo_limit = 8 %}
+          {% for dch_mobile_nav_block in nav_blocks %}
+            {% if dch_mobile_nav_block.settings.label == 'Combos' and dch_mobile_nav_block.settings.show_on_mobile %}
+              {% assign dch_mobile_combo_collection = dch_mobile_nav_block.settings.product_collection %}
+              {% assign dch_mobile_combo_limit = dch_mobile_nav_block.settings.product_count | default: 8 %}
+              {% break %}
+            {% endif %}
+          {% endfor %}
+          {% assign dch_mobile_combo_count = 0 %}
+          {% if dch_mobile_combo_collection != blank %}
+            {% for dch_mobile_count_product in dch_mobile_combo_collection.products %}
+              {% if dch_mobile_count_product.available and dch_mobile_combo_count < dch_mobile_combo_limit %}
+                {% assign dch_mobile_combo_count = dch_mobile_combo_count | plus: 1 %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          {% if dch_mobile_combo_collection != blank %}
+            {% if dch_mobile_combo_count > 0 %}
+            <div class="dch-combo-mobile-carousel" data-dch-combo-carousel>
+              <div class="dch-combo-mobile-track" data-dch-combo-track>
+                {% assign dch_mobile_rendered_count = 0 %}
+                {% for dch_mobile_combo_product in dch_mobile_combo_collection.products %}
+                  {% if dch_mobile_combo_product.available and dch_mobile_rendered_count < dch_mobile_combo_limit %}
+                    {% assign dch_mobile_rendered_count = dch_mobile_rendered_count | plus: 1 %}
+                  {% assign dch_mobile_combo_parts = 'custom.transparent_image' | split: '.' %}
+                  {% assign dch_mobile_combo_field = dch_mobile_combo_product.metafields[dch_mobile_combo_parts[0]][dch_mobile_combo_parts[1]] %}
+                  {% assign dch_mobile_combo_image = dch_mobile_combo_field.value | default: dch_mobile_combo_product.featured_image | default: dch_mobile_combo_product.images.first %}
+                  {% assign dch_mobile_combo_variant = dch_mobile_combo_product.selected_or_first_available_variant %}
+                  {% assign dch_mobile_combo_badge = dch_mobile_combo_product.metafields.custom.badge.value | default: 'Combo Offer' %}
+                  <a class="dch-combo-offer-card dch-combo-offer-card--mobile" href="{{ dch_mobile_combo_product.url }}" style="--dch-combo-bg: #FFE66D; --dch-combo-text: #655300; --dch-combo-title: #796300; --dch-combo-badge-bg: #262626; --dch-combo-badge-text: #FFFFFF;">
+                    <span class="dch-combo-offer-card__copy">
+                      {% if dch_mobile_combo_badge != blank %}<span class="dch-combo-offer-card__badge">{{ dch_mobile_combo_badge | escape }}</span>{% endif %}
+                      <span class="dch-combo-offer-card__title">{{ dch_mobile_combo_product.title | escape }}</span>
+                      {% if dch_mobile_combo_variant.compare_at_price > dch_mobile_combo_variant.price %}<span class="dch-combo-offer-card__mrp">MRP {{ dch_mobile_combo_variant.compare_at_price | money }}</span>{% endif %}
+                      <span class="dch-combo-offer-card__price">Offer Price {{ dch_mobile_combo_variant.price | money }}</span>
+                    </span>
+                    <span class="dch-combo-offer-card__media">{% if dch_mobile_combo_image != blank %}{{ dch_mobile_combo_image | image_url: width: 480 | image_tag: loading: 'lazy', alt: dch_mobile_combo_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}</span>
+                  </a>
+                  {% endif %}
+                {% endfor %}
+              </div>
+              <div class="dch-combo-mobile-dots" data-dch-combo-dots aria-label="Combo products pagination">
+                {% assign dch_mobile_dot_index = 0 %}
+                {% for dch_mobile_dot_product in dch_mobile_combo_collection.products %}
+                  {% if dch_mobile_dot_product.available and dch_mobile_dot_index < dch_mobile_combo_limit %}
+                    <button type="button" aria-label="Show combo product {{ dch_mobile_dot_index | plus: 1 }}" data-dch-combo-dot="{{ dch_mobile_dot_index }}"{% if dch_mobile_dot_index == 0 %} aria-current="true"{% endif %}></button>
+                    {% assign dch_mobile_dot_index = dch_mobile_dot_index | plus: 1 %}
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+          {% else %}
+          {% assign dch_mobile_combo_count = 0 %}
+          {% if dch_mobile_combo_enabled %}{% for combo_offer in combo_offer_blocks %}{% if combo_offer.settings.mobile_visibility and combo_offer.settings.parent_menu == 'Combos' and combo_offer.settings.product != blank %}{% assign dch_mobile_combo_count = dch_mobile_combo_count | plus: 1 %}{% endif %}{% endfor %}{% endif %}
+          {% if dch_mobile_combo_count > 0 %}
+            <div class="dch-combo-mobile-carousel" data-dch-combo-carousel>
+              <div class="dch-combo-mobile-track" data-dch-combo-track>
+                {% for combo_offer in combo_offer_blocks %}
+                  {% if combo_offer.settings.mobile_visibility and combo_offer.settings.parent_menu == 'Combos' and combo_offer.settings.product != blank %}
+                    {% assign dch_mobile_combo_product = combo_offer.settings.product %}
+                    {% assign dch_mobile_combo_parts = 'custom.transparent_image' | split: '.' %}
+                    {% assign dch_mobile_combo_field = dch_mobile_combo_product.metafields[dch_mobile_combo_parts[0]][dch_mobile_combo_parts[1]] %}
+                    {% assign dch_mobile_combo_image = dch_mobile_combo_field.value | default: dch_mobile_combo_product.featured_image | default: dch_mobile_combo_product.images.first %}
+                    {% assign dch_mobile_combo_variant = dch_mobile_combo_product.selected_or_first_available_variant %}
+                    <a class="dch-combo-offer-card dch-combo-offer-card--mobile" href="{{ combo_offer.settings.link | default: dch_mobile_combo_product.url }}" style="--dch-combo-bg: {{ combo_offer.settings.card_bg | default: '#FFE66D' }}; --dch-combo-text: {{ combo_offer.settings.text_color | default: '#655300' }}; --dch-combo-title: {{ combo_offer.settings.title_color | default: '#796300' }}; --dch-combo-badge-bg: {{ combo_offer.settings.badge_bg | default: '#262626' }}; --dch-combo-badge-text: {{ combo_offer.settings.badge_text_color | default: '#FFFFFF' }};">
+                      <span class="dch-combo-offer-card__copy">{% if combo_offer.settings.badge != blank %}<span class="dch-combo-offer-card__badge">{{ combo_offer.settings.badge | escape }}</span>{% endif %}<span class="dch-combo-offer-card__title">{{ combo_offer.settings.custom_title | default: dch_mobile_combo_product.title | escape }}</span>
+                        {% assign dch_mobile_mrp = combo_offer.settings.mrp_text %}{% if dch_mobile_mrp == blank and dch_mobile_combo_variant.compare_at_price > dch_mobile_combo_variant.price %}{% assign dch_mobile_mrp = dch_mobile_combo_variant.compare_at_price | money %}{% endif %}{% if dch_mobile_mrp != blank %}<span class="dch-combo-offer-card__mrp">MRP {{ dch_mobile_mrp | escape }}</span>{% endif %}
+                        {% assign dch_mobile_price = combo_offer.settings.offer_price %}{% if dch_mobile_price == blank %}{% assign dch_mobile_price = dch_mobile_combo_variant.price | money %}{% endif %}<span class="dch-combo-offer-card__price">Offer Price {{ dch_mobile_price | escape }}</span>
+                      </span><span class="dch-combo-offer-card__media">{% if dch_mobile_combo_image != blank %}{{ dch_mobile_combo_image | image_url: width: 480 | image_tag: loading: 'lazy', alt: dch_mobile_combo_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}</span>
+                    </a>
+                  {% endif %}
+                {% endfor %}
+              </div>
+              <div class="dch-combo-mobile-dots" data-dch-combo-dots aria-label="Combo products pagination">
+                {% assign dch_mobile_dot_index = 0 %}
+                {% for combo_offer in combo_offer_blocks %}{% if combo_offer.settings.mobile_visibility and combo_offer.settings.parent_menu == 'Combos' and combo_offer.settings.product != blank %}<button type="button" aria-label="Show combo product {{ dch_mobile_dot_index | plus: 1 }}" data-dch-combo-dot="{{ dch_mobile_dot_index }}"{% if dch_mobile_dot_index == 0 %} aria-current="true"{% endif %}></button>{% assign dch_mobile_dot_index = dch_mobile_dot_index | plus: 1 %}{% endif %}{% endfor %}
+              </div>
+            </div>
+          {% endif %}
+          {% endif %}
+          </section>{% endif %}
+      {% for dch_mobile_product_nav in nav_blocks %}
+        {% if dch_mobile_product_nav.settings.show_on_mobile and dch_mobile_product_nav.settings.layout == 'collection_cards' and dch_mobile_product_nav.settings.product_collection != blank %}
+          {% assign dch_mobile_product_collection = dch_mobile_product_nav.settings.product_collection %}
+          {% assign dch_mobile_product_limit = dch_mobile_product_nav.settings.product_count | default: 8 %}
+          {% assign dch_mobile_available_count = 0 %}
+          {% for dch_mobile_available_product in dch_mobile_product_collection.products %}
+            {% if dch_mobile_available_product.available and dch_mobile_available_count < dch_mobile_product_limit %}
+              {% assign dch_mobile_available_count = dch_mobile_available_count | plus: 1 %}
+            {% endif %}
+          {% endfor %}
+          {% if dch_mobile_available_count > 0 %}
+            <section class="dch-drawer-section dch-mobile-collection-products">
+              <div class="dch-section-title"><h2>{{ dch_mobile_product_nav.settings.label | escape }}</h2></div>
+              <div class="dch-combo-mobile-carousel" data-dch-combo-carousel>
+                <div class="dch-combo-mobile-track" data-dch-combo-track>
+                  {% assign dch_mobile_product_rendered = 0 %}
+                  {% for dch_mobile_product in dch_mobile_product_collection.products %}
+                    {% if dch_mobile_product.available and dch_mobile_product_rendered < dch_mobile_product_limit %}
+                      {% assign dch_mobile_product_rendered = dch_mobile_product_rendered | plus: 1 %}
+                      {% assign dch_mobile_product_parts = 'custom.transparent_image' | split: '.' %}
+                      {% assign dch_mobile_product_image_field = dch_mobile_product.metafields[dch_mobile_product_parts[0]][dch_mobile_product_parts[1]] %}
+                      {% assign dch_mobile_product_image = dch_mobile_product_image_field.value | default: dch_mobile_product.featured_image | default: dch_mobile_product.images.first %}
+                      {% assign dch_mobile_product_variant = dch_mobile_product.selected_or_first_available_variant %}
+                      {% assign dch_mobile_product_badge = dch_mobile_product.metafields.custom.badge.value %}
+                      <a class="dch-combo-offer-card dch-combo-offer-card--mobile" href="{{ dch_mobile_product.url }}" style="--dch-combo-bg: #FFE66D; --dch-combo-text: #655300; --dch-combo-title: #796300; --dch-combo-badge-bg: #262626; --dch-combo-badge-text: #FFFFFF;">
+                        <span class="dch-combo-offer-card__copy">
+                          {% if dch_mobile_product_badge != blank %}<span class="dch-combo-offer-card__badge">{{ dch_mobile_product_badge | escape }}</span>{% endif %}
+                          <span class="dch-combo-offer-card__title">{{ dch_mobile_product.title | escape }}</span>
+                          {% if dch_mobile_product_variant.compare_at_price > dch_mobile_product_variant.price %}<span class="dch-combo-offer-card__mrp">MRP {{ dch_mobile_product_variant.compare_at_price | money }}</span>{% endif %}
+                          <span class="dch-combo-offer-card__price">Offer Price {{ dch_mobile_product_variant.price | money }}</span>
+                        </span>
+                        <span class="dch-combo-offer-card__media">{% if dch_mobile_product_image != blank %}{{ dch_mobile_product_image | image_url: width: 480 | image_tag: loading: 'lazy', alt: dch_mobile_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}</span>
+                      </a>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+                <div class="dch-combo-mobile-dots" data-dch-combo-dots aria-label="{{ dch_mobile_product_nav.settings.label | escape }} products pagination">
+                  {% assign dch_mobile_product_dot_index = 0 %}
+                  {% for dch_mobile_dot_product in dch_mobile_product_collection.products %}
+                    {% if dch_mobile_dot_product.available and dch_mobile_product_dot_index < dch_mobile_product_limit %}
+                      <button type="button" aria-label="Show product {{ dch_mobile_product_dot_index | plus: 1 }}" data-dch-combo-dot="{{ dch_mobile_product_dot_index }}"{% if dch_mobile_product_dot_index == 0 %} aria-current="true"{% endif %}></button>
+                      {% assign dch_mobile_product_dot_index = dch_mobile_product_dot_index | plus: 1 %}
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              </div>
+            </section>
+          {% endif %}
+        {% endif %}
+      {% endfor %}
       {% assign feature_blocks = section.blocks | where: 'type', 'mobile_feature' %}{% if feature_blocks.size > 0 %}<section class="dch-drawer-section dch-mobile-features">{% for feature in feature_blocks %}<a class="dch-mobile-feature" href="{{ feature.settings.link | default: '#' }}">{% if feature.settings.image %}{{ feature.settings.image | image_url: width: 220 | image_tag: loading: 'lazy', alt: feature.settings.title }}{% endif %}<span>{{ feature.settings.title | escape }}</span></a>{% endfor %}</section>{% endif %}
       <section class="dch-drawer-section"><h2>{{ section.settings.quick_access_title | escape }}</h2><div class="dch-quick-links">{% for item in quick_blocks %}{% if item.settings.group == 'quick_access' %}<a href="{{ item.settings.link | default: '#' }}">{% if item.settings.icon %}{{ item.settings.icon | image_url: width: 72 | image_tag: loading: 'lazy', alt: '' }}{% else %}<span class="dch-quick-icon" aria-hidden="true">{{ item.settings.symbol | escape }}</span>{% endif %}<span>{{ item.settings.title | escape }}</span></a>{% endif %}{% endfor %}{% for item in icon_text_blocks %}{% if item.settings.mobile_group == 'quick_access' and item.settings.mobile_visibility %}<a class="dch-icon-text-link dch-icon-text-link--mobile" href="{{ item.settings.link | default: '#' }}">{% if item.settings.icon != blank %}{{ item.settings.icon | image_url: width: 80 | image_tag: loading: 'lazy', alt: '', class: 'dch-icon-text-link__icon' }}{% else %}<span class="dch-icon-text-link__fallback" aria-hidden="true">{{ item.settings.fallback_icon | escape }}</span>{% endif %}<span class="dch-icon-text-link__label">{{ item.settings.title | escape }}</span></a>{% endif %}{% endfor %}</div></section>
       <section class="dch-drawer-section"><h2>{{ section.settings.more_title | escape }}</h2><div class="dch-quick-links">{% for item in quick_blocks %}{% if item.settings.group == 'more' %}<a href="{{ item.settings.link | default: '#' }}">{% if item.settings.icon %}{{ item.settings.icon | image_url: width: 72 | image_tag: loading: 'lazy', alt: '' }}{% else %}<span class="dch-quick-icon" aria-hidden="true">{{ item.settings.symbol | escape }}</span>{% endif %}<span>{{ item.settings.title | escape }}</span></a>{% endif %}{% endfor %}{% for item in icon_text_blocks %}{% if item.settings.mobile_group == 'more' and item.settings.mobile_visibility %}<a class="dch-icon-text-link dch-icon-text-link--mobile" href="{{ item.settings.link | default: '#' }}">{% if item.settings.icon != blank %}{{ item.settings.icon | image_url: width: 80 | image_tag: loading: 'lazy', alt: '', class: 'dch-icon-text-link__icon' }}{% else %}<span class="dch-icon-text-link__fallback" aria-hidden="true">{{ item.settings.fallback_icon | escape }}</span>{% endif %}<span class="dch-icon-text-link__label">{{ item.settings.title | escape }}</span></a>{% endif %}{% endfor %}</div></section>
-      {% if section.settings.show_menu_links %}<section class="dch-drawer-section dch-mobile-menu-links"><h2>{{ section.settings.mobile_menu_links_title | escape }}</h2>{% for block in nav_blocks %}{% assign nav_menu = block.settings.menu %}{% if nav_menu != blank %}<details><summary>{{ block.settings.label | default: nav_menu.title | escape }}</summary><ul>{% for link in nav_menu.links %}<li><a href="{{ link.url }}">{{ link.title | escape }}</a>{% if link.links.size > 0 %}<ul>{% for child in link.links %}<li><a href="{{ child.url }}">{{ child.title | escape }}</a></li>{% endfor %}</ul>{% endif %}</li>{% endfor %}</ul></details>{% endif %}{% endfor %}</section>{% endif %}
+      {% if section.settings.show_menu_links %}<section class="dch-drawer-section dch-mobile-menu-links"><h2>{{ section.settings.mobile_menu_links_title | escape }}</h2>{% for block in nav_blocks %}{% assign nav_menu = block.settings.menu %}{% if block.settings.show_on_mobile and nav_menu != blank %}<details><summary>{{ block.settings.label | default: nav_menu.title | escape }}</summary><ul>{% for link in nav_menu.links %}<li><a href="{{ link.url }}">{{ link.title | escape }}</a>{% if link.links.size > 0 %}<ul>{% for child in link.links %}<li><a href="{{ child.url }}">{{ child.title | escape }}</a></li>{% endfor %}</ul>{% endif %}</li>{% endfor %}</ul></details>{% endif %}{% endfor %}</section>{% endif %}
     </aside>
   </div>
 </header>
 <style>#DrogoHeader-{{ section.id }}{--dch-bg:{{ section.settings.header_bg }};--dch-fg:{{ section.settings.header_text }};--dch-accent:{{ section.settings.accent }};--dch-drawer-bg:{{ section.settings.drawer_bg }};--dch-desktop-height:{{ section.settings.desktop_height }}px;--dch-drawer-width:{{ section.settings.drawer_width }}%;--dch-menu-gap:{{ section.settings.menu_gap }}px;--dch-mega-padding:{{ section.settings.mega_padding }}px}
+
+  /* Offer card footer: vertically center label and right-arrow as one row. */
+  #DrogoHeader-{{ section.id }} .dch-offer-card__footer {
+    align-items: center;
+    padding: 10px var(--dch-offer-footer-padding, 14px);
+  }
+  #DrogoHeader-{{ section.id }} .dch-offer-card__label {
+    align-self: center;
+    margin: 0;
+  }
+  #DrogoHeader-{{ section.id }} .dch-offer-card__arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+    vertical-align: middle;
+  }
+  #DrogoHeader-{{ section.id }} .dch-offer-card__arrow svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+  }
 </style>
-{% if section.settings.enable_sticky %}<script>document.documentElement.classList.add('dch-sticky-enabled');</script>{% endif %}
 {{ 'drogo-custom-header.css' | asset_url | stylesheet_tag }}
 
 <style>
@@ -758,6 +999,320 @@
   })();
 </script>
 
+
+<style>
+  /* Drogo header interaction motion — scoped to this section instance */
+  #DrogoHeader-{{ section.id }} .dch-logo,
+  #DrogoHeader-{{ section.id }} .dch-logo img,
+  #DrogoHeader-{{ section.id }} .dch-nav-trigger,
+  #DrogoHeader-{{ section.id }} .dch-icon-btn,
+  #DrogoHeader-{{ section.id }} .dch-category-tile,
+  #DrogoHeader-{{ section.id }} .dch-chair-tile,
+  #DrogoHeader-{{ section.id }} .dch-chair-collection-trigger,
+  #DrogoHeader-{{ section.id }} .dch-chair-product-card,
+  #DrogoHeader-{{ section.id }} .dch-product-card,
+  #DrogoHeader-{{ section.id }} .dch-promo-card,
+  #DrogoHeader-{{ section.id }} .dch-offer-card,
+  #DrogoHeader-{{ section.id }} .dch-desktop-quicklink,
+  #DrogoHeader-{{ section.id }} .dch-mobile-category,
+  #DrogoHeader-{{ section.id }} .dch-mobile-promo,
+  #DrogoHeader-{{ section.id }} .dch-mobile-feature,
+  #DrogoHeader-{{ section.id }} .dch-quick-links a,
+  #DrogoHeader-{{ section.id }} .dch-link-column a,
+  #DrogoHeader-{{ section.id }} .dch-view-all {
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      opacity 160ms ease,
+      transform 180ms cubic-bezier(.2,.7,.2,1);
+  }
+
+  #DrogoHeader-{{ section.id }} .dch-nav-trigger::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 18px;
+    height: 1px;
+    background: var(--dch-accent, currentColor);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 170ms ease;
+    pointer-events: none;
+  }
+
+  #DrogoHeader-{{ section.id }} .dch-nav-item.is-open .dch-nav-trigger::after {
+    transform: scaleX(1);
+  }
+
+  #DrogoHeader-{{ section.id }} .dch-mega:not([hidden]) {
+    animation: dch-mega-enter-{{ section.id }} 170ms cubic-bezier(.2,.7,.2,1) both;
+  }
+
+  @keyframes dch-mega-enter-{{ section.id }} {
+    from { opacity: 0; transform: translate3d(0, 7px, 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    #DrogoHeader-{{ section.id }} .dch-nav-trigger:hover {
+      color: var(--dch-accent, currentColor);
+    }
+
+    #DrogoHeader-{{ section.id }} .dch-category-tile:hover,
+    #DrogoHeader-{{ section.id }} .dch-chair-tile:hover,
+    #DrogoHeader-{{ section.id }} .dch-chair-product-card:hover,
+    #DrogoHeader-{{ section.id }} .dch-product-card:hover,
+    #DrogoHeader-{{ section.id }} .dch-promo-card:hover,
+    #DrogoHeader-{{ section.id }} .dch-desktop-quicklink:hover,
+    #DrogoHeader-{{ section.id }} .dch-mobile-category:hover,
+    #DrogoHeader-{{ section.id }} .dch-mobile-promo:hover,
+    #DrogoHeader-{{ section.id }} .dch-mobile-feature:hover,
+    #DrogoHeader-{{ section.id }} .dch-quick-links a:hover,
+    #DrogoHeader-{{ section.id }} .dch-link-column a:hover {
+      transform: translateY(-2px);
+    }
+
+    #DrogoHeader-{{ section.id }} .dch-icon-btn:hover {
+      transform: translateY(-1px);
+      color: var(--dch-accent, currentColor);
+    }
+
+    #DrogoHeader-{{ section.id }} .dch-offer-card:hover {
+      transform: translateY(calc(-1 * var(--dch-offer-hover-lift, 3px)));
+    }
+
+    #DrogoHeader-{{ section.id }} .dch-category-tile:hover img,
+    #DrogoHeader-{{ section.id }} .dch-chair-tile:hover img,
+    #DrogoHeader-{{ section.id }} .dch-chair-product-card:hover img,
+    #DrogoHeader-{{ section.id }} .dch-product-card:hover img,
+    #DrogoHeader-{{ section.id }} .dch-promo-card:hover img,
+    #DrogoHeader-{{ section.id }} .dch-offer-card:hover .dch-offer-card__art img {
+      transform: scale(1.025);
+    }
+
+    #DrogoHeader-{{ section.id }} .dch-offer-card:hover .dch-offer-card__arrow,
+    #DrogoHeader-{{ section.id }} .dch-promo-card:hover .dch-card-arrow {
+      transform: translateX(2px);
+    }
+
+    #DrogoHeader-{{ section.id }} .dch-view-all:hover {
+      opacity: .78;
+    }
+  }
+
+  #DrogoHeader-{{ section.id }} :is(
+    a, button, summary
+  ):focus-visible {
+    outline: 2px solid var(--dch-accent, currentColor);
+    outline-offset: 3px;
+  }
+
+  #DrogoHeader-{{ section.id }} :is(
+    .dch-nav-trigger, .dch-icon-btn, .dch-category-tile,
+    .dch-chair-tile, .dch-chair-collection-trigger,
+    .dch-chair-product-card, .dch-product-card, .dch-promo-card,
+    .dch-offer-card, .dch-desktop-quicklink, .dch-mobile-category,
+    .dch-mobile-promo, .dch-mobile-feature, .dch-quick-links a,
+    .dch-link-column a, .dch-view-all
+  ):active {
+    transform: scale(.985);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #DrogoHeader-{{ section.id }} *,
+    #DrogoHeader-{{ section.id }} *::before,
+    #DrogoHeader-{{ section.id }} *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+
+<style>
+
+  /* New independent Combos product-offer block. Existing header layouts are unchanged. */
+  #DrogoHeader-{{ section.id }} .dch-combo-offers {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+    max-width: var(--dch-content-width, 1440px);
+    margin: 18px auto 12px;
+    padding-inline: clamp(12px, 2.2vw, 32px);
+    box-sizing: border-box;
+  }
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(74px, .9fr);
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    min-height: 118px;
+    padding: 12px 10px 11px 14px;
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none;
+    border-radius: 16px;
+    background: var(--dch-combo-bg, #FFE66D);
+    color: var(--dch-combo-text, #655300);
+    text-decoration: none;
+    overflow: hidden;
+    isolation: isolate;
+    transition: transform 160ms ease, filter 160ms ease;
+  }
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card:focus,
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card:focus-visible,
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card:hover {
+    outline: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #DrogoHeader-{{ section.id }} .dch-combo-offer-card:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.015);
+    }
+  }
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-width: 0;
+    gap: 4px;
+    z-index: 1;
+  }
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card__badge {
+    display: inline-block;
+    max-width: 100%;
+    padding: 3px 6px;
+    border-radius: 4px;
+    background: var(--dch-combo-badge-bg, #262626);
+    color: var(--dch-combo-badge-text, #fff);
+    font-size: 9px;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card__title {
+    display: -webkit-box;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--dch-combo-title, #796300);
+    font-size: 12px;
+    line-height: 1.25;
+    font-weight: 700;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card__mrp {
+    color: inherit;
+    opacity: .68;
+    font-size: 9px;
+    line-height: 1.2;
+    text-decoration: line-through;
+  }
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card__price {
+    color: inherit;
+    font-size: 10px;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card__media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+  }
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card__image {
+    display: block;
+    width: 100%;
+    max-width: 140px;
+    height: 96px;
+    object-fit: contain;
+    object-position: center;
+    mix-blend-mode: multiply;
+  }
+  #DrogoHeader-{{ section.id }} .dch-combo-mobile-carousel { display: none; }
+  @media (max-width: 1200px) {
+    #DrogoHeader-{{ section.id }} .dch-combo-offers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (max-width: 990px) {
+    #DrogoHeader-{{ section.id }} .dch-combo-offers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 749px) {
+    #DrogoHeader-{{ section.id }} .dch-combo-offers { display: none; }
+    #DrogoHeader-{{ section.id }} .dch-combo-mobile-carousel {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      margin: 12px auto 0;
+      box-sizing: border-box;
+    }
+    #DrogoHeader-{{ section.id }} .dch-combo-mobile-track {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      max-width: 100%;
+      margin-inline: auto;
+      box-sizing: border-box;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0 22px 6px;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 22px;
+      overscroll-behavior-inline: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    #DrogoHeader-{{ section.id }} .dch-combo-mobile-track::-webkit-scrollbar { display: none; }
+    #DrogoHeader-{{ section.id }} .dch-combo-offer-card--mobile {
+      flex: 0 0 min(270px, calc(100% - 44px));
+      width: min(270px, calc(100% - 44px));
+      min-height: 138px;
+      padding: 14px 12px 13px 16px;
+      scroll-snap-align: center;
+      box-sizing: border-box;
+    }
+    #DrogoHeader-{{ section.id }} .dch-combo-offer-card--mobile .dch-combo-offer-card__image {
+      height: 112px;
+      max-width: 136px;
+    }
+    #DrogoHeader-{{ section.id }} .dch-combo-mobile-dots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 0 2px;
+    }
+    #DrogoHeader-{{ section.id }} .dch-combo-mobile-dots button {
+      display: block;
+      width: 6px;
+      height: 6px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: #c9c9c9;
+      cursor: pointer;
+    }
+    #DrogoHeader-{{ section.id }} .dch-combo-mobile-dots button[aria-current="true"] {
+      width: 18px;
+      background: #171717;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #DrogoHeader-{{ section.id }} .dch-combo-offer-card { transition: none; }
+  }
+
+</style>
+
 {% schema %}
 {
   "name": "Drogo custom header",
@@ -959,6 +1514,12 @@
           "label": "Product collection (for automatic product cards)"
         },
         {
+          "type": "checkbox",
+          "id": "show_on_mobile",
+          "label": "Show this menu section in the mobile drawer",
+          "default": true
+        },
+        {
           "type": "range",
           "id": "product_count",
           "label": "Number of collection products",
@@ -973,6 +1534,10 @@
           "label": "Desktop menu layout",
           "default": "category_grid",
           "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
             {
               "value": "category_grid",
               "label": "Category image grid"
@@ -996,6 +1561,10 @@
             {
               "value": "link_columns",
               "label": "Link columns + promos"
+            },
+            {
+              "value": "collection_cards",
+              "label": "Collection product offer cards"
             }
           ]
         },
@@ -1477,6 +2046,88 @@
           "type": "checkbox",
           "id": "mobile_visibility",
           "label": "Show in mobile drawer",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "combo_product_offer",
+      "name": "Combo product offer",
+      "settings": [
+        {
+          "type": "text",
+          "id": "parent_menu",
+          "label": "Navigation menu label",
+          "default": "Combos"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Select combo product"
+        },
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "Top badge text",
+          "default": "Breathable Korean Mesh"
+        },
+        {
+          "type": "text",
+          "id": "custom_title",
+          "label": "Custom title (optional)"
+        },
+        {
+          "type": "text",
+          "id": "mrp_text",
+          "label": "MRP text override (optional)",
+          "info": "Leave blank to use the product's compare-at price when available."
+        },
+        {
+          "type": "text",
+          "id": "offer_price",
+          "label": "Offer price text override (optional)",
+          "info": "Leave blank to use the selected product variant's price."
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Custom link (optional)",
+          "info": "Defaults to the selected product page."
+        },
+        {
+          "type": "color",
+          "id": "card_bg",
+          "label": "Card background",
+          "default": "#FFE66D"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Card body text",
+          "default": "#655300"
+        },
+        {
+          "type": "color",
+          "id": "title_color",
+          "label": "Product title color",
+          "default": "#796300"
+        },
+        {
+          "type": "color",
+          "id": "badge_bg",
+          "label": "Badge background",
+          "default": "#262626"
+        },
+        {
+          "type": "color",
+          "id": "badge_text_color",
+          "label": "Badge text color",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "checkbox",
+          "id": "mobile_visibility",
+          "label": "Show in mobile Combos carousel",
           "default": true
         }
       ]
