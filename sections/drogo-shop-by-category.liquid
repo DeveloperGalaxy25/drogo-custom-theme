@@ -1,0 +1,287 @@
+{% comment %}
+  Drogo Shop by Category — configurable responsive category cards.
+{% endcomment %}
+<section id="DrogoShopCategories-{{ section.id }}" class="drogo-shop-categories" style="
+  --dsc-bg: {{ section.settings.background }};
+  --dsc-card-bg: {{ section.settings.card_background }};
+  --dsc-text: {{ section.settings.text_color }};
+  --dsc-muted: {{ section.settings.price_color }};
+  --dsc-accent: {{ section.settings.accent_color }};
+  --dsc-radius: {{ section.settings.card_radius }}px;
+  --dsc-gap: {{ section.settings.desktop_gap }}px;
+  --dsc-card-width: {{ section.settings.desktop_card_width }}px;
+  --dsc-image-height: {{ section.settings.desktop_image_height }}px;
+  --dsc-title-size: {{ section.settings.desktop_title_size }}px;
+  --dsc-price-size: {{ section.settings.desktop_price_size }}px;
+  --dsc-pt: {{ section.settings.padding_top }}px;
+  --dsc-pb: {{ section.settings.padding_bottom }}px;
+">
+  <div class="dsc__outer{% if section.settings.full_width %} dsc__outer--full{% endif %}">
+    {% if section.settings.heading != blank or section.settings.subheading != blank %}
+      <header class="dsc__header dsc__header--{{ section.settings.heading_alignment }}">
+        {% if section.settings.heading != blank %}<h2 class="dsc__heading">{{ section.settings.heading | escape }}</h2>{% endif %}
+        {% if section.settings.subheading != blank %}<div class="dsc__subheading">{{ section.settings.subheading }}</div>{% endif %}
+      </header>
+    {% endif %}
+
+    <div class="dsc__viewport dsc__viewport--desktop-{{ section.settings.desktop_layout }} dsc__viewport--mobile-{{ section.settings.mobile_layout }}">
+      <div class="dsc__grid" role="list">
+        {% for block in section.blocks %}
+          {% assign dsc_destination = block.settings.link %}
+          {% if dsc_destination == blank and block.settings.collection != blank %}
+            {% assign dsc_destination = block.settings.collection.url %}
+          {% endif %}
+          <a class="dsc__card" role="listitem" {% if dsc_destination != blank %}href="{{ dsc_destination }}"{% else %}role="listitem"{% endif %} {{ block.shopify_attributes }}>
+            {% assign dsc_category_image = blank %}
+            {% if block.settings.collection != blank and section.settings.image_metafield_namespace != blank and section.settings.image_metafield_key != blank %}
+              {% assign dsc_category_metafield = block.settings.collection.metafields[section.settings.image_metafield_namespace][section.settings.image_metafield_key] %}
+              {% if dsc_category_metafield != blank and dsc_category_metafield.value != blank %}
+                {% assign dsc_category_image = dsc_category_metafield.value %}
+              {% endif %}
+            {% endif %}
+            {% if dsc_category_image == blank and section.settings.fallback_to_collection_image and block.settings.collection != blank %}
+              {% assign dsc_category_image = block.settings.collection.featured_image %}
+            {% endif %}
+            {% if dsc_category_image == blank %}
+              {% assign dsc_category_image = block.settings.image %}
+            {% endif %}
+            <div class="dsc__image-wrap">
+              {% if dsc_category_image != blank %}
+                {{ dsc_category_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '180,280,400,600,900', sizes: '(max-width: 749px) 33vw, 260px', class: 'dsc__image', alt: block.settings.title }}
+              {% else %}
+                {{ 'product-1' | placeholder_svg_tag: 'dsc__image dsc__image--placeholder' }}
+              {% endif %}
+            </div>
+            <div class="dsc__details">
+              {% if block.settings.title != blank %}<h3 class="dsc__title">{{ block.settings.title | escape }}</h3>{% endif %}
+              {% if section.settings.show_starting_price and block.settings.starting_price != blank %}
+                <p class="dsc__price"><span>{{ section.settings.price_prefix | escape }}</span> <strong>{{ block.settings.starting_price | escape }}</strong></p>
+              {% endif %}
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if section.settings.show_view_all %}
+      {% assign dsc_view_all_link = section.settings.view_all_link %}
+      {% if dsc_view_all_link == blank and section.settings.view_all_collection != blank %}
+        {% assign dsc_view_all_link = section.settings.view_all_collection.url %}
+      {% endif %}
+      {% if dsc_view_all_link != blank %}
+        <div class="dsc__footer">
+          <a class="dsc__view-all" href="{{ dsc_view_all_link }}">
+            <span>{{ section.settings.view_all_label | escape }}</span>
+            {% if section.settings.show_arrow %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endif %}
+          </a>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+
+{% style %}
+  #DrogoShopCategories-{{ section.id }} {
+    background: var(--dsc-bg); color: var(--dsc-text);
+    padding-block: var(--dsc-pt) var(--dsc-pb);
+  }
+  #DrogoShopCategories-{{ section.id }} .dsc__outer {
+    width: min(calc(100% - 2 * {{ section.settings.desktop_side_padding }}px), {{ section.settings.content_width }}px);
+    margin-inline: auto;
+  }
+  #DrogoShopCategories-{{ section.id }} .dsc__outer--full {
+    width: calc(100% - 2 * {{ section.settings.desktop_side_padding }}px); max-width: none;
+  }
+  #DrogoShopCategories-{{ section.id }} .dsc__header { margin-bottom: {{ section.settings.header_spacing }}px; }
+  #DrogoShopCategories-{{ section.id }} .dsc__header--left { text-align: left; }
+  #DrogoShopCategories-{{ section.id }} .dsc__header--center { text-align: center; }
+  #DrogoShopCategories-{{ section.id }} .dsc__header--right { text-align: right; }
+  #DrogoShopCategories-{{ section.id }} .dsc__heading {
+    margin: 0; color: inherit; font-size: {{ section.settings.heading_size }}px; line-height: 1.2; font-weight: 600;
+  }
+  #DrogoShopCategories-{{ section.id }} .dsc__subheading {
+    margin-top: 8px; color: var(--dsc-muted); font-size: 14px; line-height: 1.5;
+  }
+  #DrogoShopCategories-{{ section.id }} .dsc__viewport { width: 100%; }
+  #DrogoShopCategories-{{ section.id }} .dsc__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--dsc-card-width)), 1fr));
+    gap: var(--dsc-gap); align-items: stretch;
+  }
+  #DrogoShopCategories-{{ section.id }} .dsc__viewport--desktop-scroll .dsc__grid {
+    display: flex; overflow-x: auto; padding: 0 0 8px; scroll-snap-type: x mandatory;
+    scrollbar-width: {{ section.settings.desktop_scrollbar }};
+    overscroll-behavior-inline: contain; -webkit-overflow-scrolling: touch;
+  }
+  #DrogoShopCategories-{{ section.id }} .dsc__viewport--desktop-scroll .dsc__card {
+    flex: 0 0 var(--dsc-card-width); width: var(--dsc-card-width); scroll-snap-align: start;
+  }
+  #DrogoShopCategories-{{ section.id }} .dsc__card {
+    display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+    background: var(--dsc-card-bg); border-radius: var(--dsc-radius);
+    color: inherit; text-decoration: none; box-sizing: border-box;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  #DrogoShopCategories-{{ section.id }} .dsc__image-wrap {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; height: auto; max-height: var(--dsc-image-height);
+    aspect-ratio: {{ section.settings.desktop_image_ratio }};
+    padding: {{ section.settings.desktop_image_padding }}px;
+    box-sizing: border-box; overflow: hidden;
+  }
+  #DrogoShopCategories-{{ section.id }} .dsc__image {
+    display: block; width: 100%; height: 100%;
+    object-fit: {{ section.settings.image_fit }}; object-position: center;
+  }
+  #DrogoShopCategories-{{ section.id }} .dsc__image--placeholder { opacity: .35; }
+  #DrogoShopCategories-{{ section.id }} .dsc__details {
+    padding: {{ section.settings.desktop_content_padding }}px;
+    text-align: {{ section.settings.desktop_text_alignment }};
+  }
+  #DrogoShopCategories-{{ section.id }} .dsc__title {
+    margin: 0; color: inherit; font-size: var(--dsc-title-size); line-height: 1.3;
+    font-weight: {{ section.settings.title_weight }};
+  }
+  #DrogoShopCategories-{{ section.id }} .dsc__price {
+    margin: 4px 0 0; color: var(--dsc-muted); font-size: var(--dsc-price-size); line-height: 1.35;
+  }
+  #DrogoShopCategories-{{ section.id }} .dsc__price strong { color: var(--dsc-text); font-weight: 600; }
+  #DrogoShopCategories-{{ section.id }} .dsc__footer { display: flex; justify-content: center; margin-top: {{ section.settings.view_all_spacing }}px; }
+  #DrogoShopCategories-{{ section.id }} .dsc__view-all {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    color: var(--dsc-accent); text-decoration: none; font-size: {{ section.settings.view_all_size }}px;
+    font-weight: {{ section.settings.view_all_weight }}; line-height: 1.3;
+  }
+  #DrogoShopCategories-{{ section.id }} .dsc__view-all svg { width: 20px; height: 20px; flex: 0 0 auto; }
+  #DrogoShopCategories-{{ section.id }} .dsc__card:hover { transform: translateY(-{{ section.settings.hover_lift }}px); }
+  #DrogoShopCategories-{{ section.id }} .dsc__card:focus-visible,
+  #DrogoShopCategories-{{ section.id }} .dsc__view-all:focus-visible { outline: 2px solid var(--dsc-accent); outline-offset: 3px; }
+  @media (max-width: 749px) {
+    #DrogoShopCategories-{{ section.id }} .dsc__outer,
+    #DrogoShopCategories-{{ section.id }} .dsc__outer--full {
+      width: calc(100% - 2 * {{ section.settings.mobile_side_padding }}px);
+    }
+    #DrogoShopCategories-{{ section.id }} .dsc__header { margin-bottom: {{ section.settings.mobile_header_spacing }}px; }
+    #DrogoShopCategories-{{ section.id }} .dsc__heading { font-size: {{ section.settings.mobile_heading_size }}px; }
+    #DrogoShopCategories-{{ section.id }} .dsc__grid {
+      grid-template-columns: repeat({{ section.settings.mobile_columns }}, minmax(0, 1fr));
+      gap: {{ section.settings.mobile_gap }}px;
+    }
+    #DrogoShopCategories-{{ section.id }} .dsc__viewport--mobile-scroll .dsc__grid {
+      display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+      padding: 0 0 6px; scroll-snap-type: x mandatory; overscroll-behavior-inline: contain;
+      -webkit-overflow-scrolling: touch; scrollbar-width: {{ section.settings.mobile_scrollbar }};
+    }
+    #DrogoShopCategories-{{ section.id }} .dsc__viewport--mobile-scroll .dsc__card {
+      flex: 0 0 {{ section.settings.mobile_card_width }}px;
+      width: {{ section.settings.mobile_card_width }}px; scroll-snap-align: start;
+    }
+    #DrogoShopCategories-{{ section.id }} .dsc__viewport--mobile-grid .dsc__grid {
+      display: grid; grid-template-columns: repeat({{ section.settings.mobile_columns }}, minmax(0, 1fr));
+      overflow: visible;
+    }
+    #DrogoShopCategories-{{ section.id }} .dsc__viewport--mobile-grid .dsc__card {
+      flex: initial; width: auto;
+    }
+    #DrogoShopCategories-{{ section.id }} .dsc__card { border-radius: {{ section.settings.mobile_card_radius }}px; }
+    #DrogoShopCategories-{{ section.id }} .dsc__image-wrap {
+      height: auto; max-height: {{ section.settings.mobile_image_height }}px;
+      aspect-ratio: {{ section.settings.mobile_image_ratio }};
+      padding: {{ section.settings.mobile_image_padding }}px;
+    }
+    #DrogoShopCategories-{{ section.id }} .dsc__details {
+      padding: {{ section.settings.mobile_content_padding }}px;
+      text-align: {{ section.settings.mobile_text_alignment }};
+    }
+    #DrogoShopCategories-{{ section.id }} .dsc__title { font-size: {{ section.settings.mobile_title_size }}px; }
+    #DrogoShopCategories-{{ section.id }} .dsc__price { font-size: {{ section.settings.mobile_price_size }}px; }
+    #DrogoShopCategories-{{ section.id }} .dsc__footer { margin-top: {{ section.settings.mobile_view_all_spacing }}px; }
+    #DrogoShopCategories-{{ section.id }} .dsc__view-all { font-size: {{ section.settings.mobile_view_all_size }}px; }
+    #DrogoShopCategories-{{ section.id }} .dsc__view-all svg { width: {{ section.settings.mobile_arrow_size }}px; height: {{ section.settings.mobile_arrow_size }}px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #DrogoShopCategories-{{ section.id }} .dsc__card { transition: none; }
+  }
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "Shop by category",
+  "settings": [
+    {"type":"text","id":"heading","label":"Heading","default":"Shop by Category"},
+    {"type":"richtext","id":"subheading","label":"Subheading"},
+    {"type":"text","id":"image_metafield_namespace","label":"Collection image metafield namespace","default":"custom","info":"Example: custom. Leave blank to disable collection metafield image lookup."},
+    {"type":"text","id":"image_metafield_key","label":"Collection image metafield key","default":"category_image","info":"Use a collection image/file metafield, e.g. custom.category_image. Set the image on each collection; image metafield is prioritized over the featured image and uploaded block image."},
+    {"type":"checkbox","id":"fallback_to_collection_image","label":"Use collection featured image if metafield is empty","default":true},
+    {"type":"select","id":"heading_alignment","label":"Heading alignment","options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}],"default":"left"},
+    {"type":"checkbox","id":"full_width","label":"Full width section content","default":true},
+    {"type":"range","id":"content_width","label":"Content max width","min":900,"max":1800,"step":50,"unit":"px","default":1500},
+    {"type":"range","id":"desktop_side_padding","label":"Desktop side padding","min":0,"max":80,"step":4,"unit":"px","default":32},
+    {"type":"range","id":"desktop_columns","label":"Desktop grid columns","min":3,"max":12,"step":1,"default":9},
+    {"type":"select","id":"desktop_layout","label":"Desktop layout","options":[{"value":"grid","label":"Responsive grid"},{"value":"scroll","label":"Horizontal scroll row"}],"default":"scroll"},
+    {"type":"select","id":"desktop_scrollbar","label":"Desktop scrollbar","options":[{"value":"auto","label":"Visible"},{"value":"none","label":"Hidden"}],"default":"none"},
+    {"type":"range","id":"desktop_card_width","label":"Desktop scroll card width","min":160,"max":340,"step":10,"unit":"px","default":250},
+    {"type":"range","id":"desktop_gap","label":"Desktop card gap","min":4,"max":32,"step":2,"unit":"px","default":8},
+    {"type":"range","id":"desktop_image_height","label":"Desktop image area height","min":100,"max":300,"step":10,"unit":"px","default":200},
+    {"type":"select","id":"desktop_image_ratio","label":"Desktop image ratio","info":"Controls the image frame proportions on desktop. Image height setting acts as a maximum.","options":[{"value":"1 / 1","label":"Square (1:1)"},{"value":"4 / 3","label":"Landscape (4:3)"},{"value":"3 / 2","label":"Wide (3:2)"}],"default":"4 / 3"},
+    {"type":"select","id":"image_fit","label":"Category image fit","options":[{"value":"contain","label":"Contain — show full image"},{"value":"cover","label":"Cover — fill and crop"}],"default":"contain"},
+    {"type":"range","id":"desktop_image_padding","label":"Desktop image padding","min":0,"max":32,"step":2,"unit":"px","default":8},
+    {"type":"range","id":"desktop_content_padding","label":"Desktop content padding","min":4,"max":24,"step":2,"unit":"px","default":8},
+    {"type":"select","id":"desktop_text_alignment","label":"Desktop card text alignment","options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"}],"default":"left"},
+    {"type":"range","id":"heading_size","label":"Desktop heading size","min":16,"max":40,"step":1,"unit":"px","default":24},
+    {"type":"range","id":"desktop_title_size","label":"Desktop category title size","min":10,"max":22,"step":1,"unit":"px","default":14},
+    {"type":"range","id":"desktop_price_size","label":"Desktop starting price size","min":9,"max":18,"step":1,"unit":"px","default":12},
+    {"type":"select","id":"title_weight","label":"Category title weight","options":[{"value":"400","label":"Regular"},{"value":"500","label":"Medium"},{"value":"600","label":"Semibold"}],"default":"500"},
+    {"type":"checkbox","id":"show_starting_price","label":"Show starting price","default":true},
+    {"type":"text","id":"price_prefix","label":"Price prefix","default":"Starting at"},
+    {"type":"checkbox","id":"show_view_all","label":"Show view all categories link","default":true},
+    {"type":"collection","id":"view_all_collection","label":"View all destination collection"},
+    {"type":"url","id":"view_all_link","label":"Custom view all link (overrides collection)"},
+    {"type":"text","id":"view_all_label","label":"View all link text","default":"View all Categories"},
+    {"type":"checkbox","id":"show_arrow","label":"Show arrow","default":true},
+    {"type":"range","id":"view_all_spacing","label":"Desktop link top spacing","min":0,"max":60,"step":2,"unit":"px","default":16},
+    {"type":"range","id":"view_all_size","label":"Desktop link font size","min":10,"max":24,"step":1,"unit":"px","default":13},
+    {"type":"select","id":"view_all_weight","label":"View all link weight","options":[{"value":"400","label":"Regular"},{"value":"500","label":"Medium"},{"value":"600","label":"Semibold"}],"default":"500"},
+    {"type":"range","id":"hover_lift","label":"Card hover lift","min":0,"max":8,"step":1,"unit":"px","default":2},
+    {"type":"color","id":"background","label":"Section background","default":"#FFFFFF"},
+    {"type":"color","id":"card_background","label":"Card background","default":"#F5F5F5"},
+    {"type":"color","id":"text_color","label":"Text color","default":"#111111"},
+    {"type":"color","id":"price_color","label":"Price prefix color","default":"#777777"},
+    {"type":"color","id":"accent_color","label":"Link / accent color","default":"#F24D2E"},
+    {"type":"range","id":"card_radius","label":"Desktop card radius","min":0,"max":32,"step":2,"unit":"px","default":10},
+    {"type":"range","id":"padding_top","label":"Section top padding","min":0,"max":100,"step":4,"unit":"px","default":24},
+    {"type":"range","id":"padding_bottom","label":"Section bottom padding","min":0,"max":100,"step":4,"unit":"px","default":20},
+    {"type":"range","id":"header_spacing","label":"Heading bottom spacing","min":0,"max":60,"step":2,"unit":"px","default":20},
+    {"type":"range","id":"mobile_side_padding","label":"Mobile side padding","min":8,"max":36,"step":2,"unit":"px","default":16},
+    {"type":"select","id":"mobile_layout","label":"Mobile layout","options":[{"value":"grid","label":"Grid"},{"value":"scroll","label":"Horizontal scroll row"}],"default":"grid"},
+    {"type":"range","id":"mobile_card_width","label":"Mobile scroll card width","min":110,"max":260,"step":5,"unit":"px","default":160},
+    {"type":"select","id":"mobile_scrollbar","label":"Mobile scrollbar","options":[{"value":"auto","label":"Visible"},{"value":"none","label":"Hidden"}],"default":"none"},
+    {"type":"range","id":"mobile_columns","label":"Mobile columns","min":1,"max":3,"step":1,"default":3},
+    {"type":"range","id":"mobile_gap","label":"Mobile card gap","min":4,"max":24,"step":2,"unit":"px","default":10},
+    {"type":"range","id":"mobile_image_height","label":"Mobile image area height","min":70,"max":220,"step":5,"unit":"px","default":125},
+    {"type":"select","id":"mobile_image_ratio","label":"Mobile image ratio","info":"Independent mobile image proportions. Mobile image height acts as a maximum.","options":[{"value":"1 / 1","label":"Square (1:1)"},{"value":"4 / 3","label":"Landscape (4:3)"},{"value":"3 / 2","label":"Wide (3:2)"}],"default":"4 / 3"},
+    {"type":"range","id":"mobile_image_padding","label":"Mobile image padding","min":0,"max":24,"step":2,"unit":"px","default":8},
+    {"type":"range","id":"mobile_content_padding","label":"Mobile text padding","min":4,"max":24,"step":2,"unit":"px","default":12},
+    {"type":"range","id":"mobile_title_size","label":"Mobile title size","min":10,"max":24,"step":1,"unit":"px","default":17},
+    {"type":"range","id":"mobile_price_size","label":"Mobile price size","min":9,"max":18,"step":1,"unit":"px","default":13},
+    {"type":"range","id":"mobile_card_radius","label":"Mobile card radius","min":0,"max":32,"step":2,"unit":"px","default":18},
+    {"type":"select","id":"mobile_text_alignment","label":"Mobile card text alignment","options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"}],"default":"left"},
+    {"type":"range","id":"mobile_heading_size","label":"Mobile heading size","min":16,"max":32,"step":1,"unit":"px","default":22},
+    {"type":"range","id":"mobile_header_spacing","label":"Mobile heading bottom spacing","min":0,"max":40,"step":2,"unit":"px","default":16},
+    {"type":"range","id":"mobile_view_all_spacing","label":"Mobile view all top spacing","min":0,"max":48,"step":2,"unit":"px","default":18},
+    {"type":"range","id":"mobile_view_all_size","label":"Mobile view all font size","min":12,"max":24,"step":1,"unit":"px","default":17},
+    {"type":"range","id":"mobile_arrow_size","label":"Mobile arrow size","min":14,"max":32,"step":2,"unit":"px","default":22}
+  ],
+  "blocks": [
+    {"type":"category","name":"Category card","settings":[
+      {"type":"image_picker","id":"image","label":"Category image"},
+      {"type":"text","id":"title","label":"Category title","default":"Gaming Chairs"},
+      {"type":"text","id":"starting_price","label":"Starting price","default":"₹9,499"},
+      {"type":"collection","id":"collection","label":"Link collection"},
+      {"type":"url","id":"link","label":"Custom link (overrides collection)"}
+    ]}
+  ],
+  "max_blocks": 24,
+  "presets":[{"name":"Shop by category","blocks":[{"type":"category","settings":{"title":"Gaming Chairs","starting_price":"₹9,499"}},{"type":"category","settings":{"title":"Office Chairs","starting_price":"₹6,499"}},{"type":"category","settings":{"title":"Posture Series","starting_price":"₹22,990"}},{"type":"category","settings":{"title":"Cross Legging Chairs","starting_price":"₹9,990"}},{"type":"category","settings":{"title":"Recliners","starting_price":"₹22,049"}},{"type":"category","settings":{"title":"Sofa Cum Bed","starting_price":"₹24,990"}},{"type":"category","settings":{"title":"Standing Desk","starting_price":"₹13,499"}},{"type":"category","settings":{"title":"Table & Chairs","starting_price":"₹10,980"}},{"type":"category","settings":{"title":"Accessories","starting_price":"₹999"}}]}]
+}
+{% endschema %}

@@ -118,15 +118,6 @@
             "link": ""
           }
         },
-        "quick_link_rfWDPT": {
-          "type": "quick_link",
-          "settings": {
-            "group": "quick_access",
-            "symbol": "↗",
-            "title": "Track Orders",
-            "link": ""
-          }
-        },
         "mobile_feature_AqfkbB": {
           "type": "mobile_feature",
           "settings": {
@@ -290,60 +281,98 @@
             "product_count": 8,
             "layout": "promo_cards",
             "show_chevron": true,
-            "show_view_all": true,
+            "show_view_all": false,
             "view_all_label": "View all"
           }
         },
-        "promo_card_z9qQ9q": {
-          "type": "promo_card",
+        "combo_product_offer_PmHqzm": {
+          "type": "combo_product_offer",
           "settings": {
             "parent_menu": "Combos",
-            "image": "shopify://shop_images/DGC410-org.png",
-            "product": "",
-            "title": "Explore the collection",
-            "subtitle": "",
+            "product": "drogo-ergonomic-office-chair-for-work-from-home-high-back-computer-chair",
+            "badge": "Breathable Korean Mesh",
+            "custom_title": "",
+            "mrp_text": "",
+            "offer_price": "",
             "link": "",
-            "show_mobile": true,
-            "mobile_group": "combos"
+            "card_bg": "#ffe66d",
+            "text_color": "#655300",
+            "title_color": "#796300",
+            "badge_bg": "#262626",
+            "badge_text_color": "#ffffff",
+            "mobile_visibility": true
           }
         },
-        "promo_card_jaMeJt": {
-          "type": "promo_card",
+        "combo_product_offer_Jq9ErL": {
+          "type": "combo_product_offer",
           "settings": {
             "parent_menu": "Combos",
-            "image": "shopify://shop_images/DGC410-org.png",
-            "product": "",
-            "title": "Explore the collection",
-            "subtitle": "",
+            "product": "drogo-ergonomic-office-chair-for-work-from-home-high-back-computer-chair",
+            "badge": "Breathable Korean Mesh",
+            "custom_title": "",
+            "mrp_text": "",
+            "offer_price": "",
             "link": "",
-            "show_mobile": true,
-            "mobile_group": "combos"
+            "card_bg": "#ffe66d",
+            "text_color": "#655300",
+            "title_color": "#796300",
+            "badge_bg": "#262626",
+            "badge_text_color": "#ffffff",
+            "mobile_visibility": true
           }
         },
-        "promo_card_NkQE7L": {
-          "type": "promo_card",
+        "combo_product_offer_hVMewG": {
+          "type": "combo_product_offer",
           "settings": {
             "parent_menu": "Combos",
-            "image": "shopify://shop_images/DGC410-org.png",
-            "product": "",
-            "title": "Explore the collection",
-            "subtitle": "",
+            "product": "drogo-ergonomic-office-chair-for-work-from-home-high-back-computer-chair",
+            "badge": "Breathable Korean Mesh",
+            "custom_title": "",
+            "mrp_text": "",
+            "offer_price": "",
             "link": "",
-            "show_mobile": false,
-            "mobile_group": "combos"
+            "card_bg": "#ffe66d",
+            "text_color": "#655300",
+            "title_color": "#796300",
+            "badge_bg": "#262626",
+            "badge_text_color": "#ffffff",
+            "mobile_visibility": true
           }
         },
-        "promo_card_gF8eMt": {
-          "type": "promo_card",
+        "combo_product_offer_qaR6qW": {
+          "type": "combo_product_offer",
           "settings": {
             "parent_menu": "Combos",
-            "image": "shopify://shop_images/DGC410-org.png",
-            "product": "",
-            "title": "Explore the collection",
-            "subtitle": "",
+            "product": "drogo-ergonomic-office-chair-for-work-from-home-high-back-computer-chair",
+            "badge": "Breathable Korean Mesh",
+            "custom_title": "",
+            "mrp_text": "",
+            "offer_price": "",
             "link": "",
-            "show_mobile": false,
-            "mobile_group": "combos"
+            "card_bg": "#ffe66d",
+            "text_color": "#655300",
+            "title_color": "#796300",
+            "badge_bg": "#262626",
+            "badge_text_color": "#ffffff",
+            "mobile_visibility": true
+          }
+        },
+        "combo_product_offer_rBHV3k": {
+          "type": "combo_product_offer",
+          "settings": {
+            "parent_menu": "Combos",
+            "product": "drogo-ergonomic-office-chair-for-work-from-home-high-back-computer-chair",
+            "badge": "Breathable Korean Mesh",
+            "custom_title": "",
+            "mrp_text": "",
+            "offer_price": "",
+            "link": "",
+            "card_bg": "#ffe66d",
+            "text_color": "#655300",
+            "title_color": "#796300",
+            "badge_bg": "#262626",
+            "badge_text_color": "#ffffff",
+            "mobile_visibility": true
           }
         },
         "dch_bestsellers": {
@@ -400,7 +429,6 @@
         },
         "offer_card_NtVPdV": {
           "type": "offer_card",
-          "disabled": true,
           "settings": {
             "parent_menu": "Offers",
             "title": "Explore Deals",
@@ -608,7 +636,6 @@
         "quick_link_mnad6h",
         "quick_link_wzC6Uq",
         "quick_link_YmPgLp",
-        "quick_link_rfWDPT",
         "mobile_feature_AqfkbB",
         "mobile_feature_7zXEHW",
         "mobile_feature_nPxbEU",
@@ -626,10 +653,11 @@
         "category_tile_jhFmhg",
         "category_tile_eECE8a",
         "dch_combos",
-        "promo_card_z9qQ9q",
-        "promo_card_jaMeJt",
-        "promo_card_NkQE7L",
-        "promo_card_gF8eMt",
+        "combo_product_offer_PmHqzm",
+        "combo_product_offer_Jq9ErL",
+        "combo_product_offer_hVMewG",
+        "combo_product_offer_qaR6qW",
+        "combo_product_offer_rBHV3k",
         "dch_bestsellers",
         "dch_offers",
         "offer_card_qbGFUX",

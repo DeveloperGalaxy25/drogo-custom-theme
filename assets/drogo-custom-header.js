@@ -3,6 +3,40 @@
     if (!root || root.dataset.dchInitialized === 'true') return;
     root.dataset.dchInitialized = 'true';
     const navItems = [...root.querySelectorAll('.dch-nav-item')];
+
+    // Lightweight native-scroll product carousel for the new mobile Combos offer block.
+    root.querySelectorAll('[data-dch-combo-carousel]').forEach((carousel) => {
+      const track = carousel.querySelector('[data-dch-combo-track]');
+      const cards = [...(track?.querySelectorAll('.dch-combo-offer-card') || [])];
+      const dots = [...carousel.querySelectorAll('[data-dch-combo-dot]')];
+      if (!track || cards.length < 1 || dots.length < 1) return;
+      const activateDot = (index) => dots.forEach((dot, dotIndex) => {
+        if (dotIndex === index) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          const index = Number(dot.dataset.dchComboDot);
+          const card = cards[index];
+          if (!card) return;
+          track.scrollTo({
+            left: card.offsetLeft - track.offsetLeft,
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+          });
+          activateDot(index);
+        });
+      });
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+          if (visible) activateDot(cards.indexOf(visible.target));
+        }, { root: track, threshold: [0.35, 0.6, 0.85] });
+        cards.forEach((card) => observer.observe(card));
+        root.addEventListener('shopify:section:unload', () => observer.disconnect(), { once: true });
+      }
+    });
     const closeMenus = () => navItems.forEach((item) => {
       item.classList.remove('is-open'); item.dataset.hoverOpened = 'false';
       const button = item.querySelector('.dch-nav-trigger');

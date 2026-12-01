@@ -110,8 +110,8 @@
         "show_arrows": true,
         "desktop_controls_position": "inside",
         "mobile_controls_position": "inside",
-        "active_dot_color": "#F24A2F",
-        "inactive_dot_color": "#FFFFFF",
+        "active_dot_color": "#f24a2f",
+        "inactive_dot_color": "#ffffff",
         "arrow_size": 40,
         "arrow_icon_size": 20,
         "arrow_background": "#ffffff",
@@ -120,9 +120,256 @@
         "autoplay_interval": 5,
         "transition_duration": 500
       }
+    },
+    "drogo_trust_badges_datpxf": {
+      "type": "drogo-trust-badges",
+      "blocks": {
+        "avatar_beg8qF": {
+          "type": "avatar",
+          "settings": {
+            "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
+          }
+        },
+        "avatar_9djbje": {
+          "type": "avatar",
+          "settings": {
+            "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
+          }
+        },
+        "avatar_mJRKkb": {
+          "type": "avatar",
+          "settings": {
+            "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
+          }
+        }
+      },
+      "block_order": [
+        "avatar_beg8qF",
+        "avatar_9djbje",
+        "avatar_mJRKkb"
+      ],
+      "name": "Drogo: Customer trust",
+      "settings": {
+        "show_avatars": true,
+        "prefix": "Trusted by",
+        "customer_count": "25,42,819+",
+        "suffix": "happy customers",
+        "alignment": "center",
+        "text_alignment": "left",
+        "mobile_text_alignment": "left",
+        "full_width": false,
+        "content_width": 1200,
+        "content_gap": 10,
+        "mobile_content_gap": 8,
+        "word_gap": 3,
+        "avatar_size": 36,
+        "mobile_avatar_size": 26,
+        "avatar_overlap": 8,
+        "avatar_border_width": 2,
+        "avatar_border_color": "#ffffff",
+        "text_size": 18,
+        "number_size": 19,
+        "mobile_text_size": 12,
+        "mobile_number_size": 12,
+        "text_weight": "400",
+        "number_weight": "600",
+        "letter_spacing": 0,
+        "number_letter_spacing": 0,
+        "mobile_side_padding": 16,
+        "background": "#f7f7f7",
+        "muted_color": "#929292",
+        "number_color": "#111820",
+        "show_border": false,
+        "border_color": "#e5e5e5",
+        "padding_top": 18,
+        "padding_bottom": 18
+      }
+    },
+    "drogo_shop_by_category_a8erWR": {
+      "type": "drogo-shop-by-category",
+      "blocks": {
+        "category_RXxctF": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/DGC017-Bl.png",
+            "title": "Gaming Chairs",
+            "starting_price": "₹9,499",
+            "collection": "",
+            "link": ""
+          }
+        },
+        "category_Lfh3XU": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/dgc_140.png",
+            "title": "Office Chairs",
+            "starting_price": "₹6,499",
+            "collection": "",
+            "link": ""
+          }
+        },
+        "category_nJ7NnN": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/DGC504-GY.png",
+            "title": "Posture Series",
+            "starting_price": "₹22,990",
+            "collection": "",
+            "link": ""
+          }
+        },
+        "category_rhjJrL": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/NT004-GY.png",
+            "title": "Cross Legging Chairs",
+            "starting_price": "₹9,990",
+            "collection": "",
+            "link": ""
+          }
+        },
+        "category_E8CnMr": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/DGC601-blu.png",
+            "title": "Recliners",
+            "starting_price": "₹22,049",
+            "collection": "",
+            "link": ""
+          }
+        },
+        "category_DFPRxJ": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/dgc800.png",
+            "title": "Sofa Cum Bed",
+            "starting_price": "₹24,990",
+            "collection": "",
+            "link": ""
+          }
+        },
+        "category_RxTjrT": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/DGC001_RED_ARIKEL_PRO_-_1.jpg",
+            "title": "Standing Desk",
+            "starting_price": "₹13,499",
+            "collection": "",
+            "link": ""
+          }
+        },
+        "category_eCzhcK": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/Table_Chair_ba7d5d6a-1152-42b5-8cbd-c208514ab03d.webp",
+            "title": "Table & Chairs",
+            "starting_price": "₹10,980",
+            "collection": "",
+            "link": ""
+          }
+        },
+        "category_XqrqYN": {
+          "type": "category",
+          "settings": {
+            "title": "Accessories",
+            "starting_price": "₹999",
+            "collection": "",
+            "link": ""
+          }
+        },
+        "category_HgTD7t": {
+          "type": "category",
+          "settings": {
+            "title": "Bulk Orders",
+            "starting_price": "₹9,499",
+            "collection": "",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "category_RXxctF",
+        "category_Lfh3XU",
+        "category_nJ7NnN",
+        "category_rhjJrL",
+        "category_E8CnMr",
+        "category_DFPRxJ",
+        "category_RxTjrT",
+        "category_eCzhcK",
+        "category_XqrqYN",
+        "category_HgTD7t"
+      ],
+      "name": "Drogo: Shop by category",
+      "settings": {
+        "heading": "Shop by Category",
+        "subheading": "",
+        "image_metafield_namespace": "custom",
+        "image_metafield_key": "category_image",
+        "fallback_to_collection_image": true,
+        "heading_alignment": "center",
+        "full_width": true,
+        "content_width": 1300,
+        "desktop_side_padding": 32,
+        "desktop_columns": 9,
+        "desktop_layout": "grid",
+        "desktop_scrollbar": "none",
+        "desktop_card_width": 250,
+        "desktop_gap": 8,
+        "desktop_image_height": 200,
+        "desktop_image_ratio": "4 / 3",
+        "image_fit": "contain",
+        "desktop_image_padding": 8,
+        "desktop_content_padding": 8,
+        "desktop_text_alignment": "left",
+        "heading_size": 20,
+        "desktop_title_size": 14,
+        "desktop_price_size": 12,
+        "title_weight": "500",
+        "show_starting_price": true,
+        "price_prefix": "Starting @",
+        "show_view_all": true,
+        "view_all_collection": "all-products",
+        "view_all_link": "shopify://collections",
+        "view_all_label": "View all Categories",
+        "show_arrow": true,
+        "view_all_spacing": 16,
+        "view_all_size": 16,
+        "view_all_weight": "400",
+        "hover_lift": 2,
+        "background": "#ffffff",
+        "card_background": "#f5f5f5",
+        "text_color": "#111111",
+        "price_color": "#777777",
+        "accent_color": "#f24d2e",
+        "card_radius": 10,
+        "padding_top": 24,
+        "padding_bottom": 20,
+        "header_spacing": 20,
+        "mobile_side_padding": 16,
+        "mobile_layout": "scroll",
+        "mobile_card_width": 160,
+        "mobile_scrollbar": "none",
+        "mobile_columns": 3,
+        "mobile_gap": 10,
+        "mobile_image_height": 125,
+        "mobile_image_ratio": "4 / 3",
+        "mobile_image_padding": 8,
+        "mobile_content_padding": 12,
+        "mobile_title_size": 14,
+        "mobile_price_size": 13,
+        "mobile_card_radius": 18,
+        "mobile_text_alignment": "left",
+        "mobile_heading_size": 18,
+        "mobile_header_spacing": 16,
+        "mobile_view_all_spacing": 18,
+        "mobile_view_all_size": 14,
+        "mobile_arrow_size": 22
+      }
     }
   },
   "order": [
-    "drogo_hero_banner_MQcrjA"
+    "drogo_hero_banner_MQcrjA",
+    "drogo_trust_badges_datpxf",
+    "drogo_shop_by_category_a8erWR"
   ]
 }
