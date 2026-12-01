@@ -11,91 +11,6 @@
   "type": "header",
   "name": "t:names.header",
   "sections": {
-    "header_section": {
-      "type": "header",
-      "blocks": {
-        "header-logo": {
-          "type": "_header-logo",
-          "static": true,
-          "settings": {
-            "hide_logo_on_home_page": false,
-            "padding-block-start": 0,
-            "padding-block-end": 0
-          },
-          "blocks": {}
-        },
-        "header-menu": {
-          "type": "_header-menu",
-          "static": true,
-          "settings": {
-            "menu": "main-menu",
-            "background_color": "{{ settings.color_palette.background }}",
-            "text_color": "",
-            "type_font_primary_size": "0.875rem",
-            "menu_font_style": "inverse",
-            "type_font_primary_link": "body",
-            "type_case_primary_link": "none",
-            "menu_style": "featured_products",
-            "featured_products_aspect_ratio": "4 / 5",
-            "featured_collections_aspect_ratio": "16 / 9",
-            "image_border_radius": 0,
-            "navigation_bar": false,
-            "background_color_navigation_bar": "{{ settings.color_palette.background }}",
-            "text_color_navigation_bar": "",
-            "drawer_accordion": false,
-            "drawer_accordion_expand_first": false,
-            "drawer_dividers": false,
-            "drawer_divider_color": ""
-          },
-          "blocks": {}
-        }
-      },
-      "disabled": true,
-      "settings": {
-        "logo_position": "left",
-        "menu_position": "center",
-        "menu_row": "top",
-        "customer_account_menu": "customer-account-main-menu",
-        "show_search": true,
-        "search_position": "right",
-        "search_row": "top",
-        "show_country": false,
-        "country_selector_style": false,
-        "show_language": false,
-        "localization_font": "heading",
-        "localization_font_size": "0.875rem",
-        "localization_position": "right",
-        "localization_row": "top",
-        "section_width": "page-width",
-        "section_height": "standard",
-        "enable_sticky_header": "always",
-        "divider_width": 0,
-        "divider_size": "page-width",
-        "divider_color": "",
-        "border_width": 1,
-        "bottom_border_color": "#eeeeee",
-        "actions_display_style": "icon",
-        "actions_font_size": "0.875rem",
-        "actions_font": "body",
-        "actions_text_case": "none",
-        "background_color_top": "",
-        "text_color_top": "",
-        "background_color_bottom": "",
-        "text_color_bottom": "",
-        "bubble_style": "custom",
-        "bubble_background_color": "#f25a2f",
-        "bubble_text_color": "#ffffff",
-        "enable_transparent_header_home": false,
-        "home_inverse_logo": false,
-        "text_color_transparent_home": "",
-        "enable_transparent_header_product": false,
-        "product_inverse_logo": false,
-        "text_color_transparent_product": "",
-        "enable_transparent_header_collection": false,
-        "collection_inverse_logo": false,
-        "text_color_transparent_collection": ""
-      }
-    },
     "header_announcements_aBDnet": {
       "type": "header-announcements",
       "blocks": {
@@ -172,10 +87,452 @@
         "show_on_mobile": true,
         "show_on_desktop": true
       }
+    },
+    "drogo_custom_header": {
+      "type": "drogo-custom-header",
+      "blocks": {
+        "dch_all_categories": {
+          "type": "nav_item",
+          "settings": {
+            "label": "All Categories",
+            "menu": "",
+            "product_collection": "featured-collection-best-of-gaming-chairs-online-ergonomic-gamer-chair-adjustable-chair",
+            "product_count": 8,
+            "layout": "category_grid",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        "category_tile_J8NCj9": {
+          "type": "category_tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "image": "shopify://shop_images/dgc205.png",
+            "title": "Category",
+            "link": "",
+            "show_mobile": true
+          }
+        },
+        "category_tile_3ejhqd": {
+          "type": "category_tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "image": "shopify://shop_images/dgc205.png",
+            "title": "Category",
+            "link": "",
+            "show_mobile": true
+          }
+        },
+        "category_tile_taTABc": {
+          "type": "category_tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "image": "shopify://shop_images/dgc205.png",
+            "title": "Category",
+            "link": "",
+            "show_mobile": true
+          }
+        },
+        "category_tile_JbGyTE": {
+          "type": "category_tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "image": "shopify://shop_images/dgc205.png",
+            "title": "Category",
+            "link": "",
+            "show_mobile": true
+          }
+        },
+        "category_tile_NwmXQg": {
+          "type": "category_tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "image": "shopify://shop_images/dgc205.png",
+            "title": "Category",
+            "link": "",
+            "show_mobile": true
+          }
+        },
+        "category_tile_ejpQCw": {
+          "type": "category_tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "image": "shopify://shop_images/dgc205.png",
+            "title": "Category",
+            "link": "",
+            "show_mobile": true
+          }
+        },
+        "category_tile_rAfDcL": {
+          "type": "category_tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "image": "shopify://shop_images/dgc205.png",
+            "title": "Category",
+            "link": "",
+            "show_mobile": true
+          }
+        },
+        "category_tile_BR8rPJ": {
+          "type": "category_tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "image": "shopify://shop_images/dgc205.png",
+            "title": "Category",
+            "link": "",
+            "show_mobile": true
+          }
+        },
+        "category_tile_ydxydj": {
+          "type": "category_tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "image": "shopify://shop_images/dgc205.png",
+            "title": "Category",
+            "link": "",
+            "show_mobile": true
+          }
+        },
+        "category_tile_4tL8wr": {
+          "type": "category_tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "image": "shopify://shop_images/dgc205.png",
+            "title": "Category",
+            "link": "",
+            "show_mobile": false
+          }
+        },
+        "category_tile_jhFmhg": {
+          "type": "category_tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "image": "shopify://shop_images/dgc205.png",
+            "title": "Category",
+            "link": "",
+            "show_mobile": false
+          }
+        },
+        "category_tile_eECE8a": {
+          "type": "category_tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "image": "shopify://shop_images/dgc205.png",
+            "title": "Category",
+            "link": "",
+            "show_mobile": false
+          }
+        },
+        "dch_combos": {
+          "type": "nav_item",
+          "settings": {
+            "label": "Combos",
+            "menu": "",
+            "product_collection": "",
+            "product_count": 8,
+            "layout": "promo_cards",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        "promo_card_z9qQ9q": {
+          "type": "promo_card",
+          "settings": {
+            "parent_menu": "Combos",
+            "image": "shopify://shop_images/DGC410-org.png",
+            "product": "",
+            "title": "Explore the collection",
+            "subtitle": "",
+            "link": "",
+            "show_mobile": true,
+            "mobile_group": "none"
+          }
+        },
+        "promo_card_jaMeJt": {
+          "type": "promo_card",
+          "settings": {
+            "parent_menu": "Combos",
+            "image": "shopify://shop_images/DGC410-org.png",
+            "product": "",
+            "title": "Explore the collection",
+            "subtitle": "",
+            "link": "",
+            "show_mobile": true,
+            "mobile_group": "combos"
+          }
+        },
+        "promo_card_NkQE7L": {
+          "type": "promo_card",
+          "settings": {
+            "parent_menu": "Combos",
+            "image": "shopify://shop_images/DGC410-org.png",
+            "product": "",
+            "title": "Explore the collection",
+            "subtitle": "",
+            "link": "",
+            "show_mobile": false,
+            "mobile_group": "combos"
+          }
+        },
+        "promo_card_gF8eMt": {
+          "type": "promo_card",
+          "settings": {
+            "parent_menu": "Combos",
+            "image": "shopify://shop_images/DGC410-org.png",
+            "product": "",
+            "title": "Explore the collection",
+            "subtitle": "",
+            "link": "",
+            "show_mobile": false,
+            "mobile_group": "combos"
+          }
+        },
+        "dch_bestsellers": {
+          "type": "nav_item",
+          "settings": {
+            "label": "Bestsellers",
+            "menu": "",
+            "product_collection": "featured-collection-best-of-gaming-chairs-online-ergonomic-gamer-chair-adjustable-chair",
+            "product_count": 4,
+            "layout": "product_grid",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        "dch_offers": {
+          "type": "nav_item",
+          "settings": {
+            "label": "Offers",
+            "menu": "combos",
+            "product_collection": "",
+            "product_count": 8,
+            "layout": "link_columns",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        "dch_new_launches": {
+          "type": "nav_item",
+          "settings": {
+            "label": "New Launches",
+            "menu": "",
+            "product_collection": "",
+            "product_count": 8,
+            "layout": "product_grid",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        "dch_shop_by_chair": {
+          "type": "nav_item",
+          "settings": {
+            "label": "Shop By Chair",
+            "menu": "",
+            "product_collection": "",
+            "product_count": 8,
+            "layout": "chair_tabs",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        "dch_more": {
+          "type": "nav_item",
+          "settings": {
+            "label": "More",
+            "menu": "",
+            "product_collection": "",
+            "product_count": 8,
+            "layout": "link_columns",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        "icon_text_link_CK3pgT": {
+          "type": "icon_text_link",
+          "settings": {
+            "parent_menu": "More",
+            "desktop_visibility": true,
+            "fallback_icon": "♧",
+            "title": "Track Orders",
+            "link": "",
+            "mobile_group": "more",
+            "mobile_visibility": true
+          }
+        },
+        "icon_text_link_zJHz3z": {
+          "type": "icon_text_link",
+          "settings": {
+            "parent_menu": "More",
+            "desktop_visibility": true,
+            "fallback_icon": "♧",
+            "title": "Track Orders",
+            "link": "",
+            "mobile_group": "more",
+            "mobile_visibility": true
+          }
+        },
+        "icon_text_link_W9PYpM": {
+          "type": "icon_text_link",
+          "settings": {
+            "parent_menu": "More",
+            "desktop_visibility": true,
+            "fallback_icon": "♧",
+            "title": "Track Orders",
+            "link": "",
+            "mobile_group": "more",
+            "mobile_visibility": true
+          }
+        },
+        "icon_text_link_rnrjLp": {
+          "type": "icon_text_link",
+          "settings": {
+            "parent_menu": "More",
+            "desktop_visibility": true,
+            "fallback_icon": "♧",
+            "title": "Track Orders",
+            "link": "",
+            "mobile_group": "more",
+            "mobile_visibility": true
+          }
+        },
+        "icon_text_link_WmK7HT": {
+          "type": "icon_text_link",
+          "settings": {
+            "parent_menu": "More",
+            "desktop_visibility": true,
+            "fallback_icon": "♧",
+            "title": "Track Orders",
+            "link": "",
+            "mobile_group": "more",
+            "mobile_visibility": true
+          }
+        },
+        "icon_text_link_kPADKe": {
+          "type": "icon_text_link",
+          "settings": {
+            "parent_menu": "More",
+            "desktop_visibility": true,
+            "fallback_icon": "♧",
+            "title": "Track Orders",
+            "link": "",
+            "mobile_group": "more",
+            "mobile_visibility": true
+          }
+        },
+        "icon_text_link_yXLkai": {
+          "type": "icon_text_link",
+          "settings": {
+            "parent_menu": "More",
+            "desktop_visibility": true,
+            "fallback_icon": "♧",
+            "title": "Track Orders",
+            "link": "",
+            "mobile_group": "more",
+            "mobile_visibility": true
+          }
+        },
+        "icon_text_link_VfJ6Ki": {
+          "type": "icon_text_link",
+          "settings": {
+            "parent_menu": "More",
+            "desktop_visibility": true,
+            "fallback_icon": "♧",
+            "title": "Track Orders",
+            "link": "",
+            "mobile_group": "more",
+            "mobile_visibility": true
+          }
+        },
+        "icon_text_link_C4Ltp7": {
+          "type": "icon_text_link",
+          "settings": {
+            "parent_menu": "More",
+            "desktop_visibility": true,
+            "fallback_icon": "♧",
+            "title": "Track Orders",
+            "link": "",
+            "mobile_group": "more",
+            "mobile_visibility": true
+          }
+        },
+        "icon_text_link_zLKBQL": {
+          "type": "icon_text_link",
+          "settings": {
+            "parent_menu": "More",
+            "desktop_visibility": true,
+            "fallback_icon": "♧",
+            "title": "Track Orders",
+            "link": "",
+            "mobile_group": "more",
+            "mobile_visibility": true
+          }
+        }
+      },
+      "block_order": [
+        "dch_all_categories",
+        "category_tile_J8NCj9",
+        "category_tile_3ejhqd",
+        "category_tile_taTABc",
+        "category_tile_JbGyTE",
+        "category_tile_NwmXQg",
+        "category_tile_ejpQCw",
+        "category_tile_rAfDcL",
+        "category_tile_BR8rPJ",
+        "category_tile_ydxydj",
+        "category_tile_4tL8wr",
+        "category_tile_jhFmhg",
+        "category_tile_eECE8a",
+        "dch_combos",
+        "promo_card_z9qQ9q",
+        "promo_card_jaMeJt",
+        "promo_card_NkQE7L",
+        "promo_card_gF8eMt",
+        "dch_bestsellers",
+        "dch_offers",
+        "dch_new_launches",
+        "dch_shop_by_chair",
+        "dch_more",
+        "icon_text_link_CK3pgT",
+        "icon_text_link_zJHz3z",
+        "icon_text_link_W9PYpM",
+        "icon_text_link_rnrjLp",
+        "icon_text_link_WmK7HT",
+        "icon_text_link_kPADKe",
+        "icon_text_link_yXLkai",
+        "icon_text_link_VfJ6Ki",
+        "icon_text_link_C4Ltp7",
+        "icon_text_link_zLKBQL"
+      ],
+      "name": "Drogo custom header",
+      "settings": {
+        "logo": "shopify://shop_images/Drogo_New_Logo_black.png",
+        "logo_link": "",
+        "enable_sticky": true,
+        "drawer_title": "Menu",
+        "search_placeholder": "Search products",
+        "mobile_categories_title": "All Categories",
+        "mobile_categories_view_all": "",
+        "mobile_combos_title": "Popular combos",
+        "mobile_combos_view_all": "",
+        "quick_access_title": "Quick Access",
+        "more_title": "More From Drogo",
+        "show_menu_links": false,
+        "mobile_menu_links_title": "Explore",
+        "mega_menu_image_metafield": "custom.mega_menu_image",
+        "header_bg": "#ffffff",
+        "header_text": "#111111",
+        "drawer_bg": "#ffffff",
+        "accent": "#f4512a",
+        "desktop_content_width": "1440",
+        "desktop_height": 76,
+        "drawer_width": 90,
+        "menu_gap": 22,
+        "mega_padding": 32
+      }
     }
   },
   "order": [
-    "header_section",
-    "header_announcements_aBDnet"
+    "header_announcements_aBDnet",
+    "drogo_custom_header"
   ]
 }
