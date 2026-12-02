@@ -163,6 +163,6 @@
     {% if settings.quick_add or settings.mobile_quick_add %}
       {% render 'quick-add-modal' %}
     {% endif %}
-      {{ 'drogo-offers-modal.js' | asset_url | script_tag }}
+      <script src="{{ 'drogo-offers-modal.js' | asset_url }}" defer="defer"></script>
   </body>
 </html>

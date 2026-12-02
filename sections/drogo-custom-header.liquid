@@ -10,7 +10,9 @@
 -%}
 <header id="DrogoHeader-{{ section.id }}" class="drogo-header" data-section-id="{{ section.id }}" style="--dch-content-width: {{ section.settings.desktop_content_width | default: '1440' }}px;">
   <div class="dch-desktop">
-    <div class="dch-main page-width">
+    {% # theme-check-disable ValidScopedCSSClass %}
+      <div class="dch-main page-width">
+      {% # theme-check-enable ValidScopedCSSClass %}
       <a class="dch-logo" href="{{ section.settings.logo_link | default: routes.root_url }}" aria-label="{{ shop.name | escape }}">
         {% if section.settings.logo != blank %}{{ section.settings.logo | image_url: width: 480 | image_tag: widths: '120,180,240,360,480', loading: 'eager', alt: shop.name }}{% else %}<span>{{ shop.name }}</span>{% endif %}
       </a>
@@ -23,281 +25,21 @@
             </button>
             <div class="dch-mega dch-mega--{{ block.settings.layout }}" id="DCHMega-{{ section.id }}-{{ block.id }}" hidden>
               {% if block.settings.layout != 'none' %}
-{% if block.settings.layout == 'chair_tabs' %}
-                {%- comment -%}
-                  Collection-driven Shop by chair layout.
-                  Shopify menu links are the source of truth: collection links and
-                  their products update automatically when the merchant edits the menu/collection.
-                {%- endcomment -%}
-                {% assign dch_chair_collection_count = 0 %}
-                {% if nav_menu != blank %}
-                  {% for dch_chair_link in nav_menu.links %}
-                    {% if dch_chair_link.type == 'collection_link' and dch_chair_link.object != blank %}
-                      {% assign dch_chair_collection_count = dch_chair_collection_count | plus: 1 %}
-                    {% endif %}
-                  {% endfor %}
-                {% endif %}
-
-                {% if dch_chair_collection_count > 0 %}
-                  <div class="dch-chair-collection-browser" data-dch-chair-browser>
-                    <div class="dch-chair-collection-list" role="tablist" aria-label="{{ block.settings.label | escape }} collections">
-                      {% assign dch_chair_tab_index = 0 %}
-                      {% for dch_chair_link in nav_menu.links %}
-                        {% if dch_chair_link.type == 'collection_link' and dch_chair_link.object != blank %}
-                          <a
-                            class="dch-chair-collection-trigger{% if dch_chair_tab_index == 0 %} is-active{% endif %}"
-                            href="{{ dch_chair_link.url }}"
-                            role="tab"
-                            aria-selected="{% if dch_chair_tab_index == 0 %}true{% else %}false{% endif %}"
-                            aria-controls="DCHChairProducts-{{ section.id }}-{{ block.id }}-{{ dch_chair_tab_index }}"
-                            data-dch-chair-trigger="{{ dch_chair_tab_index }}"
-                          >
-                            <span>{{ dch_chair_link.title | escape }}</span>
-                            <span class="dch-chair-collection-chevron" aria-hidden="true">›</span>
-                          </a>
-                          {% assign dch_chair_tab_index = dch_chair_tab_index | plus: 1 %}
-                        {% endif %}
-                      {% endfor %}
-                    </div>
-
-                    <div class="dch-chair-collection-content">
-                      {% assign dch_chair_panel_index = 0 %}
-                      {% assign dch_chair_metafield_parts = 'custom.transparent_image' | split: '.' %}
-                      {% for dch_chair_link in nav_menu.links %}
-                        {% if dch_chair_link.type == 'collection_link' and dch_chair_link.object != blank %}
-                          {% assign dch_chair_collection = dch_chair_link.object %}
-                          <div
-                            class="dch-chair-collection-panel{% if dch_chair_panel_index == 0 %} is-active{% endif %}"
-                            id="DCHChairProducts-{{ section.id }}-{{ block.id }}-{{ dch_chair_panel_index }}"
-                            role="tabpanel"
-                            data-dch-chair-panel="{{ dch_chair_panel_index }}"
-                            {% unless dch_chair_panel_index == 0 %}hidden{% endunless %}
-                          >
-                            <div class="dch-chair-collection-panel-heading">
-                              <h3>{{ dch_chair_collection.title | default: dch_chair_link.title | escape }}</h3>
-                              <a href="{{ dch_chair_collection.url }}">{{ block.settings.view_all_label | default: 'View all' | escape }} <span aria-hidden="true">→</span></a>
-                            </div>
-                            <div class="dch-chair-collection-products">
-                              {% for dch_chair_product in dch_chair_collection.products limit: block.settings.product_count %}
-                                {% assign dch_chair_custom_image_field = dch_chair_product.metafields[dch_chair_metafield_parts[0]][dch_chair_metafield_parts[1]] %}
-                                {% assign dch_chair_custom_image = dch_chair_custom_image_field.value %}
-                                {% assign dch_chair_product_image = dch_chair_custom_image | default: dch_chair_product.featured_image | default: dch_chair_product.featured_media.preview_image %}
-                                <a class="dch-chair-product-card" href="{{ dch_chair_product.url }}">
-                                  <span class="dch-chair-product-card__media">
-                                    {% if dch_chair_product_image != blank %}
-                                      {{ dch_chair_product_image | image_url: width: 360 | image_tag: loading: 'lazy', alt: dch_chair_product.title, class: 'dch-chair-product-card__image' }}
-                                    {% else %}
-                                      <span class="dch-image-placeholder" aria-hidden="true"><span>✦</span></span>
-                                    {% endif %}
-                                  </span>
-                                  <span class="dch-chair-product-card__details">
-                                    <span class="dch-chair-product-card__title">{{ dch_chair_product.title | escape }}</span>
-                                    <span class="dch-chair-product-card__price">{{ dch_chair_product.price | money }}</span>
-                                  </span>
-                                </a>
-                              {% else %}
-                                <p class="dch-chair-products-empty">Products from this collection will appear here.</p>
-                              {% endfor %}
-                            </div>
-                          </div>
-                          {% assign dch_chair_panel_index = dch_chair_panel_index | plus: 1 %}
-                        {% endif %}
-                      {% endfor %}
-                    </div>
-                  </div>
-                {% elsif nav_menu != blank %}
-                  <div class="dch-chair-collection-empty">
-                    <p>To display products automatically, add collection links to the Shopify menu selected above.</p>
-                  </div>
-                {% else %}
-                  <div class="dch-chair-collection-empty">
-                    <p>Select a Shopify menu containing collection links to display products here.</p>
-                  </div>
-                {% endif %}
-              {% elsif block.settings.layout == 'category_grid' %}
-                <div class="dch-category-grid">
-                   {% assign dch_manual_categories_count = 0 %}
-                  {% for tile in category_blocks %}{% if tile.settings.parent_menu == block.settings.label %}{% assign dch_manual_categories_count = dch_manual_categories_count | plus: 1 %}{% endif %}{% endfor %}
-                  {% if dch_manual_categories_count > 0 %}
-                    {% for tile in category_blocks %}{% if tile.settings.parent_menu == block.settings.label %}
-                      <a class="dch-category-tile" href="{{ tile.settings.link | default: '#' }}">
-                         {% if tile.settings.image != blank %}{{ tile.settings.image | image_url: width: 500 | image_tag: loading: 'lazy', alt: tile.settings.title }}{% else %}<span class="dch-image-placeholder" aria-hidden="true"><span>✦</span></span>{% endif %}
-                        <span>{{ tile.settings.title | escape }}</span>
-                      </a>
-                    {% endif %}{% endfor %}
-                  {% elsif nav_menu != blank %}
-                    {% for menu_link in nav_menu.links %}
-                      {% assign menu_resource = menu_link.object %}
-                      {% assign dch_metafield_parts = 'custom.transparent_image' | split: '.' %}
-                      {% assign dch_custom_image_field = menu_resource.metafields[dch_metafield_parts[0]][dch_metafield_parts[1]] %}
-                      {% assign dch_menu_image = dch_custom_image_field.value | default: menu_resource.image | default: menu_resource.featured_image %}
-                      <a class="dch-category-tile" href="{{ menu_link.url }}">
-                        {% if dch_menu_image != blank %}{{ dch_menu_image | image_url: width: 500 | image_tag: loading: 'lazy', alt: menu_link.title }}{% endif %}
-                        <span>{{ menu_link.title | escape }}</span>
-                      </a>
-                    {% endfor %}
+                {% case block.settings.layout %}
+                  {% when 'chair_tabs' %}
+                    {% render 'dch-mega-chair-tabs', section: section, block: block, nav_menu: nav_menu %}
+                  {% when 'category_grid' %}
+                    {% render 'dch-mega-category-grid', section: section, block: block, nav_menu: nav_menu, category_blocks: category_blocks %}
+                  {% when 'product_grid' %}
+                    {% render 'dch-mega-product-grid', section: section, block: block, nav_menu: nav_menu, promo_blocks: promo_blocks %}
+                  {% when 'promo_cards', 'offers_cards' %}
+                    {% render 'dch-mega-promo-grid', section: section, block: block, promo_blocks: promo_blocks, offer_card_blocks: offer_card_blocks %}
                   {% else %}
-                    {% assign dch_demo_categories = 'Gaming Chairs|Office Chairs|Recliners|Standing Desks|Accessories|Sofa Cum Beds' | split: '|' %}{% for dch_demo_title in dch_demo_categories %}
-                      <a class="dch-category-tile dch-demo-tile" href="/collections/all"><span class="dch-image-placeholder" aria-hidden="true"><span>✦</span></span><span>{{ dch_demo_title }}</span></a>
-                    {% endfor %}
-                  {% endif %}
-                </div>
-              {% elsif block.settings.layout == 'product_grid' %}
-                <div class="dch-product-grid">
-                  {% assign dch_auto_collection = block.settings.product_collection %}
-                  {% if dch_auto_collection == blank and nav_menu != blank %}
-                    {% for dch_menu_link in nav_menu.links %}
-                      {% if dch_menu_link.type == 'collection_link' and dch_menu_link.object != blank %}
-                        {% assign dch_auto_collection = dch_menu_link.object %}
-                        {% break %}
-                      {% endif %}
-                    {% endfor %}
-                  {% endif %}
-                  {% if dch_auto_collection != blank %}
-                    {% assign dch_metafield_parts = 'custom.transparent_image' | split: '.' %}
-                    {% for dch_product in dch_auto_collection.products limit: block.settings.product_count %}
-                      {% assign dch_custom_product_image_field = dch_product.metafields[dch_metafield_parts[0]][dch_metafield_parts[1]] %}
-                      {% assign dch_custom_product_image = dch_custom_product_image_field.value %}
-                      {% assign dch_product_image = dch_custom_product_image | default: dch_product.images.first | default: dch_product.featured_image | default: dch_product.featured_media.preview_image %}
-                      <a class="dch-product-card" href="{{ dch_product.url }}">
-                        {% if dch_product_image != blank %}{{ dch_product_image | image_url: width: 640 | image_tag: loading: 'lazy', alt: dch_product.title, class: 'dch-product-card__image' }}{% endif %}
-                        <span>{{ dch_product.title | escape }}</span>
-                        <small>{% if dch_product.price_varies %}From {% endif %}{{ dch_product.price | money }}</small>
-                      </a>
-                    {% endfor %}
-                  {% else %}
-                    {% assign dch_manual_product_count = 0 %}
-                    {% assign dch_manual_metafield_parts = 'custom.transparent_image' | split: '.' %}
-                    {% for tile in promo_blocks %}{% if tile.settings.parent_menu == block.settings.label and tile.settings.product != blank %}{% assign dch_manual_product_count = dch_manual_product_count | plus: 1 %}{% assign dch_product = tile.settings.product %}
-                      {% assign dch_manual_image_field = dch_product.metafields[dch_manual_metafield_parts[0]][dch_manual_metafield_parts[1]] %}
-                      {% assign dch_manual_metafield_image = dch_manual_image_field.value %}
-                      {% assign dch_manual_product_image = dch_manual_metafield_image | default: dch_product.images.first | default: dch_product.featured_image | default: dch_product.featured_media.preview_image %}
-                      <a class="dch-product-card" href="{{ dch_product.url }}">{% if dch_manual_product_image != blank %}{{ dch_manual_product_image | image_url: width: 640 | image_tag: loading: 'lazy', alt: dch_product.title, class: 'dch-product-card__image' }}{% else %}<span class="dch-image-placeholder" aria-hidden="true"><span>✦</span></span>{% endif %}<span>{{ dch_product.title | escape }}</span><small>{{ dch_product.price | money }}</small></a>
-                    {% endif %}{% endfor %}
-                    {% if dch_manual_product_count == 0 %}
-                      {% assign dch_demo_products = 'Ergonomic Office Chair|Premium Gaming Chair|Electric Recliner|Height Adjustable Desk' | split: '|' %}{% for dch_demo_product in dch_demo_products %}
-                        <a class="dch-product-card dch-demo-product" href="/collections/all"><span class="dch-image-placeholder" aria-hidden="true"><span>✦</span></span><span>{{ dch_demo_product }}</span><small>Product price</small></a>
-                      {% endfor %}
-                    {% endif %}
-                  {% endif %}
-                </div>
-              {% elsif block.settings.layout == 'promo_cards' or block.settings.layout == 'offers_cards' %}
-                <div class="dch-promo-grid">
-                  {% assign dch_promo_count = 0 %}
-                  {% assign dch_offer_card_count = 0 %}
-                  {% for offer in offer_card_blocks %}
-                    {% if offer.settings.parent_menu == block.settings.label %}
-                      {% assign dch_offer_card_count = dch_offer_card_count | plus: 1 %}
-                      <a class="dch-offer-card" href="{{ offer.settings.link | default: '#' }}" style="--dch-offer-bg: {{ offer.settings.card_color | default: '#c51d42' }}; --dch-offer-text: {{ offer.settings.text_color | default: '#ffffff' }}; --dch-offer-width: {{ offer.settings.desktop_width | default: 230 }}px; --dch-offer-mobile-width: {{ offer.settings.mobile_width | default: 190 }}px; --dch-offer-radius: {{ offer.settings.card_radius | default: 12 }}px; --dch-offer-image-radius: {{ offer.settings.image_radius | default: 8 }}px; --dch-offer-image-padding: {{ offer.settings.image_padding | default: 9 }}px; --dch-offer-footer-height: {{ offer.settings.footer_height | default: 68 }}px; --dch-offer-footer-padding: {{ offer.settings.footer_padding | default: 14 }}px; --dch-offer-title-size: {{ offer.settings.title_size | default: 17 }}px; --dch-offer-title-weight: {{ offer.settings.title_weight | default: 650 }}; --dch-offer-title-line: {{ offer.settings.title_line_height | default: 125 | divided_by: 100.0 }}; --dch-offer-title-align: {{ offer.settings.title_align | default: 'left' }}; --dch-offer-title-lines: {{ offer.settings.title_lines | default: '2' }}; --dch-offer-arrow-size: {{ offer.settings.arrow_size | default: 34 }}px; --dch-offer-arrow-bg: {{ offer.settings.arrow_bg | default: '#ffffff' }}; --dch-offer-arrow-color: {{ offer.settings.arrow_color | default: '#c51d42' }}; --dch-offer-notch-size: {{ offer.settings.notch_size | default: 7 }}px; --dch-offer-notch-gap: {{ offer.settings.notch_gap | default: 22 }}px; --dch-offer-notch-color: {{ offer.settings.notch_color | default: '#ffffff' }}; --dch-offer-hover-lift: {{ offer.settings.hover_lift | default: 3 }}px;"{% if offer.settings.link == blank %} aria-disabled="true"{% endif %}>
-                        <span class="dch-offer-card__art">
-                          {% if offer.settings.image != blank %}
-                            {{ offer.settings.image | image_url: width: 900 | image_tag: loading: 'lazy', alt: offer.settings.title | escape }}
-                          {% else %}
-                            <span class="dch-offer-card__placeholder" aria-hidden="true"><span>YOUR OFFER</span><small>Upload offer artwork</small></span>
-                          {% endif %}
-                        </span>
-                        <span class="dch-offer-card__cutline" aria-hidden="true"></span>
-                        <span class="dch-offer-card__footer">
-                          <span class="dch-offer-card__label">{{ offer.settings.title | default: 'Explore Deals' | escape }}</span>
-                          {% if offer.settings.show_arrow %}
-                            <span class="dch-offer-card__arrow" aria-hidden="true">{% render 'icon-right' %}</span>
-                          {% endif %}
-                        </span>
-                      </a>
-                    {% endif %}
-                  {% endfor %}
-                  {% for tile in promo_blocks %}{% if tile.settings.parent_menu == block.settings.label %}{% assign dch_promo_count = dch_promo_count | plus: 1 %}<a class="dch-promo-card" href="{{ tile.settings.link | default: '#' }}">{% if tile.settings.image %}{{ tile.settings.image | image_url: width: 720 | image_tag: loading: 'lazy', alt: tile.settings.title }}{% else %}<span class="dch-promo-placeholder" aria-hidden="true"></span>{% endif %}<span>{{ tile.settings.title | escape }}</span>{% if tile.settings.subtitle != blank %}<small>{{ tile.settings.subtitle | escape }}</small>{% endif %}<span class="dch-card-arrow" aria-hidden="true">›</span></a>{% endif %}{% endfor %}
-                  {% if dch_promo_count == 0 and dch_offer_card_count == 0 %}
-                    {% assign dch_demo_offers = 'Combo Offers|Best Deals|Recommended' | split: '|' %}{% for dch_demo_offer in dch_demo_offers %}<a class="dch-promo-card dch-demo-promo" href="/collections/all"><span class="dch-promo-placeholder" aria-hidden="true"></span><span>{{ dch_demo_offer }}</span><small>Explore our featured offers</small><span class="dch-card-arrow" aria-hidden="true">›</span></a>{% endfor %}
-                  {% endif %}
-                </div>
-              {% else %}
-                <div class="dch-link-columns">
-                  {% if nav_menu != blank %}{% for link in nav_menu.links %}<div class="dch-link-column"><a class="dch-link-heading" href="{{ link.url }}">{{ link.title | escape }}</a>{% if link.links.size > 0 %}<ul>{% for child in link.links %}<li><a href="{{ child.url }}">{{ child.title | escape }}</a></li>{% endfor %}</ul>{% endif %}</div>{% endfor %}{% endif %}
-                  {% for tile in promo_blocks %}{% if tile.settings.parent_menu == block.settings.label %}<a class="dch-mini-promo" href="{{ tile.settings.link | default: '#' }}">{% if tile.settings.image %}{{ tile.settings.image | image_url: width: 360 | image_tag: loading: 'lazy', alt: tile.settings.title }}{% endif %}<span>{{ tile.settings.title | escape }}</span></a>{% endif %}{% endfor %}
-                  {% for item in quick_blocks %}{% if item.settings.group == 'more' %}<a class="dch-desktop-quicklink" href="{{ item.settings.link | default: '#' }}">{% if item.settings.icon %}{{ item.settings.icon | image_url: width: 90 | image_tag: loading: 'lazy', alt: '' }}{% else %}<span>{{ item.settings.symbol | escape }}</span>{% endif %}<b>{{ item.settings.title | escape }}</b></a>{% endif %}{% endfor %}
-                  {% for item in icon_text_blocks %}{% if item.settings.parent_menu == block.settings.label and item.settings.desktop_visibility %}<a class="dch-icon-text-link" href="{{ item.settings.link | default: '#' }}" {{ item.shopify_attributes }}>{% if item.settings.icon != blank %}{{ item.settings.icon | image_url: width: 96 | image_tag: loading: 'lazy', alt: '', class: 'dch-icon-text-link__icon' }}{% else %}<span class="dch-icon-text-link__fallback" aria-hidden="true">{{ item.settings.fallback_icon | escape }}</span>{% endif %}<span class="dch-icon-text-link__label">{{ item.settings.title | escape }}</span><span class="dch-icon-text-link__arrow" aria-hidden="true">›</span></a>{% endif %}{% endfor %}
-                </div>
+                    {% render 'dch-mega-link-columns', section: section, block: block, nav_menu: nav_menu, promo_blocks: promo_blocks, quick_blocks: quick_blocks, icon_text_blocks: icon_text_blocks %}
+                {% endcase %}
               {% endif %}
-
-{% endif %}
-
-              {% assign dch_combo_collection = block.settings.product_collection %}
-              {% assign dch_use_collection_cards = false %}
-              {% if block.settings.label == 'Combos' or block.settings.layout == 'collection_cards' %}
-                {% assign dch_use_collection_cards = true %}
-              {% endif %}
-              {% if dch_use_collection_cards and dch_combo_collection != blank %}
-                <div class="dch-combo-offers" data-dch-combo-offers>
-                  {% assign dch_combo_limit = block.settings.product_count | default: 8 %}
-                  {% assign dch_combo_rendered_count = 0 %}
-                  {% for dch_combo_product in dch_combo_collection.products %}
-                    {% if dch_combo_product.available and dch_combo_rendered_count < dch_combo_limit %}
-                      {% assign dch_combo_rendered_count = dch_combo_rendered_count | plus: 1 %}
-                    {% assign dch_combo_metafield_parts = 'custom.transparent_image' | split: '.' %}
-                    {% assign dch_combo_image_field = dch_combo_product.metafields[dch_combo_metafield_parts[0]][dch_combo_metafield_parts[1]] %}
-                    {% assign dch_combo_image = dch_combo_image_field.value | default: dch_combo_product.featured_image | default: dch_combo_product.images.first %}
-                    {% assign dch_combo_variant = dch_combo_product.selected_or_first_available_variant %}
-                    {% assign dch_combo_badge = dch_combo_product.metafields.custom.badge.value %}
-                    {% if block.settings.label == 'Combos' and dch_combo_badge == blank %}{% assign dch_combo_badge = 'Combo Offer' %}{% endif %}
-                    <a class="dch-combo-offer-card" href="{{ dch_combo_product.url }}" style="--dch-combo-bg: #FFE66D; --dch-combo-text: #655300; --dch-combo-title: #796300; --dch-combo-badge-bg: #262626; --dch-combo-badge-text: #FFFFFF;">
-                      <span class="dch-combo-offer-card__copy">
-                        {% if dch_combo_badge != blank %}<span class="dch-combo-offer-card__badge">{{ dch_combo_badge | escape }}</span>{% endif %}
-                        <span class="dch-combo-offer-card__title">{{ dch_combo_product.title | escape }}</span>
-                        {% if dch_combo_variant.compare_at_price > dch_combo_variant.price %}<span class="dch-combo-offer-card__mrp">MRP {{ dch_combo_variant.compare_at_price | money }}</span>{% endif %}
-                        <span class="dch-combo-offer-card__price">Offer Price {{ dch_combo_variant.price | money }}</span>
-                      </span>
-                      <span class="dch-combo-offer-card__media">
-                        {% if dch_combo_image != blank %}{{ dch_combo_image | image_url: width: 500 | image_tag: loading: 'lazy', alt: dch_combo_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}
-                      </span>
-                    </a>
-                    {% endif %}
-                  {% endfor %}
-                </div>
-              {% else %}
-              {% assign dch_combo_offer_count = 0 %}
-              {% for combo_offer in combo_offer_blocks %}
-                {% if combo_offer.settings.parent_menu == block.settings.label and combo_offer.settings.product != blank %}
-                  {% assign dch_combo_offer_count = dch_combo_offer_count | plus: 1 %}
-                {% endif %}
-              {% endfor %}
-              {% if dch_combo_offer_count > 0 %}
-                <div class="dch-combo-offers" data-dch-combo-offers>
-                  {% for combo_offer in combo_offer_blocks %}
-                    {% if combo_offer.settings.parent_menu == block.settings.label and combo_offer.settings.product != blank %}
-                      {% assign dch_combo_product = combo_offer.settings.product %}
-                      {% assign dch_combo_metafield_parts = 'custom.transparent_image' | split: '.' %}
-                      {% assign dch_combo_image_field = dch_combo_product.metafields[dch_combo_metafield_parts[0]][dch_combo_metafield_parts[1]] %}
-                      {% assign dch_combo_image = dch_combo_image_field.value | default: dch_combo_product.featured_image | default: dch_combo_product.images.first %}
-                      {% assign dch_combo_variant = dch_combo_product.selected_or_first_available_variant %}
-                      <a class="dch-combo-offer-card" href="{{ combo_offer.settings.link | default: dch_combo_product.url }}" style="--dch-combo-bg: {{ combo_offer.settings.card_bg | default: '#FFE66D' }}; --dch-combo-text: {{ combo_offer.settings.text_color | default: '#655300' }}; --dch-combo-title: {{ combo_offer.settings.title_color | default: '#796300' }}; --dch-combo-badge-bg: {{ combo_offer.settings.badge_bg | default: '#262626' }}; --dch-combo-badge-text: {{ combo_offer.settings.badge_text_color | default: '#FFFFFF' }};" {{ combo_offer.shopify_attributes }}>
-                        <span class="dch-combo-offer-card__copy">
-                          {% if combo_offer.settings.badge != blank %}<span class="dch-combo-offer-card__badge">{{ combo_offer.settings.badge | escape }}</span>{% endif %}
-                          <span class="dch-combo-offer-card__title">{{ combo_offer.settings.custom_title | default: dch_combo_product.title | escape }}</span>
-                          {% assign dch_combo_mrp = combo_offer.settings.mrp_text %}
-                          {% if dch_combo_mrp == blank and dch_combo_variant.compare_at_price > dch_combo_variant.price %}{% assign dch_combo_mrp = dch_combo_variant.compare_at_price | money %}{% endif %}
-                          {% if dch_combo_mrp != blank %}<span class="dch-combo-offer-card__mrp">MRP {{ dch_combo_mrp | escape }}</span>{% endif %}
-                          {% assign dch_combo_offer_price = combo_offer.settings.offer_price %}
-                          {% if dch_combo_offer_price == blank %}{% assign dch_combo_offer_price = dch_combo_variant.price | money %}{% endif %}
-                          {% if dch_combo_offer_price != blank %}<span class="dch-combo-offer-card__price">Offer Price {{ dch_combo_offer_price | escape }}</span>{% endif %}
-                        </span>
-                        <span class="dch-combo-offer-card__media">
-                          {% if dch_combo_image != blank %}{{ dch_combo_image | image_url: width: 500 | image_tag: loading: 'lazy', alt: dch_combo_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}
-                        </span>
-                      </a>
-                    {% endif %}
-                  {% endfor %}
-                </div>
-              {% endif %}
-              {% endif %}
-              {% if block.settings.show_view_all and block.settings.view_all_label != blank %}
-                {% assign dch_view_all_collection = block.settings.product_collection %}
-                {% if dch_view_all_collection == blank and nav_menu != blank %}
-                  {% for dch_view_link in nav_menu.links %}{% if dch_view_link.type == 'collection_link' and dch_view_link.object != blank %}{% assign dch_view_all_collection = dch_view_link.object %}{% break %}{% endif %}{% endfor %}
-                {% endif %}
-                {% assign dch_view_all_url = dch_view_all_collection.url | default: routes.all_products_collection_url %}
-                <a class="dch-view-all" href="{{ dch_view_all_url }}">{{ block.settings.view_all_label | escape }} <span aria-hidden="true">→</span></a>
-              {% endif %}
+              {% render 'dch-mega-combo-content', block: block, combo_offer_blocks: combo_offer_blocks %}
+              {% render 'dch-mega-view-all', block: block, nav_menu: nav_menu %}
             </div>
           </div>
         {% endfor %}
@@ -323,8 +65,8 @@
         <section class="dch-drawer-section">
           <div class="dch-section-title"><h2>{{ section.settings.mobile_categories_title | escape }}</h2>{% if section.settings.mobile_categories_view_all != blank %}<a href="{{ section.settings.mobile_categories_view_all }}">View all</a>{% endif %}</div>
           <div class="dch-mobile-category-grid">
-            {% assign dch_mobile_manual_count = 0 %}
-            {% for tile in category_blocks %}{% if tile.settings.show_mobile %}{% assign dch_mobile_manual_count = dch_mobile_manual_count | plus: 1 %}{% endif %}{% endfor %}
+            {% capture dch_mobile_manual_count %}{% render 'dch-count-mobile-categories', category_blocks: category_blocks %}{% endcapture %}
+            {% assign dch_mobile_manual_count = dch_mobile_manual_count | plus: 0 %}
             {% if dch_mobile_manual_count > 0 %}
               {% for tile in category_blocks %}{% if tile.settings.show_mobile %}
                 <a class="dch-mobile-category" href="{{ tile.settings.link | default: '#' }}">{% if tile.settings.image != blank %}{{ tile.settings.image | image_url: width: 320 | image_tag: loading: 'lazy', alt: tile.settings.title }}{% endif %}<span>{{ tile.settings.title | escape }}</span></a>

@@ -384,9 +384,7 @@
 {% if closest.product == blank %}
   <div
     class="
-      {% if block_settings.extend_media %}
-        media-gallery--extend
-      {% endif %}
+      {% render 'product-media-gallery-extend-class', extend_media: block_settings.extend_media %}
     "
     {{ block_shopify_attributes }}
   >
@@ -405,9 +403,7 @@
       {% if block_settings.slideshow_mobile_controls_style == 'hint' %}
         media-gallery--hint
       {% endif %}
-      {% if block_settings.extend_media %}
-        media-gallery--extend
-      {% endif %}
+      {% render 'product-media-gallery-extend-class', extend_media: block_settings.extend_media %}
       {% if constrain_with_bottom_thumbnails %}
         media-gallery--constrain-with-thumbnails
       {% endif %}

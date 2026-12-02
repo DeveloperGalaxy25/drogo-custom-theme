@@ -121,22 +121,22 @@
         "transition_duration": 500
       }
     },
-    "drogo_trust_badges_datpxf": {
+    "drogo_trust_badges_3Bbiqe": {
       "type": "drogo-trust-badges",
       "blocks": {
-        "avatar_beg8qF": {
+        "avatar_JBjBJh": {
           "type": "avatar",
           "settings": {
             "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
           }
         },
-        "avatar_9djbje": {
+        "avatar_HrTdqA": {
           "type": "avatar",
           "settings": {
             "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
           }
         },
-        "avatar_mJRKkb": {
+        "avatar_NPekq4": {
           "type": "avatar",
           "settings": {
             "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
@@ -144,9 +144,9 @@
         }
       },
       "block_order": [
-        "avatar_beg8qF",
-        "avatar_9djbje",
-        "avatar_mJRKkb"
+        "avatar_JBjBJh",
+        "avatar_HrTdqA",
+        "avatar_NPekq4"
       ],
       "name": "Drogo: Customer trust",
       "settings": {
@@ -185,90 +185,82 @@
         "padding_bottom": 18
       }
     },
-    "drogo_shop_by_category_a8erWR": {
+    "drogo_shop_by_category_Gg4KHU": {
       "type": "drogo-shop-by-category",
       "blocks": {
-        "category_RXxctF": {
+        "category_cjLpAK": {
           "type": "category",
           "settings": {
-            "image": "shopify://shop_images/DGC017-Bl.png",
             "title": "Gaming Chairs",
             "starting_price": "₹9,499",
             "collection": "",
             "link": ""
           }
         },
-        "category_Lfh3XU": {
+        "category_8kxU4T": {
           "type": "category",
           "settings": {
-            "image": "shopify://shop_images/dgc_140.png",
             "title": "Office Chairs",
             "starting_price": "₹6,499",
             "collection": "",
             "link": ""
           }
         },
-        "category_nJ7NnN": {
+        "category_WVViNk": {
           "type": "category",
           "settings": {
-            "image": "shopify://shop_images/DGC504-GY.png",
             "title": "Posture Series",
             "starting_price": "₹22,990",
             "collection": "",
             "link": ""
           }
         },
-        "category_rhjJrL": {
+        "category_M9LD4H": {
           "type": "category",
           "settings": {
-            "image": "shopify://shop_images/NT004-GY.png",
             "title": "Cross Legging Chairs",
             "starting_price": "₹9,990",
             "collection": "",
             "link": ""
           }
         },
-        "category_E8CnMr": {
+        "category_yPdNJw": {
           "type": "category",
           "settings": {
-            "image": "shopify://shop_images/DGC601-blu.png",
             "title": "Recliners",
             "starting_price": "₹22,049",
             "collection": "",
             "link": ""
           }
         },
-        "category_DFPRxJ": {
+        "category_MBPtmT": {
           "type": "category",
           "settings": {
-            "image": "shopify://shop_images/dgc800.png",
             "title": "Sofa Cum Bed",
             "starting_price": "₹24,990",
             "collection": "",
             "link": ""
           }
         },
-        "category_RxTjrT": {
+        "category_dEh6tg": {
           "type": "category",
           "settings": {
-            "image": "shopify://shop_images/DGC001_RED_ARIKEL_PRO_-_1.jpg",
             "title": "Standing Desk",
             "starting_price": "₹13,499",
             "collection": "",
             "link": ""
           }
         },
-        "category_eCzhcK": {
+        "category_mY6YdX": {
           "type": "category",
           "settings": {
-            "image": "shopify://shop_images/Table_Chair_ba7d5d6a-1152-42b5-8cbd-c208514ab03d.webp",
             "title": "Table & Chairs",
             "starting_price": "₹10,980",
             "collection": "",
             "link": ""
           }
         },
-        "category_XqrqYN": {
+        "category_KWDdBi": {
           "type": "category",
           "settings": {
             "title": "Accessories",
@@ -277,29 +269,29 @@
             "link": ""
           }
         },
-        "category_HgTD7t": {
+        "category_GL4PKa": {
           "type": "category",
           "settings": {
             "title": "Bulk Orders",
-            "starting_price": "₹9,499",
+            "starting_price": "₹999",
             "collection": "",
             "link": ""
           }
         }
       },
       "block_order": [
-        "category_RXxctF",
-        "category_Lfh3XU",
-        "category_nJ7NnN",
-        "category_rhjJrL",
-        "category_E8CnMr",
-        "category_DFPRxJ",
-        "category_RxTjrT",
-        "category_eCzhcK",
-        "category_XqrqYN",
-        "category_HgTD7t"
+        "category_cjLpAK",
+        "category_8kxU4T",
+        "category_WVViNk",
+        "category_M9LD4H",
+        "category_yPdNJw",
+        "category_MBPtmT",
+        "category_dEh6tg",
+        "category_mY6YdX",
+        "category_KWDdBi",
+        "category_GL4PKa"
       ],
-      "name": "Drogo: Shop by category",
+      "name": "Shop by category",
       "settings": {
         "heading": "Shop by Category",
         "subheading": "",
@@ -321,20 +313,20 @@
         "desktop_image_padding": 8,
         "desktop_content_padding": 8,
         "desktop_text_alignment": "left",
-        "heading_size": 20,
+        "heading_size": 24,
         "desktop_title_size": 14,
         "desktop_price_size": 12,
         "title_weight": "500",
         "show_starting_price": true,
-        "price_prefix": "Starting @",
+        "price_prefix": "Starting at",
         "show_view_all": true,
-        "view_all_collection": "all-products",
-        "view_all_link": "shopify://collections",
+        "view_all_collection": "",
+        "view_all_link": "",
         "view_all_label": "View all Categories",
         "show_arrow": true,
         "view_all_spacing": 16,
-        "view_all_size": 16,
-        "view_all_weight": "400",
+        "view_all_size": 13,
+        "view_all_weight": "500",
         "hover_lift": 2,
         "background": "#ffffff",
         "card_background": "#f5f5f5",
@@ -355,21 +347,156 @@
         "mobile_image_ratio": "4 / 3",
         "mobile_image_padding": 8,
         "mobile_content_padding": 12,
-        "mobile_title_size": 14,
+        "mobile_title_size": 17,
         "mobile_price_size": 13,
         "mobile_card_radius": 18,
         "mobile_text_alignment": "left",
-        "mobile_heading_size": 18,
+        "mobile_heading_size": 22,
         "mobile_header_spacing": 16,
         "mobile_view_all_spacing": 18,
-        "mobile_view_all_size": 14,
+        "mobile_view_all_size": 17,
         "mobile_arrow_size": 22
+      }
+    },
+    "drogo_product_series_mF9Wzd": {
+      "type": "drogo-product-series",
+      "blocks": {
+        "series_GznYhT": {
+          "type": "series",
+          "settings": {
+            "label": "Ergoflow Series",
+            "collection": "featured-collection-best-of-gaming-chairs-online-ergonomic-gamer-chair-adjustable-chair",
+            "product_limit": 8
+          }
+        },
+        "series_CKnTy9": {
+          "type": "series",
+          "settings": {
+            "label": "Titan Series",
+            "collection": "best-for-work-drogo-office-chair-gaming-chair-multipurpose-table",
+            "product_limit": 8
+          }
+        }
+      },
+      "block_order": [
+        "series_GznYhT",
+        "series_CKnTy9"
+      ],
+      "name": "Product series",
+      "settings": {
+        "eyebrow": "Shop Your Need",
+        "heading": "Your Posture. Our Obsession. Find Yours",
+        "description": "",
+        "display_mode": "tabbed",
+        "tabs_accessibility_label": "Product series",
+        "products_per_series": 8,
+        "show_navigation": true,
+        "show_view_all": false,
+        "view_all_label": "View all products",
+        "full_width": true,
+        "square_image_area": true,
+        "product_card_body_background": "#ffffff",
+        "hover_image_carousel": true,
+        "hover_carousel_start_delay": 250,
+        "hover_carousel_interval": 750,
+        "desktop_card_width": 256,
+        "mobile_card_width": 164,
+        "card_gap": 6,
+        "image_ratio": "1 / 1",
+        "desktop_image_height": 250,
+        "mobile_image_height": 160,
+        "card_radius": 14,
+        "image_metafield_namespace": "custom",
+        "image_metafield_key": "transparent_image",
+        "show_rating": true,
+        "rating_namespace": "reviews",
+        "rating_key": "rating",
+        "review_count_key": "rating_count",
+        "show_features": true,
+        "features_namespace": "custom",
+        "features_key": "product_features",
+        "show_color_swatches": true,
+        "color_option_name": "Color",
+        "discount_label": "OFF",
+        "add_to_cart_label": "Add to cart",
+        "sold_out_label": "Out of stock",
+        "background": "#ffffff",
+        "card_background": "#f7f7f7",
+        "text_color": "#111111",
+        "muted_color": "#777777",
+        "accent_color": "#f4512a",
+        "padding_top": 28,
+        "padding_bottom": 28
+      }
+    },
+    "drogo_product_series_xYqM9W": {
+      "type": "drogo-product-series",
+      "blocks": {
+        "series_gk6THb": {
+          "type": "series",
+          "settings": {
+            "label": "",
+            "collection": "cross-legged-chair-meditation-chair-cross-sitting-chair-yoga-chair",
+            "product_limit": 8
+          }
+        }
+      },
+      "block_order": [
+        "series_gk6THb"
+      ],
+      "name": "Product series",
+      "settings": {
+        "eyebrow": "Shop Your Need",
+        "heading": "Your Posture. Our Obsession. Find Yours",
+        "description": "",
+        "display_mode": "carousel",
+        "tabs_accessibility_label": "Product series",
+        "products_per_series": 8,
+        "show_navigation": true,
+        "show_view_all": false,
+        "view_all_label": "View all products",
+        "full_width": true,
+        "square_image_area": false,
+        "product_card_body_background": "#ffffff",
+        "hover_image_carousel": true,
+        "hover_carousel_start_delay": 250,
+        "hover_carousel_interval": 750,
+        "desktop_card_width": 256,
+        "mobile_card_width": 164,
+        "card_gap": 10,
+        "image_ratio": "1 / 1",
+        "desktop_image_height": 250,
+        "mobile_image_height": 160,
+        "card_radius": 14,
+        "image_metafield_namespace": "custom",
+        "image_metafield_key": "transparent_image",
+        "show_rating": true,
+        "rating_namespace": "reviews",
+        "rating_key": "rating",
+        "review_count_key": "rating_count",
+        "show_features": true,
+        "features_namespace": "custom",
+        "features_key": "product_features",
+        "show_color_swatches": true,
+        "color_option_name": "Color",
+        "discount_label": "OFF",
+        "add_to_cart_label": "Add to cart",
+        "sold_out_label": "Out of stock",
+        "background": "#ffffff",
+        "card_background": "#f7f7f7",
+        "text_color": "#111111",
+        "muted_color": "#777777",
+        "accent_color": "#f4512a",
+        "padding_top": 28,
+        "padding_bottom": 28
       }
     }
   },
   "order": [
     "drogo_hero_banner_MQcrjA",
-    "drogo_trust_badges_datpxf",
-    "drogo_shop_by_category_a8erWR"
+    "drogo_trust_badges_3Bbiqe",
+    "drogo_shop_by_category_Gg4KHU",
+    "drogo_product_series_mF9Wzd",
+    "drogo_product_series_xYqM9W"
   ]
 }

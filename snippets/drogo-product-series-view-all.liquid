@@ -1,0 +1,11 @@
+<div class="dps-view-all">
+  {% assign view_all_collection = active_series.settings.collection %}
+  <a
+    href="{% if view_all_collection != blank %}{{ view_all_collection.url }}{% else %}#{% endif %}"
+    data-dps-view-all
+    {% if view_all_collection == blank %}hidden{% endif %}
+  >
+    {{ section.settings.view_all_label | escape }}
+    <span aria-hidden="true">→</span>
+  </a>
+</div>
