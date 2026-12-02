@@ -194,7 +194,8 @@
             "title": "Gaming Chairs",
             "starting_price": "₹9,499",
             "collection": "",
-            "link": ""
+            "link": "",
+            "hide_on_mobile": false
           }
         },
         "category_zTjHxh": {
@@ -203,7 +204,8 @@
             "title": "Office Chairs",
             "starting_price": "₹6,499",
             "collection": "",
-            "link": ""
+            "link": "",
+            "hide_on_mobile": false
           }
         },
         "category_DBy3bR": {
@@ -212,7 +214,8 @@
             "title": "Posture Series",
             "starting_price": "₹22,990",
             "collection": "",
-            "link": ""
+            "link": "",
+            "hide_on_mobile": false
           }
         },
         "category_eH8wcf": {
@@ -221,7 +224,8 @@
             "title": "Cross Legging Chairs",
             "starting_price": "₹9,990",
             "collection": "",
-            "link": ""
+            "link": "",
+            "hide_on_mobile": false
           }
         },
         "category_i3GGeD": {
@@ -230,7 +234,8 @@
             "title": "Recliners",
             "starting_price": "₹22,049",
             "collection": "",
-            "link": ""
+            "link": "",
+            "hide_on_mobile": false
           }
         },
         "category_xU9bGt": {
@@ -239,7 +244,8 @@
             "title": "Sofa Cum Bed",
             "starting_price": "₹24,990",
             "collection": "",
-            "link": ""
+            "link": "",
+            "hide_on_mobile": false
           }
         },
         "category_H7NNw7": {
@@ -248,7 +254,8 @@
             "title": "Standing Desk",
             "starting_price": "₹13,499",
             "collection": "",
-            "link": ""
+            "link": "",
+            "hide_on_mobile": false
           }
         },
         "category_yMYQy3": {
@@ -257,7 +264,8 @@
             "title": "Table & Chairs",
             "starting_price": "₹10,980",
             "collection": "",
-            "link": ""
+            "link": "",
+            "hide_on_mobile": false
           }
         },
         "category_cURmVq": {
@@ -266,7 +274,8 @@
             "title": "Accessories",
             "starting_price": "₹999",
             "collection": "",
-            "link": ""
+            "link": "",
+            "hide_on_mobile": false
           }
         },
         "category_eymqYT": {
@@ -275,7 +284,8 @@
             "title": "Bulk Ordering",
             "starting_price": "₹999",
             "collection": "",
-            "link": ""
+            "link": "",
+            "hide_on_mobile": true
           }
         }
       },
@@ -338,7 +348,7 @@
         "padding_bottom": 20,
         "header_spacing": 20,
         "mobile_side_padding": 16,
-        "mobile_layout": "scroll",
+        "mobile_layout": "grid",
         "mobile_card_width": 160,
         "mobile_scrollbar": "none",
         "mobile_columns": 3,
@@ -347,7 +357,7 @@
         "mobile_image_ratio": "4 / 3",
         "mobile_image_padding": 8,
         "mobile_content_padding": 12,
-        "mobile_title_size": 17,
+        "mobile_title_size": 14,
         "mobile_price_size": 13,
         "mobile_card_radius": 18,
         "mobile_text_alignment": "left",

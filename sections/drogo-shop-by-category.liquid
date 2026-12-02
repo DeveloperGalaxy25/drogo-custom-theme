@@ -31,7 +31,7 @@
           {% if dsc_destination == blank and block.settings.collection != blank %}
             {% assign dsc_destination = block.settings.collection.url %}
           {% endif %}
-          <a class="dsc__card" role="listitem" {% if dsc_destination != blank %}href="{{ dsc_destination }}"{% else %}role="listitem"{% endif %} {{ block.shopify_attributes }}>
+          <a class="dsc__card{% if block.settings.hide_on_mobile %} dsc__card--hidden-mobile{% endif %}" role="listitem" {% if dsc_destination != blank %}href="{{ dsc_destination }}"{% else %}role="listitem"{% endif %} {{ block.shopify_attributes }}>
             {% assign dsc_category_image = blank %}
             {% if block.settings.collection != blank and section.settings.image_metafield_namespace != blank and section.settings.image_metafield_key != blank %}
               {% assign dsc_category_metafield = block.settings.collection.metafields[section.settings.image_metafield_namespace][section.settings.image_metafield_key] %}
@@ -157,6 +157,9 @@
   #DrogoShopCategories-{{ section.id }} .dsc__card:focus-visible,
   #DrogoShopCategories-{{ section.id }} .dsc__view-all:focus-visible { outline: 2px solid var(--dsc-accent); outline-offset: 3px; }
   @media (max-width: 749px) {
+    #DrogoShopCategories-{{ section.id }} .dsc__card--hidden-mobile {
+      display: none !important;
+    }
     #DrogoShopCategories-{{ section.id }} .dsc__outer,
     #DrogoShopCategories-{{ section.id }} .dsc__outer--full {
       width: calc(100% - 2 * {{ section.settings.mobile_side_padding }}px);
@@ -279,7 +282,8 @@
       {"type":"text","id":"title","label":"Category title","default":"Gaming Chairs"},
       {"type":"text","id":"starting_price","label":"Starting price","default":"₹9,499"},
       {"type":"collection","id":"collection","label":"Link collection"},
-      {"type":"url","id":"link","label":"Custom link (overrides collection)"}
+      {"type":"url","id":"link","label":"Custom link (overrides collection)"},
+      {"type":"checkbox","id":"hide_on_mobile","label":"Hide this category on mobile","default":false}
     ]}
   ],
   "max_blocks": 24,
