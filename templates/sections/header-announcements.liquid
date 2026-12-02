@@ -1,0 +1,554 @@
+{% if section.blocks.size > 1 %}
+  <script src="{{ 'announcement-bar.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{% endif %}
+{% render 'contrast-override', background_color: section.settings.background_color, section_id: section.id %}
+<div class="section-background color-custom-{{ section.id }}"></div>
+<aside
+  class="announcement-bar announcement-bar--vertical-roll announcement-bar--preset-{{ section.settings.design_preset }} spacing-style section section--{{ section.settings.section_width }} color-custom-{{ section.id }}{% unless section.settings.show_on_mobile %} announcement-bar--hide-mobile{% endunless %}{% unless section.settings.show_on_desktop %} announcement-bar--hide-desktop{% endunless %}"
+  style="
+    --announcement-duration: {{ section.settings.transition_duration }}ms;
+    --announcement-easing: {{ section.settings.transition_easing }};
+    --announcement-text-color: {{ section.settings.announcement_text_color }};
+    --announcement-desktop-size: {{ section.settings.desktop_font_size }}px;
+    --announcement-mobile-size: {{ section.settings.mobile_font_size }}px;
+    --announcement-desktop-weight: {{ section.settings.desktop_font_weight }};
+    --announcement-mobile-weight: {{ section.settings.mobile_font_weight }};
+    --announcement-desktop-tracking: {{ section.settings.desktop_letter_spacing }}em;
+    --announcement-mobile-tracking: {{ section.settings.mobile_letter_spacing }}em;
+    --announcement-desktop-align: {{ section.settings.desktop_alignment }};
+    --announcement-mobile-align: {{ section.settings.mobile_alignment }};
+    --announcement-slide-align: {{ section.settings.desktop_alignment }};
+    --announcement-desktop-pad-block: {{ section.settings.desktop_padding_block }}px;
+    --announcement-desktop-pad-inline: {{ section.settings.desktop_padding_inline }}px;
+    --announcement-mobile-pad-block: {{ section.settings.mobile_padding_block }}px;
+    --announcement-mobile-pad-inline: {{ section.settings.mobile_padding_inline }}px;
+  "
+>
+  <announcement-bar-component
+    class="announcement-bar__slider"
+    data-pause-on-hover="{{ section.settings.pause_on_hover }}"
+    {% if section.blocks.size > 1 %}
+      autoplay="{{ section.settings.speed }}" aria-live="polite"
+    {% endif %}
+  >
+    <div class="announcement-bar__slides">{% content_for 'blocks' %}</div>
+  </announcement-bar-component>
+</aside>
+
+{% stylesheet %}
+  .announcement-bar--vertical-roll {
+    position: relative;
+    isolation: isolate;
+    color: var(--announcement-text-color, var(--color-foreground));
+    overflow: clip;
+    padding-block: var(--announcement-desktop-pad-block);
+    padding-inline: var(--announcement-desktop-pad-inline);
+    background-color: var(--color-background, #000000);
+  }
+
+  .announcement-bar__slider {
+    display: block;
+    position: relative;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .announcement-bar__slides {
+    display: grid;
+    grid-template: [stack] auto / [stack] minmax(0, 1fr);
+    width: 100%;
+    max-width: min(100%, var(--drogo-layout-content-max, 90rem));
+    margin-inline: auto;
+    text-align: var(--announcement-desktop-align, center);
+    overflow: hidden;
+  }
+
+  .announcement-bar__slides > * {
+    grid-area: stack;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .announcement-bar__slide {
+    display: grid;
+    align-content: center;
+    min-width: 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(0, 100%, 0);
+    transition:
+      transform var(--announcement-duration, 500ms) var(--announcement-easing, ease-in-out),
+      opacity var(--announcement-duration, 500ms) ease,
+      visibility var(--announcement-duration, 500ms) ease;
+    pointer-events: none;
+  }
+
+  .announcement-bar__slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: translate3d(0, 0, 0);
+    pointer-events: auto;
+    z-index: 2;
+  }
+
+  .announcement-bar__slide.is-exiting {
+    opacity: 0;
+    visibility: visible;
+    transform: translate3d(0, -100%, 0);
+    z-index: 1;
+  }
+
+  .announcement-bar__text {
+    max-width: 100%;
+    margin: 0;
+    color: var(--color, var(--announcement-text-color, var(--color-foreground)));
+    font-size: clamp(0.6875rem, 0.65rem + 0.35vw, var(--announcement-desktop-size, 0.8125rem));
+    font-weight: var(--announcement-desktop-weight, 700);
+    letter-spacing: var(--announcement-desktop-tracking, 0);
+    line-height: 1.3;
+    text-align: var(--announcement-slide-align, var(--announcement-desktop-align, center));
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  .announcement-bar__link {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+  }
+
+  .announcement-bar--preset-minimal .announcement-bar__text {
+    letter-spacing: 0.015em;
+  }
+
+  .announcement-bar--preset-bold-promo .announcement-bar__text {
+    font-weight: max(700, var(--announcement-desktop-weight, 700));
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .announcement-bar--preset-editorial .announcement-bar__text {
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .announcement-bar--preset-compact {
+    padding-block: clamp(0.25rem, 0.5vw, var(--announcement-desktop-pad-block));
+  }
+
+  @media screen and (max-width: 749px) {
+    .announcement-bar--vertical-roll {
+      padding-block: var(--announcement-mobile-pad-block);
+      padding-inline: var(--announcement-mobile-pad-inline);
+    }
+
+    .announcement-bar__slides {
+      text-align: var(--announcement-mobile-align, center);
+    }
+
+    .announcement-bar__text {
+      font-size: clamp(0.6875rem, 0.65rem + 0.3vw, var(--announcement-mobile-size, 0.75rem));
+      font-weight: var(--announcement-mobile-weight, 700);
+      letter-spacing: var(--announcement-mobile-tracking, 0);
+      line-height: 1.3;
+      text-align: var(--announcement-mobile-align, center);
+    }
+
+    .announcement-bar--preset-compact {
+      padding-block: min(var(--announcement-mobile-pad-block), 0.375rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .announcement-bar__slide {
+      transition-duration: 1ms;
+      transform: none;
+    }
+
+    .announcement-bar__slide.is-exiting {
+      transform: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.announcement_bar",
+  "blocks": [
+    {
+      "type": "_announcement"
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "header"
+    ]
+  },
+  "settings": [
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Rotation interval",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 5,
+      "unit": "s"
+    },
+    {
+      "type": "select",
+      "id": "design_preset",
+      "label": "Design preset",
+      "options": [
+        {
+          "value": "minimal",
+          "label": "1 · Minimal"
+        },
+        {
+          "value": "bold-promo",
+          "label": "2 · Bold promotion"
+        },
+        {
+          "value": "editorial",
+          "label": "3 · Editorial"
+        },
+        {
+          "value": "compact",
+          "label": "4 · Compact ticker"
+        }
+      ],
+      "default": "bold-promo"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Content width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "Page width"
+        },
+        {
+          "value": "full-width",
+          "label": "Full width"
+        }
+      ],
+      "default": "full-width"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "announcement_text_color",
+      "label": "Default text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Desktop controls"
+    },
+    {
+      "type": "range",
+      "id": "desktop_font_size",
+      "label": "Text size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "select",
+      "id": "desktop_font_weight",
+      "label": "Font weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        },
+        {
+          "value": "800",
+          "label": "Extra bold"
+        },
+        {
+          "value": "900",
+          "label": "Black"
+        }
+      ],
+      "default": "700"
+    },
+    {
+      "type": "select",
+      "id": "desktop_letter_spacing",
+      "label": "Letter spacing",
+      "options": [
+        {
+          "value": "-0.05",
+          "label": "Tight (-0.05em)"
+        },
+        {
+          "value": "-0.025",
+          "label": "Slightly tight (-0.025em)"
+        },
+        {
+          "value": "0",
+          "label": "Normal"
+        },
+        {
+          "value": "0.025",
+          "label": "Slightly loose (0.025em)"
+        },
+        {
+          "value": "0.05",
+          "label": "Loose (0.05em)"
+        },
+        {
+          "value": "0.1",
+          "label": "Extra loose (0.1em)"
+        }
+      ],
+      "default": "0"
+    },
+    {
+      "type": "select",
+      "id": "desktop_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "desktop_padding_block",
+      "label": "Vertical padding",
+      "min": 4,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "desktop_padding_inline",
+      "label": "Horizontal padding",
+      "min": 8,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Mobile controls"
+    },
+    {
+      "type": "range",
+      "id": "mobile_font_size",
+      "label": "Text size",
+      "min": 9,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 11
+    },
+    {
+      "type": "select",
+      "id": "mobile_font_weight",
+      "label": "Font weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        },
+        {
+          "value": "800",
+          "label": "Extra bold"
+        },
+        {
+          "value": "900",
+          "label": "Black"
+        }
+      ],
+      "default": "700"
+    },
+    {
+      "type": "select",
+      "id": "mobile_letter_spacing",
+      "label": "Letter spacing",
+      "options": [
+        {
+          "value": "-0.05",
+          "label": "Tight (-0.05em)"
+        },
+        {
+          "value": "-0.025",
+          "label": "Slightly tight (-0.025em)"
+        },
+        {
+          "value": "0",
+          "label": "Normal"
+        },
+        {
+          "value": "0.025",
+          "label": "Slightly loose (0.025em)"
+        },
+        {
+          "value": "0.05",
+          "label": "Loose (0.05em)"
+        },
+        {
+          "value": "0.1",
+          "label": "Extra loose (0.1em)"
+        }
+      ],
+      "default": "0"
+    },
+    {
+      "type": "select",
+      "id": "mobile_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_block",
+      "label": "Vertical padding",
+      "min": 4,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_inline",
+      "label": "Horizontal padding",
+      "min": 8,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Transition & Motion"
+    },
+    {
+      "type": "range",
+      "id": "transition_duration",
+      "label": "Transition duration",
+      "min": 200,
+      "max": 1000,
+      "step": 50,
+      "unit": "ms",
+      "default": 500
+    },
+    {
+      "type": "select",
+      "id": "transition_easing",
+      "label": "Transition easing",
+      "options": [
+        {
+          "value": "ease-in-out",
+          "label": "Standard ease-in-out"
+        },
+        {
+          "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+          "label": "Snappy ease-out"
+        },
+        {
+          "value": "linear",
+          "label": "Linear"
+        }
+      ],
+      "default": "cubic-bezier(0.16, 1, 0.3, 1)"
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause rotation on hover",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_mobile",
+      "label": "Show on mobile",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_desktop",
+      "label": "Show on desktop",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Drogo announcement bar",
+      "blocks": [
+        {
+          "type": "_announcement"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

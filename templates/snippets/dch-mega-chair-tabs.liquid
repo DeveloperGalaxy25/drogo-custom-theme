@@ -1,0 +1,90 @@
+                {%- comment -%}
+                  Collection-driven Shop by chair layout.
+                  Shopify menu links are the source of truth: collection links and
+                  their products update automatically when the merchant edits the menu/collection.
+                {%- endcomment -%}
+                {% assign dch_chair_collection_count = 0 %}
+                {% if nav_menu != blank %}
+                  {% for dch_chair_link in nav_menu.links %}
+                    {% if dch_chair_link.type == 'collection_link' and dch_chair_link.object != blank %}
+                      {% assign dch_chair_collection_count = dch_chair_collection_count | plus: 1 %}
+                    {% endif %}
+                  {% endfor %}
+                {% endif %}
+
+                {% if dch_chair_collection_count > 0 %}
+                  <div class="dch-chair-collection-browser" data-dch-chair-browser>
+                    <div class="dch-chair-collection-list" role="tablist" aria-label="{{ block.settings.label | escape }} collections">
+                      {% assign dch_chair_tab_index = 0 %}
+                      {% for dch_chair_link in nav_menu.links %}
+                        {% if dch_chair_link.type == 'collection_link' and dch_chair_link.object != blank %}
+                          <a
+                            class="dch-chair-collection-trigger{% if dch_chair_tab_index == 0 %} is-active{% endif %}"
+                            href="{{ dch_chair_link.url }}"
+                            role="tab"
+                            aria-selected="{% if dch_chair_tab_index == 0 %}true{% else %}false{% endif %}"
+                            aria-controls="DCHChairProducts-{{ section.id }}-{{ block.id }}-{{ dch_chair_tab_index }}"
+                            data-dch-chair-trigger="{{ dch_chair_tab_index }}"
+                          >
+                            <span>{{ dch_chair_link.title | escape }}</span>
+                            <span class="dch-chair-collection-chevron" aria-hidden="true">›</span>
+                          </a>
+                          {% assign dch_chair_tab_index = dch_chair_tab_index | plus: 1 %}
+                        {% endif %}
+                      {% endfor %}
+                    </div>
+
+                    <div class="dch-chair-collection-content">
+                      {% assign dch_chair_panel_index = 0 %}
+                      {% assign dch_chair_metafield_parts = 'custom.transparent_image' | split: '.' %}
+                      {% for dch_chair_link in nav_menu.links %}
+                        {% if dch_chair_link.type == 'collection_link' and dch_chair_link.object != blank %}
+                          {% assign dch_chair_collection = dch_chair_link.object %}
+                          <div
+                            class="dch-chair-collection-panel{% if dch_chair_panel_index == 0 %} is-active{% endif %}"
+                            id="DCHChairProducts-{{ section.id }}-{{ block.id }}-{{ dch_chair_panel_index }}"
+                            role="tabpanel"
+                            data-dch-chair-panel="{{ dch_chair_panel_index }}"
+                            {% unless dch_chair_panel_index == 0 %}hidden{% endunless %}
+                          >
+                            <div class="dch-chair-collection-panel-heading">
+                              <h3>{{ dch_chair_collection.title | default: dch_chair_link.title | escape }}</h3>
+                              <a href="{{ dch_chair_collection.url }}">{{ block.settings.view_all_label | default: 'View all' | escape }} <span aria-hidden="true">→</span></a>
+                            </div>
+                            <div class="dch-chair-collection-products">
+                              {% for dch_chair_product in dch_chair_collection.products limit: block.settings.product_count %}
+                                {% assign dch_chair_custom_image_field = dch_chair_product.metafields[dch_chair_metafield_parts[0]][dch_chair_metafield_parts[1]] %}
+                                {% assign dch_chair_custom_image = dch_chair_custom_image_field.value %}
+                                {% assign dch_chair_product_image = dch_chair_custom_image | default: dch_chair_product.featured_image | default: dch_chair_product.featured_media.preview_image %}
+                                <a class="dch-chair-product-card" href="{{ dch_chair_product.url }}">
+                                  <span class="dch-chair-product-card__media">
+                                    {% if dch_chair_product_image != blank %}
+                                      {{ dch_chair_product_image | image_url: width: 360 | image_tag: loading: 'lazy', alt: dch_chair_product.title, class: 'dch-chair-product-card__image' }}
+                                    {% else %}
+                                      <span class="dch-image-placeholder" aria-hidden="true"><span>✦</span></span>
+                                    {% endif %}
+                                  </span>
+                                  <span class="dch-chair-product-card__details">
+                                    <span class="dch-chair-product-card__title">{{ dch_chair_product.title | escape }}</span>
+                                    <span class="dch-chair-product-card__price">{{ dch_chair_product.price | money }}</span>
+                                  </span>
+                                </a>
+                              {% else %}
+                                <p class="dch-chair-products-empty">Products from this collection will appear here.</p>
+                              {% endfor %}
+                            </div>
+                          </div>
+                          {% assign dch_chair_panel_index = dch_chair_panel_index | plus: 1 %}
+                        {% endif %}
+                      {% endfor %}
+                    </div>
+                  </div>
+                {% elsif nav_menu != blank %}
+                  <div class="dch-chair-collection-empty">
+                    <p>To display products automatically, add collection links to the Shopify menu selected above.</p>
+                  </div>
+                {% else %}
+                  <div class="dch-chair-collection-empty">
+                    <p>Select a Shopify menu containing collection links to display products here.</p>
+                  </div>
+                {% endif %}

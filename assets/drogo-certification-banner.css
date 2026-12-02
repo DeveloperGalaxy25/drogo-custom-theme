@@ -1,0 +1,128 @@
+.drogo-cert-banner {
+    --dcb-surface: #F7F7F6;
+    --dcb-heading: #000000;
+    --dcb-accent-text: #FFFFFF;
+    --dcb-banner-text: #fff;
+    width: 100%;
+    color: var(--dcb-heading);
+    background: var(--dcb-surface);
+    font-family: var(--dcb-body-font, var(--font-family-brand, Arial, sans-serif));
+    box-sizing: border-box;
+  }
+  .drogo-cert-banner *,
+  .drogo-cert-banner *::before,
+  .drogo-cert-banner *::after { box-sizing: border-box; }
+  .drogo-cert-banner .drogo-cert-banner__header {
+    text-align: center; padding: 0 1.25rem 1.5rem;
+  }
+  .drogo-cert-banner .drogo-cert-banner__eyebrow {
+    margin: 0 0 .5rem; color: var(--dcb-heading); font-family: var(--dcb-body-font, Arial, sans-serif); font-size: var(--dcb-body-size, 18px); font-weight: var(--dcb-body-weight, 400);
+    letter-spacing: .02em; text-transform: uppercase;
+  }
+  .drogo-cert-banner .drogo-cert-banner__heading {
+    margin: 0; color: var(--dcb-heading);
+    font-family: var(--dcb-heading-font, var(--dcb-body-font, Arial, sans-serif)); font-size: var(--dcb-heading-size, 36px); font-weight: var(--dcb-heading-weight, 500); line-height: var(--dcb-heading-line-height, 1.05);
+  }
+  .drogo-cert-banner .drogo-cert-banner__media {
+    position: relative; width: 100%; overflow: hidden; background: #F7F7F6;
+  }
+  .drogo-cert-banner .drogo-cert-banner__image {
+    display: block; width: 100%; max-width: 100%; height: auto; object-fit: contain;
+  }
+  .drogo-cert-banner .drogo-cert-banner__image--desktop { display: block; }
+  .drogo-cert-banner .drogo-cert-banner__image--mobile { display: none; }
+  .drogo-cert-banner .drogo-cert-banner__image.placeholder-svg {
+    aspect-ratio: 16/9; object-fit: cover;
+  }
+  .drogo-cert-banner .drogo-cert-banner__scrim {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(to top, rgba(0,0,0,.88), rgba(0,0,0,.34) 36%, transparent 72%);
+  }
+  .drogo-cert-banner .drogo-cert-banner__content {
+    position: absolute; z-index: 2; inset-inline: 0; bottom: 0;
+    max-width: 50rem; margin-inline: auto; padding: 1.5rem 1.25rem 2rem;
+    text-align: center; color: var(--dcb-banner-text);
+  }
+  .drogo-cert-banner .drogo-cert-banner__description {
+    max-width: 36.25rem; margin: 0 auto 1.25rem; color: rgba(255,255,255,.82);
+    font-family: var(--dcb-body-font, Arial, sans-serif); font-size: var(--dcb-body-size, 18px); font-weight: var(--dcb-body-weight, 400); line-height: var(--dcb-body-line-height, 1.5);
+  }
+  .drogo-cert-banner .drogo-cert-banner__badges {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+    gap: 1.25rem; margin-bottom: 1.25rem;
+  }
+  .drogo-cert-banner .drogo-cert-banner__badge--brand {
+    color: #FFFFFF; font-family: var(--dcb-badge-font, Arial, sans-serif); font-size: var(--dcb-badge-size, 22px);
+    font-weight: var(--dcb-badge-weight, 700); letter-spacing: .04em;
+  }
+  .drogo-cert-banner .drogo-cert-banner__badge--warranty {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding-inline-start: 1rem; border-inline-start: 1px solid rgba(255,255,255,.38);
+    color: #fff; font-family: var(--dcb-badge-font, Arial, sans-serif); font-size: var(--dcb-badge-size, 22px); font-weight: var(--dcb-badge-weight, 500);
+  }
+  .drogo-cert-banner .drogo-cert-banner__shield {
+    width: 1.25rem; height: 1.25rem; flex: 0 0 1.25rem; color: #FFFFFF;
+  }
+  .drogo-cert-banner .drogo-cert-banner__button {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 2.75rem; padding: .5rem 1.75rem;
+    border: 1px solid #171717; border-radius: 999px;
+    background: #171717; color: var(--dcb-accent-text);
+    font-family: var(--dcb-button-font, Arial, sans-serif); font-size: var(--dcb-button-size, 14px); font-weight: var(--dcb-button-weight, 600); text-decoration: none;
+    transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+  }
+  .drogo-cert-banner .drogo-cert-banner__button:hover {
+    background: #333333; border-color: #333333; color: #fff; transform: translateY(-1px);
+  }
+  .drogo-cert-banner .drogo-cert-banner__button:focus-visible {
+    outline: 2px solid #171717; outline-offset: 3px;
+  }
+
+  @media (max-width: 1024px) {
+    .drogo-cert-banner .drogo-cert-banner__eyebrow {
+      font-size: var(--dcb-mobile-body-size, 13px);
+      font-weight: var(--dcb-mobile-body-weight, 400);
+    }
+    .drogo-cert-banner .drogo-cert-banner__heading {
+      font-family: var(--dcb-mobile-heading-font, var(--dcb-heading-font, Arial, sans-serif));
+      font-size: var(--dcb-mobile-heading-size, 28px);
+      font-weight: var(--dcb-mobile-heading-weight, 600);
+      line-height: var(--dcb-mobile-heading-line-height, 1.05);
+    }
+    .drogo-cert-banner .drogo-cert-banner__description {
+      font-family: var(--dcb-mobile-body-font, var(--dcb-body-font, Arial, sans-serif));
+      font-size: var(--dcb-mobile-body-size, 13px);
+      font-weight: var(--dcb-mobile-body-weight, 400);
+      line-height: var(--dcb-mobile-body-line-height, 1.45);
+    }
+    .drogo-cert-banner .drogo-cert-banner__badge--brand,
+    .drogo-cert-banner .drogo-cert-banner__badge--warranty {
+      font-family: var(--dcb-mobile-badge-font, var(--dcb-badge-font, Arial, sans-serif));
+      font-size: var(--dcb-mobile-badge-size, 16px);
+      font-weight: var(--dcb-mobile-badge-weight, 700);
+    }
+    .drogo-cert-banner .drogo-cert-banner__button {
+      font-family: var(--dcb-mobile-button-font, var(--dcb-button-font, Arial, sans-serif));
+      font-size: var(--dcb-mobile-button-size, 13px);
+      font-weight: var(--dcb-mobile-button-weight, 600);
+    }
+  }
+\n  @media (max-width: 767px) {
+    .drogo-cert-banner .drogo-cert-banner__header { padding: 0 1rem 1.25rem; }
+    .drogo-cert-banner .drogo-cert-banner__eyebrow { font-size: var(--dcb-mobile-body-size, 13px); font-weight: var(--dcb-mobile-body-weight, 400); }
+    .drogo-cert-banner .drogo-cert-banner__heading { font-family: var(--dcb-mobile-heading-font, var(--dcb-heading-font, Arial, sans-serif)); font-size: var(--dcb-mobile-heading-size, 28px); font-weight: var(--dcb-mobile-heading-weight, 600); line-height: var(--dcb-mobile-heading-line-height, 1.05); }
+    .drogo-cert-banner .drogo-cert-banner__image--desktop { display: none; }
+    .drogo-cert-banner .drogo-cert-banner__image--mobile { display: block; }
+    .drogo-cert-banner .drogo-cert-banner__content { padding: 1.25rem 1rem 1.5rem; }
+    .drogo-cert-banner .drogo-cert-banner__description { font-family: var(--dcb-mobile-body-font, var(--dcb-body-font, Arial, sans-serif)); font-size: var(--dcb-mobile-body-size, 13px); font-weight: var(--dcb-mobile-body-weight, 400); line-height: var(--dcb-mobile-body-line-height, 1.45); }
+    .drogo-cert-banner .drogo-cert-banner__badges { gap: .75rem; margin-bottom: 1rem; }\n
+    .drogo-cert-banner .drogo-cert-banner__badge--warranty { font-family: var(--dcb-mobile-badge-font, var(--dcb-badge-font, Arial, sans-serif)); font-size: var(--dcb-mobile-badge-size, 16px); font-weight: var(--dcb-mobile-badge-weight, 700); padding-inline-start: .75rem; }
+
+    .drogo-cert-banner .drogo-cert-banner__badge--warranty { padding-inline-start: .75rem; gap: .25rem; }
+    .drogo-cert-banner .drogo-cert-banner__button { padding: .5rem 1.25rem; font-family: var(--dcb-mobile-button-font, var(--dcb-button-font, Arial, sans-serif)); font-size: var(--dcb-mobile-button-size, 13px); font-weight: var(--dcb-mobile-button-weight, 600); }
+  }
+  @media (max-width: 480px) {
+    .drogo-cert-banner .drogo-cert-banner__content { padding: 1rem .75rem; }
+    .drogo-cert-banner .drogo-cert-banner__badges { gap: .5rem; }
+    .drogo-cert-banner .drogo-cert-banner__button { padding-inline: 1rem; }
+  }

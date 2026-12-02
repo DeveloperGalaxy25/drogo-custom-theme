@@ -396,14 +396,113 @@
   overflow-wrap: anywhere;
 }
 
-/* Responsive swatches: JS measures each rendered width and applies an exact
-   square diameter with a calculated half-diameter radius. */
-.dps-swatches .dps-swatch {
-  aspect-ratio: 1 / 1;
-  min-width: 0;
-  box-sizing: border-box;
-  border-radius: var(--dps-swatch-round-radius, 50%) !important;
+
+/* Final carousel stability fix: prevent moving images from affecting card layout. */
+.dps-card-media {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
 }
-.dps-swatches .dps-swatch::after {
-  border-radius: var(--dps-swatch-round-radius, 50%) !important;
+.dps-card-media .dps-card-image-link {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
 }
+.dps-card-media .dps-card-image {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  transform: translateX(0);
+}
+.dps-card-media .dps-card-image.dps-image-transitioning {
+  position: absolute;
+  inset: 0;
+}
+.dps-card-media .dps-hover-slide {
+  position: absolute !important;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: contain;
+  pointer-events: none;
+  transition: transform 420ms cubic-bezier(.22,.72,.2,1);
+}
+/* Product image indicators are intentionally removed from every viewport. */
+.dps-card-media .dps-image-dots,
+.dps-card-media [data-dps-gallery-dot] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dps-card-media .dps-hover-slide {
+    transition-duration: 0ms !important;
+  }
+}
+
+
+/* Product-card gallery: no image-position dots; review badge stays pinned above slides. */
+.dps-card-media .dps-image-dots,
+.dps-card-media [data-dps-gallery-dot] {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+.dps-card-media .dps-rating {
+  position: absolute !important;
+  top: 10px !important;
+  left: 10px !important;
+  z-index: 50 !important;
+  transform: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: none;
+}
+
+.dps-card-media .dps-hover-slide,
+.dps-card-media .dps-card-image.dps-image-transitioning {
+  z-index: 2;
+}
+
+@media (max-width: 749px) {
+  .dps-card-media .dps-rating {
+    top: 7px !important;
+    left: 7px !important;
+  }
+}
+
+
+/*
+ * Review badge overlay repair — December 2026
+ * Keep the existing .dps-rating z-index declaration unchanged.
+ * The product-image link and all animated gallery slides are confined
+ * to a lower stacking context within the media frame.
+ */
+.dps-card-media {
+  position: relative;
+  isolation: isolate;
+}
+
+.dps-card-media > .dps-card-image-link {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.dps-card-media .dps-card-image,
+.dps-card-media .dps-hover-slide,
+.dps-card-media .dps-card-image.dps-image-transitioning {
+  z-index: 1;
+}
+
+/* The review badge's existing z-index is intentionally not overridden. */

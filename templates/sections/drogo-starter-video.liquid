@@ -1,0 +1,5 @@
+<section class="drogo-starter drogo-video"><h2>{{ section.settings.heading | escape }}</h2>{% if section.settings.video != blank %}{{ section.settings.video | video_tag: controls: true, image_size: '1200x', preload: 'metadata' }}{% elsif section.settings.external_url != blank %}<a href="{{ section.settings.external_url }}">{{ section.settings.link_label | escape }}</a>{% else %}<p>Add a Shopify-hosted video or video URL.</p>{% endif %}</section>
+{% style %}.drogo-video video{display:block;width:100%;height:auto;max-height:75vh}{% endstyle %}
+{% schema %}
+{"name":"Drogo: Video","settings":[{"type":"text","id":"heading","label":"Heading","default":"Watch our story"},{"type":"video","id":"video","label":"Shopify-hosted video"},{"type":"url","id":"external_url","label":"External video link"},{"type":"text","id":"link_label","label":"Link label","default":"Watch video"}],"presets":[{"name":"Drogo: Video"}]}
+{% endschema %}

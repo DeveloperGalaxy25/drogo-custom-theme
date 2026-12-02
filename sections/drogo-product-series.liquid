@@ -14,8 +14,8 @@
   data-dps-display-mode="{{ display_mode }}"
   data-dps-transparent-metafield="custom.transparent_image"
   data-dps-hover-gallery="{{ section.settings.hover_image_carousel }}"
-  data-dps-hover-delay="{{ section.settings.hover_carousel_start_delay | default: 750 }}"
-  data-dps-hover-interval="{{ section.settings.hover_carousel_interval | default: 1500 }}"
+  data-dps-hover-delay="750"
+  data-dps-hover-interval="1500"
   style="
     --dps-bg: {{ section.settings.background }};
     --dps-card-bg: {{ section.settings.card_background }};
@@ -65,8 +65,7 @@
   </div>
 </section>
 
-{% schema %}
-{
+{% schema %}{
   "name": "Product series",
   "tag": "section",
   "class": "section-drogo-product-series",
@@ -135,21 +134,6 @@
       "info": "Single carousel displays the first Series collection block. Tabbed mode displays all Series blocks with tabs."
     },
     {
-      "type": "text",
-      "id": "tabs_accessibility_label",
-      "label": "Tabs accessibility label",
-      "default": "Product series"
-    },
-    {
-      "type": "range",
-      "id": "products_per_series",
-      "label": "Default products per series",
-      "min": 2,
-      "max": 16,
-      "step": 1,
-      "default": 8
-    },
-    {
       "type": "checkbox",
       "id": "show_navigation",
       "label": "Show carousel dots and arrows",
@@ -160,12 +144,6 @@
       "id": "show_view_all",
       "label": "Show view all link",
       "default": false
-    },
-    {
-      "type": "text",
-      "id": "view_all_label",
-      "label": "View all label",
-      "default": "View all products"
     },
     {
       "type": "checkbox",
@@ -191,27 +169,6 @@
       "id": "hover_image_carousel",
       "label": "Enable image carousel on hover",
       "default": true
-    },
-    {
-      "type": "range",
-      "id": "hover_carousel_start_delay",
-      "label": "Hover carousel start delay",
-      "min": 0,
-      "max": 3000,
-      "step": 250,
-      "unit": "ms",
-      "default": 750,
-      "info": "Time to wait after hovering before images begin changing."
-    },
-    {
-      "type": "range",
-      "id": "hover_carousel_interval",
-      "label": "Hover carousel slide interval",
-      "min": 500,
-      "max": 5000,
-      "step": 250,
-      "unit": "ms",
-      "default": 1500
     },
     {
       "type": "range",
@@ -348,19 +305,6 @@
     },
     {
       "type": "text",
-      "id": "product_tags_namespace",
-      "label": "Product tags metafield namespace",
-      "default": "custom"
-    },
-    {
-      "type": "text",
-      "id": "product_tags_key",
-      "label": "Product tags metafield key",
-      "default": "product_tags",
-      "info": "Supports list metafields or comma-separated text."
-    },
-    {
-      "type": "text",
       "id": "features_namespace",
       "label": "Features metafield namespace",
       "default": "custom"
@@ -472,5 +416,4 @@
       ]
     }
   ]
-}
-{% endschema %}
+}{% endschema %}

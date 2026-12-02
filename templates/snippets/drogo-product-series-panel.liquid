@@ -1,0 +1,46 @@
+{% liquid
+  assign collection = series_block.settings.collection
+  assign product_limit = series_block.settings.product_limit | default: 8
+%}
+<div
+  class="dps-series-panel{% if is_first %} is-active{% endif %}"
+  id="DPS-Panel-{{ section.id }}-{{ series_block.id }}"
+  role="tabpanel"
+  {% if section.settings.show_series_tabs %}aria-labelledby="DPS-Tab-{{ section.id }}-{{ series_block.id }}"{% endif %}
+  {% if section.settings.show_series_tabs and is_first == false %}hidden{% endif %}
+  data-dps-panel
+  data-series-block="{{ series_block.id }}"
+  {{ series_block.shopify_attributes }}
+>
+  {% unless section.settings.show_series_tabs %}
+    <h3 class="dps-series-heading">{{ series_block.settings.label | default: collection.title | default: 'Product series' | escape }}</h3>
+  {% endunless %}
+
+  {% if collection != blank and collection.products_count > 0 %}
+    <div class="dps-carousel">
+      <div class="dps-track" data-dps-track tabindex="0" aria-label="{{ collection.title | escape }} products">
+        {% for product in collection.products limit: product_limit %}
+          {% render 'drogo-product-series-card',
+            product: product,
+            section: section,
+            series_block: series_block,
+            card_index: forloop.index
+          %}
+        {% endfor %}
+      </div>
+    </div>
+  {% else %}
+    {% capture panel_message %}
+      {% if collection == blank %}
+        Choose a collection in the “{{ series_block.settings.label | escape }}” series block.
+      {% else %}
+        This collection has no products to display.
+      {% endif %}
+    {% endcapture %}
+    {% render 'drogo-product-series-empty', message: panel_message %}
+  {% endif %}
+
+  {% if section.settings.show_navigation and collection != blank and collection.products_count > 0 %}
+    {% render 'drogo-product-series-navigation', section: section, series_block: series_block %}
+  {% endif %}
+</div>

@@ -2,43 +2,7 @@
   const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const scrollBehavior = () => prefersReducedMotion() ? 'auto' : 'smooth';
 
-
-  // Keep variant swatches circular across breakpoints/theme CSS overrides.
-  function setupRoundSwatches(root) {
-    const swatches = root.querySelectorAll('.dps-swatch');
-    const applyRoundGeometry = swatch => {
-      const computed = getComputedStyle(swatch);
-      const width = parseFloat(computed.width) || swatch.getBoundingClientRect().width || 14;
-      const diameter = Math.max(1, width);
-      const radius = diameter / 2;
-      swatch.style.setProperty('--dps-swatch-round-size', `${diameter}px`);
-      swatch.style.setProperty('--dps-swatch-round-radius', `${radius}px`);
-      swatch.style.width = `${diameter}px`;
-      swatch.style.height = `${diameter}px`;
-      swatch.style.borderRadius = `${radius}px`;
-    };
-    swatches.forEach(applyRoundGeometry);
-    if ('ResizeObserver' in window && swatches.length) {
-      const observer = new ResizeObserver(entries => {
-        entries.forEach(entry => {
-          const swatch = entry.target;
-          // Use the live computed inline width, then enforce a square geometry.
-          const width = parseFloat(getComputedStyle(swatch).width) || entry.contentRect.width || 14;
-          const diameter = Math.max(1, width);
-          swatch.style.setProperty('--dps-swatch-round-size', `${diameter}px`);
-          swatch.style.setProperty('--dps-swatch-round-radius', `${diameter / 2}px`);
-          swatch.style.width = `${diameter}px`;
-          swatch.style.height = `${diameter}px`;
-          swatch.style.borderRadius = `${diameter / 2}px`;
-        });
-      });
-      swatches.forEach(swatch => observer.observe(swatch));
-    }
-  }
-
   function init(root) {
-    setupRoundSwatches(root);
-
     if (!root || root.dataset.dpsInitialized === 'true') return;
     root.dataset.dpsInitialized = 'true';
 
@@ -63,7 +27,9 @@
       });
     });
 
-    // Hover image carousel: slide images from right to left, with active dots.
+    // Hover image carousel: use two absolutely layered images inside the
+    // clipped media frame. This prevents the outgoing image from participating
+    // in flex layout and overlapping/expanding the product card during motion.
     if (root.dataset.dpsHoverGallery !== 'false') {
       root.querySelectorAll('[data-dps-card]').forEach(card => {
         const media = card.querySelector('.dps-card-media');
@@ -72,125 +38,73 @@
         const sources = Array.from(card.querySelectorAll('[data-dps-gallery-image]'))
           .map(node => ({ src: node.dataset.dpsGalleryImage, alt: node.dataset.dpsGalleryAlt || image?.alt || '' }))
           .filter(item => item.src);
+
         if (!media || !link || !image || sources.length < 2 || media.dataset.dpsHoverInitialized === 'true') return;
         media.dataset.dpsHoverInitialized = 'true';
+
         const originalSrc = image.getAttribute('src');
         const originalSrcset = image.getAttribute('srcset');
         const originalSizes = image.getAttribute('sizes');
         const originalAlt = image.alt;
-        const dots = media.querySelectorAll('[data-dps-gallery-dot]');
         let startTimer = null;
         let slideTimer = null;
         let current = -1;
         let animating = false;
-        dots.forEach((dot, i) => {
-          dot.style.transform = `translateX(${i * 12}px)`;
-          dot.classList.toggle('is-active', i === 1);
-        });
+
         const delay = Math.max(0, Number(root.dataset.dpsHoverDelay) || 0);
         const interval = Math.max(500, Number(root.dataset.dpsHoverInterval) || 1500);
 
-        // Keep only three indicators visible: previous, current and next.
-        // The current indicator is updated at the same frame the slide starts.
-        const setDot = index => {
-          const targetIndexes = [
-            (index - 1 + sources.length) % sources.length,
-            index,
-            (index + 1) % sources.length
-          ];
-          dots.forEach((dot, slot) => {
-            dot.dataset.imageIndex = String(targetIndexes[slot]);
-            dot.style.transform = `translateX(${slot * 12}px)`;
-            dot.classList.toggle('is-active', slot === 1);
-            dot.classList.toggle('is-neighbor', slot !== 1);
-            dot.setAttribute('aria-current', slot === 1 ? 'true' : 'false');
-          });
-          const indicator = media.querySelector('.dps-image-dots');
-          if (indicator) indicator.setAttribute('aria-label', `Image ${index + 1} of ${sources.length}`);
-        };
-
-        // Move the three dot positions as a tiny carousel. After the slide,
-        // recycle the left dot to the right with the next-next image index.
-        const advanceDots = index => {
-          const ordered = Array.from(dots);
-          ordered.forEach((dot, slot) => {
-            dot.style.transform = `translateX(${slot * 12 - 12}px)`;
-          });
-          window.setTimeout(() => {
-            if (!media.isConnected) return;
-            // Order becomes: old current -> previous, old next -> current,
-            // old previous -> next (representing the next-next image).
-            const rotated = [ordered[1], ordered[2], ordered[0]];
-            rotated.forEach(dot => media.querySelector('.dps-image-dots').appendChild(dot));
-            const targetIndexes = [
-              (index - 1 + sources.length) % sources.length,
-              index,
-              (index + 1) % sources.length
-            ];
-            rotated.forEach((dot, slot) => {
-              dot.dataset.imageIndex = String(targetIndexes[slot]);
-              dot.classList.toggle('is-active', slot === 1);
-              dot.classList.toggle('is-neighbor', slot !== 1);
-              dot.setAttribute('aria-current', slot === 1 ? 'true' : 'false');
-            });
-            const pill = media.querySelector('.dps-image-dots');
-            if (pill) pill.setAttribute('aria-label', `Image ${index + 1} of ${sources.length}`);
-            // New next-next indicator is positioned on the right; reset only
-            // after disabling transition so the recycled dot doesn't travel back.
-            pill?.classList.add('is-dot-recycling');
-            rotated.forEach((dot, slot) => {
-              dot.style.transform = `translateX(${slot * 12}px)`;
-            });
-            void pill?.offsetWidth;
-            pill?.classList.remove('is-dot-recycling');
-          }, 430);
-        };
-
         const slideToNext = () => {
-          if (animating) return;
+          if (animating || !media.matches(':hover')) return;
           const next = (current + 1) % sources.length;
           const incoming = document.createElement('img');
           incoming.className = 'dps-card-image dps-hover-slide dps-hover-slide--incoming';
           incoming.alt = sources[next].alt;
           incoming.src = sources[next].src;
           incoming.setAttribute('aria-hidden', 'true');
-          let slideStarted = false;
+          incoming.draggable = false;
+
+          incoming.style.transform = 'translateX(100%)';
           incoming.addEventListener('load', () => {
-            if (slideStarted) return;
-            slideStarted = true;
+            if (animating || !incoming.isConnected) return;
             animating = true;
             current = next;
-            advanceDots(current); // dot strip slides in sync with image
-            image.classList.add('dps-hover-slide--outgoing');
-            incoming.classList.add('is-ready');
-            // Commit the incoming image's off-canvas position before animating.
-            incoming.style.transform = 'translateX(100%)';
-            image.style.transform = 'translateX(0)';
+            image.classList.add('dps-image-transitioning');
+            // Commit the off-canvas position before starting the transition.
             void incoming.offsetWidth;
             requestAnimationFrame(() => {
               image.style.transform = 'translateX(-100%)';
               incoming.style.transform = 'translateX(0)';
             });
-            let slideFinished = false;
+
+            let finished = false;
             const finish = () => {
-              if (slideFinished) return;
-              slideFinished = true;
+              if (finished) return;
+              finished = true;
               image.src = sources[next].src;
               image.alt = sources[next].alt;
               image.removeAttribute('srcset');
               image.removeAttribute('sizes');
-              image.classList.remove('dps-hover-slide--outgoing','is-sliding-out');
               image.style.transform = '';
+              image.classList.remove('dps-image-transitioning');
               incoming.remove();
               animating = false;
             };
             incoming.addEventListener('transitionend', finish, { once: true });
-            window.setTimeout(finish, 480);
+            window.setTimeout(finish, 500);
           }, { once: true });
-          incoming.addEventListener('error', () => incoming.remove(), { once: true });
+
+          incoming.addEventListener('error', () => {
+            incoming.remove();
+            animating = false;
+          }, { once: true });
+
+          // Keep the incoming slide in the clipped media frame while loading.
+          // It is translated off-canvas, so it never changes the card's layout.
           link.appendChild(incoming);
-          // Handle cached images whose load event already fired.
-          if (incoming.complete && incoming.naturalWidth) incoming.dispatchEvent(new Event('load'));
+          if (incoming.complete && incoming.naturalWidth) {
+            incoming.dispatchEvent(new Event('load'));
+          }
         };
 
         const restore = () => {
@@ -199,20 +113,16 @@
           startTimer = null;
           slideTimer = null;
           current = -1;
-          media.classList.remove('is-hover-gallery-active');
           const transient = link.querySelector('.dps-hover-slide');
           if (transient) transient.remove();
-          image.classList.remove('dps-hover-slide--outgoing','is-sliding-out');
+          image.classList.remove('dps-image-transitioning');
           image.style.transform = '';
           image.src = originalSrc;
-          if (originalSrcset) image.setAttribute('srcset', originalSrcset); else image.removeAttribute('srcset');
-          if (originalSizes) image.setAttribute('sizes', originalSizes); else image.removeAttribute('sizes');
+          if (originalSrcset) image.setAttribute('srcset', originalSrcset);
+          else image.removeAttribute('srcset');
+          if (originalSizes) image.setAttribute('sizes', originalSizes);
+          else image.removeAttribute('sizes');
           image.alt = originalAlt;
-          dots.forEach(dot => {
-            dot.classList.toggle('is-active', dot.dataset.dpsGalleryDot === 'current');
-            dot.classList.toggle('is-neighbor', dot.dataset.dpsGalleryDot !== 'current');
-            dot.setAttribute('aria-current', dot.dataset.dpsGalleryDot === 'current' ? 'true' : 'false');
-          });
           animating = false;
         };
 
@@ -220,7 +130,6 @@
           if (window.matchMedia('(hover: none)').matches || startTimer || slideTimer) return;
           startTimer = window.setTimeout(() => {
             startTimer = null;
-            media.classList.add('is-hover-gallery-active');
             slideToNext();
             slideTimer = window.setInterval(slideToNext, interval);
           }, delay);

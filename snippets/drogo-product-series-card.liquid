@@ -14,14 +14,6 @@
   assign review_key = section.settings.review_count_key | default: 'rating_count'
   assign features_namespace = section.settings.features_namespace | default: 'custom'
   assign features_key = section.settings.features_key | default: 'product_features'
-  assign tags_namespace = section.settings.product_tags_namespace | default: 'custom'
-  assign tags_key = section.settings.product_tags_key | default: 'product_tags'
-  assign product_tags_metafield = blank
-  assign product_tag_values = blank
-  if tags_namespace != blank and tags_key != blank
-    assign product_tags_metafield = product.metafields[tags_namespace][tags_key]
-    assign product_tag_values = product_tags_metafield.value
-  endif
 
   if rating_namespace != blank and rating_key != blank
     assign rating_value = product.metafields[rating_namespace][rating_key].value
@@ -63,13 +55,11 @@
   endif
 
   assign color_option = blank
-  assign color_option_position = 0
   for option in product.options_with_values
     assign option_name_downcase = option.name | downcase
     assign color_name_downcase = section.settings.color_option_name | default: 'Color' | downcase
     if option_name_downcase == color_name_downcase
       assign color_option = option
-      assign color_option_position = forloop.index0
       break
     endif
   endfor
@@ -110,12 +100,7 @@
           <span data-dps-gallery-image="{{ gallery_image | image_url: width: 1000 }}" data-dps-gallery-alt="{{ gallery_image.alt | default: product.title | escape }}"></span>
         {% endfor %}
       </div>
-      <div class="dps-image-dots" aria-label="Product image slides">
-        <i data-dps-gallery-dot="previous" class="is-neighbor" aria-hidden="true"></i>
-        <i data-dps-gallery-dot="current" class="is-active" aria-current="true" aria-hidden="true"></i>
-        <i data-dps-gallery-dot="next" class="is-neighbor" aria-hidden="true"></i>
-      </div>
-    {% endif %}
+{% endif %}
   </div>
 
   <div class="dps-card-body">
@@ -135,23 +120,11 @@
       </div>
     {% endif %}
 
-    {% if section.settings.show_product_tags and product_tag_values != blank %}
+    {% if section.settings.show_product_tags and product.tags.size > 0 %}
       <div class="dps-product-tags" aria-label="Product tags">
-        {% if product_tags_metafield.type contains 'list.' %}
-          {% for product_tag in product_tag_values limit: 3 %}
-            {% if product_tag != blank %}
-              <span class="dps-product-tag">{{ product_tag | escape }}</span>
-            {% endif %}
-          {% endfor %}
-        {% else %}
-          {% assign product_tag_items = product_tag_values | split: ',' %}
-          {% for product_tag in product_tag_items limit: 3 %}
-            {% assign clean_product_tag = product_tag | strip %}
-            {% if clean_product_tag != blank %}
-              <span class="dps-product-tag">{{ clean_product_tag | escape }}</span>
-            {% endif %}
-          {% endfor %}
-        {% endif %}
+        {% for product_tag in product.tags limit: 3 %}
+          <span class="dps-product-tag">{{ product_tag | escape }}</span>
+        {% endfor %}
       </div>
     {% endif %}
 

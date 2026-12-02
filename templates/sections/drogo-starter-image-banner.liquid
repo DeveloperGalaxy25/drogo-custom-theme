@@ -1,0 +1,8 @@
+<section class="drogo-starter drogo-image-banner">
+  {% if section.settings.image != blank %}{{ section.settings.image | image_url: width: 2000 | image_tag: widths: '600,900,1200,1600,2000', sizes: '100vw', loading: 'lazy' }}{% endif %}
+  <div class="drogo-image-banner__content"><h2>{{ section.settings.heading | escape }}</h2>{{ section.settings.text }}{% if section.settings.link != blank %}<a href="{{ section.settings.link }}">{{ section.settings.button | escape }}</a>{% endif %}</div>
+</section>
+{% style %}.drogo-image-banner{position:relative;overflow:hidden;background:#f3f3f3}.drogo-image-banner>img{display:block;width:100%;height:auto}.drogo-image-banner__content{padding:1.5rem;max-width:40rem}{% endstyle %}
+{% schema %}
+{"name":"Drogo: Image banner","settings":[{"type":"image_picker","id":"image","label":"Image"},{"type":"text","id":"heading","label":"Heading","default":"Image banner"},{"type":"richtext","id":"text","label":"Text","default":"<p>Describe your campaign.</p>"},{"type":"text","id":"button","label":"Link label","default":"Explore"},{"type":"url","id":"link","label":"Link"}],"presets":[{"name":"Drogo: Image banner"}]}
+{% endschema %}

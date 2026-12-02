@@ -121,22 +121,22 @@
         "transition_duration": 500
       }
     },
-    "drogo_trust_badges_3Bbiqe": {
+    "drogo_trust_badges_64B9zb": {
       "type": "drogo-trust-badges",
       "blocks": {
-        "avatar_JBjBJh": {
+        "avatar_pb34Dt": {
           "type": "avatar",
           "settings": {
             "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
           }
         },
-        "avatar_HrTdqA": {
+        "avatar_cqWafQ": {
           "type": "avatar",
           "settings": {
             "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
           }
         },
-        "avatar_NPekq4": {
+        "avatar_gr3CJq": {
           "type": "avatar",
           "settings": {
             "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
@@ -144,9 +144,9 @@
         }
       },
       "block_order": [
-        "avatar_JBjBJh",
-        "avatar_HrTdqA",
-        "avatar_NPekq4"
+        "avatar_pb34Dt",
+        "avatar_cqWafQ",
+        "avatar_gr3CJq"
       ],
       "name": "Drogo: Customer trust",
       "settings": {
@@ -166,7 +166,7 @@
         "mobile_avatar_size": 26,
         "avatar_overlap": 8,
         "avatar_border_width": 2,
-        "avatar_border_color": "#ffffff",
+        "avatar_border_color": "#FFFFFF",
         "text_size": 18,
         "number_size": 19,
         "mobile_text_size": 12,
@@ -176,19 +176,19 @@
         "letter_spacing": 0,
         "number_letter_spacing": 0,
         "mobile_side_padding": 16,
-        "background": "#f7f7f7",
+        "background": "#F7F7F7",
         "muted_color": "#929292",
         "number_color": "#111820",
         "show_border": false,
-        "border_color": "#e5e5e5",
+        "border_color": "#E5E5E5",
         "padding_top": 18,
         "padding_bottom": 18
       }
     },
-    "drogo_shop_by_category_Gg4KHU": {
+    "drogo_shop_by_category_mpgzbV": {
       "type": "drogo-shop-by-category",
       "blocks": {
-        "category_cjLpAK": {
+        "category_TP3KVW": {
           "type": "category",
           "settings": {
             "title": "Gaming Chairs",
@@ -197,7 +197,7 @@
             "link": ""
           }
         },
-        "category_8kxU4T": {
+        "category_zTjHxh": {
           "type": "category",
           "settings": {
             "title": "Office Chairs",
@@ -206,7 +206,7 @@
             "link": ""
           }
         },
-        "category_WVViNk": {
+        "category_DBy3bR": {
           "type": "category",
           "settings": {
             "title": "Posture Series",
@@ -215,7 +215,7 @@
             "link": ""
           }
         },
-        "category_M9LD4H": {
+        "category_eH8wcf": {
           "type": "category",
           "settings": {
             "title": "Cross Legging Chairs",
@@ -224,7 +224,7 @@
             "link": ""
           }
         },
-        "category_yPdNJw": {
+        "category_i3GGeD": {
           "type": "category",
           "settings": {
             "title": "Recliners",
@@ -233,7 +233,7 @@
             "link": ""
           }
         },
-        "category_MBPtmT": {
+        "category_xU9bGt": {
           "type": "category",
           "settings": {
             "title": "Sofa Cum Bed",
@@ -242,7 +242,7 @@
             "link": ""
           }
         },
-        "category_dEh6tg": {
+        "category_H7NNw7": {
           "type": "category",
           "settings": {
             "title": "Standing Desk",
@@ -251,7 +251,7 @@
             "link": ""
           }
         },
-        "category_mY6YdX": {
+        "category_yMYQy3": {
           "type": "category",
           "settings": {
             "title": "Table & Chairs",
@@ -260,7 +260,7 @@
             "link": ""
           }
         },
-        "category_KWDdBi": {
+        "category_cURmVq": {
           "type": "category",
           "settings": {
             "title": "Accessories",
@@ -268,28 +268,18 @@
             "collection": "",
             "link": ""
           }
-        },
-        "category_GL4PKa": {
-          "type": "category",
-          "settings": {
-            "title": "Bulk Orders",
-            "starting_price": "₹999",
-            "collection": "",
-            "link": ""
-          }
         }
       },
       "block_order": [
-        "category_cjLpAK",
-        "category_8kxU4T",
-        "category_WVViNk",
-        "category_M9LD4H",
-        "category_yPdNJw",
-        "category_MBPtmT",
-        "category_dEh6tg",
-        "category_mY6YdX",
-        "category_KWDdBi",
-        "category_GL4PKa"
+        "category_TP3KVW",
+        "category_zTjHxh",
+        "category_DBy3bR",
+        "category_eH8wcf",
+        "category_i3GGeD",
+        "category_xU9bGt",
+        "category_H7NNw7",
+        "category_yMYQy3",
+        "category_cURmVq"
       ],
       "name": "Shop by category",
       "settings": {
@@ -300,7 +290,7 @@
         "fallback_to_collection_image": true,
         "heading_alignment": "center",
         "full_width": true,
-        "content_width": 1300,
+        "content_width": 1600,
         "desktop_side_padding": 32,
         "desktop_columns": 9,
         "desktop_layout": "grid",
@@ -358,10 +348,10 @@
         "mobile_arrow_size": 22
       }
     },
-    "drogo_product_series_mF9Wzd": {
+    "drogo_product_series_F8bzYj": {
       "type": "drogo-product-series",
       "blocks": {
-        "series_GznYhT": {
+        "series_gJt7XN": {
           "type": "series",
           "settings": {
             "label": "Ergoflow Series",
@@ -369,7 +359,7 @@
             "product_limit": 8
           }
         },
-        "series_CKnTy9": {
+        "series_8hxgWL": {
           "type": "series",
           "settings": {
             "label": "Titan Series",
@@ -379,8 +369,8 @@
         }
       },
       "block_order": [
-        "series_GznYhT",
-        "series_CKnTy9"
+        "series_gJt7XN",
+        "series_8hxgWL"
       ],
       "name": "Product series",
       "settings": {
@@ -388,22 +378,17 @@
         "heading": "Your Posture. Our Obsession. Find Yours",
         "description": "",
         "display_mode": "tabbed",
-        "tabs_accessibility_label": "Product series",
-        "products_per_series": 8,
         "show_navigation": true,
         "show_view_all": false,
-        "view_all_label": "View all products",
-        "full_width": true,
+        "full_width": false,
         "square_image_area": true,
         "product_card_body_background": "#ffffff",
         "hover_image_carousel": true,
-        "hover_carousel_start_delay": 250,
-        "hover_carousel_interval": 750,
-        "desktop_card_width": 256,
+        "desktop_card_width": 232,
         "mobile_card_width": 164,
-        "card_gap": 6,
+        "card_gap": 10,
         "image_ratio": "1 / 1",
-        "desktop_image_height": 250,
+        "desktop_image_height": 230,
         "mobile_image_height": 160,
         "card_radius": 14,
         "image_metafield_namespace": "custom",
@@ -413,6 +398,7 @@
         "rating_key": "rating",
         "review_count_key": "rating_count",
         "show_features": true,
+        "show_product_tags": true,
         "features_namespace": "custom",
         "features_key": "product_features",
         "show_color_swatches": true,
@@ -429,20 +415,64 @@
         "padding_bottom": 28
       }
     },
-    "drogo_product_series_xYqM9W": {
+    "drogo_certification_banner_yUi7nr": {
+      "type": "drogo-certification-banner",
+      "name": "Drogo cert banner",
+      "settings": {
+        "subheading": "Made to last",
+        "heading": "BIFMA certified. Twice.",
+        "description": "Our products are BIFMA certified meeting the highest international standards and a warranty to support years of everyday work.",
+        "heading_font": "anonymous_pro_n4",
+        "heading_size": 36,
+        "heading_weight": "500",
+        "body_font": "work_sans_n4",
+        "eyebrow_size": 18,
+        "body_size": 18,
+        "body_weight": "400",
+        "body_line_height": 150,
+        "badge_font": "work_sans_n4",
+        "badge_size": 22,
+        "badge_weight": "700",
+        "button_font": "work_sans_n4",
+        "button_size": 14,
+        "button_weight": "600",
+        "badge_one": "SGS",
+        "badge_two": "BIFMA",
+        "warranty_text": "3 Years Warranty",
+        "button_label": "View certificates",
+        "button_link": "",
+        "mobile_heading_font": "anonymous_pro_n4",
+        "mobile_body_font": "work_sans_n4",
+        "mobile_badge_font": "work_sans_n4",
+        "mobile_button_font": "work_sans_n4",
+        "mobile_heading_size": 28,
+        "mobile_eyebrow_size": 13,
+        "mobile_body_size": 13,
+        "mobile_badge_size": 16,
+        "mobile_button_size": 13,
+        "mobile_heading_weight": "600",
+        "mobile_body_weight": "400",
+        "mobile_badge_weight": "700",
+        "mobile_button_weight": "600",
+        "mobile_heading_line_height": 105,
+        "mobile_body_line_height": 145,
+        "heading_line_height": 105
+      }
+    },
+    "drogo_product_series_mDh64c": {
       "type": "drogo-product-series",
       "blocks": {
-        "series_gk6THb": {
+        "series_WecrfW": {
           "type": "series",
           "settings": {
-            "label": "",
-            "collection": "cross-legged-chair-meditation-chair-cross-sitting-chair-yoga-chair",
+            "label": "Titan Series",
+            "collection": "drogo-posture-support-office-chair-ergonomic-chair-buy-drogo-posture-online",
             "product_limit": 8
           }
         }
       },
       "block_order": [
-        "series_gk6THb"
+        "series_WecrfW"
       ],
       "name": "Product series",
       "settings": {
@@ -450,22 +480,17 @@
         "heading": "Your Posture. Our Obsession. Find Yours",
         "description": "",
         "display_mode": "carousel",
-        "tabs_accessibility_label": "Product series",
-        "products_per_series": 8,
         "show_navigation": true,
         "show_view_all": false,
-        "view_all_label": "View all products",
-        "full_width": true,
-        "square_image_area": false,
+        "full_width": false,
+        "square_image_area": true,
         "product_card_body_background": "#ffffff",
         "hover_image_carousel": true,
-        "hover_carousel_start_delay": 250,
-        "hover_carousel_interval": 750,
-        "desktop_card_width": 256,
+        "desktop_card_width": 232,
         "mobile_card_width": 164,
         "card_gap": 10,
         "image_ratio": "1 / 1",
-        "desktop_image_height": 250,
+        "desktop_image_height": 230,
         "mobile_image_height": 160,
         "card_radius": 14,
         "image_metafield_namespace": "custom",
@@ -475,6 +500,7 @@
         "rating_key": "rating",
         "review_count_key": "rating_count",
         "show_features": true,
+        "show_product_tags": true,
         "features_namespace": "custom",
         "features_key": "product_features",
         "show_color_swatches": true,
@@ -490,13 +516,122 @@
         "padding_top": 28,
         "padding_bottom": 28
       }
+    },
+    "drogo_pain_points_MXpfEz": {
+      "type": "drogo-pain-points",
+      "blocks": {
+        "pain_point_rF9ytT": {
+          "type": "pain_point",
+          "settings": {
+            "title": "Neck & shoulder strain",
+            "description": "<p>Bionic Flexfit backrest and adjustable headrest eliminate squeezed shoulders and ill-fitting head support.</p>"
+          }
+        },
+        "pain_point_4BTV8N": {
+          "type": "pain_point",
+          "settings": {
+            "title": "Leg & knee numbness",
+            "description": "<p>Adaptive seat depth allocation prevents pressure points under thighs and promotes healthy blood flow.</p>"
+          }
+        },
+        "pain_point_aVma77": {
+          "type": "pain_point",
+          "settings": {
+            "title": "Arm & postural fatigue",
+            "description": "<p>4D dynamic armrests pivot inward to support typing, reading, and mobile device use.</p>"
+          }
+        },
+        "pain_point_mCWiTY": {
+          "type": "pain_point",
+          "settings": {
+            "title": "Hip & joint discomfort",
+            "description": "<p>Ergonomic weight-balance cushion redistributes hip weight evenly across the entire surface.</p>"
+          }
+        },
+        "pain_point_zyet9m": {
+          "type": "pain_point",
+          "settings": {
+            "title": "Recline instability",
+            "description": "<p>Smooth, multi-angle lock tilt mechanism maintains your center of gravity at every tilt angle.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "pain_point_rF9ytT",
+        "pain_point_4BTV8N",
+        "pain_point_aVma77",
+        "pain_point_mCWiTY",
+        "pain_point_zyet9m"
+      ],
+      "name": "Drogo: Pain points",
+      "settings": {
+        "eyebrow": "ERGONOMICS, REIMAGINED",
+        "heading": "Where Sitting Hurts, and How Drogo Helps",
+        "intro": "",
+        "background_color": "#ffffff",
+        "card_color": "#f7f7f6",
+        "text_color": "#000000",
+        "muted_color": "#6b6b6b",
+        "active_color": "{{ settings.color_palette.color1 }}",
+        "section_spacing": 72,
+        "mobile_section_spacing": 40,
+        "eyebrow_size": 13,
+        "eyebrow_weight": "600",
+        "heading_size": 42,
+        "heading_weight": "600",
+        "item_heading_size": 21,
+        "item_heading_weight": "500",
+        "description_size": 15,
+        "description_weight": "400",
+        "mobile_eyebrow_size": 12,
+        "mobile_eyebrow_weight": "500",
+        "mobile_heading_size": 30,
+        "mobile_heading_weight": "600",
+        "mobile_item_heading_size": 19,
+        "mobile_item_heading_weight": "600",
+        "mobile_description_size": 14,
+        "mobile_description_weight": "400",
+        "content_width": 1600,
+        "header_width": 925,
+        "header_alignment": "center",
+        "column_gap": 64,
+        "left_column_ratio": "42%",
+        "mobile_breakpoint": 840,
+        "panel_padding": 40,
+        "mobile_panel_padding": 20,
+        "panel_radius": 24,
+        "panel_border_width": 1,
+        "panel_border_color": "#e5e5e5",
+        "item_vertical_padding": 16,
+        "accordion_gap": 2,
+        "description_indent": 38,
+        "description_bottom_spacing": 20,
+        "show_last_divider": false,
+        "divider_color": "#e5e5e5",
+        "navigation_button_size": 44,
+        "navigation_button_radius": 36,
+        "navigation_gap": 12,
+        "navigation_top_spacing": 32,
+        "navigation_background": "#ffffff",
+        "navigation_icon_color": "#171717",
+        "navigation_border_color": "#d0d0d0",
+        "desktop_image_ratio": "4 / 3",
+        "mobile_image_ratio": "1 / 1",
+        "desktop_image_fit": "cover",
+        "mobile_image_fit": "cover",
+        "desktop_image_min_height": 400,
+        "image_radius": 16,
+        "image_background": "#ffffff"
+      }
     }
   },
   "order": [
     "drogo_hero_banner_MQcrjA",
-    "drogo_trust_badges_3Bbiqe",
-    "drogo_shop_by_category_Gg4KHU",
-    "drogo_product_series_mF9Wzd",
-    "drogo_product_series_xYqM9W"
+    "drogo_trust_badges_64B9zb",
+    "drogo_shop_by_category_mpgzbV",
+    "drogo_product_series_F8bzYj",
+    "drogo_certification_banner_yUi7nr",
+    "drogo_product_series_mDh64c",
+    "drogo_pain_points_MXpfEz"
   ]
 }

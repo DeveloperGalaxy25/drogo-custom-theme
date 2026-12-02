@@ -1,0 +1,3042 @@
+{% comment %}Drogo custom header: block-driven desktop mega menus and mobile drawer.{% endcomment %}
+{%- liquid
+  assign nav_blocks = section.blocks | where: 'type', 'nav_item'
+  assign category_blocks = section.blocks | where: 'type', 'category_tile'
+  assign promo_blocks = section.blocks | where: 'type', 'promo_card'
+  assign quick_blocks = section.blocks | where: 'type', 'quick_link'
+  assign icon_text_blocks = section.blocks | where: 'type', 'icon_text_link'
+  assign offer_card_blocks = section.blocks | where: 'type', 'offer_card'
+  assign combo_offer_blocks = section.blocks | where: 'type', 'combo_product_offer'
+-%}
+<header id="DrogoHeader-{{ section.id }}" class="drogo-header" data-section-id="{{ section.id }}" style="--dch-content-width: {{ section.settings.desktop_content_width | default: '1440' }}px;">
+  <div class="dch-desktop">
+    {% # theme-check-disable ValidScopedCSSClass %}
+      <div class="dch-main page-width">
+      {% # theme-check-enable ValidScopedCSSClass %}
+      <a class="dch-logo" href="{{ section.settings.logo_link | default: routes.root_url }}" aria-label="{{ shop.name | escape }}">
+        {% if section.settings.logo != blank %}{{ section.settings.logo | image_url: width: 480 | image_tag: widths: '120,180,240,360,480', loading: 'eager', alt: shop.name }}{% else %}<span>{{ shop.name }}</span>{% endif %}
+      </a>
+      <nav class="dch-nav" aria-label="Main navigation">
+        {% for block in nav_blocks %}
+          {%- assign nav_menu = block.settings.menu -%}
+          <div class="dch-nav-item" data-menu-id="{{ block.id }}" {{ block.shopify_attributes }}>
+            <button class="dch-nav-trigger" type="button" aria-expanded="false" aria-controls="DCHMega-{{ section.id }}-{{ block.id }}">
+              {{ block.settings.label | default: nav_menu.title | escape }}{% if block.settings.show_chevron %}<span class="dch-chevron" aria-hidden="true"></span>{% endif %}
+            </button>
+            <div class="dch-mega dch-mega--{{ block.settings.layout }}" id="DCHMega-{{ section.id }}-{{ block.id }}" hidden>
+              {% if block.settings.layout != 'none' %}
+                {% case block.settings.layout %}
+                  {% when 'chair_tabs' %}
+                    {% render 'dch-mega-chair-tabs', section: section, block: block, nav_menu: nav_menu %}
+                  {% when 'category_grid' %}
+                    {% render 'dch-mega-category-grid', section: section, block: block, nav_menu: nav_menu, category_blocks: category_blocks %}
+                  {% when 'product_grid' %}
+                    {% render 'dch-mega-product-grid', section: section, block: block, nav_menu: nav_menu, promo_blocks: promo_blocks %}
+                  {% when 'promo_cards', 'offers_cards' %}
+                    {% render 'dch-mega-promo-grid', section: section, block: block, promo_blocks: promo_blocks, offer_card_blocks: offer_card_blocks %}
+                  {% else %}
+                    {% render 'dch-mega-link-columns', section: section, block: block, nav_menu: nav_menu, promo_blocks: promo_blocks, quick_blocks: quick_blocks, icon_text_blocks: icon_text_blocks %}
+                {% endcase %}
+              {% endif %}
+              {% render 'dch-mega-combo-content', block: block, combo_offer_blocks: combo_offer_blocks %}
+              {% render 'dch-mega-view-all', block: block, nav_menu: nav_menu %}
+            </div>
+          </div>
+        {% endfor %}
+      </nav>
+      <div class="dch-actions">
+        <button type="button" class="dch-icon-btn" data-dch-search aria-label="Search">{{ 'icon-search.svg' | inline_asset_content }}</button>
+        {% if shop.customer_accounts_enabled %}<a class="dch-icon-btn" href="{{ routes.account_url }}" aria-label="Account">{{ 'icon-account.svg' | inline_asset_content }}</a>{% endif %}
+        {% if settings.cart_type == 'drawer' and template.name != 'cart' %}<button class="dch-icon-btn dch-cart" type="button" on:click="#cart-drawer/toggle" aria-haspopup="dialog" aria-controls="cart-drawer" aria-label="Cart">{{ 'icon-cart.svg' | inline_asset_content }}{% render 'cart-bubble' %}</button>{% else %}<a class="dch-icon-btn dch-cart" href="{{ routes.cart_url }}" aria-label="Cart">{{ 'icon-cart.svg' | inline_asset_content }}{% render 'cart-bubble' %}</a>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="dch-mobile">
+    <div class="dch-mobile-bar">
+      <button type="button" class="dch-icon-btn dch-menu-open" data-dch-open aria-expanded="false" aria-label="Open menu"><span class="dch-hamburger"></span></button>
+      <a class="dch-logo" href="{{ section.settings.logo_link | default: routes.root_url }}">{% if section.settings.logo %}{{ section.settings.logo | image_url: width: 360 | image_tag: widths: '100,160,240,360', loading: 'eager', alt: shop.name }}{% else %}<span>{{ shop.name }}</span>{% endif %}</a>
+      <div class="dch-actions"> <button type="button" class="dch-icon-btn" data-dch-search aria-label="Search">{{ 'icon-search.svg' | inline_asset_content }}</button>{% if settings.cart_type == 'drawer' and template.name != 'cart' %}<button class="dch-icon-btn dch-cart" type="button" on:click="#cart-drawer/toggle" aria-haspopup="dialog" aria-controls="cart-drawer" aria-label="Cart">{{ 'icon-cart.svg' | inline_asset_content }}{% render 'cart-bubble' %}</button>{% else %}<a class="dch-icon-btn dch-cart" href="{{ routes.cart_url }}" aria-label="Cart">{{ 'icon-cart.svg' | inline_asset_content }}{% render 'cart-bubble' %}</a>{% endif %}</div>
+    </div>
+    <div class="dch-drawer-backdrop" data-dch-backdrop hidden></div>
+    <aside class="dch-mobile-drawer" data-dch-drawer aria-label="Mobile navigation" aria-hidden="true" inert>
+      <div class="dch-drawer-head"><button class="dch-close" type="button" data-dch-close aria-label="Close menu">×</button><strong>{{ section.settings.drawer_title | escape }}</strong></div>
+      <form class="dch-drawer-search" action="{{ routes.search_url }}" method="get"><label class="visually-hidden" for="DCHSearch-{{ section.id }}">Search products</label><input id="DCHSearch-{{ section.id }}" type="search" name="q" placeholder="{{ section.settings.search_placeholder | escape }}"><button type="submit" aria-label="Search">{{ 'icon-search.svg' | inline_asset_content }}</button></form>
+      {% if section.settings.mobile_categories_title != blank %}
+        <section class="dch-drawer-section">
+          <div class="dch-section-title"><h2>{{ section.settings.mobile_categories_title | escape }}</h2>{% if section.settings.mobile_categories_view_all != blank %}<a href="{{ section.settings.mobile_categories_view_all }}">View all</a>{% endif %}</div>
+          <div class="dch-mobile-category-grid">
+            {% capture dch_mobile_manual_count %}{% render 'dch-count-mobile-categories', category_blocks: category_blocks %}{% endcapture %}
+            {% assign dch_mobile_manual_count = dch_mobile_manual_count | plus: 0 %}
+            {% if dch_mobile_manual_count > 0 %}
+              {% for tile in category_blocks %}{% if tile.settings.show_mobile %}
+                <a class="dch-mobile-category" href="{{ tile.settings.link | default: '#' }}">{% if tile.settings.image != blank %}{{ tile.settings.image | image_url: width: 320 | image_tag: loading: 'lazy', alt: tile.settings.title }}{% endif %}<span>{{ tile.settings.title | escape }}</span></a>
+              {% endif %}{% endfor %}
+            {% else %}
+              {% assign dch_mobile_menu = blank %}
+              {% for dch_mobile_category_nav in nav_blocks %}
+                {% if dch_mobile_category_nav.settings.show_on_mobile and dch_mobile_category_nav.settings.menu != blank %}
+                  {% assign dch_mobile_menu = dch_mobile_category_nav.settings.menu %}
+                  {% break %}
+                {% endif %}
+              {% endfor %}
+              {% if dch_mobile_menu != blank %}
+                {% for dch_mobile_link in dch_mobile_menu.links %}
+                  {% assign dch_mobile_resource = dch_mobile_link.object %}
+                  {% assign dch_mobile_metafield_parts = 'custom.transparent_image' | split: '.' %}
+                  {% assign dch_mobile_image_field = dch_mobile_resource.metafields[dch_mobile_metafield_parts[0]][dch_mobile_metafield_parts[1]] %}
+                  {% assign dch_mobile_image = dch_mobile_image_field.value | default: dch_mobile_resource.image | default: dch_mobile_resource.featured_image %}
+                  <a class="dch-mobile-category" href="{{ dch_mobile_link.url }}">{% if dch_mobile_image != blank %}{{ dch_mobile_image | image_url: width: 320 | image_tag: loading: 'lazy', alt: dch_mobile_link.title }}{% endif %}<span>{{ dch_mobile_link.title | escape }}</span></a>
+                {% endfor %}
+              {% endif %}
+            {% endif %}
+          </div>
+        </section>
+      {% endif %}
+      {% assign dch_mobile_combo_enabled = false %}
+      {% for dch_mobile_combo_nav in nav_blocks %}
+        {% if dch_mobile_combo_nav.settings.label == 'Combos' and dch_mobile_combo_nav.settings.show_on_mobile %}
+          {% assign dch_mobile_combo_enabled = true %}
+          {% break %}
+        {% endif %}
+      {% endfor %}
+      {% if section.settings.mobile_combos_title != blank and dch_mobile_combo_enabled %}<section class="dch-drawer-section"><div class="dch-section-title"><h2>{{ section.settings.mobile_combos_title | escape }}</h2>{% if section.settings.mobile_combos_view_all != blank %}<a href="{{ section.settings.mobile_combos_view_all }}">View all</a>{% endif %}</div><div class="dch-mobile-promos">{% for tile in promo_blocks %}{% if tile.settings.show_mobile and tile.settings.mobile_group == 'combos' %}<a class="dch-mobile-promo" href="{{ tile.settings.link | default: '#' }}">{% if tile.settings.image %}{{ tile.settings.image | image_url: width: 700 | image_tag: loading: 'lazy', alt: tile.settings.title }}{% endif %}<span>{{ tile.settings.title | escape }}</span></a>{% endif %}{% endfor %}</div>
+          {% assign dch_mobile_combo_collection = blank %}
+          {% assign dch_mobile_combo_limit = 8 %}
+          {% for dch_mobile_nav_block in nav_blocks %}
+            {% if dch_mobile_nav_block.settings.label == 'Combos' and dch_mobile_nav_block.settings.show_on_mobile %}
+              {% assign dch_mobile_combo_collection = dch_mobile_nav_block.settings.product_collection %}
+              {% assign dch_mobile_combo_limit = dch_mobile_nav_block.settings.product_count | default: 8 %}
+              {% break %}
+            {% endif %}
+          {% endfor %}
+          {% assign dch_mobile_combo_count = 0 %}
+          {% if dch_mobile_combo_collection != blank %}
+            {% for dch_mobile_count_product in dch_mobile_combo_collection.products %}
+              {% if dch_mobile_count_product.available and dch_mobile_combo_count < dch_mobile_combo_limit %}
+                {% assign dch_mobile_combo_count = dch_mobile_combo_count | plus: 1 %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          {% if dch_mobile_combo_collection != blank %}
+            {% if dch_mobile_combo_count > 0 %}
+            <div class="dch-combo-mobile-carousel" data-dch-combo-carousel>
+              <div class="dch-combo-mobile-track" data-dch-combo-track>
+                {% assign dch_mobile_rendered_count = 0 %}
+                {% for dch_mobile_combo_product in dch_mobile_combo_collection.products %}
+                  {% if dch_mobile_combo_product.available and dch_mobile_rendered_count < dch_mobile_combo_limit %}
+                    {% assign dch_mobile_rendered_count = dch_mobile_rendered_count | plus: 1 %}
+                  {% assign dch_mobile_combo_parts = 'custom.transparent_image' | split: '.' %}
+                  {% assign dch_mobile_combo_field = dch_mobile_combo_product.metafields[dch_mobile_combo_parts[0]][dch_mobile_combo_parts[1]] %}
+                  {% assign dch_mobile_combo_image = dch_mobile_combo_field.value | default: dch_mobile_combo_product.featured_image | default: dch_mobile_combo_product.images.first %}
+                  {% assign dch_mobile_combo_variant = dch_mobile_combo_product.selected_or_first_available_variant %}
+                  {% assign dch_mobile_combo_badge = dch_mobile_combo_product.metafields.custom.badge.value | default: 'Combo Offer' %}
+                  <a class="dch-combo-offer-card dch-combo-offer-card--mobile" href="{{ dch_mobile_combo_product.url }}" style="--dch-combo-bg: #FFE66D; --dch-combo-text: #655300; --dch-combo-title: #796300; --dch-combo-badge-bg: #262626; --dch-combo-badge-text: #FFFFFF;">
+                    <span class="dch-combo-offer-card__copy">
+                      {% if dch_mobile_combo_badge != blank %}<span class="dch-combo-offer-card__badge">{{ dch_mobile_combo_badge | escape }}</span>{% endif %}
+                      <span class="dch-combo-offer-card__title">{{ dch_mobile_combo_product.title | escape }}</span>
+                      {% if dch_mobile_combo_variant.compare_at_price > dch_mobile_combo_variant.price %}<span class="dch-combo-offer-card__mrp">MRP {{ dch_mobile_combo_variant.compare_at_price | money }}</span>{% endif %}
+                      <span class="dch-combo-offer-card__price">Offer Price {{ dch_mobile_combo_variant.price | money }}</span>
+                    </span>
+                    <span class="dch-combo-offer-card__media">{% if dch_mobile_combo_image != blank %}{{ dch_mobile_combo_image | image_url: width: 480 | image_tag: loading: 'lazy', alt: dch_mobile_combo_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}</span>
+                  </a>
+                  {% endif %}
+                {% endfor %}
+              </div>
+              <div class="dch-combo-mobile-dots" data-dch-combo-dots aria-label="Combo products pagination">
+                {% assign dch_mobile_dot_index = 0 %}
+                {% for dch_mobile_dot_product in dch_mobile_combo_collection.products %}
+                  {% if dch_mobile_dot_product.available and dch_mobile_dot_index < dch_mobile_combo_limit %}
+                    <button type="button" aria-label="Show combo product {{ dch_mobile_dot_index | plus: 1 }}" data-dch-combo-dot="{{ dch_mobile_dot_index }}"{% if dch_mobile_dot_index == 0 %} aria-current="true"{% endif %}></button>
+                    {% assign dch_mobile_dot_index = dch_mobile_dot_index | plus: 1 %}
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+          {% else %}
+          {% assign dch_mobile_combo_count = 0 %}
+          {% if dch_mobile_combo_enabled %}{% for combo_offer in combo_offer_blocks %}{% if combo_offer.settings.mobile_visibility and combo_offer.settings.parent_menu == 'Combos' and combo_offer.settings.product != blank %}{% assign dch_mobile_combo_count = dch_mobile_combo_count | plus: 1 %}{% endif %}{% endfor %}{% endif %}
+          {% if dch_mobile_combo_count > 0 %}
+            <div class="dch-combo-mobile-carousel" data-dch-combo-carousel>
+              <div class="dch-combo-mobile-track" data-dch-combo-track>
+                {% for combo_offer in combo_offer_blocks %}
+                  {% if combo_offer.settings.mobile_visibility and combo_offer.settings.parent_menu == 'Combos' and combo_offer.settings.product != blank %}
+                    {% assign dch_mobile_combo_product = combo_offer.settings.product %}
+                    {% assign dch_mobile_combo_parts = 'custom.transparent_image' | split: '.' %}
+                    {% assign dch_mobile_combo_field = dch_mobile_combo_product.metafields[dch_mobile_combo_parts[0]][dch_mobile_combo_parts[1]] %}
+                    {% assign dch_mobile_combo_image = dch_mobile_combo_field.value | default: dch_mobile_combo_product.featured_image | default: dch_mobile_combo_product.images.first %}
+                    {% assign dch_mobile_combo_variant = dch_mobile_combo_product.selected_or_first_available_variant %}
+                    <a class="dch-combo-offer-card dch-combo-offer-card--mobile" href="{{ combo_offer.settings.link | default: dch_mobile_combo_product.url }}" style="--dch-combo-bg: {{ combo_offer.settings.card_bg | default: '#FFE66D' }}; --dch-combo-text: {{ combo_offer.settings.text_color | default: '#655300' }}; --dch-combo-title: {{ combo_offer.settings.title_color | default: '#796300' }}; --dch-combo-badge-bg: {{ combo_offer.settings.badge_bg | default: '#262626' }}; --dch-combo-badge-text: {{ combo_offer.settings.badge_text_color | default: '#FFFFFF' }};">
+                      <span class="dch-combo-offer-card__copy">{% if combo_offer.settings.badge != blank %}<span class="dch-combo-offer-card__badge">{{ combo_offer.settings.badge | escape }}</span>{% endif %}<span class="dch-combo-offer-card__title">{{ combo_offer.settings.custom_title | default: dch_mobile_combo_product.title | escape }}</span>
+                        {% assign dch_mobile_mrp = combo_offer.settings.mrp_text %}{% if dch_mobile_mrp == blank and dch_mobile_combo_variant.compare_at_price > dch_mobile_combo_variant.price %}{% assign dch_mobile_mrp = dch_mobile_combo_variant.compare_at_price | money %}{% endif %}{% if dch_mobile_mrp != blank %}<span class="dch-combo-offer-card__mrp">MRP {{ dch_mobile_mrp | escape }}</span>{% endif %}
+                        {% assign dch_mobile_price = combo_offer.settings.offer_price %}{% if dch_mobile_price == blank %}{% assign dch_mobile_price = dch_mobile_combo_variant.price | money %}{% endif %}<span class="dch-combo-offer-card__price">Offer Price {{ dch_mobile_price | escape }}</span>
+                      </span><span class="dch-combo-offer-card__media">{% if dch_mobile_combo_image != blank %}{{ dch_mobile_combo_image | image_url: width: 480 | image_tag: loading: 'lazy', alt: dch_mobile_combo_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}</span>
+                    </a>
+                  {% endif %}
+                {% endfor %}
+              </div>
+              <div class="dch-combo-mobile-dots" data-dch-combo-dots aria-label="Combo products pagination">
+                {% assign dch_mobile_dot_index = 0 %}
+                {% for combo_offer in combo_offer_blocks %}{% if combo_offer.settings.mobile_visibility and combo_offer.settings.parent_menu == 'Combos' and combo_offer.settings.product != blank %}<button type="button" aria-label="Show combo product {{ dch_mobile_dot_index | plus: 1 }}" data-dch-combo-dot="{{ dch_mobile_dot_index }}"{% if dch_mobile_dot_index == 0 %} aria-current="true"{% endif %}></button>{% assign dch_mobile_dot_index = dch_mobile_dot_index | plus: 1 %}{% endif %}{% endfor %}
+              </div>
+            </div>
+          {% endif %}
+          {% endif %}
+          </section>{% endif %}
+      {% for dch_mobile_product_nav in nav_blocks %}
+        {% if dch_mobile_product_nav.settings.show_on_mobile and dch_mobile_product_nav.settings.layout == 'collection_cards' and dch_mobile_product_nav.settings.product_collection != blank %}
+          {% assign dch_mobile_product_collection = dch_mobile_product_nav.settings.product_collection %}
+          {% assign dch_mobile_product_limit = dch_mobile_product_nav.settings.product_count | default: 8 %}
+          {% assign dch_mobile_available_count = 0 %}
+          {% for dch_mobile_available_product in dch_mobile_product_collection.products %}
+            {% if dch_mobile_available_product.available and dch_mobile_available_count < dch_mobile_product_limit %}
+              {% assign dch_mobile_available_count = dch_mobile_available_count | plus: 1 %}
+            {% endif %}
+          {% endfor %}
+          {% if dch_mobile_available_count > 0 %}
+            <section class="dch-drawer-section dch-mobile-collection-products">
+              <div class="dch-section-title"><h2>{{ dch_mobile_product_nav.settings.label | escape }}</h2></div>
+              <div class="dch-combo-mobile-carousel" data-dch-combo-carousel>
+                <div class="dch-combo-mobile-track" data-dch-combo-track>
+                  {% assign dch_mobile_product_rendered = 0 %}
+                  {% for dch_mobile_product in dch_mobile_product_collection.products %}
+                    {% if dch_mobile_product.available and dch_mobile_product_rendered < dch_mobile_product_limit %}
+                      {% assign dch_mobile_product_rendered = dch_mobile_product_rendered | plus: 1 %}
+                      {% assign dch_mobile_product_parts = 'custom.transparent_image' | split: '.' %}
+                      {% assign dch_mobile_product_image_field = dch_mobile_product.metafields[dch_mobile_product_parts[0]][dch_mobile_product_parts[1]] %}
+                      {% assign dch_mobile_product_image = dch_mobile_product_image_field.value | default: dch_mobile_product.featured_image | default: dch_mobile_product.images.first %}
+                      {% assign dch_mobile_product_variant = dch_mobile_product.selected_or_first_available_variant %}
+                      {% assign dch_mobile_product_badge = dch_mobile_product.metafields.custom.badge.value %}
+                      <a class="dch-combo-offer-card dch-combo-offer-card--mobile" href="{{ dch_mobile_product.url }}" style="--dch-combo-bg: #FFE66D; --dch-combo-text: #655300; --dch-combo-title: #796300; --dch-combo-badge-bg: #262626; --dch-combo-badge-text: #FFFFFF;">
+                        <span class="dch-combo-offer-card__copy">
+                          {% if dch_mobile_product_badge != blank %}<span class="dch-combo-offer-card__badge">{{ dch_mobile_product_badge | escape }}</span>{% endif %}
+                          <span class="dch-combo-offer-card__title">{{ dch_mobile_product.title | escape }}</span>
+                          {% if dch_mobile_product_variant.compare_at_price > dch_mobile_product_variant.price %}<span class="dch-combo-offer-card__mrp">MRP {{ dch_mobile_product_variant.compare_at_price | money }}</span>{% endif %}
+                          <span class="dch-combo-offer-card__price">Offer Price {{ dch_mobile_product_variant.price | money }}</span>
+                        </span>
+                        <span class="dch-combo-offer-card__media">{% if dch_mobile_product_image != blank %}{{ dch_mobile_product_image | image_url: width: 480 | image_tag: loading: 'lazy', alt: dch_mobile_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}</span>
+                      </a>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+                <div class="dch-combo-mobile-dots" data-dch-combo-dots aria-label="{{ dch_mobile_product_nav.settings.label | escape }} products pagination">
+                  {% assign dch_mobile_product_dot_index = 0 %}
+                  {% for dch_mobile_dot_product in dch_mobile_product_collection.products %}
+                    {% if dch_mobile_dot_product.available and dch_mobile_product_dot_index < dch_mobile_product_limit %}
+                      <button type="button" aria-label="Show product {{ dch_mobile_product_dot_index | plus: 1 }}" data-dch-combo-dot="{{ dch_mobile_product_dot_index }}"{% if dch_mobile_product_dot_index == 0 %} aria-current="true"{% endif %}></button>
+                      {% assign dch_mobile_product_dot_index = dch_mobile_product_dot_index | plus: 1 %}
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              </div>
+            </section>
+          {% endif %}
+        {% endif %}
+      {% endfor %}
+      {% assign feature_blocks = section.blocks | where: 'type', 'mobile_feature' %}{% if feature_blocks.size > 0 %}<section class="dch-drawer-section dch-mobile-features">{% for feature in feature_blocks %}<a class="dch-mobile-feature" href="{{ feature.settings.link | default: '#' }}">{% if feature.settings.image %}{{ feature.settings.image | image_url: width: 220 | image_tag: loading: 'lazy', alt: feature.settings.title }}{% endif %}<span>{{ feature.settings.title | escape }}</span></a>{% endfor %}</section>{% endif %}
+      <section class="dch-drawer-section"><h2>{{ section.settings.quick_access_title | escape }}</h2><div class="dch-quick-links">{% for item in quick_blocks %}{% if item.settings.group == 'quick_access' %}<a href="{{ item.settings.link | default: '#' }}">{% if item.settings.icon %}{{ item.settings.icon | image_url: width: 72 | image_tag: loading: 'lazy', alt: '' }}{% else %}<span class="dch-quick-icon" aria-hidden="true">{{ item.settings.symbol | escape }}</span>{% endif %}<span>{{ item.settings.title | escape }}</span></a>{% endif %}{% endfor %}{% for item in icon_text_blocks %}{% if item.settings.mobile_group == 'quick_access' and item.settings.mobile_visibility %}<a class="dch-icon-text-link dch-icon-text-link--mobile" href="{{ item.settings.link | default: '#' }}">{% if item.settings.icon != blank %}{{ item.settings.icon | image_url: width: 80 | image_tag: loading: 'lazy', alt: '', class: 'dch-icon-text-link__icon' }}{% else %}<span class="dch-icon-text-link__fallback" aria-hidden="true">{{ item.settings.fallback_icon | escape }}</span>{% endif %}<span class="dch-icon-text-link__label">{{ item.settings.title | escape }}</span></a>{% endif %}{% endfor %}</div></section>
+      <section class="dch-drawer-section"><h2>{{ section.settings.more_title | escape }}</h2><div class="dch-quick-links">{% for item in quick_blocks %}{% if item.settings.group == 'more' %}<a href="{{ item.settings.link | default: '#' }}">{% if item.settings.icon %}{{ item.settings.icon | image_url: width: 72 | image_tag: loading: 'lazy', alt: '' }}{% else %}<span class="dch-quick-icon" aria-hidden="true">{{ item.settings.symbol | escape }}</span>{% endif %}<span>{{ item.settings.title | escape }}</span></a>{% endif %}{% endfor %}{% for item in icon_text_blocks %}{% if item.settings.mobile_group == 'more' and item.settings.mobile_visibility %}<a class="dch-icon-text-link dch-icon-text-link--mobile" href="{{ item.settings.link | default: '#' }}">{% if item.settings.icon != blank %}{{ item.settings.icon | image_url: width: 80 | image_tag: loading: 'lazy', alt: '', class: 'dch-icon-text-link__icon' }}{% else %}<span class="dch-icon-text-link__fallback" aria-hidden="true">{{ item.settings.fallback_icon | escape }}</span>{% endif %}<span class="dch-icon-text-link__label">{{ item.settings.title | escape }}</span></a>{% endif %}{% endfor %}</div></section>
+      {% if section.settings.show_menu_links %}<section class="dch-drawer-section dch-mobile-menu-links"><h2>{{ section.settings.mobile_menu_links_title | escape }}</h2>{% for block in nav_blocks %}{% assign nav_menu = block.settings.menu %}{% if block.settings.show_on_mobile and nav_menu != blank %}<details><summary>{{ block.settings.label | default: nav_menu.title | escape }}</summary><ul>{% for link in nav_menu.links %}<li><a href="{{ link.url }}">{{ link.title | escape }}</a>{% if link.links.size > 0 %}<ul>{% for child in link.links %}<li><a href="{{ child.url }}">{{ child.title | escape }}</a></li>{% endfor %}</ul>{% endif %}</li>{% endfor %}</ul></details>{% endif %}{% endfor %}</section>{% endif %}
+    </aside>
+  </div>
+</header>
+<style>#DrogoHeader-{{ section.id }}{--dch-bg:{{ section.settings.header_bg }};--dch-fg:{{ section.settings.header_text }};--dch-accent:{{ section.settings.accent }};--dch-drawer-bg:{{ section.settings.drawer_bg }};--dch-desktop-height:{{ section.settings.desktop_height }}px;--dch-drawer-width:{{ section.settings.drawer_width }}%;--dch-menu-gap:{{ section.settings.menu_gap }}px;--dch-mega-padding:{{ section.settings.mega_padding }}px}
+
+  /* Offer card footer: vertically center label and right-arrow as one row. */
+  #DrogoHeader-{{ section.id }} .dch-offer-card__footer {
+    align-items: center;
+    padding: 10px var(--dch-offer-footer-padding, 14px);
+  }
+  #DrogoHeader-{{ section.id }} .dch-offer-card__label {
+    align-self: center;
+    margin: 0;
+  }
+  #DrogoHeader-{{ section.id }} .dch-offer-card__arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+    vertical-align: middle;
+  }
+  #DrogoHeader-{{ section.id }} .dch-offer-card__arrow svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+  }
+</style>
+{{ 'drogo-custom-header.css' | asset_url | stylesheet_tag }}
+
+<style>
+  /* DCH image-crop correction. Drogo header mega-menu: show complete product/promo imagery without cropping.
+     Scoped to this header instance; existing merchant block settings are untouched. */
+  #DrogoHeader-{{ section.id }} .dch-promo-card img,
+  #DrogoHeader-{{ section.id }} .dch-mobile-promo img {
+    width: 100%;
+    height: clamp(180px, 22vw, 320px);
+    aspect-ratio: auto;
+    object-fit: contain;
+    object-position: center;
+    background: transparent;
+    border-radius: 12px;
+  }
+
+
+  /* Product cards: use transparent metafield artwork without cropping, retaining a clean transparent canvas. */
+  #DrogoHeader-{{ section.id }} .dch-product-card img,
+  #DrogoHeader-{{ section.id }} img.dch-product-card__image {
+    display: block;
+    width: 100%;
+    height: 112px;
+    object-fit: contain;
+    object-position: center;
+    background: #f3f3f3;
+  }
+
+  @media (max-width: 990px) {
+    #DrogoHeader-{{ section.id }} .dch-product-card img,
+    #DrogoHeader-{{ section.id }} img.dch-product-card__image {
+      width: 76px;
+      height: 76px;
+      object-fit: contain;
+      background: #f3f3f3;
+    }
+  }
+
+  #DrogoHeader-{{ section.id }} .dch-icon-text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 12px 14px;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 10px;
+    transition: background-color .18s ease, color .18s ease;
+  }
+  #DrogoHeader-{{ section.id }} .dch-icon-text-link:hover,
+  #DrogoHeader-{{ section.id }} .dch-icon-text-link:focus-visible {
+    background: rgba(0, 0, 0, .045);
+    color: var(--dch-accent);
+  }
+  #DrogoHeader-{{ section.id }} .dch-icon-text-link__icon {
+    display: block;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    background: transparent;
+  }
+  #DrogoHeader-{{ section.id }} .dch-icon-text-link__fallback {
+    display: inline-flex;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    line-height: 1;
+  }
+  #DrogoHeader-{{ section.id }} .dch-icon-text-link__label {
+    min-width: 0;
+    font-size: 14px;
+    line-height: 1.35;
+    font-weight: 500;
+  }
+  #DrogoHeader-{{ section.id }} .dch-icon-text-link__arrow {
+    margin-inline-start: auto;
+    font-size: 22px;
+    line-height: 1;
+  }
+  #DrogoHeader-{{ section.id }} .dch-icon-text-link--mobile {
+    width: 100%;
+    padding: 10px 0;
+    border-radius: 0;
+  }
+  #DrogoHeader-{{ section.id }} .dch-icon-text-link--mobile .dch-icon-text-link__icon {
+    flex-basis: 30px;
+    width: 30px;
+    height: 30px;
+  }
+
+  #DrogoHeader-{{ section.id }} .dch-promo-card {
+    min-width: 0;
+  }
+
+  @media (max-width: 990px) {
+    #DrogoHeader-{{ section.id }} .dch-mobile-promo img {
+      width: 86px;
+      height: 72px;
+      object-fit: contain;
+      background: transparent;
+    }
+  }
+
+  /* Offer card: merchant variables are set on each block instance. */
+  #DrogoHeader-{{ section.id }} .dch-offer-card {
+    display: flex; flex: 0 0 var(--dch-offer-width, 230px);
+    width: min(var(--dch-offer-width, 230px), 100%); max-width: 100%;
+    min-width: 0; flex-direction: column; position: relative; overflow: hidden;
+    isolation: isolate; color: var(--dch-offer-text, #fff);
+    background: var(--dch-offer-bg, #c51d42); border: 0; outline: 0;
+    border-radius: var(--dch-offer-radius, 12px); text-decoration: none;
+    box-shadow: none; transition: transform .18s ease, box-shadow .18s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #DrogoHeader-{{ section.id }} .dch-offer-card:hover,
+  #DrogoHeader-{{ section.id }} .dch-offer-card:focus-visible {
+    transform: translateY(calc(-1 * var(--dch-offer-hover-lift, 3px)));
+    box-shadow: 0 8px 20px rgba(0,0,0,.12); outline: none;
+  }
+  #DrogoHeader-{{ section.id }} .dch-offer-card__art {
+    display: block; flex: 0 0 auto;
+    padding: var(--dch-offer-image-padding, 9px) var(--dch-offer-image-padding, 9px) 0;
+    background: var(--dch-offer-bg, #c51d42);
+  }
+  #DrogoHeader-{{ section.id }} .dch-offer-card__art img {
+    display: block; width: 100%; height: auto; aspect-ratio: auto;
+    object-fit: contain; object-position: center; background: transparent;
+    border: 0; border-radius: var(--dch-offer-image-radius, 8px);
+  }
+  #DrogoHeader-{{ section.id }} .dch-offer-card__placeholder {
+    aspect-ratio: .72; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px;
+    background: linear-gradient(145deg, rgba(255,255,255,.22), rgba(0,0,0,.13));
+    color: var(--dch-offer-text, #fff); text-align: center;
+    font-weight: 800; letter-spacing: .08em;
+    border-radius: var(--dch-offer-image-radius, 8px);
+  }
+  #DrogoHeader-{{ section.id }} .dch-offer-card__placeholder small {
+    font-size: 11px; font-weight: 500; letter-spacing: 0;
+  }
+  #DrogoHeader-{{ section.id }} .dch-offer-card__cutline {
+    display: block; position: relative; flex: 0 0 15px; height: 15px;
+    margin: 0; background: var(--dch-offer-bg, #c51d42);
+  }
+  #DrogoHeader-{{ section.id }} .dch-offer-card__cutline::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 0 50%, var(--dch-menu-bg, #fff) 0 8px, transparent 8.5px),
+      radial-gradient(circle at 100% 50%, var(--dch-menu-bg, #fff) 0 8px, transparent 8.5px);
+    pointer-events: none;
+  }
+  #DrogoHeader-{{ section.id }} .dch-offer-card__cutline::after {
+    content: ""; position: absolute; left: 13px; right: 13px; top: 50%;
+    transform: translateY(-50%); border-top: 1px dashed rgba(255,255,255,.78);
+    pointer-events: none;
+  }
+  #DrogoHeader-{{ section.id }} .dch-offer-card__footer {
+    position: relative; display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; box-sizing: border-box; min-height: var(--dch-offer-footer-height, 68px);
+    padding: 10px var(--dch-offer-footer-padding, 14px)
+      calc(var(--dch-offer-notch-size, 7px) + 10px);
+    color: var(--dch-offer-text, #fff); background: var(--dch-offer-bg, #c51d42);
+    overflow: hidden;
+  }
+  /* Scallop reveal is contained within the card edge; it cannot hang below. */
+  #DrogoHeader-{{ section.id }} .dch-offer-card__footer::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0;
+    height: calc(var(--dch-offer-notch-size, 7px) * 2);
+    background: radial-gradient(
+      circle at calc(var(--dch-offer-notch-gap, 22px) / 2) 100%,
+      var(--dch-offer-notch-color, #fff) 0 var(--dch-offer-notch-size, 7px),
+      transparent calc(var(--dch-offer-notch-size, 7px) + .6px)
+    ) 0 0 / var(--dch-offer-notch-gap, 22px) 100% repeat-x;
+    pointer-events: none;
+  }
+  #DrogoHeader-{{ section.id }} .dch-offer-card__label {
+    display: -webkit-box; min-width: 0; flex: 1 1 auto; color: inherit;
+    font-size: var(--dch-offer-title-size, 17px);
+    line-height: var(--dch-offer-title-line, 1.25);
+    font-weight: var(--dch-offer-title-weight, 650);
+    text-align: var(--dch-offer-title-align, left); overflow-wrap: anywhere;
+    -webkit-box-orient: vertical; -webkit-line-clamp: var(--dch-offer-title-lines, 2);
+    line-clamp: var(--dch-offer-title-lines, 2); overflow: hidden;
+  }
+  #DrogoHeader-{{ section.id }} .dch-offer-card__arrow {
+    display: inline-flex; flex: 0 0 var(--dch-offer-arrow-size, 34px);
+    width: var(--dch-offer-arrow-size, 34px); height: var(--dch-offer-arrow-size, 34px);
+    align-items: center; justify-content: center; border-radius: 50%;
+    color: var(--dch-offer-arrow-color, #c51d42);
+    background: var(--dch-offer-arrow-bg, #fff);
+    font-size: calc(var(--dch-offer-arrow-size, 34px) * .78); line-height: 1;
+  }
+  @media (max-width: 990px) {
+    #DrogoHeader-{{ section.id }} .dch-offer-card {
+      flex-basis: var(--dch-offer-mobile-width, 190px);
+      width: min(var(--dch-offer-mobile-width, 190px), 100%);
+    }
+  }
+</style>
+
+<script src="{{ 'drogo-custom-header.js' | asset_url }}" defer></script>
+
+<style>
+  /* Final mega-menu promo layout override: center the card group, not individual columns.
+     !important protects this from legacy grid/flex rules in the theme stylesheet. */
+  #DrogoHeader-{{ section.id }} .dch-promo-grid {
+    display: flex !important;
+    flex-flow: row wrap !important;
+    justify-content: center !important;
+    align-content: flex-start;
+    align-items: flex-start;
+    width: 100%;
+    max-width: 100%;
+    margin-inline: auto !important;
+    box-sizing: border-box;
+    gap: var(--dch-promo-row-gap, 24px) var(--dch-promo-gap, 24px);
+  }
+
+  #DrogoHeader-{{ section.id }} .dch-promo-grid > .dch-offer-card,
+  #DrogoHeader-{{ section.id }} .dch-promo-grid > .dch-promo-card {
+    flex: 0 0 auto;
+    margin: 0 !important;
+  }
+
+  /* Remove theme/browser hover rings and shadows from the offer-card link.
+     Keep the card's own configured background, clipping and ticket cutouts. */
+  #DrogoHeader-{{ section.id }} a.dch-offer-card,
+  #DrogoHeader-{{ section.id }} a.dch-offer-card:hover,
+  #DrogoHeader-{{ section.id }} a.dch-offer-card:active,
+  #DrogoHeader-{{ section.id }} a.dch-offer-card:focus,
+  #DrogoHeader-{{ section.id }} a.dch-offer-card:focus-visible,
+  #DrogoHeader-{{ section.id }} a.dch-offer-card:focus-within {
+    outline: 0 !important;
+    outline-offset: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Align the offer CTA arrow perfectly in its circular button.
+     The arrow artwork is provided by the existing icon-left snippet. */
+  #DrogoHeader-{{ section.id }} .dch-offer-card__arrow {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 auto;
+    width: var(--dch-offer-arrow-size, 44px);
+    height: var(--dch-offer-arrow-size, 44px);
+    padding: 0 !important;
+    line-height: 1 !important;
+    text-align: center !important;
+  }
+  #DrogoHeader-{{ section.id }} .dch-offer-card__arrow svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+    margin: 0 !important;
+    flex: 0 0 auto;
+  }
+
+  #DrogoHeader-{{ section.id }} a.dch-offer-card::before,
+  #DrogoHeader-{{ section.id }} a.dch-offer-card::after,
+  #DrogoHeader-{{ section.id }} a.dch-offer-card:hover::before,
+  #DrogoHeader-{{ section.id }} a.dch-offer-card:hover::after,
+  #DrogoHeader-{{ section.id }} a.dch-offer-card:focus-visible::before,
+  #DrogoHeader-{{ section.id }} a.dch-offer-card:focus-visible::after {
+    outline: 0 !important;
+    box-shadow: none !important;
+  }
+
+  @media (max-width: 990px) {
+    #DrogoHeader-{{ section.id }} .dch-promo-grid {
+      justify-content: center !important;
+    }
+  }
+</style>
+
+
+<style>
+  /* Collection-driven hover preview, only used by the Shop by chair tiles layout. */
+  #DrogoHeader-{{ section.id }} .dch-chair-collection-browser {
+    display: grid;
+    grid-template-columns: minmax(190px, 240px) minmax(0, 1fr);
+    gap: clamp(22px, 3vw, 48px);
+    width: 100%;
+    align-items: start;
+  }
+  #DrogoHeader-{{ section.id }} .dch-chair-collection-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  #DrogoHeader-{{ section.id }} .dch-chair-collection-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    color: inherit;
+    text-decoration: none;
+    font: inherit;
+    border-radius: 6px;
+    background: transparent;
+    transition: background-color .16s ease, color .16s ease;
+  }
+  #DrogoHeader-{{ section.id }} .dch-chair-collection-trigger:hover,
+  #DrogoHeader-{{ section.id }} .dch-chair-collection-trigger.is-active,
+  #DrogoHeader-{{ section.id }} .dch-chair-collection-trigger:focus-visible {
+    background: #f5f5f5;
+  }
+  #DrogoHeader-{{ section.id }} .dch-chair-collection-trigger:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  #DrogoHeader-{{ section.id }} .dch-chair-collection-chevron {
+    font-size: 22px;
+    line-height: 1;
+    flex: 0 0 auto;
+  }
+  #DrogoHeader-{{ section.id }} .dch-chair-collection-content {
+    min-width: 0;
+  }
+  #DrogoHeader-{{ section.id }} .dch-chair-collection-panel[hidden] {
+    display: none !important;
+  }
+  #DrogoHeader-{{ section.id }} .dch-chair-collection-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0 0 18px;
+  }
+  #DrogoHeader-{{ section.id }} .dch-chair-collection-panel-heading h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  #DrogoHeader-{{ section.id }} .dch-chair-collection-panel-heading > a {
+    color: var(--dch-accent, #f4512c);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  #DrogoHeader-{{ section.id }} .dch-chair-collection-products {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  #DrogoHeader-{{ section.id }} .dch-chair-product-card {
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  #DrogoHeader-{{ section.id }} .dch-chair-product-card__media {
+    display: grid;
+    place-items: center;
+    width: 82px;
+    height: 82px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #f3f3f3;
+  }
+  #DrogoHeader-{{ section.id }} .dch-chair-product-card__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    background: transparent;
+    padding: 5px;
+    box-sizing: border-box;
+  }
+  #DrogoHeader-{{ section.id }} .dch-chair-product-card__details {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  #DrogoHeader-{{ section.id }} .dch-chair-product-card__title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  #DrogoHeader-{{ section.id }} .dch-chair-product-card__price {
+    color: #666;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  #DrogoHeader-{{ section.id }} .dch-chair-collection-empty,
+  #DrogoHeader-{{ section.id }} .dch-chair-products-empty {
+    color: #666;
+    font-size: 14px;
+  }
+  @media (max-width: 1200px) {
+    #DrogoHeader-{{ section.id }} .dch-chair-collection-products {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 990px) {
+    #DrogoHeader-{{ section.id }} .dch-chair-collection-browser {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    #DrogoHeader-{{ section.id }} .dch-chair-collection-list {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    #DrogoHeader-{{ section.id }} .dch-chair-collection-trigger {
+      width: auto;
+      min-height: 40px;
+    }
+    #DrogoHeader-{{ section.id }} .dch-chair-collection-products {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    #DrogoHeader-{{ section.id }} .dch-chair-product-card {
+      grid-template-columns: 64px minmax(0, 1fr);
+    }
+    #DrogoHeader-{{ section.id }} .dch-chair-product-card__media {
+      width: 64px;
+      height: 64px;
+    }
+  }
+</style>
+<script>
+  (() => {
+    const initChairCollectionBrowser = (root) => {
+      if (!root || root.dataset.dchChairBrowserReady === 'true') return;
+      root.dataset.dchChairBrowserReady = 'true';
+
+      root.querySelectorAll('[data-dch-chair-browser]').forEach((browser) => {
+        const triggers = [...browser.querySelectorAll('[data-dch-chair-trigger]')];
+        const panels = [...browser.querySelectorAll('[data-dch-chair-panel]')];
+        const activate = (index) => {
+          triggers.forEach((trigger) => {
+            const active = trigger.dataset.dchChairTrigger === String(index);
+            trigger.classList.toggle('is-active', active);
+            trigger.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          panels.forEach((panel) => {
+            const active = panel.dataset.dchChairPanel === String(index);
+            panel.classList.toggle('is-active', active);
+            panel.hidden = !active;
+          });
+        };
+        triggers.forEach((trigger) => {
+          trigger.addEventListener('mouseenter', () => activate(trigger.dataset.dchChairTrigger));
+          trigger.addEventListener('focus', () => activate(trigger.dataset.dchChairTrigger));
+        });
+        if (triggers.length) activate(triggers[0].dataset.dchChairTrigger);
+      });
+    };
+    const init = () => document.querySelectorAll('#DrogoHeader-{{ section.id }}').forEach(initChairCollectionBrowser);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+    document.addEventListener('shopify:section:load', (event) => {
+      const root = event.target.querySelector('#DrogoHeader-{{ section.id }}');
+      if (root) initChairCollectionBrowser(root);
+    });
+  })();
+</script>
+
+
+<style>
+  /* Drogo header interaction motion — scoped to this section instance */
+  #DrogoHeader-{{ section.id }} .dch-logo,
+  #DrogoHeader-{{ section.id }} .dch-logo img,
+  #DrogoHeader-{{ section.id }} .dch-nav-trigger,
+  #DrogoHeader-{{ section.id }} .dch-icon-btn,
+  #DrogoHeader-{{ section.id }} .dch-category-tile,
+  #DrogoHeader-{{ section.id }} .dch-chair-tile,
+  #DrogoHeader-{{ section.id }} .dch-chair-collection-trigger,
+  #DrogoHeader-{{ section.id }} .dch-chair-product-card,
+  #DrogoHeader-{{ section.id }} .dch-product-card,
+  #DrogoHeader-{{ section.id }} .dch-promo-card,
+  #DrogoHeader-{{ section.id }} .dch-offer-card,
+  #DrogoHeader-{{ section.id }} .dch-desktop-quicklink,
+  #DrogoHeader-{{ section.id }} .dch-mobile-category,
+  #DrogoHeader-{{ section.id }} .dch-mobile-promo,
+  #DrogoHeader-{{ section.id }} .dch-mobile-feature,
+  #DrogoHeader-{{ section.id }} .dch-quick-links a,
+  #DrogoHeader-{{ section.id }} .dch-link-column a,
+  #DrogoHeader-{{ section.id }} .dch-view-all {
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      opacity 160ms ease,
+      transform 180ms cubic-bezier(.2,.7,.2,1);
+  }
+
+  #DrogoHeader-{{ section.id }} .dch-nav-trigger::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 18px;
+    height: 1px;
+    background: var(--dch-accent, currentColor);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 170ms ease;
+    pointer-events: none;
+  }
+
+  #DrogoHeader-{{ section.id }} .dch-nav-item.is-open .dch-nav-trigger::after {
+    transform: scaleX(1);
+  }
+
+  #DrogoHeader-{{ section.id }} .dch-mega:not([hidden]) {
+    animation: dch-mega-enter-{{ section.id }} 170ms cubic-bezier(.2,.7,.2,1) both;
+  }
+
+  @keyframes dch-mega-enter-{{ section.id }} {
+    from { opacity: 0; transform: translate3d(0, 7px, 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    #DrogoHeader-{{ section.id }} .dch-nav-trigger:hover {
+      color: var(--dch-accent, currentColor);
+    }
+
+    #DrogoHeader-{{ section.id }} .dch-category-tile:hover,
+    #DrogoHeader-{{ section.id }} .dch-chair-tile:hover,
+    #DrogoHeader-{{ section.id }} .dch-chair-product-card:hover,
+    #DrogoHeader-{{ section.id }} .dch-product-card:hover,
+    #DrogoHeader-{{ section.id }} .dch-promo-card:hover,
+    #DrogoHeader-{{ section.id }} .dch-desktop-quicklink:hover,
+    #DrogoHeader-{{ section.id }} .dch-mobile-category:hover,
+    #DrogoHeader-{{ section.id }} .dch-mobile-promo:hover,
+    #DrogoHeader-{{ section.id }} .dch-mobile-feature:hover,
+    #DrogoHeader-{{ section.id }} .dch-quick-links a:hover,
+    #DrogoHeader-{{ section.id }} .dch-link-column a:hover {
+      transform: translateY(-2px);
+    }
+
+    #DrogoHeader-{{ section.id }} .dch-icon-btn:hover {
+      transform: translateY(-1px);
+      color: var(--dch-accent, currentColor);
+    }
+
+    #DrogoHeader-{{ section.id }} .dch-offer-card:hover {
+      transform: translateY(calc(-1 * var(--dch-offer-hover-lift, 3px)));
+    }
+
+    #DrogoHeader-{{ section.id }} .dch-category-tile:hover img,
+    #DrogoHeader-{{ section.id }} .dch-chair-tile:hover img,
+    #DrogoHeader-{{ section.id }} .dch-chair-product-card:hover img,
+    #DrogoHeader-{{ section.id }} .dch-product-card:hover img,
+    #DrogoHeader-{{ section.id }} .dch-promo-card:hover img,
+    #DrogoHeader-{{ section.id }} .dch-offer-card:hover .dch-offer-card__art img {
+      transform: scale(1.025);
+    }
+
+    #DrogoHeader-{{ section.id }} .dch-offer-card:hover .dch-offer-card__arrow,
+    #DrogoHeader-{{ section.id }} .dch-promo-card:hover .dch-card-arrow {
+      transform: translateX(2px);
+    }
+
+    #DrogoHeader-{{ section.id }} .dch-view-all:hover {
+      opacity: .78;
+    }
+  }
+
+  #DrogoHeader-{{ section.id }} :is(
+    a, button, summary
+  ):focus-visible {
+    outline: 2px solid var(--dch-accent, currentColor);
+    outline-offset: 3px;
+  }
+
+  #DrogoHeader-{{ section.id }} :is(
+    .dch-nav-trigger, .dch-icon-btn, .dch-category-tile,
+    .dch-chair-tile, .dch-chair-collection-trigger,
+    .dch-chair-product-card, .dch-product-card, .dch-promo-card,
+    .dch-offer-card, .dch-desktop-quicklink, .dch-mobile-category,
+    .dch-mobile-promo, .dch-mobile-feature, .dch-quick-links a,
+    .dch-link-column a, .dch-view-all
+  ):active {
+    transform: scale(.985);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #DrogoHeader-{{ section.id }} *,
+    #DrogoHeader-{{ section.id }} *::before,
+    #DrogoHeader-{{ section.id }} *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+
+<style>
+
+  /* New independent Combos product-offer block. Existing header layouts are unchanged. */
+  #DrogoHeader-{{ section.id }} .dch-combo-offers {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+    max-width: var(--dch-content-width, 1440px);
+    margin: 18px auto 12px;
+    padding-inline: clamp(12px, 2.2vw, 32px);
+    box-sizing: border-box;
+  }
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(74px, .9fr);
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    min-height: 118px;
+    padding: 12px 10px 11px 14px;
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none;
+    border-radius: 16px;
+    background: var(--dch-combo-bg, #FFE66D);
+    color: var(--dch-combo-text, #655300);
+    text-decoration: none;
+    overflow: hidden;
+    isolation: isolate;
+    transition: transform 160ms ease, filter 160ms ease;
+  }
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card:focus,
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card:focus-visible,
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card:hover {
+    outline: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #DrogoHeader-{{ section.id }} .dch-combo-offer-card:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.015);
+    }
+  }
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-width: 0;
+    gap: 4px;
+    z-index: 1;
+  }
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card__badge {
+    display: inline-block;
+    max-width: 100%;
+    padding: 3px 6px;
+    border-radius: 4px;
+    background: var(--dch-combo-badge-bg, #262626);
+    color: var(--dch-combo-badge-text, #fff);
+    font-size: 9px;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card__title {
+    display: -webkit-box;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--dch-combo-title, #796300);
+    font-size: 12px;
+    line-height: 1.25;
+    font-weight: 700;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card__mrp {
+    color: inherit;
+    opacity: .68;
+    font-size: 9px;
+    line-height: 1.2;
+    text-decoration: line-through;
+  }
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card__price {
+    color: inherit;
+    font-size: 10px;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card__media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+  }
+  #DrogoHeader-{{ section.id }} .dch-combo-offer-card__image {
+    display: block;
+    width: 100%;
+    max-width: 140px;
+    height: 96px;
+    object-fit: contain;
+    object-position: center;
+    mix-blend-mode: multiply;
+  }
+  #DrogoHeader-{{ section.id }} .dch-combo-mobile-carousel { display: none; }
+  @media (max-width: 1200px) {
+    #DrogoHeader-{{ section.id }} .dch-combo-offers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (max-width: 990px) {
+    #DrogoHeader-{{ section.id }} .dch-combo-offers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 749px) {
+    #DrogoHeader-{{ section.id }} .dch-combo-offers { display: none; }
+    #DrogoHeader-{{ section.id }} .dch-combo-mobile-carousel {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      margin: 12px auto 0;
+      box-sizing: border-box;
+    }
+    #DrogoHeader-{{ section.id }} .dch-combo-mobile-track {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      max-width: 100%;
+      margin-inline: auto;
+      box-sizing: border-box;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0 22px 6px;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 22px;
+      overscroll-behavior-inline: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    #DrogoHeader-{{ section.id }} .dch-combo-mobile-track::-webkit-scrollbar { display: none; }
+    #DrogoHeader-{{ section.id }} .dch-combo-offer-card--mobile {
+      flex: 0 0 min(270px, calc(100% - 44px));
+      width: min(270px, calc(100% - 44px));
+      min-height: 138px;
+      padding: 14px 12px 13px 16px;
+      scroll-snap-align: center;
+      box-sizing: border-box;
+    }
+    #DrogoHeader-{{ section.id }} .dch-combo-offer-card--mobile .dch-combo-offer-card__image {
+      height: 112px;
+      max-width: 136px;
+    }
+    #DrogoHeader-{{ section.id }} .dch-combo-mobile-dots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 0 2px;
+    }
+    #DrogoHeader-{{ section.id }} .dch-combo-mobile-dots button {
+      display: block;
+      width: 6px;
+      height: 6px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: #c9c9c9;
+      cursor: pointer;
+    }
+    #DrogoHeader-{{ section.id }} .dch-combo-mobile-dots button[aria-current="true"] {
+      width: 18px;
+      background: #171717;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #DrogoHeader-{{ section.id }} .dch-combo-offer-card { transition: none; }
+  }
+
+</style>
+
+{% schema %}
+{
+  "name": "Drogo custom header",
+  "tag": "section",
+  "class": "drogo-custom-header-section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Header logo"
+    },
+    {
+      "type": "url",
+      "id": "logo_link",
+      "label": "Logo link"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky",
+      "label": "Sticky header",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "drawer_title",
+      "label": "Mobile drawer title",
+      "default": "Menu"
+    },
+    {
+      "type": "text",
+      "id": "search_placeholder",
+      "label": "Mobile search placeholder",
+      "default": "Search products"
+    },
+    {
+      "type": "text",
+      "id": "mobile_categories_title",
+      "label": "Mobile categories heading",
+      "default": "All Categories"
+    },
+    {
+      "type": "url",
+      "id": "mobile_categories_view_all",
+      "label": "Mobile categories View all link"
+    },
+    {
+      "type": "text",
+      "id": "mobile_combos_title",
+      "label": "Mobile promo/combos heading",
+      "default": "Popular combos"
+    },
+    {
+      "type": "url",
+      "id": "mobile_combos_view_all",
+      "label": "Mobile combos View all link"
+    },
+    {
+      "type": "text",
+      "id": "quick_access_title",
+      "label": "Quick access heading",
+      "default": "Quick Access"
+    },
+    {
+      "type": "text",
+      "id": "more_title",
+      "label": "More links heading",
+      "default": "More From Drogo"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_menu_links",
+      "label": "Show expandable navigation links in drawer",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "mobile_menu_links_title",
+      "label": "Mobile navigation links heading",
+      "default": "Explore"
+    },
+    {
+      "type": "text",
+      "id": "mega_menu_image_metafield",
+      "label": "Product transparent image metafield (namespace.key)",
+      "default": "custom.transparent_image"
+    },
+    {
+      "type": "color",
+      "id": "header_bg",
+      "label": "Header background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "header_text",
+      "label": "Header text",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "drawer_bg",
+      "label": "Mobile drawer background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "accent",
+      "label": "Accent color",
+      "default": "#f4512a"
+    },
+    {
+      "type": "select",
+      "id": "desktop_content_width",
+      "label": "Desktop content max-width",
+      "default": "1440",
+      "options": [
+        {
+          "value": "1200",
+          "label": "1200 px"
+        },
+        {
+          "value": "1320",
+          "label": "1320 px"
+        },
+        {
+          "value": "1440",
+          "label": "1440 px"
+        },
+        {
+          "value": "1560",
+          "label": "1560 px"
+        },
+        {
+          "value": "1680",
+          "label": "1680 px"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "desktop_height",
+      "label": "Desktop header height",
+      "min": 56,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 76
+    },
+    {
+      "type": "range",
+      "id": "drawer_width",
+      "label": "Mobile drawer width",
+      "min": 80,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 90
+    },
+    {
+      "type": "range",
+      "id": "menu_gap",
+      "label": "Desktop navigation gap",
+      "min": 8,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "mega_padding",
+      "label": "Mega menu padding",
+      "min": 16,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    }
+  ],
+  "blocks": [
+    {
+      "type": "nav_item",
+      "name": "Navigation / mega menu",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Menu label",
+          "default": "All Categories"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Shopify menu"
+        },
+        {
+          "type": "collection",
+          "id": "product_collection",
+          "label": "Product collection (for automatic product cards)"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_on_mobile",
+          "label": "Show this menu section in the mobile drawer",
+          "default": true
+        },
+        {
+          "type": "range",
+          "id": "product_count",
+          "label": "Number of collection products",
+          "min": 4,
+          "max": 12,
+          "step": 4,
+          "default": 8
+        },
+        {
+          "type": "select",
+          "id": "layout",
+          "label": "Desktop menu layout",
+          "default": "category_grid",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "category_grid",
+              "label": "Category image grid"
+            },
+            {
+              "value": "chair_tabs",
+              "label": "Shop by chair tiles"
+            },
+            {
+              "value": "product_grid",
+              "label": "Product grid"
+            },
+            {
+              "value": "promo_cards",
+              "label": "Promo cards"
+            },
+            {
+              "value": "offers_cards",
+              "label": "Offers cards"
+            },
+            {
+              "value": "link_columns",
+              "label": "Link columns + promos"
+            },
+            {
+              "value": "collection_cards",
+              "label": "Collection product offer cards"
+            }
+          ]
+        },
+        {
+          "type": "checkbox",
+          "id": "show_chevron",
+          "label": "Show dropdown chevron",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_view_all",
+          "label": "Show View all link",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "view_all_label",
+          "label": "View all label",
+          "default": "View all"
+        }
+      ]
+    },
+    {
+      "type": "category_tile",
+      "name": "Category tile",
+      "settings": [
+        {
+          "type": "text",
+          "id": "parent_menu",
+          "label": "Show under menu label (exact match)"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Category"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_mobile",
+          "label": "Show in mobile category grid",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "promo_card",
+      "name": "Promo / product card",
+      "settings": [
+        {
+          "type": "text",
+          "id": "parent_menu",
+          "label": "Show under menu label (exact match)"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Optional product (for product-grid layout)"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Explore the collection"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_mobile",
+          "label": "Show in mobile drawer",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "mobile_group",
+          "label": "Mobile drawer group",
+          "default": "combos",
+          "options": [
+            {
+              "value": "combos",
+              "label": "Popular combos / promos"
+            },
+            {
+              "value": "none",
+              "label": "Do not group"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "mobile_feature",
+      "name": "Mobile featured link",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Thumbnail"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Bestsellers"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    },
+    {
+      "type": "quick_link",
+      "name": "Mobile quick link",
+      "settings": [
+        {
+          "type": "select",
+          "id": "group",
+          "label": "Group",
+          "default": "quick_access",
+          "options": [
+            {
+              "value": "quick_access",
+              "label": "Quick Access"
+            },
+            {
+              "value": "more",
+              "label": "More From Drogo"
+            }
+          ]
+        },
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Icon image (optional)"
+        },
+        {
+          "type": "text",
+          "id": "symbol",
+          "label": "Fallback symbol",
+          "default": "↗"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Link title",
+          "default": "Track Orders"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    },
+    {
+      "type": "offer_card",
+      "name": "Offer card",
+      "settings": [
+        {
+          "type": "text",
+          "id": "parent_menu",
+          "label": "Show under menu label (exact match)",
+          "default": "Combos"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Offer artwork (upload the complete image)"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Bottom clickable text",
+          "default": "Explore Deals"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Card link destination"
+        },
+        {
+          "type": "color",
+          "id": "card_color",
+          "label": "Card base color",
+          "default": "#C51D42"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Bottom text color",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_arrow",
+          "label": "Show circular arrow",
+          "default": true
+        },
+        {
+          "type": "header",
+          "content": "Card size and shape"
+        },
+        {
+          "type": "range",
+          "id": "desktop_width",
+          "label": "Desktop card width",
+          "min": 160,
+          "max": 360,
+          "step": 10,
+          "unit": "px",
+          "default": 230
+        },
+        {
+          "type": "range",
+          "id": "mobile_width",
+          "label": "Mobile card width",
+          "min": 140,
+          "max": 300,
+          "step": 10,
+          "unit": "px",
+          "default": 190
+        },
+        {
+          "type": "range",
+          "id": "card_radius",
+          "label": "Outer corner radius",
+          "min": 0,
+          "max": 24,
+          "step": 2,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "range",
+          "id": "image_padding",
+          "label": "Artwork inset",
+          "min": 0,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 9
+        },
+        {
+          "type": "header",
+          "content": "Footer typography and spacing"
+        },
+        {
+          "type": "range",
+          "id": "title_size",
+          "label": "Footer text size",
+          "min": 12,
+          "max": 28,
+          "step": 1,
+          "unit": "px",
+          "default": 17
+        },
+        {
+          "type": "select",
+          "id": "title_weight",
+          "label": "Footer text weight",
+          "default": "650",
+          "options": [
+            {
+              "value": "400",
+              "label": "Regular"
+            },
+            {
+              "value": "500",
+              "label": "Medium"
+            },
+            {
+              "value": "600",
+              "label": "Semi-bold"
+            },
+            {
+              "value": "650",
+              "label": "Demi-bold"
+            },
+            {
+              "value": "700",
+              "label": "Bold"
+            },
+            {
+              "value": "800",
+              "label": "Extra-bold"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "title_line_height",
+          "label": "Footer text line height",
+          "min": 100,
+          "max": 160,
+          "step": 5,
+          "unit": "%",
+          "default": 125
+        },
+        {
+          "type": "select",
+          "id": "title_lines",
+          "label": "Maximum footer text lines",
+          "default": "2",
+          "options": [
+            {
+              "value": "1",
+              "label": "1 line"
+            },
+            {
+              "value": "2",
+              "label": "2 lines"
+            },
+            {
+              "value": "3",
+              "label": "3 lines"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "title_align",
+          "label": "Footer text alignment",
+          "default": "left",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Arrow and perforated edge"
+        },
+        {
+          "type": "range",
+          "id": "arrow_size",
+          "label": "Arrow circle size",
+          "min": 24,
+          "max": 48,
+          "step": 2,
+          "unit": "px",
+          "default": 34
+        },
+        {
+          "type": "color",
+          "id": "arrow_bg",
+          "label": "Arrow circle background",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "color",
+          "id": "arrow_color",
+          "label": "Arrow icon color",
+          "default": "#C51D42"
+        },
+        {
+          "type": "range",
+          "id": "notch_size",
+          "label": "Bottom cutout radius",
+          "min": 4,
+          "max": 10,
+          "step": 1,
+          "unit": "px",
+          "default": 7
+        },
+        {
+          "type": "range",
+          "id": "notch_gap",
+          "label": "Cutout spacing",
+          "min": 16,
+          "max": 32,
+          "step": 2,
+          "unit": "px",
+          "default": 22
+        },
+        {
+          "type": "color",
+          "id": "notch_color",
+          "label": "Cutout reveal color (match menu background)",
+          "default": "#FFFFFF"
+        }
+      ]
+    },
+    {
+      "type": "icon_text_link",
+      "name": "Icon + Text link",
+      "settings": [
+        {
+          "type": "text",
+          "id": "parent_menu",
+          "label": "Desktop menu label (match navigation block)",
+          "default": "More"
+        },
+        {
+          "type": "checkbox",
+          "id": "desktop_visibility",
+          "label": "Show inside desktop mega menu",
+          "default": true
+        },
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Icon image (SVG or PNG recommended)"
+        },
+        {
+          "type": "text",
+          "id": "fallback_icon",
+          "label": "Fallback icon / emoji",
+          "default": "♧"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Link text",
+          "default": "Track Orders"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link destination"
+        },
+        {
+          "type": "select",
+          "id": "mobile_group",
+          "label": "Mobile drawer group",
+          "default": "more",
+          "options": [
+            {
+              "value": "more",
+              "label": "Help & More"
+            },
+            {
+              "value": "quick_access",
+              "label": "Quick Access"
+            },
+            {
+              "value": "none",
+              "label": "Do not show on mobile"
+            }
+          ]
+        },
+        {
+          "type": "checkbox",
+          "id": "mobile_visibility",
+          "label": "Show in mobile drawer",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "combo_product_offer",
+      "name": "Combo product offer",
+      "settings": [
+        {
+          "type": "text",
+          "id": "parent_menu",
+          "label": "Navigation menu label",
+          "default": "Combos"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Select combo product"
+        },
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "Top badge text",
+          "default": "Breathable Korean Mesh"
+        },
+        {
+          "type": "text",
+          "id": "custom_title",
+          "label": "Custom title (optional)"
+        },
+        {
+          "type": "text",
+          "id": "mrp_text",
+          "label": "MRP text override (optional)",
+          "info": "Leave blank to use the product's compare-at price when available."
+        },
+        {
+          "type": "text",
+          "id": "offer_price",
+          "label": "Offer price text override (optional)",
+          "info": "Leave blank to use the selected product variant's price."
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Custom link (optional)",
+          "info": "Defaults to the selected product page."
+        },
+        {
+          "type": "color",
+          "id": "card_bg",
+          "label": "Card background",
+          "default": "#FFE66D"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Card body text",
+          "default": "#655300"
+        },
+        {
+          "type": "color",
+          "id": "title_color",
+          "label": "Product title color",
+          "default": "#796300"
+        },
+        {
+          "type": "color",
+          "id": "badge_bg",
+          "label": "Badge background",
+          "default": "#262626"
+        },
+        {
+          "type": "color",
+          "id": "badge_text_color",
+          "label": "Badge text color",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "checkbox",
+          "id": "mobile_visibility",
+          "label": "Show in mobile Combos carousel",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "max_blocks": 40,
+  "presets": [
+    {
+      "name": "Header — Category Image Navigation",
+      "category": "Drogo Header Layouts",
+      "settings": {
+        "mobile_categories_title": "All Categories",
+        "show_menu_links": false,
+        "more_title": "Help & Support"
+      },
+      "blocks": [
+        {
+          "type": "nav_item",
+          "name": "All Categories — Category Grid",
+          "settings": {
+            "label": "All Categories",
+            "layout": "category_grid",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "nav_item",
+          "name": "Combos — Promo Cards",
+          "settings": {
+            "label": "Combos",
+            "layout": "promo_cards",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "nav_item",
+          "name": "Bestsellers — Product Grid",
+          "settings": {
+            "label": "Bestsellers",
+            "layout": "product_grid",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "nav_item",
+          "name": "Offers — Offers Cards",
+          "settings": {
+            "label": "Offers",
+            "layout": "offers_cards",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "nav_item",
+          "name": "New Launches — Product Grid",
+          "settings": {
+            "label": "New Launches",
+            "layout": "product_grid",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "nav_item",
+          "name": "Shop By Chair — Chair Tabs",
+          "settings": {
+            "label": "Shop By Chair",
+            "layout": "chair_tabs",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "nav_item",
+          "name": "More — Link Columns",
+          "settings": {
+            "label": "More",
+            "layout": "link_columns",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Gaming Chairs — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Gaming Chairs",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Office Chairs — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Office Chairs",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Recliners — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Recliners",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Standing Desks — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Standing Desks",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Accessories — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Accessories",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Sofa Cum Beds — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Sofa Cum Beds",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "promo_card",
+          "name": "Combo Offers — demo card",
+          "settings": {
+            "parent_menu": "Combos",
+            "title": "Combo Offers",
+            "subtitle": "Explore our curated combos",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "promo_card",
+          "name": "Best Deals — demo card",
+          "settings": {
+            "parent_menu": "Combos",
+            "title": "Best Deals",
+            "subtitle": "Shop limited-time offers",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "promo_card",
+          "name": "Recommended — demo card",
+          "settings": {
+            "parent_menu": "Combos",
+            "title": "Recommended",
+            "subtitle": "Popular picks",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "promo_card",
+          "name": "Combo Offers — demo card",
+          "settings": {
+            "parent_menu": "Offers",
+            "title": "Combo Offers",
+            "subtitle": "Explore our curated combos",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "promo_card",
+          "name": "Best Deals — demo card",
+          "settings": {
+            "parent_menu": "Offers",
+            "title": "Best Deals",
+            "subtitle": "Shop limited-time offers",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "promo_card",
+          "name": "Recommended — demo card",
+          "settings": {
+            "parent_menu": "Offers",
+            "title": "Recommended",
+            "subtitle": "Popular picks",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Gaming Chairs — demo tile",
+          "settings": {
+            "parent_menu": "Shop By Chair",
+            "title": "Gaming Chairs",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Office Chairs — demo tile",
+          "settings": {
+            "parent_menu": "Shop By Chair",
+            "title": "Office Chairs",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Recliners — demo tile",
+          "settings": {
+            "parent_menu": "Shop By Chair",
+            "title": "Recliners",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Standing Desks — demo tile",
+          "settings": {
+            "parent_menu": "Shop By Chair",
+            "title": "Standing Desks",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Accessories — demo tile",
+          "settings": {
+            "parent_menu": "Shop By Chair",
+            "title": "Accessories",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Sofa Cum Beds — demo tile",
+          "settings": {
+            "parent_menu": "Shop By Chair",
+            "title": "Sofa Cum Beds",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "📦",
+            "title": "Track Order",
+            "link": "/pages/track-order"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "✉",
+            "title": "Contact Us",
+            "link": "/pages/contact"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "❓",
+            "title": "FAQs",
+            "link": "/pages/faqs"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "↩",
+            "title": "Returns & Refunds",
+            "link": "/pages/returns-refunds"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "🛡",
+            "title": "Warranty Support",
+            "link": "/pages/warranty"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Header — Collection Product Menus",
+      "category": "Drogo Header Layouts",
+      "settings": {
+        "mobile_categories_title": "Shop Categories",
+        "mobile_combos_title": "Featured Collections",
+        "more_title": "Help & Support"
+      },
+      "blocks": [
+        {
+          "type": "nav_item",
+          "name": "Bestsellers — Product Grid",
+          "settings": {
+            "label": "Bestsellers",
+            "layout": "product_grid",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "nav_item",
+          "name": "New Launches — Product Grid",
+          "settings": {
+            "label": "New Launches",
+            "layout": "product_grid",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "nav_item",
+          "name": "Shop By Chair — Chair Tabs",
+          "settings": {
+            "label": "Shop By Chair",
+            "layout": "chair_tabs",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "nav_item",
+          "name": "All Categories — Category Grid",
+          "settings": {
+            "label": "All Categories",
+            "layout": "category_grid",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Gaming Chairs — demo tile",
+          "settings": {
+            "parent_menu": "Shop By Chair",
+            "title": "Gaming Chairs",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Office Chairs — demo tile",
+          "settings": {
+            "parent_menu": "Shop By Chair",
+            "title": "Office Chairs",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Recliners — demo tile",
+          "settings": {
+            "parent_menu": "Shop By Chair",
+            "title": "Recliners",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Standing Desks — demo tile",
+          "settings": {
+            "parent_menu": "Shop By Chair",
+            "title": "Standing Desks",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Accessories — demo tile",
+          "settings": {
+            "parent_menu": "Shop By Chair",
+            "title": "Accessories",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Sofa Cum Beds — demo tile",
+          "settings": {
+            "parent_menu": "Shop By Chair",
+            "title": "Sofa Cum Beds",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Gaming Chairs — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Gaming Chairs",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Office Chairs — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Office Chairs",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Recliners — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Recliners",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Standing Desks — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Standing Desks",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Accessories — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Accessories",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Sofa Cum Beds — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Sofa Cum Beds",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "📦",
+            "title": "Track Order",
+            "link": "/pages/track-order"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "✉",
+            "title": "Contact Us",
+            "link": "/pages/contact"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "❓",
+            "title": "FAQs",
+            "link": "/pages/faqs"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "↩",
+            "title": "Returns & Refunds",
+            "link": "/pages/returns-refunds"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "🛡",
+            "title": "Warranty Support",
+            "link": "/pages/warranty"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Header — Offers & Promotional Menus",
+      "category": "Drogo Header Layouts",
+      "settings": {
+        "mobile_combos_title": "Popular Offers",
+        "mobile_categories_title": "Browse Categories",
+        "more_title": "Help & Support"
+      },
+      "blocks": [
+        {
+          "type": "nav_item",
+          "name": "Combos — Promo Cards",
+          "settings": {
+            "label": "Combos",
+            "layout": "promo_cards",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "nav_item",
+          "name": "Offers — Offers Cards",
+          "settings": {
+            "label": "Offers",
+            "layout": "offers_cards",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "nav_item",
+          "name": "Best Deals — Promo Cards",
+          "settings": {
+            "label": "Best Deals",
+            "layout": "promo_cards",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "nav_item",
+          "name": "More — Link Columns",
+          "settings": {
+            "label": "More",
+            "layout": "link_columns",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "promo_card",
+          "name": "Combo Offers — demo card",
+          "settings": {
+            "parent_menu": "Combos",
+            "title": "Combo Offers",
+            "subtitle": "Explore our curated combos",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "promo_card",
+          "name": "Best Deals — demo card",
+          "settings": {
+            "parent_menu": "Combos",
+            "title": "Best Deals",
+            "subtitle": "Shop limited-time offers",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "promo_card",
+          "name": "Recommended — demo card",
+          "settings": {
+            "parent_menu": "Combos",
+            "title": "Recommended",
+            "subtitle": "Popular picks",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "promo_card",
+          "name": "Combo Offers — demo card",
+          "settings": {
+            "parent_menu": "Offers",
+            "title": "Combo Offers",
+            "subtitle": "Explore our curated combos",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "promo_card",
+          "name": "Best Deals — demo card",
+          "settings": {
+            "parent_menu": "Offers",
+            "title": "Best Deals",
+            "subtitle": "Shop limited-time offers",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "promo_card",
+          "name": "Recommended — demo card",
+          "settings": {
+            "parent_menu": "Offers",
+            "title": "Recommended",
+            "subtitle": "Popular picks",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "promo_card",
+          "name": "Combo Offers — demo card",
+          "settings": {
+            "parent_menu": "Best Deals",
+            "title": "Combo Offers",
+            "subtitle": "Explore our curated combos",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "promo_card",
+          "name": "Best Deals — demo card",
+          "settings": {
+            "parent_menu": "Best Deals",
+            "title": "Best Deals",
+            "subtitle": "Shop limited-time offers",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "promo_card",
+          "name": "Recommended — demo card",
+          "settings": {
+            "parent_menu": "Best Deals",
+            "title": "Recommended",
+            "subtitle": "Popular picks",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "📦",
+            "title": "Track Order",
+            "link": "/pages/track-order"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "✉",
+            "title": "Contact Us",
+            "link": "/pages/contact"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "❓",
+            "title": "FAQs",
+            "link": "/pages/faqs"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "↩",
+            "title": "Returns & Refunds",
+            "link": "/pages/returns-refunds"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "🛡",
+            "title": "Warranty Support",
+            "link": "/pages/warranty"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Header — Shop by Chair",
+      "category": "Drogo Header Layouts",
+      "settings": {
+        "mobile_categories_title": "Shop by Category",
+        "more_title": "Help & Support"
+      },
+      "blocks": [
+        {
+          "type": "nav_item",
+          "name": "Shop By Chair — Chair Tabs",
+          "settings": {
+            "label": "Shop By Chair",
+            "layout": "chair_tabs",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "nav_item",
+          "name": "All Categories — Category Grid",
+          "settings": {
+            "label": "All Categories",
+            "layout": "category_grid",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "nav_item",
+          "name": "Bestsellers — Product Grid",
+          "settings": {
+            "label": "Bestsellers",
+            "layout": "product_grid",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "nav_item",
+          "name": "Offers — Offers Cards",
+          "settings": {
+            "label": "Offers",
+            "layout": "offers_cards",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Gaming Chairs — demo tile",
+          "settings": {
+            "parent_menu": "Shop By Chair",
+            "title": "Gaming Chairs",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Office Chairs — demo tile",
+          "settings": {
+            "parent_menu": "Shop By Chair",
+            "title": "Office Chairs",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Recliners — demo tile",
+          "settings": {
+            "parent_menu": "Shop By Chair",
+            "title": "Recliners",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Standing Desks — demo tile",
+          "settings": {
+            "parent_menu": "Shop By Chair",
+            "title": "Standing Desks",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Accessories — demo tile",
+          "settings": {
+            "parent_menu": "Shop By Chair",
+            "title": "Accessories",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Sofa Cum Beds — demo tile",
+          "settings": {
+            "parent_menu": "Shop By Chair",
+            "title": "Sofa Cum Beds",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Gaming Chairs — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Gaming Chairs",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Office Chairs — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Office Chairs",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Recliners — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Recliners",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Standing Desks — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Standing Desks",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Accessories — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Accessories",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Sofa Cum Beds — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Sofa Cum Beds",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "promo_card",
+          "name": "Combo Offers — demo card",
+          "settings": {
+            "parent_menu": "Offers",
+            "title": "Combo Offers",
+            "subtitle": "Explore our curated combos",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "promo_card",
+          "name": "Best Deals — demo card",
+          "settings": {
+            "parent_menu": "Offers",
+            "title": "Best Deals",
+            "subtitle": "Shop limited-time offers",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "promo_card",
+          "name": "Recommended — demo card",
+          "settings": {
+            "parent_menu": "Offers",
+            "title": "Recommended",
+            "subtitle": "Popular picks",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "📦",
+            "title": "Track Order",
+            "link": "/pages/track-order"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "✉",
+            "title": "Contact Us",
+            "link": "/pages/contact"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "❓",
+            "title": "FAQs",
+            "link": "/pages/faqs"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "↩",
+            "title": "Returns & Refunds",
+            "link": "/pages/returns-refunds"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "🛡",
+            "title": "Warranty Support",
+            "link": "/pages/warranty"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Header — Minimal Navigation",
+      "category": "Drogo Header Layouts",
+      "settings": {
+        "mobile_categories_title": "Browse",
+        "mobile_combos_title": "Featured",
+        "more_title": "Help & Support"
+      },
+      "blocks": [
+        {
+          "type": "nav_item",
+          "name": "All Categories — Category Grid",
+          "settings": {
+            "label": "All Categories",
+            "layout": "category_grid",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "nav_item",
+          "name": "Bestsellers — Product Grid",
+          "settings": {
+            "label": "Bestsellers",
+            "layout": "product_grid",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "nav_item",
+          "name": "Offers — Offers Cards",
+          "settings": {
+            "label": "Offers",
+            "layout": "offers_cards",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "nav_item",
+          "name": "More — Link Columns",
+          "settings": {
+            "label": "More",
+            "layout": "link_columns",
+            "show_chevron": true,
+            "view_all_label": "View all"
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Gaming Chairs — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Gaming Chairs",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Office Chairs — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Office Chairs",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Recliners — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Recliners",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Standing Desks — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Standing Desks",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Accessories — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Accessories",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "category_tile",
+          "name": "Sofa Cum Beds — demo tile",
+          "settings": {
+            "parent_menu": "All Categories",
+            "title": "Sofa Cum Beds",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "promo_card",
+          "name": "Combo Offers — demo card",
+          "settings": {
+            "parent_menu": "Offers",
+            "title": "Combo Offers",
+            "subtitle": "Explore our curated combos",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "promo_card",
+          "name": "Best Deals — demo card",
+          "settings": {
+            "parent_menu": "Offers",
+            "title": "Best Deals",
+            "subtitle": "Shop limited-time offers",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "promo_card",
+          "name": "Recommended — demo card",
+          "settings": {
+            "parent_menu": "Offers",
+            "title": "Recommended",
+            "subtitle": "Popular picks",
+            "link": "/collections/all",
+            "show_mobile": true
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "📦",
+            "title": "Track Order",
+            "link": "/pages/track-order"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "✉",
+            "title": "Contact Us",
+            "link": "/pages/contact"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "❓",
+            "title": "FAQs",
+            "link": "/pages/faqs"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "↩",
+            "title": "Returns & Refunds",
+            "link": "/pages/returns-refunds"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "group": "more",
+            "symbol": "🛡",
+            "title": "Warranty Support",
+            "link": "/pages/warranty"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

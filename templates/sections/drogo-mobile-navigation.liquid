@@ -1,0 +1,380 @@
+{% comment %}
+  Drogo mobile/tablet bottom navigation
+  Add/remove/reorder items through section blocks in the Theme Editor.
+{% endcomment %}
+
+{% liquid
+  assign nav_section_id = 'DrogoMobileNav-' | append: section.id
+%}
+
+<nav
+  id="{{ nav_section_id }}"
+  class="drogo-mobile-nav"
+  aria-label="{{ section.settings.accessibility_label | default: 'Mobile navigation' | escape }}"
+>
+  <div class="drogo-mobile-nav__items">
+    {% for block in section.blocks %}
+      {% liquid
+        assign item_is_active = false
+        assign current_path = request.path | default: '/' | split: '?' | first | split: '#' | first
+        assign current_path_last = current_path | slice: -1, 1
+        if current_path != '/' and current_path_last == '/'
+          assign current_path = current_path | remove_last: '/'
+        endif
+
+        assign nav_link = block.settings.link | default: ''
+        assign nav_link_path = nav_link | remove_first: shop.url | remove_first: shop.secure_url
+        assign nav_link_path = nav_link_path | split: '?' | first | split: '#' | first
+        if nav_link_path == blank
+          assign nav_link_path = '/'
+        endif
+        assign nav_link_last = nav_link_path | slice: -1, 1
+        if nav_link_path != '/' and nav_link_last == '/'
+          assign nav_link_path = nav_link_path | remove_last: '/'
+        endif
+
+        if nav_link_path == current_path
+          assign item_is_active = true
+        elsif nav_link_path != '/' and current_path contains nav_link_path
+          assign nav_link_prefix = nav_link_path | append: '/'
+          if current_path contains nav_link_prefix
+            assign item_is_active = true
+          endif
+        endif
+
+        if block.settings.active and nav_link == blank
+          assign item_is_active = true
+        endif
+      %}
+      {% assign is_offers_trigger = false %}
+      {% if block.settings.icon == 'offers' %}
+        {% assign is_offers_trigger = true %}
+        {% assign item_is_active = false %}
+      {% endif %}
+      {% if is_offers_trigger %}
+        <button
+          type="button"
+          class="drogo-mobile-nav__item drogo-mobile-nav__item--button"
+          data-drogo-offers-open
+          aria-haspopup="dialog"
+          aria-controls="drogo-offers-modal"
+          {{ block.shopify_attributes }}
+        >
+      {% else %}
+        <a
+          class="drogo-mobile-nav__item{% if item_is_active %} is-active{% endif %}"
+          href="{{ block.settings.link | default: routes.root_url }}"
+          {% if item_is_active %}aria-current="page"{% endif %}
+          {{ block.shopify_attributes }}
+        >
+      {% endif %}
+        <span class="drogo-mobile-nav__icon" aria-hidden="true">
+          {% case block.settings.icon %}
+            {% when 'home' %}
+              <svg viewBox="0 0 24 24" fill="none"><path d="M3.5 10.5 12 3.8l8.5 6.7V20H3.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 20v-6h6v6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            {% when 'categories' %}
+              <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="6" height="6" stroke="currentColor" stroke-width="1.8"/><rect x="14.5" y="3.5" width="6" height="6" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="14.5" width="6" height="6" stroke="currentColor" stroke-width="1.8"/><rect x="14.5" y="14.5" width="6" height="6" stroke="currentColor" stroke-width="1.8"/></svg>
+            {% when 'offers' %}
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8c1.2 0 2.1 1 2.1 2.1 0 1.2-1 2.1-2.1 2.1s-2.1-1-2.1-2.1 1-2.1 2.1-2.1ZM12 17c1.2 0 2.1 1 2.1 2.1 0 1.2-1 2.1-2.1 2.1s-2.1-1-2.1-2.1 1-2.1 2.1-2.1Z" fill="currentColor"/><path d="M5.2 9.2a3 3 0 0 1 0-4.2l2-2a3 3 0 0 1 4.2 0l1 1 1-1a3 3 0 0 1 4.2 0l2 2a3 3 0 0 1 0 4.2l-1 1 1 1a3 3 0 0 1 0 4.2l-2 2a3 3 0 0 1-4.2 0l-1-1-1 1a3 3 0 0 1-4.2 0l-2-2a3 3 0 0 1 0-4.2l1-1z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m8.5 15.5 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            {% when 'bestsellers' %}
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="9" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 14.5 8 22l4-2.5 4 2.5-.5-7.5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            {% when 'account' %}
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="7.5" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 21v-1.8a7.5 7.5 0 0 1 15 0V21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            {% when 'search' %}
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            {% when 'cart' %}
+              <svg viewBox="0 0 24 24" fill="none"><path d="M3 4h2l2.1 11.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.5L21 8H6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="20" r="1.2" fill="currentColor"/><circle cx="17.5" cy="20" r="1.2" fill="currentColor"/></svg>
+            {% when 'custom' %}
+              {% if block.settings.custom_svg != blank %}
+                {{ block.settings.custom_svg }}
+              {% else %}
+                <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"/></svg>
+              {% endif %}
+          {% endcase %}
+        </span>
+        <span class="drogo-mobile-nav__label">{{ block.settings.label | escape }}</span>
+      {% if is_offers_trigger %}
+        </button>
+      {% else %}
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</nav>
+
+<style>
+  #{{ nav_section_id }} {
+    display: none;
+  }
+
+  @media screen and (max-width: {{ section.settings.desktop_breakpoint }}px) {
+    #{{ nav_section_id }} {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: {{ section.settings.z_index }};
+      display: block;
+      background: {{ section.settings.background_color }};
+      color: {{ section.settings.icon_color }};
+      border-top: 1px solid {{ section.settings.border_color }};
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-shadow: 0 -3px 18px rgba(0, 0, 0, {{ section.settings.shadow_opacity | divided_by: 100.0 }});
+    }
+
+    #{{ nav_section_id }} .drogo-mobile-nav__items {
+      display: grid;
+      grid-template-columns: repeat({{ section.blocks.size | at_least: 1 }}, minmax(0, 1fr));
+      align-items: stretch;
+      width: 100%;
+      min-height: {{ section.settings.bar_height }}px;
+    }
+
+    #{{ nav_section_id }} .drogo-mobile-nav__item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 0;
+      padding: 8px 3px 7px;
+      color: {{ section.settings.icon_color }};
+      text-decoration: none;
+      text-align: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #{{ nav_section_id }} .drogo-mobile-nav__item--button {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      margin: 0;
+      border: 0;
+      background: transparent;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    #{{ nav_section_id }} .drogo-mobile-nav__icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: {{ section.settings.icon_size }}px;
+      height: {{ section.settings.icon_size }}px;
+      color: currentColor;
+    }
+
+    #{{ nav_section_id }} .drogo-mobile-nav__icon svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      fill: none;
+      stroke: currentColor;
+    }
+
+    #{{ nav_section_id }} .drogo-mobile-nav__label {
+      display: block;
+      max-width: 100%;
+      overflow: hidden;
+      color: {{ section.settings.label_color }};
+      font-size: {{ section.settings.label_size }}px;
+      font-weight: {{ section.settings.label_weight }};
+      line-height: 1.2;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    #{{ nav_section_id }} .drogo-mobile-nav__item.is-active {
+      color: {{ section.settings.active_icon_color }};
+    }
+
+    #{{ nav_section_id }} .drogo-mobile-nav__item.is-active .drogo-mobile-nav__label {
+      color: {{ section.settings.active_label_color }};
+    }
+
+    body {
+      padding-bottom: calc({{ section.settings.bar_height }}px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Drogo mobile navigation",
+  "tag": "section",
+  "class": "section-drogo-mobile-nav",
+  "settings": [
+    {
+      "type": "text",
+      "id": "accessibility_label",
+      "label": "Navigation accessibility label",
+      "default": "Mobile navigation"
+    },
+    {
+      "type": "range",
+      "id": "desktop_breakpoint",
+      "label": "Hide above screen width",
+      "min": 750,
+      "max": 1200,
+      "step": 10,
+      "default": 990,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "bar_height",
+      "label": "Bar height",
+      "min": 50,
+      "max": 90,
+      "step": 2,
+      "default": 66,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon size",
+      "min": 18,
+      "max": 32,
+      "step": 2,
+      "default": 24,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "label_size",
+      "label": "Label size",
+      "min": 9,
+      "max": 14,
+      "step": 1,
+      "default": 12,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "label_weight",
+      "label": "Label font weight",
+      "options": [
+        {"value": "400", "label": "Regular"},
+        {"value": "500", "label": "Medium"},
+        {"value": "600", "label": "Semi-bold"}
+      ],
+      "default": "400"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Bar background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Top border",
+      "default": "#EAEAEA"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color",
+      "default": "#999999"
+    },
+    {
+      "type": "color",
+      "id": "label_color",
+      "label": "Label color",
+      "default": "#888888"
+    },
+    {
+      "type": "color",
+      "id": "active_icon_color",
+      "label": "Active icon color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "active_label_color",
+      "label": "Active label color",
+      "default": "#111111"
+    },
+    {
+      "type": "range",
+      "id": "shadow_opacity",
+      "label": "Shadow opacity",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "default": 5,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "z_index",
+      "label": "Stacking order",
+      "min": 10,
+      "max": 100,
+      "step": 10,
+      "default": 50
+    }
+  ],
+  "blocks": [
+    {
+      "type": "nav_item",
+      "name": "Navigation icon",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {"value": "home", "label": "Home"},
+            {"value": "categories", "label": "Categories"},
+            {"value": "offers", "label": "Offers"},
+            {"value": "bestsellers", "label": "Bestsellers"},
+            {"value": "account", "label": "Account"},
+            {"value": "search", "label": "Search"},
+            {"value": "cart", "label": "Cart"},
+            {"value": "custom", "label": "Custom SVG"}
+          ],
+          "default": "home"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Home"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Destination"
+        },
+        {
+          "type": "checkbox",
+          "id": "active",
+          "label": "Highlight as active",
+          "default": false
+        },
+        {
+          "type": "textarea",
+          "id": "custom_svg",
+          "label": "Custom SVG markup",
+          "info": "Use only inline SVG markup when Icon is set to Custom SVG."
+        }
+      ]
+    }
+  ],
+  "max_blocks": 7,
+  "presets": [
+    {
+      "name": "Drogo mobile navigation",
+      "blocks": [
+        {"type": "nav_item", "settings": {"icon": "home", "label": "Home"}},
+        {"type": "nav_item", "settings": {"icon": "categories", "label": "Categories"}},
+        {"type": "nav_item", "settings": {"icon": "offers", "label": "Offers"}},
+        {"type": "nav_item", "settings": {"icon": "bestsellers", "label": "Bestsellers"}},
+        {"type": "nav_item", "settings": {"icon": "account", "label": "Account"}}
+      ]
+    }
+  ]
+}
+{% endschema %}

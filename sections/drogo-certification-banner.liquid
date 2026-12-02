@@ -1,0 +1,604 @@
+{% comment %}
+  Drogo Certification Banner
+  Adapted from the supplied certification banner. Layout and image-overlay
+  composition are preserved, with Drogo design tokens and scoped classes.
+{% endcomment %}
+
+
+
+{{ 'drogo-certification-banner.css' | asset_url | stylesheet_tag }}
+
+{% style %}
+{% if section.settings.heading_font != blank %}
+  {{ section.settings.heading_font | font_face: font_display: 'swap' }}
+{% endif %}
+{% if section.settings.body_font != blank %}
+  {{ section.settings.body_font | font_face: font_display: 'swap' }}
+{% endif %}
+{% if section.settings.badge_font != blank %}
+  {{ section.settings.badge_font | font_face: font_display: 'swap' }}
+{% endif %}
+{% if section.settings.button_font != blank %}
+  {{ section.settings.button_font | font_face: font_display: 'swap' }}
+{% endif %}
+{% if section.settings.mobile_heading_font != blank %}
+  {{ section.settings.mobile_heading_font | font_face: font_display: 'swap' }}
+{% endif %}
+{% if section.settings.mobile_body_font != blank %}
+  {{ section.settings.mobile_body_font | font_face: font_display: 'swap' }}
+{% endif %}
+{% if section.settings.mobile_badge_font != blank %}
+  {{ section.settings.mobile_badge_font | font_face: font_display: 'swap' }}
+{% endif %}
+{% if section.settings.mobile_button_font != blank %}
+  {{ section.settings.mobile_button_font | font_face: font_display: 'swap' }}
+{% endif %}
+{% endstyle %}
+
+
+<section
+  class="drogo-cert-banner"
+  id="DrogoCertBanner-{{ section.id }}"
+  style="    --dcb-surface: #F7F7F6;
+    --dcb-heading: #000000;
+    --dcb-accent-text: #FFFFFF;
+    --dcb-heading-font: {{ section.settings.heading_font.family | default: 'Arial' | json }}, {{ section.settings.heading_font.fallback_families | default: 'sans-serif' }};
+    --dcb-body-font: {{ section.settings.body_font.family | default: 'Arial' | json }}, {{ section.settings.body_font.fallback_families | default: 'sans-serif' }};
+    --dcb-badge-font: {{ section.settings.badge_font.family | default: 'Arial' | json }}, {{ section.settings.badge_font.fallback_families | default: 'sans-serif' }};
+    --dcb-button-font: {{ section.settings.button_font.family | default: 'Arial' | json }}, {{ section.settings.button_font.fallback_families | default: 'sans-serif' }};
+    --dcb-heading-size: {{ section.settings.heading_size }}px;
+    --dcb-body-size: {{ section.settings.body_size }}px;
+    --dcb-badge-size: {{ section.settings.badge_size }}px;
+    --dcb-button-size: {{ section.settings.button_size }}px;
+    --dcb-heading-weight: {{ section.settings.heading_weight }};
+    --dcb-body-weight: {{ section.settings.body_weight }};
+    --dcb-badge-weight: {{ section.settings.badge_weight }};
+    --dcb-button-weight: {{ section.settings.button_weight }};
+    --dcb-body-line-height: {{ section.settings.body_line_height | divided_by: 100.0 }};
+    --dcb-heading-line-height: {{ section.settings.heading_line_height | divided_by: 100.0 }};
+    --dcb-mobile-heading-font: {{ section.settings.mobile_heading_font.family | default: section.settings.heading_font.family | default: 'Arial' | json }}, {{ section.settings.mobile_heading_font.fallback_families | default: section.settings.heading_font.fallback_families | default: 'sans-serif' }};
+    --dcb-mobile-body-font: {{ section.settings.mobile_body_font.family | default: section.settings.body_font.family | default: 'Arial' | json }}, {{ section.settings.mobile_body_font.fallback_families | default: section.settings.body_font.fallback_families | default: 'sans-serif' }};
+    --dcb-mobile-badge-font: {{ section.settings.mobile_badge_font.family | default: section.settings.badge_font.family | default: 'Arial' | json }}, {{ section.settings.mobile_badge_font.fallback_families | default: section.settings.badge_font.fallback_families | default: 'sans-serif' }};
+    --dcb-mobile-button-font: {{ section.settings.mobile_button_font.family | default: section.settings.button_font.family | default: 'Arial' | json }}, {{ section.settings.mobile_button_font.fallback_families | default: section.settings.button_font.fallback_families | default: 'sans-serif' }};
+    --dcb-mobile-heading-size: {{ section.settings.mobile_heading_size }}px;
+    --dcb-mobile-body-size: {{ section.settings.mobile_body_size }}px;
+    --dcb-mobile-badge-size: {{ section.settings.mobile_badge_size }}px;
+    --dcb-mobile-button-size: {{ section.settings.mobile_button_size }}px;
+    --dcb-mobile-heading-weight: {{ section.settings.mobile_heading_weight }};
+    --dcb-mobile-body-weight: {{ section.settings.mobile_body_weight }};
+    --dcb-mobile-badge-weight: {{ section.settings.mobile_badge_weight }};
+    --dcb-mobile-button-weight: {{ section.settings.mobile_button_weight }};
+    --dcb-mobile-heading-line-height: {{ section.settings.mobile_heading_line_height | divided_by: 100.0 }};
+    --dcb-mobile-body-line-height: {{ section.settings.mobile_body_line_height | divided_by: 100.0 }};
+
+  " aria-label="{{ section.settings.heading | default: 'Product certifications' | escape }}">
+  {% if section.settings.subheading != blank or section.settings.heading != blank %}
+    <header class="drogo-cert-banner__header">
+      {% if section.settings.subheading != blank %}
+        <p class="drogo-cert-banner__eyebrow">{{ section.settings.subheading | escape }}</p>
+      {% endif %}
+      {% if section.settings.heading != blank %}
+        <h2 class="drogo-cert-banner__heading">{{ section.settings.heading | escape }}</h2>
+      {% endif %}
+    </header>
+  {% endif %}
+
+  <div class="drogo-cert-banner__media">
+    {% if section.settings.desktop_image != blank %}
+      <img
+        class="drogo-cert-banner__image drogo-cert-banner__image--desktop"
+        src="{{ section.settings.desktop_image | image_url: width: 2400 }}"
+        srcset="{{ section.settings.desktop_image | image_url: width: 1200 }} 1200w, {{ section.settings.desktop_image | image_url: width: 1800 }} 1800w, {{ section.settings.desktop_image | image_url: width: 2400 }} 2400w"
+        sizes="100vw"
+        alt="{{ section.settings.desktop_image.alt | default: section.settings.heading | escape }}"
+        width="{{ section.settings.desktop_image.width }}"
+        height="{{ section.settings.desktop_image.height }}"
+        loading="lazy"
+      >
+    {% else %}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'drogo-cert-banner__image drogo-cert-banner__image--desktop placeholder-svg' }}
+    {% endif %}
+
+    {% if section.settings.mobile_image != blank %}
+      <img
+        class="drogo-cert-banner__image drogo-cert-banner__image--mobile"
+        src="{{ section.settings.mobile_image | image_url: width: 1200 }}"
+        alt="{{ section.settings.mobile_image.alt | default: section.settings.heading | escape }}"
+        width="{{ section.settings.mobile_image.width }}"
+        height="{{ section.settings.mobile_image.height }}"
+        loading="lazy"
+      >
+    {% elsif section.settings.desktop_image != blank %}
+      <img
+        class="drogo-cert-banner__image drogo-cert-banner__image--mobile"
+        src="{{ section.settings.desktop_image | image_url: width: 1200 }}"
+        alt="{{ section.settings.desktop_image.alt | default: section.settings.heading | escape }}"
+        width="{{ section.settings.desktop_image.width }}"
+        height="{{ section.settings.desktop_image.height }}"
+        loading="lazy"
+      >
+    {% else %}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'drogo-cert-banner__image drogo-cert-banner__image--mobile placeholder-svg' }}
+    {% endif %}
+
+    <div class="drogo-cert-banner__scrim" aria-hidden="true"></div>
+
+    <div class="drogo-cert-banner__content">
+      {% if section.settings.description != blank %}
+        <p class="drogo-cert-banner__description">{{ section.settings.description | escape }}</p>
+      {% endif %}
+
+      {% assign badge_one = section.settings.badge_one | strip %}
+      {% assign badge_two = section.settings.badge_two | strip %}
+      {% if badge_one != blank or badge_two != blank or section.settings.warranty_text != blank %}
+        <div class="drogo-cert-banner__badges" aria-label="Certifications and warranty">
+          {% if badge_one != blank %}<span class="drogo-cert-banner__badge drogo-cert-banner__badge--brand">{{ badge_one | escape }}</span>{% endif %}
+          {% if badge_two != blank %}<span class="drogo-cert-banner__badge drogo-cert-banner__badge--brand">{{ badge_two | escape }}</span>{% endif %}
+          {% if section.settings.warranty_text != blank %}
+            <span class="drogo-cert-banner__badge drogo-cert-banner__badge--warranty">
+              <svg class="drogo-cert-banner__shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="M9 12l2 2 4-4"></path>
+              </svg>
+              <span>{{ section.settings.warranty_text | escape }}</span>
+            </span>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if section.settings.button_label != blank %}
+        <div class="drogo-cert-banner__action">
+          <a class="drogo-cert-banner__button" href="{{ section.settings.button_link | default: '#' }}">
+            {{ section.settings.button_label | escape }}
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% schema %}{
+  "name": "Drogo cert banner",
+  "tag": "section",
+  "class": "section-drogo-certification-banner",
+  "settings": [
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Made to last"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "BIFMA certified. Twice."
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Desktop description",
+      "default": "Our products are BIFMA certified meeting the highest international standards and a warranty to support years of everyday work."
+    },
+    {
+      "type": "header",
+      "content": "Desktop typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 20,
+      "max": 64,
+      "step": 1,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "select",
+      "id": "heading_weight",
+      "label": "Heading weight",
+      "default": "500",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ]
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Description font",
+      "default": "assistant"
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Description size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "select",
+      "id": "body_weight",
+      "label": "Description weight",
+      "default": "400",
+      "options": [
+        {
+          "value": "300",
+          "label": "Light"
+        },
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "body_line_height",
+      "label": "Description line height",
+      "min": 110,
+      "max": 190,
+      "step": 5,
+      "unit": "%",
+      "default": 150
+    },
+    {
+      "type": "font_picker",
+      "id": "badge_font",
+      "label": "Certification and warranty font",
+      "default": "assistant"
+    },
+    {
+      "type": "range",
+      "id": "badge_size",
+      "label": "Badge text size",
+      "min": 10,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "select",
+      "id": "badge_weight",
+      "label": "Badge font weight",
+      "default": "700",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        },
+        {
+          "value": "800",
+          "label": "Extra bold"
+        }
+      ]
+    },
+    {
+      "type": "font_picker",
+      "id": "button_font",
+      "label": "Button font",
+      "default": "assistant"
+    },
+    {
+      "type": "range",
+      "id": "button_size",
+      "label": "Button text size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "button_weight",
+      "label": "Button font weight",
+      "default": "600",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ]
+    },
+    {
+      "type": "image_picker",
+      "id": "desktop_image",
+      "label": "Desktop image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile image"
+    },
+    {
+      "type": "text",
+      "id": "badge_one",
+      "label": "Certification badge 1",
+      "default": "SGS"
+    },
+    {
+      "type": "text",
+      "id": "badge_two",
+      "label": "Certification badge 2",
+      "default": "BIFMA"
+    },
+    {
+      "type": "text",
+      "id": "warranty_text",
+      "label": "Warranty label",
+      "default": "3 Years Warranty"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "View certificates"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Mobile typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "mobile_heading_font",
+      "label": "Mobile heading font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "font_picker",
+      "id": "mobile_body_font",
+      "label": "Mobile description font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "font_picker",
+      "id": "mobile_badge_font",
+      "label": "Mobile certification and warranty font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "font_picker",
+      "id": "mobile_button_font",
+      "label": "Mobile button font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile heading size",
+      "min": 16,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "mobile_body_size",
+      "label": "Mobile description size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "mobile_badge_size",
+      "label": "Mobile badge text size",
+      "min": 9,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_button_size",
+      "label": "Mobile button text size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "select",
+      "id": "mobile_heading_weight",
+      "label": "Mobile heading weight",
+      "default": "600",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "mobile_body_weight",
+      "label": "Mobile description weight",
+      "default": "400",
+      "options": [
+        {
+          "value": "300",
+          "label": "Light"
+        },
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "mobile_badge_weight",
+      "label": "Mobile badge weight",
+      "default": "700",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        },
+        {
+          "value": "800",
+          "label": "Extra bold"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "mobile_button_weight",
+      "label": "Mobile button weight",
+      "default": "600",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_line_height",
+      "label": "Mobile heading line height",
+      "min": 90,
+      "max": 140,
+      "step": 5,
+      "unit": "%",
+      "default": 105
+    },
+    {
+      "type": "range",
+      "id": "mobile_body_line_height",
+      "label": "Mobile description line height",
+      "min": 110,
+      "max": 190,
+      "step": 5,
+      "unit": "%",
+      "default": 145
+    },
+    {
+      "type": "range",
+      "id": "heading_line_height",
+      "label": "Desktop heading line height",
+      "min": 90,
+      "max": 140,
+      "step": 5,
+      "unit": "%",
+      "default": 105
+    }
+  ],
+  "presets": [
+    {
+      "name": "Drogo cert banner"
+    }
+  ]
+}{% endschema %}

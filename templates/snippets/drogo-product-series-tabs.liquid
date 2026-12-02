@@ -1,0 +1,18 @@
+<div class="dps-tabs" role="tablist" aria-label="Product series">
+  {% for series_block in series_blocks %}
+    {% assign tab_collection = series_block.settings.collection %}
+    <button
+      class="dps-tab{% if forloop.first %} is-active{% endif %}"
+      type="button"
+      role="tab"
+      id="DPS-Tab-{{ section.id }}-{{ series_block.id }}"
+      aria-controls="DPS-Panel-{{ section.id }}-{{ series_block.id }}"
+      aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+      tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+      data-dps-tab
+      data-collection-url="{{ tab_collection.url }}"
+    >
+      {{ series_block.settings.label | default: tab_collection.title | default: 'Product series' | escape }}
+    </button>
+  {% endfor %}
+</div>

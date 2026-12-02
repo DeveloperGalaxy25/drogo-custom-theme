@@ -1,6 +1,6 @@
 {% liquid
   assign collection = series_block.settings.collection
-  assign product_limit = series_block.settings.product_limit | default: section.settings.products_per_series
+  assign product_limit = series_block.settings.product_limit | default: 8
 %}
 <div
   class="dps-series-panel{% if is_first %} is-active{% endif %}"
