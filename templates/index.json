@@ -166,7 +166,7 @@
         "mobile_avatar_size": 26,
         "avatar_overlap": 8,
         "avatar_border_width": 2,
-        "avatar_border_color": "#FFFFFF",
+        "avatar_border_color": "#ffffff",
         "text_size": 18,
         "number_size": 19,
         "mobile_text_size": 12,
@@ -176,11 +176,11 @@
         "letter_spacing": 0,
         "number_letter_spacing": 0,
         "mobile_side_padding": 16,
-        "background": "#F7F7F7",
+        "background": "#f7f7f7",
         "muted_color": "#929292",
         "number_color": "#111820",
         "show_border": false,
-        "border_color": "#E5E5E5",
+        "border_color": "#e5e5e5",
         "padding_top": 18,
         "padding_bottom": 18
       }
@@ -268,6 +268,15 @@
             "collection": "",
             "link": ""
           }
+        },
+        "category_eymqYT": {
+          "type": "category",
+          "settings": {
+            "title": "Bulk Ordering",
+            "starting_price": "₹999",
+            "collection": "",
+            "link": ""
+          }
         }
       },
       "block_order": [
@@ -279,7 +288,8 @@
         "category_xU9bGt",
         "category_H7NNw7",
         "category_yMYQy3",
-        "category_cURmVq"
+        "category_cURmVq",
+        "category_eymqYT"
       ],
       "name": "Shop by category",
       "settings": {
@@ -446,13 +456,13 @@
         "mobile_badge_font": "work_sans_n4",
         "mobile_button_font": "work_sans_n4",
         "mobile_heading_size": 28,
-        "mobile_eyebrow_size": 13,
+        "mobile_eyebrow_size": 10,
         "mobile_body_size": 13,
         "mobile_badge_size": 16,
         "mobile_button_size": 13,
         "mobile_heading_weight": "600",
         "mobile_body_weight": "400",
-        "mobile_badge_weight": "700",
+        "mobile_badge_weight": "600",
         "mobile_button_weight": "600",
         "mobile_heading_line_height": 105,
         "mobile_body_line_height": 145,
@@ -513,8 +523,8 @@
         "text_color": "#111111",
         "muted_color": "#777777",
         "accent_color": "#f4512a",
-        "padding_top": 28,
-        "padding_bottom": 28
+        "padding_top": 40,
+        "padding_bottom": 40
       }
     },
     "drogo_pain_points_MXpfEz": {
@@ -573,11 +583,11 @@
         "text_color": "#000000",
         "muted_color": "#6b6b6b",
         "active_color": "{{ settings.color_palette.color1 }}",
-        "section_spacing": 72,
+        "section_spacing": 40,
         "mobile_section_spacing": 40,
-        "eyebrow_size": 13,
-        "eyebrow_weight": "600",
-        "heading_size": 42,
+        "eyebrow_size": 10,
+        "eyebrow_weight": "400",
+        "heading_size": 28,
         "heading_weight": "600",
         "item_heading_size": 21,
         "item_heading_weight": "500",
@@ -623,6 +633,165 @@
         "image_radius": 16,
         "image_background": "#ffffff"
       }
+    },
+    "drogo_flip_reviews_afCddx": {
+      "type": "drogo-flip-reviews",
+      "blocks": {
+        "review_CPq6kp": {
+          "type": "review",
+          "settings": {
+            "customer_name": "Customer name",
+            "customer_role": "Customer",
+            "review": "<p>Share what the customer liked about the product.</p>",
+            "rating": 5,
+            "customer_image_alt": "",
+            "image_caption": ""
+          }
+        },
+        "review_ze4ctQ": {
+          "type": "review",
+          "settings": {
+            "customer_name": "Customer name",
+            "customer_role": "Customer",
+            "review": "<p>Share what the customer liked about the product.</p>",
+            "rating": 5,
+            "customer_image_alt": "",
+            "image_caption": ""
+          }
+        },
+        "review_HqeQEr": {
+          "type": "review",
+          "settings": {
+            "customer_name": "Customer name",
+            "customer_role": "Customer",
+            "review": "<p>Share what the customer liked about the product.</p>",
+            "rating": 5,
+            "customer_image_alt": "",
+            "image_caption": ""
+          }
+        },
+        "review_XT3Vt3": {
+          "type": "review",
+          "settings": {
+            "customer_name": "Customer name",
+            "customer_role": "Customer",
+            "review": "<p>Share what the customer liked about the product.</p>",
+            "rating": 5,
+            "customer_image_alt": "",
+            "image_caption": ""
+          }
+        },
+        "review_68yTQc": {
+          "type": "review",
+          "settings": {
+            "customer_name": "Customer name",
+            "customer_role": "Customer",
+            "review": "<p>Share what the customer liked about the product.</p>",
+            "rating": 5,
+            "customer_image_alt": "",
+            "image_caption": ""
+          }
+        }
+      },
+      "block_order": [
+        "review_CPq6kp",
+        "review_ze4ctQ",
+        "review_HqeQEr",
+        "review_XT3Vt3",
+        "review_68yTQc"
+      ],
+      "name": "Drogo flip reviews",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Straight From The People Who Sit In It",
+        "description": "<p>Real People. Real Reviews.</p>",
+        "content_width": 1600,
+        "header_width": 900,
+        "header_alignment": "center",
+        "header_bottom_spacing": 32,
+        "section_padding_top": 80,
+        "section_padding_bottom": 48,
+        "mobile_section_padding_top": 40,
+        "mobile_section_padding_bottom": 32,
+        "columns_desktop": "4",
+        "columns_tablet": "2",
+        "columns_mobile": "1",
+        "tablet_breakpoint": 1000,
+        "mobile_breakpoint": 740,
+        "card_gap": 22,
+        "mobile_card_gap": 16,
+        "card_min_height": 400,
+        "mobile_card_min_height": 360,
+        "card_padding": 32,
+        "mobile_card_padding": 20,
+        "card_radius": 16,
+        "card_border_width": 0,
+        "card_shadow": false,
+        "shadow_y": 8,
+        "shadow_blur": 24,
+        "shadow_opacity": 8,
+        "eyebrow_size": 13,
+        "eyebrow_weight": 300,
+        "eyebrow_letter_spacing": 0,
+        "eyebrow_uppercase": false,
+        "eyebrow_spacing": 4,
+        "heading_size": 32,
+        "heading_weight": 700,
+        "heading_line_height": 110,
+        "heading_letter_spacing": -1,
+        "description_size": 14,
+        "avatar_size": 72,
+        "avatar_bottom_spacing": 20,
+        "name_size": 17,
+        "mobile_name_size": 16,
+        "name_weight": 500,
+        "role_size": 12,
+        "role_top_spacing": 0,
+        "review_size": 14,
+        "mobile_review_size": 13,
+        "review_weight": 400,
+        "review_line_height": 150,
+        "review_top_spacing": 24,
+        "show_rating": true,
+        "star_size": 18,
+        "star_gap": 2,
+        "rating_top_spacing": 24,
+        "empty_star_opacity": 55,
+        "show_turn_control": true,
+        "use_icon_snippet": false,
+        "turn_button_size": 42,
+        "mobile_turn_button_size": 40,
+        "turn_icon_size": 18,
+        "turn_button_inset": 12,
+        "turn_button_radius": 24,
+        "turn_button_background": "#f4512a",
+        "turn_button_color": "#ffffff",
+        "turn_button_border": "#f4512a",
+        "image_fit": "cover",
+        "image_position": "center center",
+        "back_background": "#f2f2f2",
+        "back_text": "#222222",
+        "show_avatar_placeholder": true,
+        "caption_background": "rgba(0,0,0,0.55)",
+        "caption_text": "#ffffff",
+        "caption_size": 13,
+        "caption_alignment": "left",
+        "caption_inset": 12,
+        "caption_padding": 10,
+        "caption_radius": 8,
+        "flip_duration": 650,
+        "flip_easing": "ease-in-out",
+        "perspective": 900,
+        "section_background": "#f5f5f5",
+        "section_text": "#171717",
+        "section_muted": "#9aa0aa",
+        "card_background": "#ffffff",
+        "card_text": "#252833",
+        "card_muted": "#737780",
+        "card_border_color": "#e6e6e6",
+        "avatar_background": "#eaeaea",
+        "star_color": "#f5b800"
+      }
     }
   },
   "order": [
@@ -632,6 +801,7 @@
     "drogo_product_series_F8bzYj",
     "drogo_certification_banner_yUi7nr",
     "drogo_product_series_mDh64c",
-    "drogo_pain_points_MXpfEz"
+    "drogo_pain_points_MXpfEz",
+    "drogo_flip_reviews_afCddx"
   ]
 }

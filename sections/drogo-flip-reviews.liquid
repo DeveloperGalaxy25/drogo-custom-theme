@@ -1,0 +1,1680 @@
+{% comment %}
+  Drogo — Flip Reviews
+  Each review and its customer image are the two faces of ONE card.
+  Scoped styles and script are included so this section is self-contained.
+{% endcomment %}
+
+<section
+  id="FlipReviews-{{ section.id }}"
+  class="drogo-flip-reviews"
+  style="
+    --dfr-section-bg: {{ section.settings.section_background }};
+    --dfr-section-text: {{ section.settings.section_text }};
+    --dfr-section-muted: {{ section.settings.section_muted }};
+    --dfr-card-bg: {{ section.settings.card_background }};
+    --dfr-card-text: {{ section.settings.card_text }};
+    --dfr-card-muted: {{ section.settings.card_muted }};
+    --dfr-card-radius: {{ section.settings.card_radius }}px;
+    --dfr-card-border-width: {{ section.settings.card_border_width }}px;
+    --dfr-card-border: {{ section.settings.card_border_color }};
+    --dfr-card-shadow: {% if section.settings.card_shadow %}0 {{ section.settings.shadow_y }}px {{ section.settings.shadow_blur }}px rgba(0, 0, 0, {{ section.settings.shadow_opacity | divided_by: 100.0 }}){% else %}none{% endif %};
+    --dfr-content-width: {{ section.settings.content_width }}px;
+    --dfr-grid-gap: {{ section.settings.card_gap }}px;
+    --dfr-card-min-height: {{ section.settings.card_min_height }}px;
+    --dfr-card-padding: {{ section.settings.card_padding }}px;
+    --dfr-mobile-card-padding: {{ section.settings.mobile_card_padding }}px;
+    --dfr-avatar-size: {{ section.settings.avatar_size }}px;
+    --dfr-title-size: {{ section.settings.name_size }}px;
+    --dfr-role-size: {{ section.settings.role_size }}px;
+    --dfr-review-size: {{ section.settings.review_size }}px;
+    --dfr-review-line-height: {{ section.settings.review_line_height | divided_by: 100.0 }};
+    --dfr-star-size: {{ section.settings.star_size }}px;
+    --dfr-star-color: {{ section.settings.star_color }};
+    --dfr-turn-size: {{ section.settings.turn_button_size }}px;
+    --dfr-turn-bg: {{ section.settings.turn_button_background }};
+    --dfr-turn-color: {{ section.settings.turn_button_color }};
+    --dfr-turn-border: {{ section.settings.turn_button_border }};
+    --dfr-image-fit: {{ section.settings.image_fit }};
+    --dfr-image-position: {{ section.settings.image_position }};
+    --dfr-flip-duration: {{ section.settings.flip_duration }}ms;
+    --dfr-columns-desktop: {{ section.settings.columns_desktop }};
+    --dfr-columns-tablet: {{ section.settings.columns_tablet }};
+  "
+>
+  <div class="drogo-flip-reviews__page-width page-width">
+    {% if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.description != blank %}
+      <header class="drogo-flip-reviews__header">
+        {% if section.settings.eyebrow != blank %}
+          <p class="drogo-flip-reviews__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {% endif %}
+
+        {% if section.settings.heading != blank %}
+          <h2 class="drogo-flip-reviews__heading">{{ section.settings.heading | escape }}</h2>
+        {% endif %}
+
+        {% if section.settings.description != blank %}
+          <div class="drogo-flip-reviews__description rte">
+            {{ section.settings.description }}
+          </div>
+        {% endif %}
+      </header>
+    {% endif %}
+
+    {% if section.blocks.size > 0 %}
+      <div class="drogo-flip-reviews__grid" role="list">
+        {% for block in section.blocks %}
+          <article
+            class="drogo-flip-reviews__item"
+            role="listitem"
+            {{ block.shopify_attributes }}
+          >
+            <div class="drogo-flip-reviews__flip-card" data-flip-card>
+              <div class="drogo-flip-reviews__faces">
+
+                <div
+                  class="drogo-flip-reviews__face drogo-flip-reviews__front"
+                  aria-label="{{ block.settings.customer_name | default: 'Customer review' | escape }}"
+                >
+                  <div class="drogo-flip-reviews__front-content">
+                    {% if block.settings.avatar != blank %}
+                      <div class="drogo-flip-reviews__avatar">
+                        {{
+                          block.settings.avatar
+                          | image_url: width: 240
+                          | image_tag:
+                            loading: 'lazy',
+                            widths: '80, 120, 160, 240',
+                            alt: block.settings.customer_name
+                        }}
+                      </div>
+                    {% elsif section.settings.show_avatar_placeholder %}
+                      <div class="drogo-flip-reviews__avatar drogo-flip-reviews__avatar--placeholder" aria-hidden="true">
+                        <span>
+                          {{ block.settings.customer_name | default: 'Customer' | slice: 0 | upcase }}
+                        </span>
+                      </div>
+                    {% endif %}
+
+                    {% if block.settings.customer_name != blank %}
+                      <h3 class="drogo-flip-reviews__name">
+                        {{ block.settings.customer_name | escape }}
+                      </h3>
+                    {% endif %}
+
+                    {% if block.settings.customer_role != blank %}
+                      <p class="drogo-flip-reviews__role">
+                        {{ block.settings.customer_role | escape }}
+                      </p>
+                    {% endif %}
+
+                    {% if block.settings.review != blank %}
+                      <div class="drogo-flip-reviews__review rte">
+                        {{ block.settings.review }}
+                      </div>
+                    {% endif %}
+
+                    {% if section.settings.show_rating %}
+                      <div
+                        class="drogo-flip-reviews__rating"
+                        role="img"
+                        aria-label="{{ block.settings.rating }} out of 5 stars"
+                      >
+                        {% assign rating_value = block.settings.rating | plus: 0 %}
+                        {% for star in (1..5) %}
+                          <span class="drogo-flip-reviews__star{% if star <= rating_value %} is-filled{% endif %}" aria-hidden="true">
+                            {% if star <= rating_value %}★{% else %}☆{% endif %}
+                          </span>
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+                  </div>
+
+                  {% if section.settings.show_turn_control %}
+                    <button
+                      class="drogo-flip-reviews__turn"
+                      type="button"
+                      data-flip-toggle
+                      aria-label="View {{ block.settings.customer_name | default: 'customer' | escape }} photo"
+                      aria-pressed="false"
+                    >
+                      {% if section.settings.use_icon_snippet %}
+                        {% render 'icon-turn' %}
+                      {% else %}
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                          <path d="M7.5 7.5a6.5 6.5 0 1 1-1.2 8.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                          <path d="M3.5 7.5h4.8V2.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                      {% endif %}
+                    </button>
+                  {% endif %}
+                </div>
+
+                <div
+                  class="drogo-flip-reviews__face drogo-flip-reviews__back"
+                  aria-label="{{ block.settings.customer_name | default: 'Customer' | escape }} photo"
+                  aria-hidden="true"
+                >
+                  {% if block.settings.customer_image != blank %}
+                    {{
+                      block.settings.customer_image
+                      | image_url: width: 1200
+                      | image_tag:
+                        loading: 'lazy',
+                        widths: '360, 540, 720, 900, 1200',
+                        class: 'drogo-flip-reviews__customer-image',
+                        alt: block.settings.customer_image_alt | default: block.settings.customer_name
+                    }}
+                  {% else %}
+                    <div class="drogo-flip-reviews__image-placeholder">
+                      <span>Add customer photo</span>
+                    </div>
+                  {% endif %}
+
+                  {% if block.settings.image_caption != blank %}
+                    <div class="drogo-flip-reviews__image-caption">
+                      {{ block.settings.image_caption | escape }}
+                    </div>
+                  {% endif %}
+
+                  {% if section.settings.show_turn_control %}
+                    <button
+                      class="drogo-flip-reviews__turn drogo-flip-reviews__turn--back"
+                      type="button"
+                      data-flip-toggle
+                      aria-label="Return to {{ block.settings.customer_name | default: 'customer' | escape }} review"
+                      aria-pressed="false"
+                      tabindex="-1"
+                    >
+                      {% if section.settings.use_icon_snippet %}
+                        {% render 'icon-turn' %}
+                      {% else %}
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                          <path d="M7.5 7.5a6.5 6.5 0 1 1-1.2 8.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                          <path d="M3.5 7.5h4.8V2.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                      {% endif %}
+                    </button>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      <div
+        class="drogo-flip-reviews__scroll-controls"
+        data-review-scroll-controls
+        aria-label="Review carousel controls"
+        hidden
+      >
+        <button
+          class="drogo-flip-reviews__scroll-button"
+          type="button"
+          data-review-scroll-prev
+          aria-label="Scroll reviews backward"
+          disabled
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <button
+          class="drogo-flip-reviews__scroll-button"
+          type="button"
+          data-review-scroll-next
+          aria-label="Scroll reviews forward"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    {% else %}
+      <div class="drogo-flip-reviews__empty">
+        Add review blocks to show customer testimonials.
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<style>
+  #FlipReviews-{{ section.id }} {
+    display: block;
+    width: 100%;
+    padding-block: {{ section.settings.section_padding_top }}px {{ section.settings.section_padding_bottom }}px;
+    background: var(--dfr-section-bg);
+    color: var(--dfr-section-text);
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__page-width {
+    width: min(100%, var(--dfr-content-width));
+    max-width: var(--dfr-content-width);
+    margin-inline: auto;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__header {
+    max-width: {{ section.settings.header_width }}px;
+    margin: 0 auto {{ section.settings.header_bottom_spacing }}px;
+    text-align: {{ section.settings.header_alignment }};
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__eyebrow {
+    margin: 0 0 {{ section.settings.eyebrow_spacing }}px;
+    color: var(--dfr-section-muted);
+    font-size: {{ section.settings.eyebrow_size }}px;
+    font-weight: {{ section.settings.eyebrow_weight }};
+    letter-spacing: {{ section.settings.eyebrow_letter_spacing | divided_by: 100.0 }}em;
+    text-transform: {% if section.settings.eyebrow_uppercase %}uppercase{% else %}none{% endif %};
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__heading {
+    margin: 0;
+    color: var(--dfr-section-text);
+    font-size: {{ section.settings.heading_size }}px;
+    font-weight: {{ section.settings.heading_weight }};
+    line-height: {{ section.settings.heading_line_height | divided_by: 100.0 }};
+    letter-spacing: {{ section.settings.heading_letter_spacing | divided_by: 100.0 }}em;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__description {
+    margin-top: {{ section.settings.description_spacing }}px;
+    color: var(--dfr-section-muted);
+    font-size: {{ section.settings.description_size }}px;
+    line-height: 1.55;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__description > *:first-child,
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__review > *:first-child {
+    margin-top: 0;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__description > *:last-child,
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__review > *:last-child {
+    margin-bottom: 0;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__grid {
+    display: grid;
+    /*
+      Keep review cards in a single horizontal track.
+      The existing column settings control how many cards are visible
+      in the scroll viewport; extra review blocks continue horizontally.
+    */
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: calc(
+      (100% - (var(--dfr-grid-gap) * (var(--dfr-columns-desktop) - 1)))
+      / var(--dfr-columns-desktop)
+    );
+    gap: var(--dfr-grid-gap);
+    align-items: stretch;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1px;
+    -webkit-overflow-scrolling: touch;
+    /* Keep horizontal scrolling enabled while hiding the native scrollbar. */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__grid::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__item {
+    min-width: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__flip-card {
+    position: relative;
+    min-height: var(--dfr-card-min-height);
+    height: 100%;
+    perspective: {{ section.settings.perspective }}px;
+    -webkit-perspective: {{ section.settings.perspective }}px;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__faces {
+    position: relative;
+    min-height: var(--dfr-card-min-height);
+    height: 100%;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transition: transform var(--dfr-flip-duration) {{ section.settings.flip_easing }};
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__face {
+    position: absolute;
+    inset: 0;
+    min-height: var(--dfr-card-min-height);
+    box-sizing: border-box;
+    overflow: hidden;
+    border: var(--dfr-card-border-width) solid var(--dfr-card-border);
+    border-radius: var(--dfr-card-radius);
+    box-shadow: var(--dfr-card-shadow);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__front {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: {{ section.settings.front_vertical_alignment }};
+    padding: var(--dfr-card-padding);
+    background: var(--dfr-card-bg);
+    color: var(--dfr-card-text);
+    text-align: center;
+    transform: rotateY(0deg);
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__front-content {
+    display: flex;
+    width: 100%;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__avatar {
+    width: var(--dfr-avatar-size);
+    height: var(--dfr-avatar-size);
+    flex: 0 0 var(--dfr-avatar-size);
+    margin-bottom: {{ section.settings.avatar_bottom_spacing }}px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: {{ section.settings.avatar_background }};
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__avatar--placeholder {
+    display: grid;
+    place-items: center;
+    color: var(--dfr-card-muted);
+    font-size: calc(var(--dfr-avatar-size) * .4);
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__name {
+    margin: 0;
+    color: var(--dfr-card-text);
+    font-size: var(--dfr-title-size);
+    font-weight: {{ section.settings.name_weight }};
+    line-height: 1.3;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__role {
+    margin: {{ section.settings.role_top_spacing }}px 0 0;
+    color: var(--dfr-card-muted);
+    font-size: var(--dfr-role-size);
+    line-height: 1.4;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__review {
+    width: 100%;
+    margin-top: {{ section.settings.review_top_spacing }}px;
+    color: var(--dfr-card-muted);
+    font-size: var(--dfr-review-size);
+    line-height: var(--dfr-review-line-height);
+    font-weight: {{ section.settings.review_weight }};
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__rating {
+    display: flex;
+    justify-content: center;
+    gap: {{ section.settings.star_gap }}px;
+    margin-top: auto;
+    padding-top: {{ section.settings.rating_top_spacing }}px;
+    color: var(--dfr-star-color);
+    font-size: var(--dfr-star-size);
+    line-height: 1;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__star {
+    display: inline-block;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__star:not(.is-filled) {
+    opacity: {{ section.settings.empty_star_opacity | divided_by: 100.0 }};
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__back {
+    background: {{ section.settings.back_background }};
+    color: {{ section.settings.back_text }};
+    transform: rotateY(180deg);
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__customer-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: var(--dfr-card-min-height);
+    object-fit: var(--dfr-image-fit);
+    object-position: var(--dfr-image-position);
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__image-placeholder {
+    display: grid;
+    min-height: var(--dfr-card-min-height);
+    height: 100%;
+    place-items: center;
+    color: {{ section.settings.back_text }};
+    background: {{ section.settings.back_background }};
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__image-caption {
+    position: absolute;
+    right: {{ section.settings.caption_inset }}px;
+    bottom: {{ section.settings.caption_inset }}px;
+    left: {{ section.settings.caption_inset }}px;
+    padding: {{ section.settings.caption_padding }}px;
+    border-radius: {{ section.settings.caption_radius }}px;
+    background: {{ section.settings.caption_background }};
+    color: {{ section.settings.caption_text }};
+    font-size: {{ section.settings.caption_size }}px;
+    text-align: {{ section.settings.caption_alignment }};
+  }
+
+  /* Turn control is intentionally hidden on desktop.
+     It remains available on tablet and mobile layouts. */
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__turn {
+    display: none;
+    position: absolute;
+    right: {{ section.settings.turn_button_inset }}px;
+    bottom: {{ section.settings.turn_button_inset }}px;
+    z-index: 2;
+    width: var(--dfr-turn-size);
+    height: var(--dfr-turn-size);
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--dfr-turn-border);
+    border-radius: {{ section.settings.turn_button_radius }}px;
+    background: var(--dfr-turn-bg);
+    color: var(--dfr-turn-color);
+    cursor: pointer;
+    transition: transform 180ms ease, background 180ms ease, color 180ms ease;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__turn:hover {
+    transform: scale(1.06);
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__turn svg {
+    display: block;
+    width: {{ section.settings.turn_icon_size }}px;
+    height: {{ section.settings.turn_icon_size }}px;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__turn--back {
+    transform: rotateY(180deg);
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__turn--back:hover {
+    transform: rotateY(180deg) scale(1.06);
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__scroll-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: {{ section.settings.header_bottom_spacing }}px;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__scroll-controls[hidden] {
+    display: none;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__scroll-button {
+    display: inline-flex;
+    width: 56px;
+    height: 56px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--dfr-turn-bg, #f4512a);
+    color: var(--dfr-turn-color, #ffffff);
+    cursor: pointer;
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__scroll-button svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__scroll-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__scroll-button:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__empty {
+    padding: 32px;
+    border: 1px dashed var(--dfr-card-border);
+    border-radius: var(--dfr-card-radius);
+    text-align: center;
+    color: var(--dfr-section-muted);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__item:hover .drogo-flip-reviews__faces,
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__item:focus-within .drogo-flip-reviews__faces,
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__item.is-flipped .drogo-flip-reviews__faces {
+      transform: rotateY(180deg);
+    }
+  }
+
+  #FlipReviews-{{ section.id }} .drogo-flip-reviews__item.is-flipped .drogo-flip-reviews__faces {
+    transform: rotateY(180deg);
+  }
+
+  @media screen and (max-width: {{ section.settings.tablet_breakpoint }}px) {
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__grid {
+      grid-auto-columns: calc(
+        (100% - (var(--dfr-grid-gap) * (var(--dfr-columns-tablet) - 1)))
+        / var(--dfr-columns-tablet)
+      );
+    }
+
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__turn {
+      display: inline-flex;
+    }
+  }
+
+  @media screen and (max-width: {{ section.settings.tablet_breakpoint }}px) {
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__turn {
+      display: inline-flex;
+    }
+  }
+
+  @media screen and (max-width: 740px) {
+    #FlipReviews-{{ section.id }} {
+      padding-block: {{ section.settings.mobile_section_padding_top }}px {{ section.settings.mobile_section_padding_bottom }}px;
+    }
+
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__grid {
+      --dfr-mobile-grid-gap: {{ section.settings.mobile_card_gap }}px;
+      grid-auto-columns: calc(
+        (100% - (var(--dfr-mobile-grid-gap) * ({{ section.settings.columns_mobile }} - 1)))
+        / {{ section.settings.columns_mobile }}
+      );
+      gap: var(--dfr-mobile-grid-gap);
+    }
+
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__flip-card,
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__faces,
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__face {
+      min-height: {{ section.settings.mobile_card_min_height }}px;
+    }
+
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__front {
+      padding: var(--dfr-mobile-card-padding);
+    }
+
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__customer-image,
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__image-placeholder {
+      min-height: {{ section.settings.mobile_card_min_height }}px;
+    }
+
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__name {
+      font-size: {{ section.settings.mobile_name_size }}px;
+    }
+
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__review {
+      font-size: {{ section.settings.mobile_review_size }}px;
+    }
+
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__turn {
+      width: {{ section.settings.mobile_turn_button_size }}px;
+      height: {{ section.settings.mobile_turn_button_size }}px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__faces {
+      transition-duration: 0.01ms;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const section = document.getElementById('FlipReviews-{{ section.id }}');
+
+    if (!section || section.dataset.flipReviewsInitialized === 'true') {
+      return;
+    }
+
+    section.dataset.flipReviewsInitialized = 'true';
+
+    const reviewRail = section.querySelector('.drogo-flip-reviews__grid');
+    const scrollControls = section.querySelector('[data-review-scroll-controls]');
+    const scrollPrev = section.querySelector('[data-review-scroll-prev]');
+    const scrollNext = section.querySelector('[data-review-scroll-next]');
+
+    if (reviewRail && scrollControls && scrollPrev && scrollNext) {
+      const updateScrollControls = () => {
+        const maxScroll = Math.max(0, reviewRail.scrollWidth - reviewRail.clientWidth);
+        const hasOverflow = maxScroll > 2;
+
+        scrollControls.hidden = !hasOverflow;
+        scrollPrev.disabled = !hasOverflow || reviewRail.scrollLeft <= 2;
+        scrollNext.disabled = !hasOverflow || reviewRail.scrollLeft >= maxScroll - 2;
+      };
+
+      const scrollByReview = (direction) => {
+        const firstCard = reviewRail.querySelector('.drogo-flip-reviews__item');
+        const railStyles = window.getComputedStyle(reviewRail);
+        const gap = parseFloat(railStyles.columnGap || railStyles.gap) || 0;
+        const cardWidth = firstCard ? firstCard.getBoundingClientRect().width : reviewRail.clientWidth;
+        const distance = Math.max(1, cardWidth + gap);
+
+        reviewRail.scrollBy({
+          left: direction * distance,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            ? 'auto'
+            : 'smooth'
+        });
+      };
+
+      scrollPrev.addEventListener('click', () => scrollByReview(-1));
+      scrollNext.addEventListener('click', () => scrollByReview(1));
+      reviewRail.addEventListener('scroll', updateScrollControls, { passive: true });
+      window.addEventListener('resize', updateScrollControls, { passive: true });
+
+      if ('ResizeObserver' in window) {
+        const railObserver = new ResizeObserver(updateScrollControls);
+        railObserver.observe(reviewRail);
+      }
+
+      requestAnimationFrame(updateScrollControls);
+    }
+
+    const cards = section.querySelectorAll('[data-flip-card]');
+
+    cards.forEach((card) => {
+      const item = card.closest('.drogo-flip-reviews__item');
+      const toggleButtons = card.querySelectorAll('[data-flip-toggle]');
+      const backFace = card.querySelector('.drogo-flip-reviews__back');
+
+      const setFlipped = (flipped) => {
+        item.classList.toggle('is-flipped', flipped);
+
+        toggleButtons.forEach((button) => {
+          button.setAttribute('aria-pressed', String(flipped));
+          button.setAttribute(
+            'aria-label',
+            flipped ? 'Return to customer review' : 'View customer photo'
+          );
+        });
+
+        if (backFace) {
+          backFace.setAttribute('aria-hidden', String(!flipped));
+        }
+
+        const frontFace = card.querySelector('.drogo-flip-reviews__front');
+
+        if (frontFace) {
+          frontFace.setAttribute('aria-hidden', String(flipped));
+        }
+
+        const backButton = card.querySelector('.drogo-flip-reviews__turn--back');
+
+        if (backButton) {
+          backButton.tabIndex = flipped ? 0 : -1;
+        }
+      };
+
+      toggleButtons.forEach((button) => {
+        button.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          setFlipped(!item.classList.contains('is-flipped'));
+        });
+      });
+
+      // Touch devices have no reliable hover. Tapping the card face flips it.
+      card.addEventListener('click', (event) => {
+        if (window.matchMedia('(hover: none), (pointer: coarse)').matches) {
+          if (event.target.closest('[data-flip-toggle]')) {
+            return;
+          }
+
+          setFlipped(!item.classList.contains('is-flipped'));
+        }
+      });
+
+      // Reset the click-toggled state when the pointer leaves a desktop card.
+      item.addEventListener('mouseleave', () => {
+        if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+          setFlipped(false);
+        }
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Drogo flip reviews",
+  "tag": "section",
+  "class": "section-drogo-flip-reviews",
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Straight From The People Who Sit In It"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Real People. Real Reviews.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Section layout"
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "label": "Content maximum width",
+      "min": 900,
+      "max": 1800,
+      "step": 50,
+      "unit": "px",
+      "default": 1500
+    },
+    {
+      "type": "range",
+      "id": "header_width",
+      "label": "Header maximum width",
+      "min": 400,
+      "max": 1200,
+      "step": 25,
+      "unit": "px",
+      "default": 900
+    },
+    {
+      "type": "select",
+      "id": "header_alignment",
+      "label": "Header alignment",
+      "default": "center",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "header_bottom_spacing",
+      "label": "Space below header",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "label": "Desktop top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "label": "Desktop bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "mobile_section_padding_top",
+      "label": "Mobile top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_section_padding_bottom",
+      "label": "Mobile bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "Grid and cards"
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "Desktop columns",
+      "default": "4",
+      "options": [
+        { "value": "2", "label": "2 columns" },
+        { "value": "3", "label": "3 columns" },
+        { "value": "4", "label": "4 columns" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "columns_tablet",
+      "label": "Tablet columns",
+      "default": "2",
+      "options": [
+        { "value": "1", "label": "1 column" },
+        { "value": "2", "label": "2 columns" },
+        { "value": "3", "label": "3 columns" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Mobile columns",
+      "default": "1",
+      "options": [
+        { "value": "1", "label": "1 column" },
+        { "value": "2", "label": "2 columns" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "tablet_breakpoint",
+      "label": "Tablet breakpoint",
+      "min": 700,
+      "max": 1200,
+      "step": 20,
+      "unit": "px",
+      "default": 1000
+    },
+    {
+      "type": "range",
+      "id": "mobile_breakpoint",
+      "label": "Mobile breakpoint",
+      "min": 400,
+      "max": 800,
+      "step": 20,
+      "unit": "px",
+      "default": 740
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Desktop card gap",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_gap",
+      "label": "Mobile card gap",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "card_min_height",
+      "label": "Desktop card minimum height",
+      "min": 280,
+      "max": 700,
+      "step": 10,
+      "unit": "px",
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_min_height",
+      "label": "Mobile card minimum height",
+      "min": 240,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "default": 360
+    },
+    {
+      "type": "range",
+      "id": "card_padding",
+      "label": "Desktop card padding",
+      "min": 12,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_padding",
+      "label": "Mobile card padding",
+      "min": 8,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "card_border_width",
+      "label": "Card border width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "card_shadow",
+      "label": "Show card shadow",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "shadow_y",
+      "label": "Shadow vertical offset",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "shadow_blur",
+      "label": "Shadow blur",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "shadow_opacity",
+      "label": "Shadow opacity",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "%",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Eyebrow size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_weight",
+      "label": "Eyebrow weight",
+      "min": 300,
+      "max": 800,
+      "step": 100,
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_letter_spacing",
+      "label": "Eyebrow letter spacing",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "eyebrow_uppercase",
+      "label": "Uppercase eyebrow",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_spacing",
+      "label": "Space after eyebrow",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 20,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "heading_weight",
+      "label": "Heading weight",
+      "min": 300,
+      "max": 900,
+      "step": 100,
+      "default": 700
+    },
+    {
+      "type": "range",
+      "id": "heading_line_height",
+      "label": "Heading line height",
+      "min": 90,
+      "max": 150,
+      "step": 5,
+      "unit": "%",
+      "default": 110
+    },
+    {
+      "type": "range",
+      "id": "heading_letter_spacing",
+      "label": "Heading letter spacing",
+      "min": -10,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": -1
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "label": "Description size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "avatar_size",
+      "label": "Customer avatar size",
+      "min": 40,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "avatar_bottom_spacing",
+      "label": "Space below avatar",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "name_size",
+      "label": "Customer name size",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 17
+    },
+    {
+      "type": "range",
+      "id": "mobile_name_size",
+      "label": "Mobile customer name size",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "name_weight",
+      "label": "Customer name weight",
+      "min": 300,
+      "max": 800,
+      "step": 100,
+      "default": 500
+    },
+    {
+      "type": "range",
+      "id": "role_size",
+      "label": "Role size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "role_top_spacing",
+      "label": "Space above role",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "review_size",
+      "label": "Review text size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "mobile_review_size",
+      "label": "Mobile review text size",
+      "min": 11,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "review_weight",
+      "label": "Review text weight",
+      "min": 300,
+      "max": 700,
+      "step": 100,
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "review_line_height",
+      "label": "Review line height",
+      "min": 110,
+      "max": 200,
+      "step": 5,
+      "unit": "%",
+      "default": 150
+    },
+    {
+      "type": "range",
+      "id": "review_top_spacing",
+      "label": "Space above review",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Rating and turn control"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show star rating",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "star_size",
+      "label": "Star size",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "star_gap",
+      "label": "Gap between stars",
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "rating_top_spacing",
+      "label": "Space above rating",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "empty_star_opacity",
+      "label": "Empty star opacity",
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 55
+    },
+    {
+      "type": "checkbox",
+      "id": "show_turn_control",
+      "label": "Show turn/view button",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "use_icon_snippet",
+      "label": "Render icon-turn snippet",
+      "default": false,
+      "info": "Enable after adding snippets/icon-turn.liquid to the theme."
+    },
+    {
+      "type": "range",
+      "id": "turn_button_size",
+      "label": "Turn button size",
+      "min": 28,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 42
+    },
+    {
+      "type": "range",
+      "id": "mobile_turn_button_size",
+      "label": "Mobile turn button size",
+      "min": 28,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "turn_icon_size",
+      "label": "Turn icon size",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "turn_button_inset",
+      "label": "Button inset from card edge",
+      "min": 6,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "turn_button_radius",
+      "label": "Button corner radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "color",
+      "id": "turn_button_background",
+      "label": "Button background",
+      "default": "#F4512A"
+    },
+    {
+      "type": "color",
+      "id": "turn_button_color",
+      "label": "Button icon color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "turn_button_border",
+      "label": "Button border color",
+      "default": "#F4512A"
+    },
+    {
+      "type": "header",
+      "content": "Image side"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Customer image fit",
+      "default": "cover",
+      "options": [
+        { "value": "cover", "label": "Cover" },
+        { "value": "contain", "label": "Contain" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Customer image position",
+      "default": "center center",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "center top", "label": "Top" },
+        { "value": "center bottom", "label": "Bottom" },
+        { "value": "left center", "label": "Left" },
+        { "value": "right center", "label": "Right" }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "back_background",
+      "label": "Image side fallback background",
+      "default": "#F2F2F2"
+    },
+    {
+      "type": "color",
+      "id": "back_text",
+      "label": "Image side fallback text",
+      "default": "#222222"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_avatar_placeholder",
+      "label": "Show initials when avatar is empty",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "caption_background",
+      "label": "Image caption background (CSS color)",
+      "default": "rgba(0,0,0,0.55)"
+    },
+    {
+      "type": "color",
+      "id": "caption_text",
+      "label": "Image caption text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "caption_size",
+      "label": "Image caption size",
+      "min": 10,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "select",
+      "id": "caption_alignment",
+      "label": "Image caption alignment",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "caption_inset",
+      "label": "Caption inset",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "caption_padding",
+      "label": "Caption padding",
+      "min": 4,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "caption_radius",
+      "label": "Caption radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Flip animation"
+    },
+    {
+      "type": "range",
+      "id": "flip_duration",
+      "label": "Flip duration",
+      "min": 200,
+      "max": 1200,
+      "step": 50,
+      "unit": "ms",
+      "default": 650
+    },
+    {
+      "type": "select",
+      "id": "flip_easing",
+      "label": "Flip easing",
+      "default": "ease-in-out",
+      "options": [
+        { "value": "ease", "label": "Ease" },
+        { "value": "ease-in-out", "label": "Ease in/out" },
+        { "value": "linear", "label": "Linear" },
+        { "value": "cubic-bezier(.2,.75,.25,1)", "label": "Smooth custom" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "perspective",
+      "label": "3D perspective",
+      "min": 400,
+      "max": 1600,
+      "step": 50,
+      "unit": "px",
+      "default": 900
+    },
+    {
+      "type": "header",
+      "content": "Section colors"
+    },
+    {
+      "type": "color",
+      "id": "section_background",
+      "label": "Section background",
+      "default": "#F5F5F5"
+    },
+    {
+      "type": "color",
+      "id": "section_text",
+      "label": "Heading text",
+      "default": "#171717"
+    },
+    {
+      "type": "color",
+      "id": "section_muted",
+      "label": "Section secondary text",
+      "default": "#9AA0AA"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Review card background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "card_text",
+      "label": "Review card primary text",
+      "default": "#252833"
+    },
+    {
+      "type": "color",
+      "id": "card_muted",
+      "label": "Review card secondary text",
+      "default": "#737780"
+    },
+    {
+      "type": "color",
+      "id": "card_border_color",
+      "label": "Card border color",
+      "default": "#E6E6E6"
+    },
+    {
+      "type": "color",
+      "id": "avatar_background",
+      "label": "Avatar placeholder background",
+      "default": "#EAEAEA"
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Rating star color",
+      "default": "#F5B800"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Flip review",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "avatar",
+          "label": "Customer avatar"
+        },
+        {
+          "type": "text",
+          "id": "customer_name",
+          "label": "Customer name",
+          "default": "Customer name"
+        },
+        {
+          "type": "text",
+          "id": "customer_role",
+          "label": "Customer role",
+          "default": "Customer"
+        },
+        {
+          "type": "richtext",
+          "id": "review",
+          "label": "Review",
+          "default": "<p>Share what the customer liked about the product.</p>"
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "Rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "image_picker",
+          "id": "customer_image",
+          "label": "Customer photo (card back)"
+        },
+        {
+          "type": "text",
+          "id": "customer_image_alt",
+          "label": "Customer photo alt text"
+        },
+        {
+          "type": "text",
+          "id": "image_caption",
+          "label": "Optional image caption"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Drogo flip reviews",
+      "blocks": [
+        { "type": "review" },
+        { "type": "review" },
+        { "type": "review" },
+        { "type": "review" }
+      ]
+    }
+  ]
+}
+{% endschema %}
