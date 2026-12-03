@@ -110,7 +110,7 @@
   }
   #DrogoShopCategories-{{ section.id }} .dsc__viewport--desktop-scroll .dsc__grid {
     display: flex; overflow-x: auto; padding: 0 0 8px; scroll-snap-type: x mandatory;
-    scrollbar-width: {{ section.settings.desktop_scrollbar }};
+    scrollbar-width: none;
     overscroll-behavior-inline: contain; -webkit-overflow-scrolling: touch;
   }
   #DrogoShopCategories-{{ section.id }} .dsc__viewport--desktop-scroll .dsc__card {
@@ -173,7 +173,7 @@
     #DrogoShopCategories-{{ section.id }} .dsc__viewport--mobile-scroll .dsc__grid {
       display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
       padding: 0 0 6px; scroll-snap-type: x mandatory; overscroll-behavior-inline: contain;
-      -webkit-overflow-scrolling: touch; scrollbar-width: {{ section.settings.mobile_scrollbar }};
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
     }
     #DrogoShopCategories-{{ section.id }} .dsc__viewport--mobile-scroll .dsc__card {
       flex: 0 0 {{ section.settings.mobile_card_width }}px;
@@ -208,6 +208,7 @@
 {% endstyle %}
 
 {% # theme-check-disable ExcessiveSettingsCount %}
+
 {% schema %}
 {
   "name": "Shop by category",
