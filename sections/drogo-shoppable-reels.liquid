@@ -44,6 +44,7 @@
     --dsr-product-size: {{ section.settings.product_title_size }}px;
     --dsr-product-image-size: {{ section.settings.product_image_size }}px;
     --dsr-overlay-padding: {{ section.settings.product_row_padding }}px;
+    --dsr-chevron-size: {{ section.settings.brand_chevron_size }}px;
   ">
   <div class="drogo-shoppable-reels__inner">
     {% if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.description != blank %}
@@ -77,9 +78,6 @@
             <a class="drogo-shoppable-reels__product" data-product-link>
               <span class="drogo-shoppable-reels__product-image-wrap" data-product-image-wrap hidden><img data-product-image alt="" loading="lazy" width="56" height="56"></span>
               <span class="drogo-shoppable-reels__product-title" data-product-title></span>
-              <span class="drogo-shoppable-reels__product-arrow" aria-hidden="true">
-                <svg viewBox="0 0 20 20" width="15" height="15" focusable="false">{% render 'icon', icon: 'arrow' %}</svg>
-              </span>
             </a>
           </div>
         </div>
@@ -111,16 +109,13 @@
   #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__brand-fallback { display:grid; width:{{ section.settings.brand_logo_size }}px; height:{{ section.settings.brand_logo_size }}px; flex:0 0 {{ section.settings.brand_logo_size }}px; place-items:center; border-radius:50%; background:#f1f1f1; color:#555; font-size:11px; font-weight:700; }
   #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__brand-logo, #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__brand-logo img { display:block; width:{{ section.settings.brand_logo_size }}px; height:{{ section.settings.brand_logo_size }}px; flex:0 0 {{ section.settings.brand_logo_size }}px; overflow:hidden; border-radius:50%; object-fit:contain; }
   #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__verified { display:inline-grid; width:14px; height:14px; place-items:center; border-radius:50%; background:#168bf5; color:#fff; font-size:10px; line-height:1; }
-  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__chevron { display:inline-flex; margin-left:auto; align-items:center; justify-content:center; }
-  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__chevron svg { display:block; width:16px; height:16px; fill:currentColor; transition:transform .2s ease; }
-  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__product-arrow { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; }
-  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__product-arrow svg { display:block; width:15px; height:15px; fill:currentColor; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__chevron { display:inline-flex; flex:0 0 var(--dsr-chevron-size); width:var(--dsr-chevron-size); height:var(--dsr-chevron-size); margin-left:auto; align-self:center; align-items:center; justify-content:center; line-height:0; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__chevron svg { display:block; width:100%; height:100%; fill:currentColor; transition:transform .2s ease; }
   #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__product { display:flex; min-height:48px; align-items:center; gap:9px; padding:var(--dsr-overlay-padding) 9px; color:inherit; text-decoration:none; }
   #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__product[hidden] { display:none; }
   #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__brand-logo[hidden], #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__brand-fallback[hidden], #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__product-image-wrap[hidden] { display:none; }
   #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__product-image-wrap, #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__product-image-wrap img { display:block; width:var(--dsr-product-image-size); height:var(--dsr-product-image-size); flex:0 0 var(--dsr-product-image-size); border-radius:5px; background:#f2f2f2; object-fit:contain; }
   #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__product-title { display:-webkit-box; min-width:0; overflow:hidden; font-size:var(--dsr-product-size); line-height:1.35; font-weight:600; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
-  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__product-arrow { margin-left:auto; color:var(--dsr-accent); }
   @media(max-width:989px) {
     #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__card { flex-basis:calc((100% - 1.5 * var(--dsr-gap)) / 2.5); }
   }
@@ -252,6 +247,16 @@
       "step": 2,
       "unit": "px",
       "default": 26
+    },
+    {
+      "type": "range",
+      "id": "brand_chevron_size",
+      "label": "Brand dropdown icon size",
+      "min": 12,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 18
     },
     {
       "type": "range",

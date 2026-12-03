@@ -757,7 +757,7 @@
         "rating_top_spacing": 24,
         "empty_star_opacity": 55,
         "show_turn_control": true,
-        "use_icon_snippet": true,
+        "use_icon_snippet": false,
         "turn_button_size": 42,
         "mobile_turn_button_size": 40,
         "turn_icon_size": 18,
@@ -799,7 +799,7 @@
       "settings": {
         "api_base_url": "https://central-video-api.developer-dad.workers.dev/",
         "public_store_key": "8b2caf1231df4d8ab9a5de5b93f756ef",
-        "video_limit": 12,
+        "video_limit": 6,
         "eyebrow": "Drogo x Collabs",
         "heading": "Trusted by the Icons",
         "description": "",
@@ -810,6 +810,7 @@
         "brand_text_size": 12,
         "brand_logo": "shopify://shop_images/Drogo_New_Logo_black.png",
         "brand_logo_size": 26,
+        "brand_chevron_size": 18,
         "brand_row_padding": 7,
         "show_verified_badge": true,
         "show_product_overlay": true,
@@ -844,12 +845,12 @@
         "overlay_radius": 10,
         "overlay_max_width": 100,
         "play_button_size": 56,
-        "section_background": "#FFFFFF",
+        "section_background": "#ffffff",
         "heading_color": "#111111",
         "eyebrow_color": "#777777",
-        "overlay_background": "#FFFFFF",
+        "overlay_background": "#ffffff",
         "overlay_text": "#171717",
-        "accent_color": "#F4512A"
+        "accent_color": "#f4512a"
       }
     }
   },
