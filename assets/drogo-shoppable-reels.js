@@ -188,6 +188,8 @@
       productLink.hidden = false;
     }
 
+    const media = fragment.querySelector('.drogo-shoppable-reels__media');
+
     const startPlayback = () => {
       if (!playbackUrl) return;
       if (!video.src) video.src = playbackUrl;
@@ -195,7 +197,7 @@
       video.playsInline = true;
       video.loop = true;
       video.autoplay = true;
-      video.controls = true;
+      video.controls = false;
       video.hidden = false;
       poster.hidden = true;
 
@@ -226,10 +228,33 @@
       else startPlayback();
     }
 
-    play.addEventListener('click', () => {
-      if (video.paused) startPlayback();
-      else video.pause();
+    const productDestination = () => {
+      if (productLink && !productLink.hidden && productLink.href) {
+        return productLink.href;
+      }
+      return '';
+    };
+
+    // The video surface is a product-navigation target, not a playback toggle.
+    // The product overlay anchor retains its normal link behavior.
+    media.addEventListener('click', (event) => {
+      if (event.target.closest('[data-product-link]')) return;
+      const destination = productDestination();
+      if (destination) window.location.assign(destination);
     });
+
+    media.setAttribute('role', 'link');
+    media.setAttribute('tabindex', '0');
+    media.setAttribute('aria-label', 'View product');
+    media.addEventListener('keydown', (event) => {
+      if (event.target !== media) return;
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        const destination = productDestination();
+        if (destination) window.location.assign(destination);
+      }
+    });
+
     video.addEventListener('playing', () => {
       card.classList.add('is-playing');
       play.setAttribute('aria-label', 'Pause video');
