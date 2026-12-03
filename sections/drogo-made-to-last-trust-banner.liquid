@@ -1,0 +1,928 @@
+{% comment %}
+  Drogo — Made To Last / Warranty Trust Banner
+  Rebuilt from the supplied desktop and mobile reference screenshots.
+  Use clean chair/product photography in the desktop and mobile image settings.
+{% endcomment %}
+
+<section
+  id="DrogoTrustBanner-{{ section.id }}"
+  class="drogo-trust-banner"
+  style="
+    --dtb-header-bg: {{ section.settings.header_background }};
+    --dtb-header-color: {{ section.settings.header_color }};
+    --dtb-hero-overlay: {{ section.settings.image_overlay | divided_by: 100.0 }};
+    --dtb-header-pad-desktop: {{ section.settings.header_padding_desktop }}px;
+    --dtb-header-pad-mobile: {{ section.settings.header_padding_mobile }}px;
+    --dtb-hero-height-desktop: {{ section.settings.hero_height_desktop }}px;
+    --dtb-hero-height-mobile: {{ section.settings.hero_height_mobile }}px;
+    --dtb-title-size-desktop: {{ section.settings.heading_size_desktop }}px;
+    --dtb-title-size-mobile: {{ section.settings.heading_size_mobile }}px;
+    --dtb-kicker-size-desktop: {{ section.settings.kicker_size_desktop }}px;
+    --dtb-kicker-size-mobile: {{ section.settings.kicker_size_mobile }}px;
+    --dtb-proof-size-desktop: {{ section.settings.proof_size_desktop }}px;
+    --dtb-proof-size-mobile: {{ section.settings.proof_size_mobile }}px;
+    --dtb-badge-size-desktop: {{ section.settings.badge_size_desktop }}px;
+    --dtb-badge-size-mobile: {{ section.settings.badge_size_mobile }}px;
+    --dtb-content-width: {{ section.settings.content_width }}px;
+    --dtb-content-bottom-desktop: {{ section.settings.content_bottom_desktop }}px;
+    --dtb-content-bottom-mobile: {{ section.settings.content_bottom_mobile }}px;
+    --dtb-hero-text-color: {{ section.settings.hero_text_color }};
+    --dtb-badge-color: {{ section.settings.badge_color }};
+    --dtb-badge-divider: {{ section.settings.badge_divider_color }};
+    --dtb-badge-gap: {{ section.settings.badge_gap }}px;
+    --dtb-section-radius: {{ section.settings.section_radius }}px;
+  "
+>
+  <div class="drogo-trust-banner__header">
+    {% if section.settings.kicker != blank %}
+      <p class="drogo-trust-banner__kicker">{{ section.settings.kicker | escape }}</p>
+    {% endif %}
+
+    {% if section.settings.heading != blank %}
+      <h2 class="drogo-trust-banner__heading">{{ section.settings.heading | escape | newline_to_br }}</h2>
+    {% endif %}
+  </div>
+
+  <div class="drogo-trust-banner__hero">
+    {% if section.settings.image_desktop != blank %}
+      {{
+        section.settings.image_desktop
+        | image_url: width: 2400
+        | image_tag:
+          class: 'drogo-trust-banner__image drogo-trust-banner__image--desktop',
+          widths: '750,1100,1500,1900,2400',
+          sizes: '100vw',
+          loading: 'lazy',
+          alt: section.settings.image_alt
+      }}
+    {% endif %}
+
+    {% if section.settings.image_mobile != blank %}
+      {{
+        section.settings.image_mobile
+        | image_url: width: 1600
+        | image_tag:
+          class: 'drogo-trust-banner__image drogo-trust-banner__image--mobile',
+          widths: '480,750,1000,1300,1600',
+          sizes: '100vw',
+          loading: 'lazy',
+          alt: section.settings.image_alt
+      }}
+    {% elsif section.settings.image_desktop != blank %}
+      {{
+        section.settings.image_desktop
+        | image_url: width: 1600
+        | image_tag:
+          class: 'drogo-trust-banner__image drogo-trust-banner__image--mobile',
+          widths: '480,750,1000,1300,1600',
+          sizes: '100vw',
+          loading: 'lazy',
+          alt: section.settings.image_alt
+      }}
+    {% endif %}
+
+    {% if section.settings.show_overlay %}
+      <div class="drogo-trust-banner__overlay" aria-hidden="true"></div>
+    {% endif %}
+
+    <div class="drogo-trust-banner__hero-content">
+      {% if section.settings.proof_text != blank %}
+        <p class="drogo-trust-banner__proof">{{ section.settings.proof_text | escape }}</p>
+      {% endif %}
+
+      {% if section.settings.show_badges %}
+        <div class="drogo-trust-banner__badges" aria-label="Quality and warranty credentials">
+          {% for block in section.blocks %}
+            <div class="drogo-trust-banner__badge" {{ block.shopify_attributes }}>
+              {% if block.settings.icon != blank %}
+                <span class="drogo-trust-banner__badge-icon" aria-hidden="true">
+                  {{ block.settings.icon }}
+                </span>
+              {% endif %}
+              {% if block.settings.label != blank %}
+                <span class="drogo-trust-banner__badge-label">{{ block.settings.label | escape }}</span>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% style %}
+  #DrogoTrustBanner-{{ section.id }} {
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--dtb-section-radius);
+    color: var(--dtb-hero-text-color);
+  }
+
+  #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: {{ section.settings.header_text_gap }}px;
+    padding: var(--dtb-header-pad-desktop) 24px;
+    background: var(--dtb-header-bg);
+    color: var(--dtb-header-color);
+    text-align: center;
+  }
+
+  #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__kicker {
+    margin: 0;
+    font-size: var(--dtb-kicker-size-desktop);
+    font-weight: {{ section.settings.kicker_weight }};
+    line-height: 1.2;
+    letter-spacing: {{ section.settings.kicker_letter_spacing }}em;
+  }
+
+  #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__heading {
+    max-width: {{ section.settings.heading_max_width }}px;
+    margin: 0;
+    font-size: var(--dtb-title-size-desktop);
+    font-weight: {{ section.settings.heading_weight }};
+    line-height: {{ section.settings.heading_line_height }};
+    letter-spacing: {{ section.settings.heading_letter_spacing }}em;
+    text-wrap: balance;
+  }
+
+  #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__hero {
+    position: relative;
+    isolation: isolate;
+    height: var(--dtb-hero-height-desktop);
+    background: {{ section.settings.hero_background }};
+  }
+
+  #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__image {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: {{ section.settings.image_fit }};
+    object-position: {{ section.settings.image_position_desktop }};
+  }
+
+  #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__image--mobile {
+    display: none;
+  }
+
+  #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(0, 0, 0, calc(var(--dtb-hero-overlay) * 0.08)) 0%,
+      rgba(0, 0, 0, calc(var(--dtb-hero-overlay) * 0.18)) 48%,
+      rgba(0, 0, 0, var(--dtb-hero-overlay)) 100%
+    );
+  }
+
+  #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__hero-content {
+    position: absolute;
+    inset-inline: 0;
+    bottom: var(--dtb-content-bottom-desktop);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(100% - 40px, var(--dtb-content-width));
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__proof {
+    margin: 0 0 {{ section.settings.proof_badge_spacing }}px;
+    color: var(--dtb-hero-text-color);
+    font-size: var(--dtb-proof-size-desktop);
+    font-weight: {{ section.settings.proof_weight }};
+    line-height: 1.35;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55);
+  }
+
+  #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--dtb-badge-gap);
+    color: var(--dtb-badge-color);
+  }
+
+  #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: {{ section.settings.badge_icon_gap }}px;
+    min-width: 0;
+    color: inherit;
+    font-size: var(--dtb-badge-size-desktop);
+    font-weight: {{ section.settings.badge_weight }};
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__badge + .drogo-trust-banner__badge {
+    padding-inline-start: var(--dtb-badge-gap);
+    border-inline-start: {{ section.settings.badge_divider_width }}px solid var(--dtb-badge-divider);
+  }
+
+  #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__badge-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: {{ section.settings.badge_icon_size }}px;
+    height: {{ section.settings.badge_icon_size }}px;
+    flex: 0 0 auto;
+  }
+
+  #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__badge-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  @media screen and (max-width: 740px) {
+    #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__header {
+      gap: {{ section.settings.mobile_header_text_gap }}px;
+      padding: var(--dtb-header-pad-mobile) {{ section.settings.mobile_header_side_padding }}px;
+    }
+
+    #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__kicker {
+      font-size: var(--dtb-kicker-size-mobile);
+    }
+
+    #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__heading {
+      max-width: {{ section.settings.mobile_heading_max_width }}px;
+      font-size: var(--dtb-title-size-mobile);
+      line-height: {{ section.settings.mobile_heading_line_height }};
+    }
+
+    #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__hero {
+      height: var(--dtb-hero-height-mobile);
+    }
+
+    #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__image--desktop {
+      display: none;
+    }
+
+    #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__image--mobile {
+      display: block;
+      object-position: {{ section.settings.image_position_mobile }};
+    }
+
+    #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__hero-content {
+      bottom: var(--dtb-content-bottom-mobile);
+      width: calc(100% - {{ section.settings.mobile_content_side_padding | times: 2 }}px);
+    }
+
+    #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__proof {
+      margin-bottom: {{ section.settings.mobile_proof_badge_spacing }}px;
+      font-size: var(--dtb-proof-size-mobile);
+    }
+
+    #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__badges {
+      gap: {{ section.settings.mobile_badge_gap }}px;
+    }
+
+    #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__badge {
+      font-size: var(--dtb-badge-size-mobile);
+      white-space: normal;
+    }
+
+    #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__badge + .drogo-trust-banner__badge {
+      padding-inline-start: {{ section.settings.mobile_badge_gap }}px;
+    }
+
+    #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__badge-icon {
+      width: {{ section.settings.mobile_badge_icon_size }}px;
+      height: {{ section.settings.mobile_badge_icon_size }}px;
+    }
+  }
+
+  @media screen and (min-width: 741px) and (max-width: 1024px) {
+    #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__heading {
+      font-size: {{ section.settings.heading_size_tablet }}px;
+    }
+
+    #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__hero {
+      height: {{ section.settings.hero_height_tablet }}px;
+    }
+
+    #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__hero-content {
+      bottom: {{ section.settings.content_bottom_tablet }}px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #DrogoTrustBanner-{{ section.id }} * {
+      scroll-behavior: auto;
+    }
+  }
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "Drogo trust banner",
+  "tag": "section",
+  "class": "section-drogo-trust-banner",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Header content"
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Small heading",
+      "default": "Made To Last"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Main heading",
+      "default": "Trust That’s Got Your Back.\\nGuaranteed."
+    },
+    {
+      "type": "range",
+      "id": "heading_max_width",
+      "label": "Desktop heading maximum width",
+      "min": 400,
+      "max": 1400,
+      "step": 25,
+      "unit": "px",
+      "default": 1000
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_max_width",
+      "label": "Mobile heading maximum width",
+      "min": 220,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "default": 360
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "label": "Desktop heading size",
+      "min": 24,
+      "max": 84,
+      "step": 1,
+      "unit": "px",
+      "default": 54
+    },
+    {
+      "type": "range",
+      "id": "heading_size_tablet",
+      "label": "Tablet heading size",
+      "min": 24,
+      "max": 64,
+      "step": 1,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Mobile heading size",
+      "min": 20,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "heading_weight",
+      "label": "Heading font weight",
+      "min": 400,
+      "max": 900,
+      "step": 100,
+      "default": 700
+    },
+    {
+      "type": "range",
+      "id": "heading_line_height",
+      "label": "Desktop heading line height",
+      "min": 0.8,
+      "max": 1.4,
+      "step": 0.1,
+      "default": 0.95
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_line_height",
+      "label": "Mobile heading line height",
+      "min": 0.8,
+      "max": 1.4,
+      "step": 0.1,
+      "default": 0.98
+    },
+    {
+      "type": "range",
+      "id": "heading_letter_spacing",
+      "label": "Heading letter spacing",
+      "min": -0.08,
+      "max": 0.08,
+      "step": 0.01,
+      "default": -0.04
+    },
+    {
+      "type": "range",
+      "id": "kicker_size_desktop",
+      "label": "Desktop small heading size",
+      "min": 10,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "kicker_size_mobile",
+      "label": "Mobile small heading size",
+      "min": 10,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "kicker_weight",
+      "label": "Small heading font weight",
+      "min": 300,
+      "max": 800,
+      "step": 100,
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "kicker_letter_spacing",
+      "label": "Small heading letter spacing",
+      "min": -0.05,
+      "max": 0.1,
+      "step": 0.01,
+      "default": -0.02
+    },
+    {
+      "type": "range",
+      "id": "header_text_gap",
+      "label": "Desktop gap between headings",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "mobile_header_text_gap",
+      "label": "Mobile gap between headings",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "header_padding_desktop",
+      "label": "Desktop header vertical padding",
+      "min": 8,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "header_padding_mobile",
+      "label": "Mobile header vertical padding",
+      "min": 16,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "mobile_header_side_padding",
+      "label": "Mobile header side padding",
+      "min": 8,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Hero imagery"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_desktop",
+      "label": "Desktop hero image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Mobile hero image (optional)"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Hero image alt text",
+      "default": "Drogo ergonomic chairs showcasing quality and durability"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Hero image fit",
+      "options": [
+        { "value": "cover", "label": "Cover" },
+        { "value": "contain", "label": "Contain" }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "select",
+      "id": "image_position_desktop",
+      "label": "Desktop image position",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "center top", "label": "Top" },
+        { "value": "center bottom", "label": "Bottom" },
+        { "value": "50% 40%", "label": "Slightly above center" }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "select",
+      "id": "image_position_mobile",
+      "label": "Mobile image position",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "center top", "label": "Top" },
+        { "value": "center bottom", "label": "Bottom" },
+        { "value": "50% 35%", "label": "Product above center" }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "range",
+      "id": "hero_height_desktop",
+      "label": "Desktop hero height",
+      "min": 180,
+      "max": 900,
+      "step": 10,
+      "unit": "px",
+      "default": 420
+    },
+    {
+      "type": "range",
+      "id": "hero_height_tablet",
+      "label": "Tablet hero height",
+      "min": 180,
+      "max": 700,
+      "step": 10,
+      "unit": "px",
+      "default": 340
+    },
+    {
+      "type": "range",
+      "id": "hero_height_mobile",
+      "label": "Mobile hero height",
+      "min": 220,
+      "max": 900,
+      "step": 10,
+      "unit": "px",
+      "default": 390
+    },
+    {
+      "type": "checkbox",
+      "id": "show_overlay",
+      "label": "Enable bottom dark gradient",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "image_overlay",
+      "label": "Overlay strength",
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "default": 55
+    },
+    {
+      "type": "color",
+      "id": "hero_background",
+      "label": "Hero background",
+      "default": "#08090D"
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "label": "Hero text maximum width",
+      "min": 280,
+      "max": 1400,
+      "step": 20,
+      "unit": "px",
+      "default": 1100
+    },
+    {
+      "type": "range",
+      "id": "content_bottom_desktop",
+      "label": "Desktop content bottom offset",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "content_bottom_tablet",
+      "label": "Tablet content bottom offset",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "content_bottom_mobile",
+      "label": "Mobile content bottom offset",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "text",
+      "id": "proof_text",
+      "label": "Certification statement",
+      "default": "BIFMA-Certified Quality. Built for Durability. Backed by Warranty."
+    },
+    {
+      "type": "range",
+      "id": "proof_size_desktop",
+      "label": "Desktop certification text size",
+      "min": 10,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "proof_size_mobile",
+      "label": "Mobile certification text size",
+      "min": 10,
+      "max": 26,
+      "step": 1,
+      "unit": "px",
+      "default": 17
+    },
+    {
+      "type": "range",
+      "id": "proof_weight",
+      "label": "Certification text weight",
+      "min": 300,
+      "max": 800,
+      "step": 100,
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "proof_badge_spacing",
+      "label": "Desktop gap between statement and badges",
+      "min": 0,
+      "max": 36,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "mobile_proof_badge_spacing",
+      "label": "Mobile gap between statement and badges",
+      "min": 0,
+      "max": 36,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badges",
+      "label": "Show certification and warranty badges",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Badge styling"
+    },
+    {
+      "type": "range",
+      "id": "badge_size_desktop",
+      "label": "Desktop badge text size",
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "badge_size_mobile",
+      "label": "Mobile badge text size",
+      "min": 9,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "badge_weight",
+      "label": "Badge text weight",
+      "min": 300,
+      "max": 900,
+      "step": 100,
+      "default": 700
+    },
+    {
+      "type": "range",
+      "id": "badge_gap",
+      "label": "Desktop gap between badges",
+      "min": 4,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "mobile_badge_gap",
+      "label": "Mobile gap between badges",
+      "min": 2,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "badge_icon_gap",
+      "label": "Badge icon-to-text gap",
+      "min": 2,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "badge_icon_size",
+      "label": "Desktop badge icon size",
+      "min": 10,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_badge_icon_size",
+      "label": "Mobile badge icon size",
+      "min": 8,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "badge_divider_width",
+      "label": "Badge divider thickness",
+      "min": 0,
+      "max": 3,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "badge_divider_color",
+      "label": "Badge divider color",
+      "default": "#777777"
+    },
+    {
+      "type": "color",
+      "id": "badge_color",
+      "label": "Badge text and icon color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "hero_text_color",
+      "label": "Hero statement color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Header colors and section shape"
+    },
+    {
+      "type": "color",
+      "id": "header_background",
+      "label": "Header background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "header_color",
+      "label": "Header text color",
+      "default": "#292B34"
+    },
+    {
+      "type": "range",
+      "id": "section_radius",
+      "label": "Section corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "mobile_content_side_padding",
+      "label": "Mobile hero content side padding",
+      "min": 8,
+      "max": 36,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Credential badge",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Badge text",
+          "default": "SGS"
+        },
+        {
+          "type": "textarea",
+          "id": "icon",
+          "label": "Optional inline SVG icon",
+          "info": "Paste a small inline SVG, such as a shield/check icon. Leave blank for text-only badges."
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Drogo trust banner",
+      "blocks": [
+        {
+          "type": "badge",
+          "settings": {
+            "label": "SGS"
+          }
+        },
+        {
+          "type": "badge",
+          "settings": {
+            "label": "BIFMA"
+          }
+        },
+        {
+          "type": "badge",
+          "settings": {
+            "label": "5 Years Warranty*",
+            "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 3 19 6v5c0 4.5-3 7.5-7 10-4-2.5-7-5.5-7-10V6l7-3Z\" stroke=\"currentColor\" stroke-width=\"1.8\"/><path d=\"m9 12 2 2 4-4\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

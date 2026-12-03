@@ -1,5 +1,0 @@
-<section class="drogo-starter drogo-faq"><h2>{{ section.settings.heading | escape }}</h2>{% for block in section.blocks %}<details {{ block.shopify_attributes }}><summary>{{ block.settings.question | escape }}</summary><div>{{ block.settings.answer }}</div></details>{% endfor %}</section>
-{% style %}.drogo-faq details{border-bottom:1px solid #ddd;padding:1rem 0}.drogo-faq summary{cursor:pointer;font-weight:600}.drogo-faq details>div{padding-top:.75rem}{% endstyle %}
-{% schema %}
-{"name":"Drogo: FAQ","settings":[{"type":"text","id":"heading","label":"Heading","default":"Frequently asked questions"}],"blocks":[{"type":"question","name":"Question","settings":[{"type":"text","id":"question","label":"Question","default":"Your question"},{"type":"richtext","id":"answer","label":"Answer","default":"<p>Your answer.</p>"}]}],"max_blocks":12,"presets":[{"name":"Drogo: FAQ","blocks":[{"type":"question"},{"type":"question"},{"type":"question"}]}]}
-{% endschema %}

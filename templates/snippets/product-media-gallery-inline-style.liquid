@@ -1,8 +1,0 @@
-{%- comment -%}Product media gallery inline variables, extracted to reduce Liquid complexity.{%- endcomment -%}
-{%- render 'spacing-style', settings: settings -%}
---thumbnail-width: {{ settings.thumbnail_width }}px;
---media-radius: {{ settings.media_radius }}px;
-{%- if icons_style contains 'large' -%}--slideshow-icon-padding: 0px;{%- endif -%}
---image-gap: {{ settings.image_gap }}px;
-{%- unless settings.aspect_ratio == 'adapt' -%}--gallery-aspect-ratio: {{ settings.aspect_ratio }};{%- endunless -%}
-{%- if constrained_gallery_extra_height != blank -%}--constrained-gallery-extra-height: calc({{ constrained_gallery_extra_height }});{%- endif -%}

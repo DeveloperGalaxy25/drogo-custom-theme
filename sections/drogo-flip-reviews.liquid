@@ -608,9 +608,31 @@
     }
   }
 
-  @media screen and (max-width: 740px) {
+  @media screen and (max-width: {{ section.settings.mobile_breakpoint }}px) {
     #FlipReviews-{{ section.id }} {
       padding-block: {{ section.settings.mobile_section_padding_top }}px {{ section.settings.mobile_section_padding_bottom }}px;
+    }
+
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__header {
+      margin-bottom: {{ section.settings.mobile_header_bottom_spacing }}px;
+    }
+
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__eyebrow {
+      margin-bottom: {{ section.settings.eyebrow_spacing }}px;
+      font-size: {{ section.settings.mobile_eyebrow_size }}px;
+    }
+
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__heading {
+      font-size: {{ section.settings.mobile_heading_size }}px;
+    }
+
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__description {
+      margin-top: {{ section.settings.mobile_description_spacing }}px;
+      font-size: {{ section.settings.mobile_description_size }}px;
+    }
+
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__front {
+      justify-content: {{ section.settings.mobile_front_vertical_alignment }};
     }
 
     #FlipReviews-{{ section.id }} .drogo-flip-reviews__grid {
@@ -630,6 +652,24 @@
 
     #FlipReviews-{{ section.id }} .drogo-flip-reviews__front {
       padding: var(--dfr-mobile-card-padding);
+    }
+
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__avatar {
+      width: {{ section.settings.mobile_avatar_size }}px;
+      height: {{ section.settings.mobile_avatar_size }}px;
+      flex-basis: {{ section.settings.mobile_avatar_size }}px;
+    }
+
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__role {
+      font-size: {{ section.settings.mobile_role_size }}px;
+    }
+
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__rating {
+      font-size: {{ section.settings.mobile_star_size }}px;
+    }
+
+    #FlipReviews-{{ section.id }} .drogo-flip-reviews__image-caption {
+      font-size: {{ section.settings.mobile_caption_size }}px;
     }
 
     #FlipReviews-{{ section.id }} .drogo-flip-reviews__customer-image,
@@ -833,9 +873,18 @@
       "label": "Header alignment",
       "default": "center",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
       ]
     },
     {
@@ -847,6 +896,16 @@
       "step": 4,
       "unit": "px",
       "default": 32
+    },
+    {
+      "type": "range",
+      "id": "mobile_header_bottom_spacing",
+      "label": "Mobile space below header",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 24
     },
     {
       "type": "range",
@@ -898,9 +957,18 @@
       "label": "Desktop columns",
       "default": "4",
       "options": [
-        { "value": "2", "label": "2 columns" },
-        { "value": "3", "label": "3 columns" },
-        { "value": "4", "label": "4 columns" }
+        {
+          "value": "2",
+          "label": "2 columns"
+        },
+        {
+          "value": "3",
+          "label": "3 columns"
+        },
+        {
+          "value": "4",
+          "label": "4 columns"
+        }
       ]
     },
     {
@@ -909,9 +977,18 @@
       "label": "Tablet columns",
       "default": "2",
       "options": [
-        { "value": "1", "label": "1 column" },
-        { "value": "2", "label": "2 columns" },
-        { "value": "3", "label": "3 columns" }
+        {
+          "value": "1",
+          "label": "1 column"
+        },
+        {
+          "value": "2",
+          "label": "2 columns"
+        },
+        {
+          "value": "3",
+          "label": "3 columns"
+        }
       ]
     },
     {
@@ -920,8 +997,14 @@
       "label": "Mobile columns",
       "default": "1",
       "options": [
-        { "value": "1", "label": "1 column" },
-        { "value": "2", "label": "2 columns" }
+        {
+          "value": "1",
+          "label": "1 column"
+        },
+        {
+          "value": "2",
+          "label": "2 columns"
+        }
       ]
     },
     {
@@ -1005,6 +1088,46 @@
       "default": 20
     },
     {
+      "type": "select",
+      "id": "front_vertical_alignment",
+      "label": "Card content vertical alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "Top"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "flex-end",
+          "label": "Bottom"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "mobile_front_vertical_alignment",
+      "label": "Mobile card content vertical alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "Top"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "flex-end",
+          "label": "Bottom"
+        }
+      ]
+    },
+    {
       "type": "range",
       "id": "card_radius",
       "label": "Card corner radius",
@@ -1076,6 +1199,16 @@
     },
     {
       "type": "range",
+      "id": "mobile_eyebrow_size",
+      "label": "Mobile eyebrow size",
+      "min": 10,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
       "id": "eyebrow_weight",
       "label": "Eyebrow weight",
       "min": 300,
@@ -1121,6 +1254,16 @@
     },
     {
       "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile heading size",
+      "min": 18,
+      "max": 44,
+      "step": 1,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "range",
       "id": "heading_weight",
       "label": "Heading weight",
       "min": 300,
@@ -1160,6 +1303,36 @@
     },
     {
       "type": "range",
+      "id": "description_spacing",
+      "label": "Space above description",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_description_spacing",
+      "label": "Mobile space above description",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "mobile_description_size",
+      "label": "Mobile description size",
+      "min": 11,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
       "id": "avatar_size",
       "label": "Customer avatar size",
       "min": 40,
@@ -1167,6 +1340,16 @@
       "step": 4,
       "unit": "px",
       "default": 72
+    },
+    {
+      "type": "range",
+      "id": "mobile_avatar_size",
+      "label": "Mobile customer avatar size",
+      "min": 32,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 60
     },
     {
       "type": "range",
@@ -1216,6 +1399,16 @@
       "step": 1,
       "unit": "px",
       "default": 12
+    },
+    {
+      "type": "range",
+      "id": "mobile_role_size",
+      "label": "Mobile role size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 11
     },
     {
       "type": "range",
@@ -1295,6 +1488,16 @@
       "step": 1,
       "unit": "px",
       "default": 18
+    },
+    {
+      "type": "range",
+      "id": "mobile_star_size",
+      "label": "Mobile star size",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 16
     },
     {
       "type": "range",
@@ -1417,8 +1620,14 @@
       "label": "Customer image fit",
       "default": "cover",
       "options": [
-        { "value": "cover", "label": "Cover" },
-        { "value": "contain", "label": "Contain" }
+        {
+          "value": "cover",
+          "label": "Cover"
+        },
+        {
+          "value": "contain",
+          "label": "Contain"
+        }
       ]
     },
     {
@@ -1427,11 +1636,26 @@
       "label": "Customer image position",
       "default": "center center",
       "options": [
-        { "value": "center center", "label": "Center" },
-        { "value": "center top", "label": "Top" },
-        { "value": "center bottom", "label": "Bottom" },
-        { "value": "left center", "label": "Left" },
-        { "value": "right center", "label": "Right" }
+        {
+          "value": "center center",
+          "label": "Center"
+        },
+        {
+          "value": "center top",
+          "label": "Top"
+        },
+        {
+          "value": "center bottom",
+          "label": "Bottom"
+        },
+        {
+          "value": "left center",
+          "label": "Left"
+        },
+        {
+          "value": "right center",
+          "label": "Right"
+        }
       ]
     },
     {
@@ -1475,14 +1699,33 @@
       "default": 13
     },
     {
+      "type": "range",
+      "id": "mobile_caption_size",
+      "label": "Mobile image caption size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
       "type": "select",
       "id": "caption_alignment",
       "label": "Image caption alignment",
       "default": "left",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
       ]
     },
     {
@@ -1535,10 +1778,22 @@
       "label": "Flip easing",
       "default": "ease-in-out",
       "options": [
-        { "value": "ease", "label": "Ease" },
-        { "value": "ease-in-out", "label": "Ease in/out" },
-        { "value": "linear", "label": "Linear" },
-        { "value": "cubic-bezier(.2,.75,.25,1)", "label": "Smooth custom" }
+        {
+          "value": "ease",
+          "label": "Ease"
+        },
+        {
+          "value": "ease-in-out",
+          "label": "Ease in/out"
+        },
+        {
+          "value": "linear",
+          "label": "Linear"
+        },
+        {
+          "value": "cubic-bezier(.2,.75,.25,1)",
+          "label": "Smooth custom"
+        }
       ]
     },
     {
@@ -1669,10 +1924,18 @@
     {
       "name": "Drogo flip reviews",
       "blocks": [
-        { "type": "review" },
-        { "type": "review" },
-        { "type": "review" },
-        { "type": "review" }
+        {
+          "type": "review"
+        },
+        {
+          "type": "review"
+        },
+        {
+          "type": "review"
+        },
+        {
+          "type": "review"
+        }
       ]
     }
   ]

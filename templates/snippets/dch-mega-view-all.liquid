@@ -1,8 +1,0 @@
-{% if block.settings.show_view_all and block.settings.view_all_label != blank %}
-                {% assign dch_view_all_collection = block.settings.product_collection %}
-                {% if dch_view_all_collection == blank and nav_menu != blank %}
-                  {% for dch_view_link in nav_menu.links %}{% if dch_view_link.type == 'collection_link' and dch_view_link.object != blank %}{% assign dch_view_all_collection = dch_view_link.object %}{% break %}{% endif %}{% endfor %}
-                {% endif %}
-                {% assign dch_view_all_url = dch_view_all_collection.url | default: routes.all_products_collection_url %}
-                <a class="dch-view-all" href="{{ dch_view_all_url }}">{{ block.settings.view_all_label | escape }} <span aria-hidden="true">→</span></a>
-              {% endif %}

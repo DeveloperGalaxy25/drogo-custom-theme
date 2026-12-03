@@ -1,8 +1,0 @@
-{%- comment -%}Returns the number of category blocks enabled for mobile navigation.{%- endcomment -%}
-{%- assign mobile_category_count = 0 -%}
-{%- for category_block in category_blocks -%}
-  {%- if category_block.settings.show_mobile -%}
-    {%- assign mobile_category_count = mobile_category_count | plus: 1 -%}
-  {%- endif -%}
-{%- endfor -%}
-{{- mobile_category_count -}}
