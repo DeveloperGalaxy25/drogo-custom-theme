@@ -852,6 +852,143 @@
         "overlay_text": "#171717",
         "accent_color": "#f4512a"
       }
+    },
+    "drogo_curated_collections_7VxxQk": {
+      "type": "drogo-curated-collections",
+      "blocks": {
+        "collection_AB49Kf": {
+          "type": "collection",
+          "settings": {
+            "collection": "best-for-work",
+            "title": "Best for work",
+            "link": "",
+            "show_button": true,
+            "button_label": "Explore"
+          }
+        },
+        "collection_fymCfg": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "title": "",
+            "link": "",
+            "show_button": true,
+            "button_label": "Explore"
+          }
+        },
+        "collection_D6dDea": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "title": "",
+            "link": "",
+            "show_button": true,
+            "button_label": "Explore"
+          }
+        },
+        "collection_8VjtdG": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "title": "",
+            "link": "",
+            "show_button": true,
+            "button_label": "Explore"
+          }
+        },
+        "collection_UNRTwK": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "title": "",
+            "link": "",
+            "show_button": true,
+            "button_label": "Explore"
+          }
+        }
+      },
+      "block_order": [
+        "collection_AB49Kf",
+        "collection_fymCfg",
+        "collection_D6dDea",
+        "collection_8VjtdG",
+        "collection_UNRTwK"
+      ],
+      "name": "Drogo: Curated collections",
+      "settings": {
+        "eyebrow": "Curated Collections",
+        "heading": "Discover Our Best Picks",
+        "description": "",
+        "metafield_namespace": "custom",
+        "metafield_key": "transparent_image",
+        "heading_alignment": "center",
+        "header_spacing": 24,
+        "eyebrow_spacing": 6,
+        "description_spacing": 8,
+        "full_width": false,
+        "content_width": 1400,
+        "desktop_side_padding": 24,
+        "mobile_side_padding": 16,
+        "padding_top": 64,
+        "padding_bottom": 64,
+        "mobile_header_spacing": 20,
+        "eyebrow_size": 15,
+        "eyebrow_weight": "500",
+        "heading_size": 30,
+        "heading_weight": "700",
+        "description_size": 14,
+        "mobile_eyebrow_size": 14,
+        "mobile_heading_size": 28,
+        "mobile_description_size": 13,
+        "tablet_heading_size": 28,
+        "desktop_columns": 4,
+        "tablet_columns": 2,
+        "mobile_layout": "carousel",
+        "mobile_columns": 2,
+        "mobile_card_width": 82,
+        "desktop_gap": 12,
+        "tablet_gap": 12,
+        "mobile_gap": 12,
+        "card_ratio": "3 / 4",
+        "card_radius": 14,
+        "image_fit": "cover",
+        "image_position": "center center",
+        "image_hover_scale": 103,
+        "image_hover_duration": 300,
+        "card_content_inset": 16,
+        "mobile_card_content_inset": 12,
+        "card_title_size": 16,
+        "tablet_card_title_size": 15,
+        "mobile_card_title_size": 16,
+        "card_title_weight": "500",
+        "button_label": "Explore",
+        "button_height": 42,
+        "button_horizontal_padding": 18,
+        "button_text_size": 13,
+        "button_weight": "600",
+        "button_radius": 7,
+        "mobile_button_height": 38,
+        "mobile_button_horizontal_padding": 14,
+        "mobile_button_text_size": 12,
+        "overlay_opacity": 70,
+        "overlay_color": "#000000",
+        "background_color": "#ffffff",
+        "text_color": "#111111",
+        "eyebrow_color": "#777777",
+        "card_title_color": "#ffffff",
+        "button_background": "#f4512a",
+        "button_hover_background": "#d94320",
+        "button_text_color": "#ffffff",
+        "show_mobile_controls": true,
+        "controls_spacing": 12,
+        "dot_size": 8,
+        "active_dot_width": 28,
+        "dot_color": "#b8b8b8",
+        "active_dot_color": "#111111",
+        "arrow_size": 44,
+        "arrow_background": "#f0f0f0",
+        "arrow_color": "#111111"
+      }
     }
   },
   "order": [
@@ -863,6 +1000,7 @@
     "drogo_product_series_mDh64c",
     "drogo_pain_points_MXpfEz",
     "drogo_flip_reviews_afCddx",
-    "drogo_shoppable_reels_RyhRPe"
+    "drogo_shoppable_reels_RyhRPe",
+    "drogo_curated_collections_7VxxQk"
   ]
 }
