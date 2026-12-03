@@ -1,0 +1,1620 @@
+{% comment %}
+  Responsive Category Mosaic
+  - Each image is an independent block.
+  - Desktop and mobile placement are configurable per block.
+  - Uses CSS Grid for layout; no layout JavaScript.
+  - Uses native <picture> source selection for desktop/mobile images.
+  - Images are lazy-loaded except the first visible card.
+  - Prev/Next navigation is automatically shown only when horizontal scrolling is possible.
+{% endcomment %}
+
+{%- liquid
+  assign section_id = 'drogo-category-mosaic-' | append: section.id
+  assign loading_priority_count = 0
+-%}
+
+<section
+  id="{{ section_id }}"
+  class="drogo-category-mosaic"
+  style="
+    --cm-max-width: {{ section.settings.max_width }}px;
+    --cm-gap: {{ section.settings.gap }}px;
+    --cm-d-min-column: {{ section.settings.desktop_min_column_width }}px;
+    --cm-m-min-column: {{ section.settings.mobile_min_column_width }}px;
+    --cm-radius: {{ section.settings.card_radius | default: 14 }}px;
+    --cm-section-top: {{ section.settings.padding_top }}px;
+    --cm-section-bottom: {{ section.settings.padding_bottom }}px;
+    --cm-title-size: {{ section.settings.title_size }}px;
+    --cm-title-size-mobile: {{ section.settings.title_size_mobile }}px;
+    --cm-title-weight: {{ section.settings.title_weight }};
+    --cm-title-line-height: {{ section.settings.title_line_height | divided_by: 10.0 }};
+    --cm-title-margin: {{ section.settings.title_margin_bottom }}px;
+    --cm-card-height: {{ section.settings.desktop_card_height }}px;
+    --cm-card-height-mobile: {{ section.settings.mobile_card_height }}px;
+    --cm-bg: {{ section.settings.background }};
+    --cm-title-color: {{ section.settings.title_color }};
+    --cm-overlay-bg: {{ section.settings.overlay_background }};
+    --cm-overlay-color: {{ section.settings.overlay_color }};
+    --cm-overlay-size: {{ section.settings.overlay_font_size }}px;
+    --cm-overlay-weight: {{ section.settings.overlay_font_weight }};
+    --cm-overlay-opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
+    --cm-overlay-x: {{ section.settings.overlay_x }}px;
+    --cm-overlay-y: {{ section.settings.overlay_y }}px;
+  "
+>
+  <div class="drogo-category-mosaic__inner">
+
+    {%- if section.settings.heading != blank -%}
+      <{{ section.settings.heading_tag }}
+        class="drogo-category-mosaic__heading"
+        style="text-align: {{ section.settings.heading_alignment }};"
+      >
+        {{ section.settings.heading | escape }}
+      </{{ section.settings.heading_tag }}>
+    {%- endif -%}
+
+    <div class="drogo-category-mosaic__navigation">
+
+      <button
+        type="button"
+        class="drogo-category-mosaic__nav drogo-category-mosaic__nav--prev"
+        aria-label="Previous categories"
+        aria-controls="{{ section_id }}-scroll"
+        hidden
+      >
+        <span aria-hidden="true">‹</span>
+      </button>
+
+      <div
+        id="{{ section_id }}-scroll"
+        class="drogo-category-mosaic__scroll"
+        tabindex="0"
+        aria-label="Scrollable category list"
+      >
+        <div
+          class="drogo-category-mosaic__grid"
+          role="list"
+          aria-label="{{ section.settings.heading | default: 'Categories' | escape }}"
+        >
+
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign desktop_image = block.settings.desktop_image
+              assign mobile_image = block.settings.mobile_image | default: desktop_image
+
+              assign alt_text = block.settings.alt_text
+
+              if alt_text == blank
+                if desktop_image != blank
+                  assign alt_text = desktop_image.alt
+                elsif mobile_image != blank
+                  assign alt_text = mobile_image.alt
+                endif
+              endif
+
+              if alt_text == blank
+                assign alt_text = block.settings.label
+              endif
+
+              assign is_first = false
+
+              if loading_priority_count < section.settings.priority_images
+                assign is_first = true
+                assign loading_priority_count = loading_priority_count | plus: 1
+              endif
+
+              assign link_url = block.settings.link
+            -%}
+
+            <div
+              class="drogo-category-mosaic__item"
+              role="listitem"
+              style="
+                --cm-d-col: {{ block.settings.desktop_column }};
+                --cm-d-row: {{ block.settings.desktop_row }};
+                --cm-d-col-span: {{ block.settings.desktop_column_span }};
+                --cm-d-row-span: {{ block.settings.desktop_row_span }};
+                --cm-m-col: {{ block.settings.mobile_column }};
+                --cm-m-row: {{ block.settings.mobile_row }};
+                --cm-m-col-span: {{ block.settings.mobile_column_span }};
+                --cm-m-row-span: {{ block.settings.mobile_row_span }};
+                --cm-d-ratio: {{ block.settings.desktop_ratio }};
+                --cm-m-ratio: {{ block.settings.mobile_ratio }};
+              "
+              {{ block.shopify_attributes }}
+            >
+
+              {%- if link_url != blank -%}
+                <a
+                  class="drogo-category-mosaic__card"
+                  href="{{ link_url }}"
+                  {% if block.settings.open_new_tab %}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  {% endif %}
+                  aria-label="{{ block.settings.label | default: alt_text | escape }}"
+                >
+              {%- else -%}
+                <div class="drogo-category-mosaic__card">
+              {%- endif -%}
+
+                {%- if desktop_image != blank or mobile_image != blank -%}
+
+                  <picture class="drogo-category-mosaic__media">
+
+                    {%- if mobile_image != blank -%}
+                      <source
+                        media="(max-width: 749px)"
+                        srcset="
+                          {{ mobile_image | image_url: width: 360 }} 360w,
+                          {{ mobile_image | image_url: width: 540 }} 540w,
+                          {{ mobile_image | image_url: width: 720 }} 720w,
+                          {{ mobile_image | image_url: width: 900 }} 900w,
+                          {{ mobile_image | image_url: width: 1200 }} 1200w
+                        "
+                        sizes="(max-width: 749px) 100vw, 1px"
+                      >
+                    {%- endif -%}
+
+                    {%- if desktop_image != blank -%}
+                      <img
+                        class="drogo-category-mosaic__image"
+                        src="{{ desktop_image | image_url: width: 1200 }}"
+                        srcset="
+                          {{ desktop_image | image_url: width: 800 }} 800w,
+                          {{ desktop_image | image_url: width: 1200 }} 1200w,
+                          {{ desktop_image | image_url: width: 1600 }} 1600w,
+                          {{ desktop_image | image_url: width: 2000 }} 2000w,
+                          {{ desktop_image | image_url: width: 2400 }} 2400w
+                        "
+                        sizes="(max-width: 749px) 100vw, min(50vw, {{ section.settings.max_width }}px)"
+                        width="{{ desktop_image.width }}"
+                        height="{{ desktop_image.height }}"
+                        alt="{{ alt_text | escape }}"
+                        {% if is_first %}
+                          loading="eager"
+                          fetchpriority="high"
+                        {% else %}
+                          loading="lazy"
+                          fetchpriority="auto"
+                        {% endif %}
+                        decoding="async"
+                      >
+                    {%- else -%}
+                      <img
+                        class="drogo-category-mosaic__image"
+                        src="{{ mobile_image | image_url: width: 720 }}"
+                        srcset="
+                          {{ mobile_image | image_url: width: 360 }} 360w,
+                          {{ mobile_image | image_url: width: 540 }} 540w,
+                          {{ mobile_image | image_url: width: 720 }} 720w,
+                          {{ mobile_image | image_url: width: 900 }} 900w,
+                          {{ mobile_image | image_url: width: 1200 }} 1200w
+                        "
+                        sizes="(max-width: 749px) 100vw, min(50vw, {{ section.settings.max_width }}px)"
+                        width="{{ mobile_image.width }}"
+                        height="{{ mobile_image.height }}"
+                        alt="{{ alt_text | escape }}"
+                        {% if is_first %}
+                          loading="eager"
+                          fetchpriority="high"
+                        {% else %}
+                          loading="lazy"
+                          fetchpriority="auto"
+                        {% endif %}
+                        decoding="async"
+                      >
+                    {%- endif -%}
+
+                  </picture>
+
+                {%- else -%}
+
+                  <div class="drogo-category-mosaic__placeholder" aria-hidden="true">
+                    {{ 'image' | placeholder_svg_tag: 'drogo-category-mosaic__placeholder-svg' }}
+                  </div>
+
+                {%- endif -%}
+
+                {%- if block.settings.label != blank -%}
+                  <span class="drogo-category-mosaic__label">
+                    {{ block.settings.label | escape }}
+                  </span>
+                {%- endif -%}
+
+              {%- if link_url != blank -%}
+                </a>
+              {%- else -%}
+                </div>
+              {%- endif -%}
+
+            </div>
+          {%- endfor -%}
+
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="drogo-category-mosaic__nav drogo-category-mosaic__nav--next"
+        aria-label="Next categories"
+        aria-controls="{{ section_id }}-scroll"
+        hidden
+      >
+        <span aria-hidden="true">›</span>
+      </button>
+
+    </div>
+
+    {%- if section.settings.show_empty_message and section.blocks.size == 0 -%}
+      <div class="drogo-category-mosaic__empty">
+        Add category cards from the theme editor.
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+<style>
+  /* ================================================================
+     DROGO CATEGORY MOSAIC — VISUAL REDESIGN
+     The original block schema and desktop/mobile grid placement
+     controls are intentionally preserved without modification.
+     ================================================================ */
+
+  #{{ section_id }} {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    background: var(--cm-bg);
+    padding: var(--cm-section-top) 0 var(--cm-section-bottom);
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #{{ section_id }} *,
+  #{{ section_id }} *::before,
+  #{{ section_id }} *::after {
+    box-sizing: border-box;
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__inner {
+    width: min(100%, var(--cm-max-width));
+    margin: 0 auto;
+    padding-inline: clamp(14px, 2vw, 30px);
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__heading {
+    margin: 0 0 var(--cm-title-margin);
+    color: var(--cm-title-color);
+    font-size: clamp(26px, 3vw, var(--cm-title-size));
+    font-weight: var(--cm-title-weight);
+    line-height: var(--cm-title-line-height);
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__navigation {
+    position: relative;
+    width: 100%;
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    touch-action: pan-x pan-y;
+    scroll-behavior: smooth;
+    border-radius: calc(var(--cm-radius) + 2px);
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__scroll::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__scroll:focus-visible {
+    outline: 2px solid var(--cm-title-color);
+    outline-offset: 4px;
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__nav {
+    position: absolute;
+    top: 50%;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    margin: 0;
+    border: 1px solid rgba(20, 20, 20, 0.08);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.96);
+    color: #111111;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.14);
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: opacity 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__nav[hidden] {
+    display: none;
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__nav span {
+    display: block;
+    margin-top: -3px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 34px;
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__nav--prev { left: 12px; }
+  #{{ section_id }} .drogo-category-mosaic__nav--next { right: 12px; }
+
+  #{{ section_id }} .drogo-category-mosaic__nav:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    transform: translateY(-50%) scale(1.05);
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__nav:active {
+    transform: translateY(-50%) scale(0.96);
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__nav:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  /* Desktop: the custom per-block grid remains the source of truth. */
+  #{{ section_id }} .drogo-category-mosaic__grid {
+    display: grid;
+    width: 100%;
+    min-width: max(
+      100%,
+      calc(
+        ({{ section.settings.desktop_columns }} * var(--cm-d-min-column)) +
+        (({{ section.settings.desktop_columns }} - 1) * var(--cm-gap))
+      )
+    );
+    grid-template-columns: repeat(
+      {{ section.settings.desktop_columns }},
+      minmax(var(--cm-d-min-column), 1fr)
+    );
+    grid-auto-rows: var(--cm-card-height);
+    gap: var(--cm-gap);
+    align-items: stretch;
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__item {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    grid-column: var(--cm-d-col) / span var(--cm-d-col-span);
+    grid-row: var(--cm-d-row) / span var(--cm-d-row-span);
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__card {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: var(--cm-radius);
+    isolation: isolate;
+    color: inherit;
+    text-decoration: none;
+    background: #e9e7e3;
+    transform: translateZ(0);
+    box-shadow: 0 1px 2px rgba(20, 20, 20, 0.05);
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__card::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 38% 0 0;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0) 0%,
+      rgba(0, 0, 0, 0.12) 42%,
+      rgba(0, 0, 0, 0.48) 100%
+    );
+    opacity: 0.82;
+    transition: opacity 220ms ease;
+  }
+
+  /* Small corner action affordance, matching the supplied reference. */
+  #{{ section_id }} .drogo-category-mosaic__card::after {
+    content: "↗";
+    position: absolute;
+    z-index: 4;
+    right: 10px;
+    bottom: 10px;
+    display: grid;
+    place-items: center;
+    width: clamp(24px, 2vw, 30px);
+    height: clamp(24px, 2vw, 30px);
+    border-radius: 7px;
+    background: #ffffff;
+    color: #f4512a;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    transition: transform 180ms ease, background 180ms ease;
+    pointer-events: none;
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__media,
+  #{{ section_id }} .drogo-category-mosaic__image,
+  #{{ section_id }} .drogo-category-mosaic__placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__media {
+    position: absolute;
+    inset: 0;
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__image {
+    object-fit: cover;
+    object-position: center;
+    max-width: none;
+    transition: transform 450ms cubic-bezier(0.2, 0.65, 0.3, 1);
+    will-change: transform;
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__card:hover .drogo-category-mosaic__image {
+    transform: scale({{ section.settings.hover_scale | divided_by: 100.0 }});
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__card:hover::before {
+    opacity: 1;
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__card:hover::after {
+    transform: translate(2px, -2px);
+    background: #fff7f3;
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__label {
+    position: absolute;
+    z-index: 3;
+    left: var(--cm-overlay-x);
+    bottom: var(--cm-overlay-y);
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    max-width: calc(100% - 58px);
+    padding: {{ section.settings.label_padding_y }}px {{ section.settings.label_padding_x }}px;
+    border-radius: {{ section.settings.label_radius }}px;
+    background: color-mix(
+      in srgb,
+      var(--cm-overlay-bg) calc(var(--cm-overlay-opacity) * 100%),
+      transparent
+    );
+    color: var(--cm-overlay-color);
+    font-size: var(--cm-overlay-size);
+    font-weight: var(--cm-overlay-weight);
+    line-height: 1.2;
+    text-wrap: balance;
+    backdrop-filter: blur({{ section.settings.label_blur }}px);
+    -webkit-backdrop-filter: blur({{ section.settings.label_blur }}px);
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__placeholder {
+    background: linear-gradient(135deg, #f1efec, #dedbd6);
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__placeholder-svg {
+    width: 100%;
+    height: 100%;
+    opacity: 0.35;
+  }
+
+  #{{ section_id }} .drogo-category-mosaic__empty {
+    padding: 32px;
+    border: 1px dashed currentColor;
+    border-radius: 12px;
+    text-align: center;
+    opacity: 0.6;
+  }
+
+  @media (max-width: 1199px) {
+    #{{ section_id }} .drogo-category-mosaic__inner {
+      padding-inline: 18px;
+    }
+
+    #{{ section_id }} .drogo-category-mosaic__grid {
+      grid-auto-rows: clamp(130px, 15vw, var(--cm-card-height));
+    }
+
+    #{{ section_id }} .drogo-category-mosaic__label {
+      font-size: max(13px, calc(var(--cm-overlay-size) * 0.88));
+    }
+  }
+
+  /* Tablet and mobile: keep each block's configured mobile row/column/span. */
+  @media (max-width: 749px) {
+    #{{ section_id }} {
+      padding-top: max(0px, calc(var(--cm-section-top) * 0.72));
+      padding-bottom: max(0px, calc(var(--cm-section-bottom) * 0.72));
+    }
+
+    #{{ section_id }} .drogo-category-mosaic__inner {
+      padding-inline: 0;
+    }
+
+    #{{ section_id }} .drogo-category-mosaic__heading {
+      margin-bottom: calc(var(--cm-title-margin) * 0.65);
+      font-size: var(--cm-title-size-mobile);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      text-align: {{ section.settings.mobile_heading_alignment }} !important;
+    }
+
+    /* Mobile is a fixed-width grid: no horizontal scrolling or overflow rail. */
+    #{{ section_id }} .drogo-category-mosaic__scroll {
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      overflow: visible;
+      border-radius: 0;
+      overscroll-behavior: auto;
+      touch-action: auto;
+      scroll-behavior: auto;
+    }
+
+    #{{ section_id }} .drogo-category-mosaic__grid {
+      display: grid;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      grid-template-columns: repeat(
+        {{ section.settings.mobile_columns }},
+        minmax(0, 1fr)
+      );
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-rows: clamp(104px, var(--cm-card-height-mobile), 190px);
+      gap: calc(var(--cm-gap) * 0.8);
+      padding: 0;
+      overflow: clip;
+    }
+
+    #{{ section_id }} .drogo-category-mosaic__nav {
+      display: none !important;
+    }
+
+    #{{ section_id }} .drogo-category-mosaic__item {
+      grid-column: var(--cm-m-col) / span var(--cm-m-col-span);
+      grid-row: var(--cm-m-row) / span var(--cm-m-row-span);
+      min-height: 0;
+    }
+
+    #{{ section_id }} .drogo-category-mosaic__card {
+      border-radius: max(9px, calc(var(--cm-radius) * 0.78));
+    }
+
+    #{{ section_id }} .drogo-category-mosaic__card::before {
+      inset-block-start: 42%;
+      opacity: 0.9;
+    }
+
+    #{{ section_id }} .drogo-category-mosaic__label {
+      left: max(7px, calc(var(--cm-overlay-x) * 0.65));
+      bottom: max(7px, calc(var(--cm-overlay-y) * 0.65));
+      max-width: calc(100% - 42px);
+      padding: {{ section.settings.mobile_label_padding_y }}px {{ section.settings.mobile_label_padding_x }}px;
+      font-size: {{ section.settings.mobile_overlay_font_size }}px;
+      border-radius: {{ section.settings.mobile_label_radius }}px;
+      line-height: 1.15;
+    }
+
+    #{{ section_id }} .drogo-category-mosaic__card::after {
+      right: 7px;
+      bottom: 7px;
+      width: 23px;
+      height: 23px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    #{{ section_id }} .drogo-category-mosaic__card:hover .drogo-category-mosaic__image {
+      transform: none;
+    }
+
+    #{{ section_id }} .drogo-category-mosaic__nav {
+      width: 38px;
+      height: 38px;
+    }
+
+    #{{ section_id }} .drogo-category-mosaic__nav span { font-size: 29px; }
+    #{{ section_id }} .drogo-category-mosaic__nav--prev { left: 8px; }
+    #{{ section_id }} .drogo-category-mosaic__nav--next { right: 8px; }
+  }
+
+  @media (max-width: 479px) {
+    #{{ section_id }} .drogo-category-mosaic__inner {
+      padding-inline: 0;
+    }
+
+    #{{ section_id }} .drogo-category-mosaic__scroll {
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow: visible;
+    }
+
+    #{{ section_id }} .drogo-category-mosaic__grid {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      grid-template-columns: repeat(
+        {{ section.settings.mobile_columns }},
+        minmax(0, 1fr)
+      );
+      grid-auto-columns: minmax(0, 1fr);
+      padding: 0;
+      gap: calc(var(--cm-gap) * 0.72);
+      grid-auto-rows: clamp(96px, {{ section.settings.small_mobile_card_height }}px, 160px);
+      overflow: clip;
+    }
+
+    #{{ section_id }} .drogo-category-mosaic__label {
+      max-width: calc(100% - 38px);
+      padding: 5px 8px;
+      font-size: {{ section.settings.small_mobile_overlay_font_size }}px;
+      line-height: 1.12;
+    }
+
+    #{{ section_id }} .drogo-category-mosaic__card::after {
+      right: 6px;
+      bottom: 6px;
+      width: 21px;
+      height: 21px;
+      font-size: 13px;
+    }
+
+    #{{ section_id }} .drogo-category-mosaic__nav {
+      width: 34px;
+      height: 34px;
+    }
+
+    #{{ section_id }} .drogo-category-mosaic__nav span { font-size: 26px; }
+    #{{ section_id }} .drogo-category-mosaic__nav--prev { left: 6px; }
+    #{{ section_id }} .drogo-category-mosaic__nav--next { right: 6px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #{{ section_id }} .drogo-category-mosaic__scroll { scroll-behavior: auto; }
+    #{{ section_id }} .drogo-category-mosaic__image,
+    #{{ section_id }} .drogo-category-mosaic__card::before,
+    #{{ section_id }} .drogo-category-mosaic__card::after { transition: none; }
+  }
+</style>
+
+<script>
+  (() => {
+    const section = document.getElementById('{{ section_id }}');
+
+    if (!section) return;
+
+    const scrollContainer = section.querySelector(
+      '.drogo-category-mosaic__scroll'
+    );
+
+    const prevButton = section.querySelector(
+      '.drogo-category-mosaic__nav--prev'
+    );
+
+    const nextButton = section.querySelector(
+      '.drogo-category-mosaic__nav--next'
+    );
+
+    if (!scrollContainer || !prevButton || !nextButton) return;
+
+    const updateNavigation = () => {
+      const maxScroll =
+        scrollContainer.scrollWidth -
+        scrollContainer.clientWidth;
+
+      const currentScroll = scrollContainer.scrollLeft;
+      const tolerance = 2;
+
+      const hasOverflow = maxScroll > tolerance;
+
+      if (!hasOverflow) {
+        prevButton.hidden = true;
+        nextButton.hidden = true;
+        return;
+      }
+
+      prevButton.hidden = currentScroll <= tolerance;
+      nextButton.hidden = currentScroll >= maxScroll - tolerance;
+    };
+
+    const getScrollAmount = () => {
+      const amount = scrollContainer.clientWidth * 0.85;
+
+      return Math.max(
+        200,
+        Math.min(amount, 900)
+      );
+    };
+
+    prevButton.addEventListener('click', () => {
+      scrollContainer.scrollBy({
+        left: -getScrollAmount(),
+        behavior: 'smooth'
+      });
+    });
+
+    nextButton.addEventListener('click', () => {
+      scrollContainer.scrollBy({
+        left: getScrollAmount(),
+        behavior: 'smooth'
+      });
+    });
+
+    scrollContainer.addEventListener(
+      'scroll',
+      updateNavigation,
+      { passive: true }
+    );
+
+    window.addEventListener(
+      'resize',
+      updateNavigation,
+      { passive: true }
+    );
+
+    if ('ResizeObserver' in window) {
+      const resizeObserver = new ResizeObserver(() => {
+        updateNavigation();
+      });
+
+      resizeObserver.observe(scrollContainer);
+
+      const grid = section.querySelector(
+        '.drogo-category-mosaic__grid'
+      );
+
+      if (grid) {
+        resizeObserver.observe(grid);
+      }
+    }
+
+    updateNavigation();
+
+    document.addEventListener(
+      'shopify:section:load',
+      (event) => {
+        if (
+          event.detail &&
+          event.detail.sectionId === '{{ section.id }}'
+        ) {
+          updateNavigation();
+        }
+      }
+    );
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Drogo: Category Mosaic",
+  "tag": "section",
+  "class": "section",
+  "max_blocks": 50,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop by Categories"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading HTML tag",
+      "default": "h2",
+      "options": [
+        {
+          "value": "h1",
+          "label": "H1"
+        },
+        {
+          "value": "h2",
+          "label": "H2"
+        },
+        {
+          "value": "h3",
+          "label": "H3"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Desktop heading alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "mobile_heading_alignment",
+      "label": "Mobile heading alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Content max width",
+      "min": 900,
+      "max": 2200,
+      "step": 20,
+      "unit": "px",
+      "default": 1900
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "mobile_side_padding",
+      "label": "Mobile side padding",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "small_mobile_side_padding",
+      "label": "Small mobile side padding",
+      "min": 0,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Section background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Desktop layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_columns",
+      "label": "Desktop columns",
+      "min": 1,
+      "max": 16,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "desktop_card_height",
+      "label": "Desktop grid row height",
+      "min": 80,
+      "max": 500,
+      "step": 5,
+      "unit": "px",
+      "default": 150
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Card gap",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "desktop_min_column_width",
+      "label": "Desktop minimum column width",
+      "min": 60,
+      "max": 240,
+      "step": 5,
+      "unit": "px",
+      "default": 60,
+      "info": "The selected desktop column grid stays fluid until the minimum column width can no longer fit. Then horizontal scrolling is enabled automatically."
+    },
+    {
+      "type": "header",
+      "content": "Mobile layout"
+    },
+    {
+      "type": "range",
+      "id": "mobile_columns",
+      "label": "Mobile columns",
+      "min": 1,
+      "max": 16,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "mobile_min_column_width",
+      "label": "Mobile minimum column width",
+      "min": 50,
+      "max": 180,
+      "step": 5,
+      "unit": "px",
+      "default": 50,
+      "info": "The selected mobile column grid stays fluid until the minimum column width can no longer fit. Then the grid becomes horizontally scrollable instead of stacking."
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_height",
+      "label": "Mobile grid row height",
+      "min": 80,
+      "max": 360,
+      "step": 5,
+      "unit": "px",
+      "default": 145
+    },
+    {
+      "type": "range",
+      "id": "small_mobile_card_height",
+      "label": "Small mobile row height",
+      "min": 70,
+      "max": 320,
+      "step": 5,
+      "unit": "px",
+      "default": 130
+    },
+    {
+      "type": "header",
+      "content": "Heading typography"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Desktop heading size",
+      "min": 24,
+      "max": 90,
+      "step": 1,
+      "unit": "px",
+      "default": 58
+    },
+    {
+      "type": "range",
+      "id": "title_size_mobile",
+      "label": "Mobile heading size",
+      "min": 20,
+      "max": 52,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "select",
+      "id": "title_weight",
+      "label": "Heading weight",
+      "default": "700",
+      "options": [
+        {
+          "value": "300",
+          "label": "300"
+        },
+        {
+          "value": "400",
+          "label": "400"
+        },
+        {
+          "value": "500",
+          "label": "500"
+        },
+        {
+          "value": "600",
+          "label": "600"
+        },
+        {
+          "value": "700",
+          "label": "700"
+        },
+        {
+          "value": "800",
+          "label": "800"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "title_line_height",
+      "label": "Heading line height",
+      "min": 8,
+      "max": 14,
+      "step": 1,
+      "default": 11,
+      "info": "8 = 0.8, 11 = 1.1, 14 = 1.4"
+    },
+    {
+      "type": "range",
+      "id": "title_margin_bottom",
+      "label": "Heading bottom spacing",
+      "min": 8,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Heading color",
+      "default": "#111111"
+    },
+    {
+      "type": "header",
+      "content": "Card labels"
+    },
+    {
+      "type": "color",
+      "id": "overlay_background",
+      "label": "Label background",
+      "default": "#dcecf5"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Label text color",
+      "default": "#18366a"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Label background opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 85
+    },
+    {
+      "type": "range",
+      "id": "overlay_font_size",
+      "label": "Desktop label size",
+      "min": 11,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "mobile_overlay_font_size",
+      "label": "Mobile label size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "small_mobile_overlay_font_size",
+      "label": "Small mobile label size",
+      "min": 9,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "overlay_font_weight",
+      "label": "Label weight",
+      "default": "600",
+      "options": [
+        {
+          "value": "300",
+          "label": "300"
+        },
+        {
+          "value": "400",
+          "label": "400"
+        },
+        {
+          "value": "500",
+          "label": "500"
+        },
+        {
+          "value": "600",
+          "label": "600"
+        },
+        {
+          "value": "700",
+          "label": "700"
+        },
+        {
+          "value": "800",
+          "label": "800"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "overlay_x",
+      "label": "Label left offset",
+      "min": 4,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "overlay_y",
+      "label": "Label bottom offset",
+      "min": 4,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "label_padding_x",
+      "label": "Label horizontal padding",
+      "min": 6,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "label_padding_y",
+      "label": "Label vertical padding",
+      "min": 3,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "mobile_label_padding_x",
+      "label": "Mobile label horizontal padding",
+      "min": 5,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "mobile_label_padding_y",
+      "label": "Mobile label vertical padding",
+      "min": 3,
+      "max": 14,
+      "step": 1,
+      "unit": "px",
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "label_radius",
+      "label": "Desktop label radius",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "mobile_label_radius",
+      "label": "Mobile label radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "label_blur",
+      "label": "Label backdrop blur",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "hover_scale",
+      "label": "Desktop hover image scale",
+      "min": 100,
+      "max": 112,
+      "step": 1,
+      "default": 103,
+      "info": "100 = 1.00x, 103 = 1.03x, 112 = 1.12x"
+    },
+    {
+      "type": "header",
+      "content": "Image performance"
+    },
+    {
+      "type": "range",
+      "id": "priority_images",
+      "label": "Priority images",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "default": 1,
+      "info": "Only use 1–2 for the images visible above the fold. Remaining images use lazy loading."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_empty_message",
+      "label": "Show message when no cards exist",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category card",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "image_picker",
+          "id": "desktop_image",
+          "label": "Desktop image"
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "Mobile image",
+          "info": "Optional. If empty, the desktop image is used on mobile."
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Card label",
+          "default": "Category"
+        },
+        {
+          "type": "textarea",
+          "id": "alt_text",
+          "label": "Image alt text",
+          "info": "Leave empty to use the image alt text or card label."
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Card link"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_new_tab",
+          "label": "Open link in new tab",
+          "default": false
+        },
+        {
+          "type": "header",
+          "content": "Desktop placement"
+        },
+        {
+          "type": "range",
+          "id": "desktop_column",
+          "label": "Start column",
+          "min": 1,
+          "max": 16,
+          "step": 1,
+          "default": 1
+        },
+        {
+          "type": "range",
+          "id": "desktop_row",
+          "label": "Start row",
+          "min": 1,
+          "max": 8,
+          "step": 1,
+          "default": 1
+        },
+        {
+          "type": "range",
+          "id": "desktop_column_span",
+          "label": "Column width",
+          "min": 1,
+          "max": 16,
+          "step": 1,
+          "default": 3
+        },
+        {
+          "type": "range",
+          "id": "desktop_row_span",
+          "label": "Row height",
+          "min": 1,
+          "max": 8,
+          "step": 1,
+          "default": 1
+        },
+        {
+          "type": "select",
+          "id": "desktop_ratio",
+          "label": "Desktop image ratio hint",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto"
+            },
+            {
+              "value": "1 / 1",
+              "label": "Square"
+            },
+            {
+              "value": "4 / 3",
+              "label": "4:3"
+            },
+            {
+              "value": "3 / 2",
+              "label": "3:2"
+            },
+            {
+              "value": "16 / 9",
+              "label": "16:9"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Mobile placement"
+        },
+        {
+          "type": "range",
+          "id": "mobile_column",
+          "label": "Start column",
+          "min": 1,
+          "max": 16,
+          "step": 1,
+          "default": 1
+        },
+        {
+          "type": "range",
+          "id": "mobile_row",
+          "label": "Start row",
+          "min": 1,
+          "max": 10,
+          "step": 1,
+          "default": 1
+        },
+        {
+          "type": "range",
+          "id": "mobile_column_span",
+          "label": "Column width",
+          "min": 1,
+          "max": 16,
+          "step": 1,
+          "default": 3
+        },
+        {
+          "type": "range",
+          "id": "mobile_row_span",
+          "label": "Row height",
+          "min": 1,
+          "max": 10,
+          "step": 1,
+          "default": 1
+        },
+        {
+          "type": "select",
+          "id": "mobile_ratio",
+          "label": "Mobile image ratio hint",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto"
+            },
+            {
+              "value": "1 / 1",
+              "label": "Square"
+            },
+            {
+              "value": "4 / 3",
+              "label": "4:3"
+            },
+            {
+              "value": "3 / 2",
+              "label": "3:2"
+            },
+            {
+              "value": "16 / 9",
+              "label": "16:9"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Drogo category mosaic",
+      "blocks": [
+        {
+          "type": "category",
+          "settings": {
+            "label": "Sofa Cum Bed",
+            "desktop_column": 1,
+            "desktop_row": 1,
+            "desktop_column_span": 8,
+            "desktop_row_span": 2,
+            "mobile_column": 1,
+            "mobile_row": 1,
+            "mobile_column_span": 6,
+            "mobile_row_span": 2
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "label": "Gaming Chair",
+            "desktop_column": 9,
+            "desktop_row": 1,
+            "desktop_column_span": 4,
+            "desktop_row_span": 2,
+            "mobile_column": 1,
+            "mobile_row": 3,
+            "mobile_column_span": 3,
+            "mobile_row_span": 2
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "label": "Cross Legging Chair",
+            "desktop_column": 1,
+            "desktop_row": 3,
+            "desktop_column_span": 4,
+            "desktop_row_span": 2,
+            "mobile_column": 4,
+            "mobile_row": 3,
+            "mobile_column_span": 3,
+            "mobile_row_span": 2
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "label": "Ergo Flow Chair",
+            "desktop_column": 5,
+            "desktop_row": 3,
+            "desktop_column_span": 4,
+            "desktop_row_span": 2,
+            "mobile_column": 1,
+            "mobile_row": 5,
+            "mobile_column_span": 3,
+            "mobile_row_span": 2
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "label": "Executive Chair",
+            "desktop_column": 9,
+            "desktop_row": 3,
+            "desktop_column_span": 4,
+            "desktop_row_span": 2,
+            "mobile_column": 4,
+            "mobile_row": 5,
+            "mobile_column_span": 3,
+            "mobile_row_span": 2
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "label": "Recliners",
+            "desktop_column": 1,
+            "desktop_row": 5,
+            "desktop_column_span": 4,
+            "desktop_row_span": 2,
+            "mobile_column": 1,
+            "mobile_row": 7,
+            "mobile_column_span": 3,
+            "mobile_row_span": 2
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "label": "Bulk Orders",
+            "desktop_column": 5,
+            "desktop_row": 5,
+            "desktop_column_span": 8,
+            "desktop_row_span": 2,
+            "mobile_column": 4,
+            "mobile_row": 7,
+            "mobile_column_span": 3,
+            "mobile_row_span": 2
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

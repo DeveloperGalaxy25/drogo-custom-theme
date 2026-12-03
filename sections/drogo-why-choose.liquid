@@ -317,27 +317,24 @@
 
     color: {{ section.settings.heading_color }};
 
-    font-size: clamp(
-      24px,
-      3vw,
-      38px
-    );
+    font-size: {{ section.settings.heading_size_desktop }}px;
 
-    font-weight: 700;
-    line-height: 1.1;
+    font-weight: {{ section.settings.heading_weight }};
+    line-height: {{ section.settings.heading_line_height | divided_by: 100.0 }};
     letter-spacing: -0.025em;
     text-align: {{ section.settings.heading_alignment }};
     font-family: inherit;
   }
 
   #drogo-why-choose-{{ section.id }} .drogo-why-choose__description {
-    margin-top: 12px;
+    margin-top: {{ section.settings.subheading_margin_top }}px;
 
     color: var(--drogo-subheading-color);
 
-    font-size: 16px;
-    line-height: 1.5;
-    text-align: center;
+    font-size: {{ section.settings.subheading_size_desktop }}px;
+    font-weight: {{ section.settings.subheading_weight }};
+    line-height: {{ section.settings.subheading_line_height | divided_by: 100.0 }};
+    text-align: inherit;
   }
 
   /* -----------------------------------------
@@ -548,6 +545,14 @@
       margin-bottom: {{ section.settings.heading_spacing_mobile }}px;
     }
 
+    #drogo-why-choose-{{ section.id }} .drogo-why-choose__heading {
+      font-size: {{ section.settings.heading_size_mobile }}px;
+    }
+
+    #drogo-why-choose-{{ section.id }} .drogo-why-choose__description {
+      font-size: {{ section.settings.subheading_size_mobile }}px;
+    }
+
     #drogo-why-choose-{{ section.id }} .drogo-why-choose__grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
 
@@ -615,6 +620,120 @@
         }
       ],
       "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "label": "Heading size (desktop)",
+      "min": 20,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 38
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size (mobile)",
+      "min": 18,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "select",
+      "id": "heading_weight",
+      "label": "Heading font weight",
+      "options": [
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        },
+        {
+          "value": "800",
+          "label": "Extra bold"
+        }
+      ],
+      "default": "700"
+    },
+    {
+      "type": "range",
+      "id": "heading_line_height",
+      "label": "Heading line height",
+      "min": 90,
+      "max": 150,
+      "step": 5,
+      "unit": "%",
+      "default": 110
+    },
+    {
+      "type": "range",
+      "id": "subheading_size_desktop",
+      "label": "Subheading size (desktop)",
+      "min": 10,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "subheading_size_mobile",
+      "label": "Subheading size (mobile)",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "subheading_weight",
+      "label": "Subheading font weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi bold"
+        }
+      ],
+      "default": "400"
+    },
+    {
+      "type": "range",
+      "id": "subheading_line_height",
+      "label": "Subheading line height",
+      "min": 110,
+      "max": 190,
+      "step": 5,
+      "unit": "%",
+      "default": 150
+    },
+    {
+      "type": "range",
+      "id": "subheading_margin_top",
+      "label": "Subheading top spacing",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 12
     },
     {
       "type": "range",
