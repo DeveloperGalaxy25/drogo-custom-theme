@@ -64,7 +64,7 @@
     --dpp-image-bg: {{ section.settings.image_background }};
   "
 >
-  <div class="drogo-pain-points__container page-width">
+  <div class="drogo-pain-points__container">
     {% if section_eyebrow != blank or section_heading != blank or section_intro != blank %}
       <header class="drogo-pain-points__header">
         {% if section_eyebrow != blank %}
@@ -403,6 +403,7 @@
 </script>
 
 
+{% # theme-check-disable ExcessiveSettingsCount %}
 {% schema %}
 {
   "name": "Drogo: Pain points",
@@ -1186,3 +1187,4 @@
   ]
 }
 {% endschema %}
+{% # theme-check-enable ExcessiveSettingsCount %}

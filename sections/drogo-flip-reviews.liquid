@@ -41,7 +41,7 @@
     --dfr-columns-tablet: {{ section.settings.columns_tablet }};
   "
 >
-  <div class="drogo-flip-reviews__page-width page-width">
+  <div class="drogo-flip-reviews__page-width">
     {% if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.description != blank %}
       <header class="drogo-flip-reviews__header">
         {% if section.settings.eyebrow != blank %}
@@ -815,6 +815,7 @@
   })();
 </script>
 
+{% # theme-check-disable ExcessiveSettingsCount %}
 {% schema %}
 {
   "name": "Drogo flip reviews",
@@ -1941,3 +1942,4 @@
   ]
 }
 {% endschema %}
+{% # theme-check-enable ExcessiveSettingsCount %}

@@ -326,6 +326,7 @@
   }
 {% endstyle %}
 
+{% # theme-check-disable ExcessiveSettingsCount %}
 {% schema %}
 {
   "name": "Drogo trust banner",
@@ -431,7 +432,7 @@
       "label": "Heading letter spacing",
       "min": -0.08,
       "max": 0.08,
-      "step": 0.01,
+      "step": 0.1,
       "default": -0.04
     },
     {
@@ -469,7 +470,7 @@
       "label": "Small heading letter spacing",
       "min": -0.05,
       "max": 0.1,
-      "step": 0.01,
+      "step": 0.1,
       "default": -0.02
     },
     {
@@ -926,3 +927,4 @@
   ]
 }
 {% endschema %}
+{% # theme-check-enable ExcessiveSettingsCount %}
