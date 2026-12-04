@@ -25,13 +25,17 @@
     {% endif %}
 
     <div class="dsc__viewport dsc__viewport--desktop-{{ section.settings.desktop_layout }} dsc__viewport--mobile-{{ section.settings.mobile_layout }}">
-      <div class="dsc__grid" role="list">
+      <div class="dsc__grid">
         {% for block in section.blocks %}
           {% assign dsc_destination = block.settings.link %}
           {% if dsc_destination == blank and block.settings.collection != blank %}
             {% assign dsc_destination = block.settings.collection.url %}
           {% endif %}
-          <a class="dsc__card{% if block.settings.hide_on_mobile %} dsc__card--hidden-mobile{% endif %}" role="listitem" {% if dsc_destination != blank %}href="{{ dsc_destination }}"{% else %}role="listitem"{% endif %} {{ block.shopify_attributes }}>
+          {% if dsc_destination != blank %}
+            <a class="dsc__card{% if block.settings.hide_on_mobile %} dsc__card--hidden-mobile{% endif %}" href="{{ dsc_destination }}" {{ block.shopify_attributes }}>
+          {% else %}
+            <div class="dsc__card{% if block.settings.hide_on_mobile %} dsc__card--hidden-mobile{% endif %}" {{ block.shopify_attributes }}>
+          {% endif %}
             {% assign dsc_category_image = blank %}
             {% if block.settings.collection != blank and section.settings.image_metafield_namespace != blank and section.settings.image_metafield_key != blank %}
               {% assign dsc_category_metafield = block.settings.collection.metafields[section.settings.image_metafield_namespace][section.settings.image_metafield_key] %}
@@ -47,7 +51,7 @@
             {% endif %}
             <div class="dsc__image-wrap">
               {% if dsc_category_image != blank %}
-                {{ dsc_category_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '180,280,400,600,900', sizes: '(max-width: 749px) 33vw, 260px', class: 'dsc__image', alt: block.settings.title }}
+                {{ dsc_category_image | image_url: width: 600 | image_tag: loading: 'lazy', decoding: 'async', widths: '160,240,360,480,600', sizes: '(max-width: 749px) 30vw, 180px', class: 'dsc__image', alt: block.settings.title }}
               {% else %}
                 {{ 'product-1' | placeholder_svg_tag: 'dsc__image dsc__image--placeholder' }}
               {% endif %}
@@ -58,7 +62,7 @@
                 <p class="dsc__price"><span>{{ section.settings.price_prefix | escape }}</span> <strong>{{ block.settings.starting_price | escape }}</strong></p>
               {% endif %}
             </div>
-          </a>
+          {% if dsc_destination != blank %}</a>{% else %}</div>{% endif %}
         {% endfor %}
       </div>
     </div>
@@ -251,7 +255,7 @@
     {"type":"color","id":"background","label":"Section background","default":"#FFFFFF"},
     {"type":"color","id":"card_background","label":"Card background","default":"#F5F5F5"},
     {"type":"color","id":"text_color","label":"Text color","default":"#111111"},
-    {"type":"color","id":"price_color","label":"Price prefix color","default":"#777777"},
+    {"type":"color","id":"price_color","label":"Price prefix color","default":"#595959"},
     {"type":"color","id":"accent_color","label":"Link / accent color","default":"#F24D2E"},
     {"type":"range","id":"card_radius","label":"Desktop card radius","min":0,"max":32,"step":2,"unit":"px","default":10},
     {"type":"range","id":"padding_top","label":"Section top padding","min":0,"max":100,"step":4,"unit":"px","default":24},

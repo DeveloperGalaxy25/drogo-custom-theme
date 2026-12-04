@@ -83,7 +83,9 @@
                           | image_url: width: 240
                           | image_tag:
                             loading: 'lazy',
+                            decoding: 'async',
                             widths: '80, 120, 160, 240',
+                            sizes: '80px',
                             alt: block.settings.customer_name
                         }}
                       </div>
@@ -153,6 +155,7 @@
                   class="drogo-flip-reviews__face drogo-flip-reviews__back"
                   aria-label="{{ block.settings.customer_name | default: 'Customer' | escape }} photo"
                   aria-hidden="true"
+                  inert
                 >
                   {% if block.settings.customer_image != blank %}
                     {{
@@ -160,7 +163,9 @@
                       | image_url: width: 1200
                       | image_tag:
                         loading: 'lazy',
+                        decoding: 'async',
                         widths: '360, 540, 720, 900, 1200',
+                        sizes: '(max-width: 749px) 84vw, (max-width: 999px) 46vw, 25vw',
                         class: 'drogo-flip-reviews__customer-image',
                         alt: block.settings.customer_image_alt | default: block.settings.customer_name
                     }}
@@ -771,12 +776,14 @@
 
         if (backFace) {
           backFace.setAttribute('aria-hidden', String(!flipped));
+          backFace.inert = !flipped;
         }
 
         const frontFace = card.querySelector('.drogo-flip-reviews__front');
 
         if (frontFace) {
           frontFace.setAttribute('aria-hidden', String(flipped));
+          frontFace.inert = flipped;
         }
 
         const backButton = card.querySelector('.drogo-flip-reviews__turn--back');

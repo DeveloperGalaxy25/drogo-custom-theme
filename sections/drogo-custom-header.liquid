@@ -57,7 +57,7 @@
   <div class="dch-mobile">
     <div class="dch-mobile-bar">
       <button type="button" class="dch-icon-btn dch-menu-open" data-dch-open aria-expanded="false" aria-label="Open menu"><span class="dch-hamburger"></span></button>
-      <a class="dch-logo" href="{{ section.settings.logo_link | default: routes.root_url }}">{% if section.settings.logo %}{{ section.settings.logo | image_url: width: 360 | image_tag: widths: '100,160,240,360', loading: 'eager', alt: shop.name }}{% else %}<span>{{ shop.name }}</span>{% endif %}</a>
+      <a class="dch-logo" href="{{ section.settings.logo_link | default: routes.root_url }}" aria-label="{{ shop.name | escape }}">{% if section.settings.logo %}{{ section.settings.logo | image_url: width: 360 | image_tag: widths: '100,160,240,360', loading: 'eager', decoding: 'async', alt: shop.name }}{% else %}<span>{{ shop.name }}</span>{% endif %}</a>
       <div class="dch-actions"> <button type="button" class="dch-icon-btn" data-dch-search aria-label="Search">{{ 'icon-search.svg' | inline_asset_content }}</button>{% if settings.cart_type == 'drawer' and template.name != 'cart' %}<button class="dch-icon-btn dch-cart" type="button" on:click="#cart-drawer/toggle" aria-haspopup="dialog" aria-controls="cart-drawer" aria-label="Cart">{{ 'icon-cart.svg' | inline_asset_content }}{% render 'cart-bubble' %}</button>{% else %}<a class="dch-icon-btn dch-cart" href="{{ routes.cart_url }}" aria-label="Cart">{{ 'icon-cart.svg' | inline_asset_content }}{% render 'cart-bubble' %}</a>{% endif %}</div>
     </div>
     <div class="dch-drawer-backdrop" data-dch-backdrop hidden></div>

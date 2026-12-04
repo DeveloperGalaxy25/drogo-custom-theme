@@ -1,0 +1,52 @@
+{%- comment -%}
+  Core Schema.org structured data for SEO (Organization & WebSite SearchAction).
+{%- endcomment -%}
+{%- liquid
+  assign same_as_links = ''
+  assign social_keys = 'social_instagram_link,social_facebook_link,social_youtube_link,social_twitter_link,social_linkedin_link,social_pinterest_link,social_tiktok_link' | split: ','
+  for key in social_keys
+    assign social_url = settings[key]
+    if social_url != blank
+      assign same_as_links = same_as_links | append: social_url | append: '||'
+    endif
+  endfor
+  assign same_as_array = same_as_links | split: '||'
+-%}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": {{ shop.name | json }},
+    "url": {{ shop.url | json }}
+    {%- if settings.logo != blank -%}
+      ,"logo": {{ settings.logo | image_url: width: 600 | prepend: "https:" | json }}
+    {%- endif -%}
+    {%- if same_as_array.size > 0 -%}
+      ,"sameAs": [
+        {%- for link in same_as_array -%}
+          {%- if link != blank -%}
+            {{ link | json }}{% unless forloop.last %},{% endunless %}
+          {%- endif -%}
+        {%- endfor -%}
+      ]
+    {%- endif -%}
+  }
+</script>
+{%- if request.page_type == 'index' -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": {{ shop.name | json }},
+      "url": {{ shop.url | json }},
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "{{ shop.url }}{{ routes.search_url }}?q={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
+      }
+    }
+  </script>
+{%- endif -%}

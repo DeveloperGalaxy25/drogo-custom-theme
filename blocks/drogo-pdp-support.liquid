@@ -1,0 +1,19 @@
+<div class="drogo-pdp-support" {{ block.shopify_attributes }}>
+{% if block.settings.show_whatsapp %}
+{% assign wa_number = block.settings.whatsapp_number | remove: '+' | remove: ' ' | remove: '-' | remove: '(' | remove: ')' %}
+{% assign wa_message = block.settings.whatsapp_message | default: 'Hi, I need help with this product.' | url_encode %}
+<a class="drogo-pdp-support__link drogo-pdp-support__whatsapp" href="https://wa.me/{{ wa_number }}?text={{ wa_message }}" target="_blank" rel="noopener noreferrer"><span>●</span><span>{{ block.settings.whatsapp_label | escape }}</span><span>→</span></a>
+{% endif %}
+{% if block.settings.show_bulk %}<a class="drogo-pdp-support__link drogo-pdp-support__bulk" href="{{ block.settings.bulk_url | default: routes.contact_url }}"><span>▣</span><span>{{ block.settings.bulk_label | escape }}</span><strong>{{ block.settings.bulk_action | escape }}</strong></a>{% endif %}
+</div>
+<style>
+.drogo-pdp-support{display:grid;gap:8px;width:100%}.drogo-pdp-support__link{display:flex;align-items:center;gap:10px;min-height:42px;padding:9px 12px;border:1px solid {{ block.settings.border_color }};border-radius:10px;text-decoration:none;font-size:12px;line-height:1.3}
+.drogo-pdp-support__whatsapp{justify-content:space-between;background:{{ block.settings.whatsapp_bg }};color:{{ block.settings.whatsapp_text }}}
+.drogo-pdp-support__bulk{background:{{ block.settings.bulk_bg }};color:{{ block.settings.bulk_text }}}.drogo-pdp-support__bulk strong{margin-inline-start:auto;color:{{ block.settings.action_color }};white-space:nowrap}
+</style>
+{% schema %}
+{"name":"Drogo: Support links","tag":null,"settings":[
+{"type":"checkbox","id":"show_whatsapp","label":"Show WhatsApp support","default":true},{"type":"text","id":"whatsapp_number","label":"WhatsApp number with country code","default":"919876543210"},{"type":"text","id":"whatsapp_label","label":"WhatsApp label","default":"Have doubts? Connect on WhatsApp"},{"type":"text","id":"whatsapp_message","label":"Pre-filled message","default":"Hi, I need help with this product."},
+{"type":"checkbox","id":"show_bulk","label":"Show bulk order link","default":true},{"type":"text","id":"bulk_label","label":"Bulk order label","default":"Looking for bulk order?"},{"type":"text","id":"bulk_action","label":"Action text","default":"Chat with us"},{"type":"url","id":"bulk_url","label":"Bulk order destination"},
+{"type":"header","content":"Colors"},{"type":"color","id":"border_color","label":"Border","default":"#E5E5E5"},{"type":"color","id":"whatsapp_bg","label":"WhatsApp background","default":"#EAF8EE"},{"type":"color","id":"whatsapp_text","label":"WhatsApp text","default":"#16833B"},{"type":"color","id":"bulk_bg","label":"Bulk order background","default":"#FFFFFF"},{"type":"color","id":"bulk_text","label":"Bulk order text","default":"#222222"},{"type":"color","id":"action_color","label":"Action text","default":"#1769E0"}]}
+{% endschema %}

@@ -323,7 +323,7 @@
         "desktop_image_padding": 8,
         "desktop_content_padding": 8,
         "desktop_text_alignment": "left",
-        "heading_size": 24,
+        "heading_size": 32,
         "desktop_title_size": 14,
         "desktop_price_size": 12,
         "title_weight": "500",
@@ -361,7 +361,7 @@
         "mobile_price_size": 13,
         "mobile_card_radius": 18,
         "mobile_text_alignment": "left",
-        "mobile_heading_size": 22,
+        "mobile_heading_size": 24,
         "mobile_header_spacing": 16,
         "mobile_view_all_spacing": 18,
         "mobile_view_all_size": 17,
@@ -448,11 +448,11 @@
         "warranty_text": "3 Years Warranty",
         "button_label": "View certificates",
         "button_link": "",
-        "heading_size": 24,
+        "heading_size": 32,
         "body_size": 18,
         "badge_size": 22,
         "button_size": 14,
-        "mobile_heading_size": 22,
+        "mobile_heading_size": 24,
         "mobile_body_size": 13,
         "mobile_badge_size": 16,
         "mobile_button_size": 13
@@ -472,65 +472,6 @@
       },
       "block_order": [
         "series_WecrfW"
-      ],
-      "name": "Product series",
-      "settings": {
-        "eyebrow": "Shop Your Need",
-        "heading": "Your Posture. Our Obsession. Find Yours",
-        "description": "",
-        "display_mode": "carousel",
-        "show_navigation": true,
-        "show_view_all": false,
-        "full_width": false,
-        "square_image_area": true,
-        "product_card_body_background": "#ffffff",
-        "hover_image_carousel": true,
-        "card_size": "larger",
-        "desktop_card_width": 232,
-        "mobile_card_width": 164,
-        "card_gap": 10,
-        "image_ratio": "1 / 1",
-        "desktop_image_height": 230,
-        "mobile_image_height": 160,
-        "card_radius": 14,
-        "image_metafield_namespace": "custom",
-        "image_metafield_key": "transparent_image",
-        "show_rating": true,
-        "rating_namespace": "reviews",
-        "rating_key": "rating",
-        "review_count_key": "rating_count",
-        "show_features": true,
-        "show_product_tags": true,
-        "features_namespace": "custom",
-        "features_key": "product_features",
-        "show_color_swatches": true,
-        "color_option_name": "Color",
-        "discount_label": "OFF",
-        "add_to_cart_label": "Add to cart",
-        "sold_out_label": "Out of stock",
-        "background": "#ffffff",
-        "card_background": "#f7f7f7",
-        "text_color": "#111111",
-        "muted_color": "#777777",
-        "accent_color": "#f4512a",
-        "padding_top": 40,
-        "padding_bottom": 40
-      }
-    },
-    "drogo_product_series_QmGwQk": {
-      "type": "drogo-product-series",
-      "blocks": {
-        "series_pMMXT9": {
-          "type": "series",
-          "settings": {
-            "label": "Titan Series",
-            "collection": "drogo-posture-support-office-chair-ergonomic-chair-buy-drogo-posture-online",
-            "product_limit": 8
-          }
-        }
-      },
-      "block_order": [
-        "series_pMMXT9"
       ],
       "name": "Product series",
       "settings": {
@@ -625,7 +566,7 @@
       "name": "Drogo: Pain points",
       "settings": {
         "eyebrow": "ERGONOMICS, REIMAGINED",
-        "heading": "Where Sitting Hurts, and How Drogo Helps",
+        "heading": "Where Sitting Hurts, Drogo Helps",
         "intro": "",
         "background_color": "#ffffff",
         "card_color": "#f7f7f6",
@@ -636,7 +577,7 @@
         "mobile_section_spacing": 40,
         "eyebrow_size": 10,
         "eyebrow_weight": "400",
-        "heading_size": 28,
+        "heading_size": 32,
         "heading_weight": "600",
         "item_heading_size": 21,
         "item_heading_weight": "500",
@@ -644,7 +585,7 @@
         "description_weight": "400",
         "mobile_eyebrow_size": 12,
         "mobile_eyebrow_weight": "500",
-        "mobile_heading_size": 30,
+        "mobile_heading_size": 24,
         "mobile_heading_weight": "600",
         "mobile_item_heading_size": 19,
         "mobile_item_heading_weight": "600",
@@ -788,12 +729,12 @@
         "eyebrow_letter_spacing": 0,
         "eyebrow_uppercase": false,
         "eyebrow_spacing": 4,
-        "heading_size": 24,
-        "mobile_heading_size": 20,
+        "heading_size": 32,
+        "mobile_heading_size": 24,
         "heading_weight": 700,
         "heading_line_height": 90,
         "heading_letter_spacing": -1,
-        "description_size": 14,
+        "description_size": 18,
         "description_spacing": 6,
         "mobile_description_spacing": 12,
         "mobile_description_size": 13,
@@ -912,6 +853,65 @@
         "overlay_background": "#ffffff",
         "overlay_text": "#171717",
         "accent_color": "#f4512a"
+      }
+    },
+    "drogo_product_series_QmGwQk": {
+      "type": "drogo-product-series",
+      "blocks": {
+        "series_pMMXT9": {
+          "type": "series",
+          "settings": {
+            "label": "Titan Series",
+            "collection": "drogo-posture-support-office-chair-ergonomic-chair-buy-drogo-posture-online",
+            "product_limit": 8
+          }
+        }
+      },
+      "block_order": [
+        "series_pMMXT9"
+      ],
+      "name": "Product series",
+      "settings": {
+        "eyebrow": "Shop Your Need",
+        "heading": "Your Posture. Our Obsession. Find Yours",
+        "description": "",
+        "display_mode": "carousel",
+        "show_navigation": true,
+        "show_view_all": false,
+        "full_width": false,
+        "square_image_area": true,
+        "product_card_body_background": "#ffffff",
+        "hover_image_carousel": true,
+        "card_size": "larger",
+        "desktop_card_width": 232,
+        "mobile_card_width": 164,
+        "card_gap": 10,
+        "image_ratio": "1 / 1",
+        "desktop_image_height": 230,
+        "mobile_image_height": 160,
+        "card_radius": 14,
+        "image_metafield_namespace": "custom",
+        "image_metafield_key": "transparent_image",
+        "show_rating": true,
+        "rating_namespace": "reviews",
+        "rating_key": "rating",
+        "review_count_key": "rating_count",
+        "show_features": true,
+        "show_product_tags": true,
+        "features_namespace": "custom",
+        "features_key": "product_features",
+        "show_color_swatches": true,
+        "color_option_name": "Color",
+        "discount_label": "OFF",
+        "add_to_cart_label": "Add to cart",
+        "sold_out_label": "Out of stock",
+        "background": "#ffffff",
+        "card_background": "#f7f7f7",
+        "text_color": "#111111",
+        "muted_color": "#777777",
+        "accent_color": "#f4512a",
+        "padding_top": 40,
+        "padding_bottom": 40
       }
     },
     "drogo_curated_collections_7VxxQk": {

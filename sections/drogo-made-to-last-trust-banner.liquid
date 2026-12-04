@@ -135,7 +135,7 @@
     font-size: var(--dtb-kicker-size-desktop);
     font-weight: {{ section.settings.kicker_weight }};
     line-height: 1.2;
-    letter-spacing: {{ section.settings.kicker_letter_spacing }}em;
+    letter-spacing: {{ section.settings.kicker_letter_spacing | divided_by: 100.0 }}em;
   }
 
   #DrogoTrustBanner-{{ section.id }} .drogo-trust-banner__heading {
@@ -144,7 +144,7 @@
     font-size: var(--dtb-title-size-desktop);
     font-weight: {{ section.settings.heading_weight }};
     line-height: {{ section.settings.heading_line_height }};
-    letter-spacing: {{ section.settings.heading_letter_spacing }}em;
+    letter-spacing: {{ section.settings.heading_letter_spacing | divided_by: 100.0 }}em;
     text-wrap: balance;
   }
 
@@ -415,7 +415,7 @@
       "min": 0.8,
       "max": 1.4,
       "step": 0.1,
-      "default": 0.95
+      "default": 1.0
     },
     {
       "type": "range",
@@ -424,16 +424,16 @@
       "min": 0.8,
       "max": 1.4,
       "step": 0.1,
-      "default": 0.98
+      "default": 1.0
     },
     {
       "type": "range",
       "id": "heading_letter_spacing",
-      "label": "Heading letter spacing",
-      "min": -0.08,
-      "max": 0.08,
-      "step": 0.1,
-      "default": -0.04
+      "label": "Heading letter spacing (×0.01em)",
+      "min": -8,
+      "max": 8,
+      "step": 1,
+      "default": -4
     },
     {
       "type": "range",
@@ -467,11 +467,11 @@
     {
       "type": "range",
       "id": "kicker_letter_spacing",
-      "label": "Small heading letter spacing",
-      "min": -0.05,
-      "max": 0.1,
-      "step": 0.1,
-      "default": -0.02
+      "label": "Small heading letter spacing (×0.01em)",
+      "min": -5,
+      "max": 10,
+      "step": 1,
+      "default": -2
     },
     {
       "type": "range",

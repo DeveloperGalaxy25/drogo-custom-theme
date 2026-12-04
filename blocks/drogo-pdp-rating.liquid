@@ -1,0 +1,22 @@
+{% if block.settings.show_rating %}
+<div class="drogo-pdp-rating" {{ block.shopify_attributes }}>
+  <span aria-hidden="true">★</span><strong>{{ block.settings.rating | escape }}</strong>
+  {% if block.settings.review_count != blank %}<span>({{ block.settings.review_count | escape }})</span>{% endif %}
+  {% if block.settings.label != blank %}<span>{{ block.settings.label | escape }}</span>{% endif %}
+</div>
+<style>
+.drogo-pdp-rating{display:inline-flex;align-items:center;gap:5px;width:fit-content;max-width:100%;padding:5px 9px;border:1px solid {{ block.settings.border_color }};border-radius:999px;background:{{ block.settings.background_color }};color:{{ block.settings.text_color }};font-size:12px;line-height:1.2}
+.drogo-pdp-rating>span:first-child{color:{{ block.settings.star_color }}}.drogo-pdp-rating>strong{font-weight:700}.drogo-pdp-rating>span:not(:first-child){opacity:.72}
+</style>
+{% endif %}
+{% schema %}
+{"name":"Drogo: Rating badge","tag":null,"settings":[
+{"type":"checkbox","id":"show_rating","label":"Show rating badge","default":true},
+{"type":"text","id":"rating","label":"Rating value","default":"4.8"},
+{"type":"text","id":"review_count","label":"Review count","default":"576"},
+{"type":"text","id":"label","label":"Additional label"},
+{"type":"color","id":"background_color","label":"Background","default":"#F0FFF9"},
+{"type":"color","id":"border_color","label":"Border","default":"#8CE5C5"},
+{"type":"color","id":"text_color","label":"Text","default":"#202020"},
+{"type":"color","id":"star_color","label":"Star","default":"#00A878"}]}
+{% endschema %}

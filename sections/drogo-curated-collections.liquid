@@ -76,7 +76,7 @@
             {% endif %}
               <div class="dcc__media">
                 {% if dcc_image != blank %}
-                  {{ dcc_image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '320,480,640,800,1000,1200', sizes: '(max-width: 749px) 78vw, (max-width: 989px) 45vw, 25vw', class: 'dcc__image', alt: dcc_title }}
+                  {{ dcc_image | image_url: width: 1200 | image_tag: loading: 'lazy', decoding: 'async', widths: '320,480,640,800,1000,1200', sizes: '(max-width: 749px) 78vw, (max-width: 989px) 45vw, 25vw', class: 'dcc__image', alt: dcc_title }}
                 {% else %}
                   {{ 'collection-1' | placeholder_svg_tag: 'dcc__image dcc__image--placeholder' }}
                 {% endif %}

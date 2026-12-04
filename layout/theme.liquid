@@ -18,13 +18,14 @@
     {%- render 'view-transition-opt-in' -%}
 
     {%- render 'meta-tags' -%}
+    {%- render 'drogo-fonts' -%}
     {%- render 'stylesheets' -%}
     {%- render 'card-hover-effect-styles' -%}
     {%- render 'scripts' -%}
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-palette' -%}
-    {{ 'drogo-design-system.css' | asset_url | stylesheet_tag }}
-    {{ 'drogo-header.css' | asset_url | stylesheet_tag }}
+    {{ 'drogo-design-system.css' | asset_url | stylesheet_tag: preload: true }}
+    {%- render 'drogo-structured-data' -%}
 
     {% if request.design_mode %}
       {%- render 'theme-editor' -%}

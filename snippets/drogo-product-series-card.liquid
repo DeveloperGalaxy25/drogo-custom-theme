@@ -81,11 +81,13 @@
       {% if initial_card_image != blank %}
         {% assign product_image_alt = initial_card_image.alt | default: product.title %}
         {{ initial_card_image
-          | image_url: width: 800
+          | image_url: width: 600
           | image_tag:
             class: 'dps-card-image',
             loading: 'lazy',
-            widths: '240,360,480,600,800',
+            decoding: 'async',
+            widths: '240,360,480,600',
+            sizes: '(max-width: 749px) 46vw, 280px',
             alt: product_image_alt,
             data-dps-transparent-image: has_transparent_image,
             data-dps-fallback-src: first_product_image_url
