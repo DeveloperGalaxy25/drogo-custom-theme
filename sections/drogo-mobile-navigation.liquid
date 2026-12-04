@@ -64,6 +64,7 @@
         <a
           class="drogo-mobile-nav__item{% if item_is_active %} is-active{% endif %}"
           href="{{ block.settings.link | default: routes.root_url }}"
+          data-drogo-nav-link
           {% if item_is_active %}aria-current="page"{% endif %}
           {{ block.shopify_attributes }}
         >
@@ -101,6 +102,58 @@
     {% endfor %}
   </div>
 </nav>
+
+<script>
+  (() => {
+    const nav = document.getElementById({{ nav_section_id | json }});
+    if (!nav) return;
+
+    const normalizePath = (value) => {
+      try {
+        const url = new URL(value, window.location.origin);
+        let path = decodeURI(url.pathname || '/').replace(/\/+/g, '/');
+        if (path.length > 1) path = path.replace(/\/+$/, '');
+        return path.toLowerCase();
+      } catch (error) {
+        return '/';
+      }
+    };
+
+    const applyCurrentPage = () => {
+      const currentPath = normalizePath(window.location.pathname);
+      const links = Array.from(nav.querySelectorAll('[data-drogo-nav-link]'));
+      const manuallyActive = links.find((link) => link.classList.contains('is-active'));
+
+      let bestMatch = null;
+      let bestLength = -1;
+
+      links.forEach((link) => {
+        const targetPath = normalizePath(link.href);
+        const matches = targetPath === '/'
+          ? currentPath === '/'
+          : currentPath === targetPath || currentPath.startsWith(`${targetPath}/`);
+
+        if (matches && targetPath.length > bestLength) {
+          bestMatch = link;
+          bestLength = targetPath.length;
+        }
+      });
+
+      links.forEach((link) => {
+        link.classList.remove('is-active');
+        link.removeAttribute('aria-current');
+      });
+
+      const activeLink = bestMatch || manuallyActive;
+      if (activeLink) {
+        activeLink.classList.add('is-active');
+        activeLink.setAttribute('aria-current', 'page');
+      }
+    };
+
+    applyCurrentPage();
+  })();
+</script>
 
 <style>
   #{{ nav_section_id }} {
