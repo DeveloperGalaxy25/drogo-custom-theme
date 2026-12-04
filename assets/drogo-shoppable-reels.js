@@ -2,36 +2,28 @@
   if (window.DrogoShoppableReels) return;
 
   const initialized = new WeakSet();
-  const observedSections = new WeakSet();
   const autoplayObserver = 'IntersectionObserver' in window
     ? new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           const video = entry.target.querySelector('[data-reel-video]');
-          const poster = entry.target.querySelector('[data-reel-poster]');
           const playButton = entry.target.querySelector('[data-reel-play]');
-          const playbackUrl = entry.target.dataset.playbackUrl;
-          if (!video || !playbackUrl) return;
+          if (!video || !video.src) return;
 
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
-            if (!video.src) {
-              video.src = playbackUrl;
-              video.preload = 'metadata';
-            }
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
             video.muted = true;
             video.playsInline = true;
-            video.hidden = false;
             const playback = video.play();
             if (playback && typeof playback.catch === 'function') {
-              playback.catch(() => {
-                if (poster) poster.hidden = false;
+              playback.catch((error) => {
+                console.info('[Drogo Shoppable Reels] Browser prevented autoplay; tap to play:', error);
                 if (playButton) playButton.style.opacity = '1';
               });
             }
-          } else if (video.src) {
+          } else {
             video.pause();
           }
         });
-      }, { threshold: [0, 0.25, 0.5, 0.85] })
+      }, { threshold: [0, 0.25, 0.6, 0.85] })
     : null;
 
   const safeUrl = (value) => {
@@ -221,23 +213,20 @@
       play.setAttribute('aria-label', 'Video playing');
     };
 
-    // Defer attaching video stream URL until the card nears the viewport so
-    // initial page load never downloads 6 video headers prematurely.
+    // Load the stream URL immediately, but only play while the card is in view.
+    // Muted inline playback is required for reliable browser autoplay.
     if (playbackUrl) {
-      card.dataset.playbackUrl = playbackUrl;
+      video.src = playbackUrl;
+      video.muted = true;
+      video.playsInline = true;
+      video.loop = true;
+      video.autoplay = true;
+      video.preload = 'metadata';
+      video.hidden = false;
+      poster.hidden = true;
       if (autoplayObserver) autoplayObserver.observe(card);
       else startPlayback();
     }
-
-    play.addEventListener('click', (event) => {
-      event.stopPropagation();
-      if (!playbackUrl) return;
-      if (!video.paused) {
-        video.pause();
-      } else {
-        startPlayback();
-      }
-    });
 
     const productDestination = () => {
       if (productLink && !productLink.hidden && productLink.href) {
@@ -246,17 +235,27 @@
       return '';
     };
 
-    // Clicking the card media navigates to the tagged product without nesting
-    // interactive ARIA roles around the <button> and <a> inside it.
+    // The video surface is a product-navigation target, not a playback toggle.
+    // The product overlay anchor retains its normal link behavior.
     media.addEventListener('click', (event) => {
-      if (event.target.closest('[data-product-link], [data-reel-play]')) return;
+      if (event.target.closest('[data-product-link]')) return;
       const destination = productDestination();
       if (destination) window.location.assign(destination);
     });
 
+    media.setAttribute('role', 'link');
+    media.setAttribute('tabindex', '0');
+    media.setAttribute('aria-label', 'View product');
+    media.addEventListener('keydown', (event) => {
+      if (event.target !== media) return;
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        const destination = productDestination();
+        if (destination) window.location.assign(destination);
+      }
+    });
+
     video.addEventListener('playing', () => {
-      poster.hidden = true;
-      video.hidden = false;
       card.classList.add('is-playing');
       play.setAttribute('aria-label', 'Pause video');
     });
@@ -332,31 +331,10 @@
     }
   };
 
-  const sectionObserver = 'IntersectionObserver' in window
-    ? new IntersectionObserver((entries, observer) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            observer.unobserve(entry.target);
-            initialize(entry.target);
-          }
-        });
-      }, { rootMargin: '600px 0px' })
-    : null;
-
-  const scheduleInitialize = (root) => {
-    if (!root || initialized.has(root) || observedSections.has(root)) return;
-    if (sectionObserver) {
-      observedSections.add(root);
-      sectionObserver.observe(root);
-    } else {
-      initialize(root);
-    }
-  };
-
   const initializeWithin = (scope) => {
     if (!scope) return;
-    if (scope.matches && scope.matches('[data-drogo-shoppable-reels]')) scheduleInitialize(scope);
-    scope.querySelectorAll?.('[data-drogo-shoppable-reels]').forEach(scheduleInitialize);
+    if (scope.matches && scope.matches('[data-drogo-shoppable-reels]')) initialize(scope);
+    scope.querySelectorAll?.('[data-drogo-shoppable-reels]').forEach(initialize);
   };
 
   window.DrogoShoppableReels = { initialize, initializeWithin };

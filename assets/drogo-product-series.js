@@ -255,7 +255,7 @@
       }
     }
 
-    function activate(index, focusTab = false, animate = true) {
+    function activate(index, focusTab = false) {
       tabs.forEach((tab, tabIndex) => {
         const selected = tabIndex === index;
         tab.classList.toggle('is-active', selected);
@@ -269,19 +269,16 @@
         panel.hidden = !selected;
         if (selected) {
           setupPanel(panel);
-          if (animate && !prefersReducedMotion()) {
-            panel.classList.remove('dps-panel-enter');
-            void panel.offsetWidth;
-            panel.classList.add('dps-panel-enter');
-            const cards = panel.querySelectorAll('[data-dps-card]');
-            cards.forEach((card, cardIndex) => {
-              card.classList.remove('dps-card-bounce');
-              card.style.setProperty('--dps-card-stagger', `${Math.min(cardIndex, 8) * 65}ms`);
-            });
-            requestAnimationFrame(() => {
-              cards.forEach((card) => card.classList.add('dps-card-bounce'));
-            });
-          }
+          panel.classList.remove('dps-panel-enter');
+          void panel.offsetWidth;
+          panel.classList.add('dps-panel-enter');
+          const cards = panel.querySelectorAll('[data-dps-card]');
+          cards.forEach((card, cardIndex) => {
+            card.classList.remove('dps-card-bounce');
+            card.style.setProperty('--dps-card-stagger', `${Math.min(cardIndex, 8) * 65}ms`);
+            void card.offsetWidth;
+            card.classList.add('dps-card-bounce');
+          });
         }
       });
       const selectedTab = tabs[index];
@@ -294,7 +291,7 @@
     }
 
     tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => activate(index, false, true));
+      tab.addEventListener('click', () => activate(index));
       tab.addEventListener('keydown', event => {
         let nextIndex = index;
         if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
@@ -303,13 +300,13 @@
         else if (event.key === 'End') nextIndex = tabs.length - 1;
         else return;
         event.preventDefault();
-        activate(nextIndex, true, true);
+        activate(nextIndex, true);
       });
     });
 
     if (tabs.length) {
       const firstActive = Math.max(0, panels.findIndex(panel => panel.classList.contains('is-active')));
-      activate(firstActive, false, false);
+      activate(firstActive);
     } else {
       panels.forEach(panel => {
         panel.hidden = false;

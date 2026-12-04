@@ -17,6 +17,9 @@
         {% endfor %}
       </div>
       <div class="drogo-pdp__stage">
+        <button class="drogo-pdp__share" type="button" data-dp-share aria-label="Share {{ product.title | escape }}" title="Share product">
+          {% render 'icon-share' %}
+        </button>
         {% for media in product.media %}
           <div class="drogo-pdp__media{% if media.id == first_media.id %} is-active{% endif %}" data-dp-media data-media-id="{{ media.id }}" {% unless media.id == first_media.id %}hidden{% endunless %}>
             {% case media.media_type %}
@@ -32,8 +35,12 @@
           </div>
         {% endfor %}
         {% if product.media.size > 1 %}
-          <button class="drogo-pdp__arrow drogo-pdp__arrow--prev" type="button" data-dp-prev aria-label="Previous image">‹</button>
-          <button class="drogo-pdp__arrow drogo-pdp__arrow--next" type="button" data-dp-next aria-label="Next image">›</button>
+          <button class="drogo-pdp__arrow drogo-pdp__arrow--prev" type="button" data-dp-prev aria-label="Previous image">
+            {% render 'icon-left' %}
+          </button>
+          <button class="drogo-pdp__arrow drogo-pdp__arrow--next" type="button" data-dp-next aria-label="Next image">
+            {% render 'icon-right' %}
+          </button>
         {% endif %}
       </div>
       <div class="drogo-pdp__mobile-dots" aria-label="Gallery pagination">
@@ -149,19 +156,22 @@
 </section>
 
 <style>
-#DrogoPDP-{{ section.id }}{--dp-orange:{{ section.settings.accent_color }};--dp-text:{{ section.settings.text_color }};--dp-border:{{ section.settings.border_color }};color:var(--dp-text);padding:{{ section.settings.padding_top }}px max(20px,calc((100vw - {{ section.settings.max_width }}px)/2)) {{ section.settings.padding_bottom }}px}
-#DrogoPDP-{{ section.id }} .drogo-pdp__layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,.9fr);gap:clamp(28px,4vw,64px);align-items:start}
-#DrogoPDP-{{ section.id }} .drogo-pdp__gallery{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;min-width:0;position:sticky;top:24px;align-self:start}
-#DrogoPDP-{{ section.id }} .drogo-pdp__thumbs{display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 150px);overflow:auto;order:0}
-#DrogoPDP-{{ section.id }} .drogo-pdp__thumb{display:block;width:100%;aspect-ratio:3/4;padding:0;border:1px solid var(--dp-border);border-radius:8px;overflow:hidden;background:#f6f6f6;cursor:pointer}
+#DrogoPDP-{{ section.id }}{--dp-orange:{{ section.settings.accent_color }};--dp-text:{{ section.settings.text_color }};--dp-border:{{ section.settings.border_color }};color:var(--dp-text);padding:{{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__layout{width:min(calc(100% - 40px),{{ section.settings.max_width }}px);max-width:{{ section.settings.max_width }}px;margin-inline:auto;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,.9fr);gap:clamp(28px,4vw,64px);align-items:start}
+#DrogoPDP-{{ section.id }} .drogo-pdp__gallery{display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:auto;gap:14px;min-width:0;position:sticky;top:24px;align-self:start;align-items:start}
+#DrogoPDP-{{ section.id }} .drogo-pdp__thumbs{display:flex;flex-direction:column;gap:10px;height:var(--dp-gallery-stage-height,720px);max-height:var(--dp-gallery-stage-height,720px);min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;overscroll-behavior-y:contain;scrollbar-width:none;-ms-overflow-style:none;order:0;align-self:start} #DrogoPDP-{{ section.id }} .drogo-pdp__thumbs::-webkit-scrollbar{display:none;width:0;height:0}
+#DrogoPDP-{{ section.id }} .drogo-pdp__thumb{display:block;flex:0 0 auto;width:100%;aspect-ratio:1/1;height:auto;padding:0;border:1px solid var(--dp-border);border-radius:10px;overflow:hidden;background:#f6f6f6;cursor:pointer}
 #DrogoPDP-{{ section.id }} .drogo-pdp__thumb.is-active{border:2px solid var(--dp-orange)}
 #DrogoPDP-{{ section.id }} .drogo-pdp__thumb img{width:100%;height:100%;object-fit:cover}
-#DrogoPDP-{{ section.id }} .drogo-pdp__stage{position:relative;min-width:0;border-radius:12px;overflow:hidden;background:#f7f7f7}
+#DrogoPDP-{{ section.id }} .drogo-pdp__stage{position:relative;min-width:0;min-height:0;align-self:start;justify-self:stretch;border-radius:12px;overflow:hidden;background:#f7f7f7}
+#DrogoPDP-{{ section.id }} .drogo-pdp__share{position:absolute;top:16px;right:16px;z-index:3;width:40px;height:40px;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.7);border-radius:10px;background:rgba(255,255,255,.82);color:#4285f4;cursor:pointer;backdrop-filter:blur(8px);transition:background .2s ease,transform .2s ease}
+#DrogoPDP-{{ section.id }} .drogo-pdp__share:hover{background:#fff;transform:translateY(-1px)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__share svg{display:block;width:19px;height:19px}
 #DrogoPDP-{{ section.id }} .drogo-pdp__media{aspect-ratio:{{ section.settings.gallery_ratio }};width:100%}
 #DrogoPDP-{{ section.id }} .drogo-pdp__media[hidden]{display:none}
 #DrogoPDP-{{ section.id }} .drogo-pdp__media>img,#DrogoPDP-{{ section.id }} .drogo-pdp__media video,#DrogoPDP-{{ section.id }} .drogo-pdp__media iframe,#DrogoPDP-{{ section.id }} .drogo-pdp__media model-viewer{display:block;width:100%;height:100%;object-fit:contain}
-#DrogoPDP-{{ section.id }} .drogo-pdp__arrow{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border:1px solid #ddd;border-radius:50%;background:#fff;color:#222;font-size:25px;line-height:1;cursor:pointer}
-#DrogoPDP-{{ section.id }} .drogo-pdp__arrow--prev{left:12px}#DrogoPDP-{{ section.id }} .drogo-pdp__arrow--next{right:12px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__arrow{position:absolute;top:auto;bottom:18px;transform:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid rgba(255,255,255,.72);border-radius:50%;background:rgba(255,255,255,.78);color:#222;cursor:pointer;z-index:2;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .2s ease,transform .2s ease} #DrogoPDP-{{ section.id }} .drogo-pdp__arrow:hover{background:#fff;transform:scale(1.04)} #DrogoPDP-{{ section.id }} .drogo-pdp__arrow svg{display:block;width:18px;height:18px;flex:0 0 18px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__arrow--prev{right:64px;left:auto}#DrogoPDP-{{ section.id }} .drogo-pdp__arrow--next{right:18px}
 #DrogoPDP-{{ section.id }} .drogo-pdp__mobile-dots{display:none}
 #DrogoPDP-{{ section.id }} .drogo-pdp__details{min-width:0;position:static}
 #DrogoPDP-{{ section.id }} .drogo-pdp__form{display:flex;flex-direction:column;gap:{{ section.settings.block_gap }}px}
@@ -209,12 +219,15 @@
 @media(max-width:749px){
  #DrogoPDP-{{ section.id }} .drogo-pdp__gallery{position:static;top:auto;align-self:stretch}
  #DrogoPDP-{{ section.id }}{padding:0 0 {{ section.settings.mobile_padding_bottom }}px}
- #DrogoPDP-{{ section.id }} .drogo-pdp__layout{display:flex;flex-direction:column;gap:18px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__layout{width:100%;max-width:none;margin-inline:0;display:flex;flex-direction:column;gap:18px}
  #DrogoPDP-{{ section.id }} .drogo-pdp__gallery{display:block;width:100%}
  #DrogoPDP-{{ section.id }} .drogo-pdp__thumbs{display:none}
  #DrogoPDP-{{ section.id }} .drogo-pdp__stage{border-radius:0}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__arrow{display:flex;align-items:center;justify-content:center;padding:0;background:rgba(255,255,255,.94);border-color:rgba(0,0,0,.10);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__arrow svg{width:17px;height:17px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__share{background:rgba(255,255,255,.97);border-color:rgba(0,0,0,.10);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 1px 5px rgba(0,0,0,.10)}
  #DrogoPDP-{{ section.id }} .drogo-pdp__media{aspect-ratio:{{ section.settings.mobile_gallery_ratio }}}
- #DrogoPDP-{{ section.id }} .drogo-pdp__arrow{width:34px;height:34px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__arrow{width:34px;height:34px;bottom:12px} #DrogoPDP-{{ section.id }} .drogo-pdp__arrow--prev{right:54px} #DrogoPDP-{{ section.id }} .drogo-pdp__arrow--next{right:12px}
  #DrogoPDP-{{ section.id }} .drogo-pdp__mobile-dots{display:flex;justify-content:center;gap:6px;padding:10px}
  #DrogoPDP-{{ section.id }} .drogo-pdp__mobile-dots button{width:6px;height:6px;border:0;border-radius:50%;padding:0;background:#ccc}
  #DrogoPDP-{{ section.id }} .drogo-pdp__mobile-dots button.is-active{background:#222;width:18px;border-radius:9px}
@@ -251,8 +264,67 @@
   dots.forEach(el => el.addEventListener('click', () => showMedia(media.findIndex(m => m.dataset.mediaId === el.dataset.mediaId))));
   root.querySelector('[data-dp-prev]')?.addEventListener('click', () => showMedia(activeIndex - 1));
   root.querySelector('[data-dp-next]')?.addEventListener('click', () => showMedia(activeIndex + 1));
+  root.querySelector('[data-dp-share]')?.addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    const shareData = {
+      title: {{ product.title | json }},
+      text: {{ product.title | json }},
+      url: window.location.href
+    };
+
+    const showCopiedState = () => {
+      button.setAttribute('aria-label', 'Product link copied');
+      button.title = 'Link copied';
+      window.setTimeout(() => {
+        button.setAttribute('aria-label', 'Share product');
+        button.title = 'Share product';
+      }, 1800);
+    };
+
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share(shareData);
+        return;
+      }
+
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(shareData.url);
+        showCopiedState();
+        return;
+      }
+
+      window.prompt('Copy this product link', shareData.url);
+    } catch (error) {
+      if (error?.name === 'AbortError') return;
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(shareData.url);
+          showCopiedState();
+        } else {
+          window.prompt('Copy this product link', shareData.url);
+        }
+      } catch (clipboardError) {
+        window.prompt('Copy this product link', shareData.url);
+      }
+    }
+  });
   let touchStartX = 0;
   const stage = root.querySelector('.drogo-pdp__stage');
+  const thumbRail = root.querySelector('.drogo-pdp__thumbs');
+  if (stage && thumbRail && 'ResizeObserver' in window) {
+    const syncGalleryHeight = () => {
+      const stageHeight = Math.round(stage.getBoundingClientRect().height);
+      if (stageHeight > 0) {
+        root.style.setProperty('--dp-gallery-stage-height', `${stageHeight}px`);
+        thumbRail.style.height = `${stageHeight}px`;
+      }
+    };
+    const galleryObserver = new ResizeObserver(syncGalleryHeight);
+    galleryObserver.observe(stage);
+    syncGalleryHeight();
+    window.addEventListener('load', syncGalleryHeight, { once: true });
+  }
   stage?.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, {passive:true});
   stage?.addEventListener('touchend', e => { const delta = e.changedTouches[0].screenX - touchStartX; if (Math.abs(delta) > 45) showMedia(activeIndex + (delta < 0 ? 1 : -1)); }, {passive:true});
 
@@ -313,7 +385,7 @@
   "tag": "section",
   "class": "section-drogo-product-page",
   "settings": [
-    {"type":"range","id":"max_width","label":"Content max width","min":1100,"max":1800,"step":50,"unit":"px","default":1600},
+    {"type":"range","id":"max_width","label":"Content max width","min":1100,"max":1800,"step":10,"unit":"px","default":1440},
     {"type":"range","id":"padding_top","label":"Desktop top padding","min":0,"max":100,"step":4,"unit":"px","default":24},
     {"type":"range","id":"padding_bottom","label":"Desktop bottom padding","min":0,"max":120,"step":4,"unit":"px","default":48},
     {"type":"range","id":"mobile_padding_bottom","label":"Mobile bottom padding","min":0,"max":80,"step":4,"unit":"px","default":28},

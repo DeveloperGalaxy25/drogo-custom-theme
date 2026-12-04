@@ -11,8 +11,8 @@
   data-limit="{{ section.settings.video_limit }}"
   data-shop-url="{{ shop.url }}"
   data-brand-name="{{ section.settings.brand_name | escape }}"
-  data-brand-logo="{% if section.settings.brand_logo != blank %}{{ section.settings.brand_logo | image_url: width: 120 }}{% endif %}"
-  data-product-fallback-image="{% if section.settings.product_fallback_image != blank %}{{ section.settings.product_fallback_image | image_url: width: 120 }}{% endif %}"
+  data-brand-logo="{{ section.settings.brand_logo | image_url: width: 120 }}"
+  data-product-fallback-image="{{ section.settings.product_fallback_image | image_url: width: 120 }}"
   data-show-verified="{{ section.settings.show_verified_badge }}"
   data-show-product="{{ section.settings.show_product_overlay }}"
   data-show-duration="{{ section.settings.show_duration }}"
@@ -59,15 +59,15 @@
     <template data-reel-template>
       <article class="drogo-shoppable-reels__card">
         <div class="drogo-shoppable-reels__media">
-          <img class="drogo-shoppable-reels__poster" data-reel-poster alt="" loading="lazy" decoding="async" width="720" height="1280">
-          <video class="drogo-shoppable-reels__video" data-reel-video playsinline muted loop preload="none" hidden></video>
+          <img class="drogo-shoppable-reels__poster" data-reel-poster alt="" loading="lazy" width="720" height="1280">
+          <video class="drogo-shoppable-reels__video" data-reel-video playsinline muted loop autoplay preload="metadata" hidden></video>
           <button class="drogo-shoppable-reels__play" type="button" data-reel-play aria-label="Play video">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z" fill="currentColor"/></svg>
           </button>
           <span class="drogo-shoppable-reels__duration" data-reel-duration hidden></span>
           <div class="drogo-shoppable-reels__overlay">
             <div class="drogo-shoppable-reels__brand">
-              <span class="drogo-shoppable-reels__brand-logo" data-brand-logo-wrap hidden><img data-brand-logo alt="" loading="lazy" decoding="async" width="36" height="36"></span>
+              <span class="drogo-shoppable-reels__brand-logo" data-brand-logo-wrap hidden><img data-brand-logo alt="" loading="lazy" width="36" height="36"></span>
               <span class="drogo-shoppable-reels__brand-fallback" data-brand-fallback aria-hidden="true">D</span>
               <span data-brand-name></span>
               <span class="drogo-shoppable-reels__verified" data-verified aria-label="Verified" hidden>✓</span>
@@ -76,7 +76,7 @@
               </span>
             </div>
             <a class="drogo-shoppable-reels__product" data-product-link>
-              <span class="drogo-shoppable-reels__product-image-wrap" data-product-image-wrap hidden><img data-product-image alt="" loading="lazy" decoding="async" width="56" height="56"></span>
+              <span class="drogo-shoppable-reels__product-image-wrap" data-product-image-wrap hidden><img data-product-image alt="" loading="lazy" width="56" height="56"></span>
               <span class="drogo-shoppable-reels__product-title" data-product-title></span>
             </a>
           </div>
@@ -93,7 +93,7 @@
   #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__eyebrow { margin:0 0 8px; color:var(--dsr-muted); font-size:var(--dsr-eyebrow); line-height:1.3; font-weight:500; }
   #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__heading { margin:0; color:var(--dsr-text); font-size:var(--dsr-heading); line-height:1.12; font-weight:750; letter-spacing:-.035em; }
   #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__description { margin-top:12px; color:var(--dsr-muted); font-size:15px; line-height:1.5; }
-  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__status { display:grid; place-items:center; min-height:240px; padding:24px 12px; color:var(--dsr-muted); text-align:center; font-size:14px; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__status { padding:24px 12px; color:var(--dsr-muted); text-align:center; font-size:14px; }
   #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__grid { display:flex; gap:var(--dsr-gap); align-items:stretch; overflow-x:auto; overflow-y:hidden; padding:0 0 8px; scroll-snap-type:x mandatory; scroll-padding-inline:1px; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
   #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__grid[hidden], #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__status[hidden] { display:none; }
   #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__card { min-width:0; flex:0 0 calc((100% - (var(--dsr-columns) - 1) * var(--dsr-gap)) / var(--dsr-columns)); scroll-snap-align:start; }

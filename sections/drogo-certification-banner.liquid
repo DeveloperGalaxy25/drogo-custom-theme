@@ -34,44 +34,45 @@
   {% endif %}
 
   <div class="drogo-cert-banner__media">
-    {%- assign cert_desktop = section.settings.desktop_image -%}
-    {%- assign cert_mobile = section.settings.mobile_image | default: cert_desktop -%}
-    {%- assign cert_alt = cert_desktop.alt | default: cert_mobile.alt | default: section.settings.heading -%}
-    {% if cert_desktop != blank or cert_mobile != blank %}
-      {%- assign cert_primary = cert_desktop | default: cert_mobile -%}
-      <picture class="drogo-cert-banner__picture">
-        {% if section.settings.mobile_image != blank %}
-          <source
-            media="(max-width: 767px)"
-            srcset="
-              {{ cert_mobile | image_url: width: 480 }} 480w,
-              {{ cert_mobile | image_url: width: 750 }} 750w,
-              {{ cert_mobile | image_url: width: 1000 }} 1000w,
-              {{ cert_mobile | image_url: width: 1400 }} 1400w
-            "
-            sizes="100vw"
-          >
-        {% endif %}
-        <img
-          class="drogo-cert-banner__image"
-          src="{{ cert_primary | image_url: width: 1500 }}"
-          srcset="
-            {{ cert_primary | image_url: width: 640 }} 640w,
-            {{ cert_primary | image_url: width: 960 }} 960w,
-            {{ cert_primary | image_url: width: 1400 }} 1400w,
-            {{ cert_primary | image_url: width: 1800 }} 1800w,
-            {{ cert_primary | image_url: width: 2400 }} 2400w
-          "
-          sizes="100vw"
-          width="{{ cert_primary.width }}"
-          height="{{ cert_primary.height }}"
-          loading="lazy"
-          decoding="async"
-          alt="{{ cert_alt | escape }}"
-        >
-      </picture>
+    {% if section.settings.desktop_image != blank %}
+      {{
+        section.settings.desktop_image
+        | image_url: width: 2400
+        | image_tag:
+          class: 'drogo-cert-banner__image drogo-cert-banner__image--desktop',
+          widths: '750, 1100, 1500, 1800, 2100, 2400',
+          sizes: '100vw',
+          loading: 'lazy',
+          alt: section.settings.desktop_image.alt | default: section.settings.heading
+      }}
     {% else %}
-      {{ 'lifestyle-1' | placeholder_svg_tag: 'drogo-cert-banner__image placeholder-svg' }}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'drogo-cert-banner__image drogo-cert-banner__image--desktop placeholder-svg' }}
+    {% endif %}
+
+    {% if section.settings.mobile_image != blank %}
+      {{
+        section.settings.mobile_image
+        | image_url: width: 1400
+        | image_tag:
+          class: 'drogo-cert-banner__image drogo-cert-banner__image--mobile',
+          widths: '375, 550, 750, 1000, 1200, 1400',
+          sizes: '100vw',
+          loading: 'lazy',
+          alt: section.settings.mobile_image.alt | default: section.settings.heading
+      }}
+    {% elsif section.settings.desktop_image != blank %}
+      {{
+        section.settings.desktop_image
+        | image_url: width: 1400
+        | image_tag:
+          class: 'drogo-cert-banner__image drogo-cert-banner__image--mobile',
+          widths: '375, 550, 750, 1000, 1200, 1400',
+          sizes: '100vw',
+          loading: 'lazy',
+          alt: section.settings.desktop_image.alt | default: section.settings.heading
+      }}
+    {% else %}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'drogo-cert-banner__image drogo-cert-banner__image--mobile placeholder-svg' }}
     {% endif %}
 
     <div class="drogo-cert-banner__scrim" aria-hidden="true"></div>

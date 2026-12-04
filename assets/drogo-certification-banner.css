@@ -51,17 +51,20 @@
   background: #F7F7F6;
 }
 
-.drogo-cert-banner__picture {
-  display: block;
-  width: 100%;
-}
-
 .drogo-cert-banner__image {
   display: block;
   width: 100%;
   max-width: 100%;
   height: auto;
   object-fit: cover;
+}
+
+.drogo-cert-banner__image--desktop {
+  display: block;
+}
+
+.drogo-cert-banner__image--mobile {
+  display: none;
 }
 
 .drogo-cert-banner__image.placeholder-svg {
@@ -185,6 +188,14 @@
     font-size: var(--dcb-mobile-heading-size, 26px) !important;
     line-height: 1.12;
     letter-spacing: -0.025em;
+  }
+
+  .drogo-cert-banner__image--desktop {
+    display: none;
+  }
+
+  .drogo-cert-banner__image--mobile {
+    display: block;
   }
 
   .drogo-cert-banner__content {

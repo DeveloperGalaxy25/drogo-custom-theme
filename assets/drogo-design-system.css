@@ -73,13 +73,11 @@
   --drogo-color-feedback-error: #B42318;
   --drogo-color-feedback-info: var(--drogo-palette-tory-blue);
 
-  /* Typography — Forma DJR Variable font bundled in assets/ with system fallback for currency/extended glyphs */
-  --drogo-font-family: "Forma DJR", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Typography — family/roles approved; local licensed font files not bundled */
+  --drogo-font-family: "Forma DJR", "Helvetica Neue", Arial, sans-serif;
   --drogo-font-light: 300;
   --drogo-font-regular: 400;
   --drogo-font-medium: 500;
-  --drogo-font-semibold: 600;
-  --drogo-font-bold: 700;
   --drogo-tracking-none: 0;
   --drogo-tracking-eyebrow: 0.02em;
   --drogo-tracking-link: 0.02em;
@@ -286,7 +284,6 @@ body {
   background: var(--drogo-color-surface);
   font-family: var(--drogo-font-family);
   font-weight: var(--drogo-font-regular);
-  font-optical-sizing: auto;
   line-height: var(--drogo-leading-body);
   letter-spacing: var(--drogo-tracking-none);
   -webkit-font-smoothing: antialiased;
@@ -295,25 +292,9 @@ body {
 
 :where(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6) {
   font-family: var(--drogo-font-family);
-  font-weight: var(--drogo-font-semibold);
-  font-optical-sizing: auto;
+  font-weight: var(--drogo-font-medium);
   line-height: var(--drogo-leading-heading);
-  letter-spacing: -0.02em;
-}
-
-/* Defer off-screen layout/paint work for below-the-fold static sections */
-:is(
-  .section-drogo-certification-banner,
-  .drogo-pain-points,
-  .drogo-flip-reviews,
-  .drogo-curated-collections,
-  .drogo-category-mosaic,
-  .drogo-why-choose,
-  .section-related-searches,
-  .drogo-footer
-) {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 560px;
+  letter-spacing: var(--drogo-tracking-none);
 }
 
 :where(button, .button, [type="button"], [type="submit"]) {

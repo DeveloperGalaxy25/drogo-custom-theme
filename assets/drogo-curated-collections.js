@@ -40,14 +40,12 @@
       return bestIndex;
     };
 
-    const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     const goTo = (index) => {
       const target = items[Math.max(0, Math.min(items.length - 1, index))];
       if (!target) return;
       track.scrollTo({
         left: target.offsetLeft - track.offsetLeft,
-        behavior: prefersReducedMotion() ? 'auto' : 'smooth'
+        behavior: 'smooth'
       });
     };
 
@@ -85,7 +83,7 @@
       prev?.addEventListener('click', () => goTo(currentIndex() - 1));
       next?.addEventListener('click', () => goTo(currentIndex() + 1));
       track.addEventListener('scroll', update, { passive: true });
-      window.addEventListener('resize', update, { passive: true });
+      window.addEventListener('resize', update);
       update();
     }
   };

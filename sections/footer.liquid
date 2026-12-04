@@ -31,7 +31,7 @@
     --df-radius: {{ section.settings.input_radius }}px;
     --df-button-bg: {{ section.settings.button_background }};
     --df-button-text: {{ section.settings.button_text }};
-    {% if footer_background_image != blank %}--df-bg-image-desktop: linear-gradient(rgba(4, 9, 7, {{ section.settings.background_overlay | divided_by: 100.0 }}), rgba(4, 9, 7, .96)), url('{{ footer_background_image | image_url: width: 2200 }}'); --df-bg-image-mobile: linear-gradient(rgba(4, 9, 7, {{ section.settings.background_overlay | divided_by: 100.0 }}), rgba(4, 9, 7, .96)), url('{{ footer_background_image | image_url: width: 900 }}');{% endif %}
+    {% if footer_background_image != blank %}background-image: linear-gradient(rgba(4, 9, 7, {{ section.settings.background_overlay | divided_by: 100.0 }}), rgba(4, 9, 7, .96)), url('{{ footer_background_image | image_url: width: 2400 }}'); background-size: cover; background-position: center;{% endif %}
   "
 >
   <div class="drogo-footer__inner">
@@ -48,7 +48,7 @@
               <div class="drogo-footer__brand">
                 {% if block.settings.logo != blank %}
                   <a class="drogo-footer__logo-link" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">
-                    {{ block.settings.logo | image_url: width: 700 | image_tag: class: 'drogo-footer__logo', widths: '160, 240, 360, 500, 700', sizes: '(max-width: 749px) 60vw, 260px', loading: 'lazy', decoding: 'async', alt: shop.name }}
+                    {{ block.settings.logo | image_url: width: 700 | image_tag: class: 'drogo-footer__logo', widths: '160, 240, 360, 500, 700', sizes: '(max-width: 749px) 60vw, 260px', loading: 'lazy', alt: shop.name }}
                   </a>
                 {% elsif true %}
                   <a class="drogo-footer__shop-name" href="{{ routes.root_url }}">{{ shop.name | escape }}</a>
@@ -302,11 +302,6 @@
 #{{ footer_id }} {
   display: block;
   background: var(--df-bg);
-  {% if footer_background_image != blank %}
-  background-image: var(--df-bg-image-desktop);
-  background-size: cover;
-  background-position: center;
-  {% endif %}
   color: var(--df-text);
   font-size: var(--df-desktop-size);
   line-height: 1.55;
@@ -385,10 +380,7 @@
 }
 #{{ footer_id }} .drogo-footer__accordion-icon { display: none; }
 @media (max-width: 749px) {
-  #{{ footer_id }} {
-    font-size: var(--df-mobile-size);
-    {% if footer_background_image != blank %}background-image: var(--df-bg-image-mobile);{% endif %}
-  }
+  #{{ footer_id }} { font-size: var(--df-mobile-size); }
   #{{ footer_id }} .drogo-footer__inner {
     width: calc(100% - {{ section.settings.mobile_side_padding }}px * 2);
     padding-top: var(--df-mobile-top); padding-bottom: var(--df-mobile-bottom);

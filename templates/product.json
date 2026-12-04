@@ -23,8 +23,8 @@
             "rating": "4.8",
             "review_count": "576",
             "label": "",
-            "accent": "#00a878",
-            "background": "#f0fff9"
+            "accent": "#00A878",
+            "background": "#F0FFF9"
           }
         },
         "pdp_price": {
@@ -61,21 +61,20 @@
             "icon_3": "♧",
             "title_3": "Free Doorstep",
             "copy_3": "Delivery",
-            "background": "#ffffff",
-            "border": "#e8e8e8"
+            "background": "#FFFFFF",
+            "border": "#E8E8E8"
           }
         },
         "pdp_support": {
           "type": "support",
           "settings": {
-            "whatsapp_enabled": true,
-            "whatsapp_number": "+91 73581 10278",
+            "whatsapp_enabled": false,
+            "whatsapp_number": "",
             "whatsapp_label": "Have doubts? Connect on WhatsApp",
             "whatsapp_message": "I have a question about this product.",
             "bulk_enabled": false,
             "bulk_label": "Looking for bulk order?",
-            "bulk_action": "Chat with us",
-            "bulk_url": "shopify://pages/bulk-ordering"
+            "bulk_action": "Chat with us"
           }
         },
         "pdp_highlights": {
@@ -86,7 +85,7 @@
             "item_3": "Ergonomic support",
             "item_4": "",
             "item_5": "",
-            "background": "#ffffff",
+            "background": "#FFFFFF",
             "color": "#777777"
           }
         },
@@ -135,9 +134,9 @@
         "mobile_block_gap": 14,
         "gallery_ratio": "1 / 1",
         "mobile_gallery_ratio": "1 / 1",
-        "accent_color": "#f4512a",
+        "accent_color": "#F4512A",
         "text_color": "#171717",
-        "border_color": "#e8e8e8",
+        "border_color": "#E8E8E8",
         "add_to_cart_label": "Add to cart",
         "sold_out_label": "Sold out"
       }
@@ -160,7 +159,6 @@
             "letter_spacing": "normal",
             "case": "none",
             "wrap": "pretty",
-            "text_color": "",
             "background": false,
             "background_color": "#00000026",
             "corner_radius": 0,
@@ -177,11 +175,9 @@
           "static": true,
           "settings": {
             "product_card_gap": 8,
-            "background_color": "",
             "border": "none",
             "border_width": 1,
             "border_opacity": 100,
-            "border_color": "",
             "border_radius": 0,
             "padding-block-start": 0,
             "padding-block-end": 8,
@@ -197,7 +193,6 @@
                 "border": "none",
                 "border_width": 1,
                 "border_opacity": 100,
-                "border_color": "",
                 "border_radius": 0,
                 "padding-block-start": 0,
                 "padding-block-end": 0,
@@ -220,7 +215,6 @@
                 "letter_spacing": "normal",
                 "case": "none",
                 "wrap": "pretty",
-                "text_color": "",
                 "background": false,
                 "background_color": "#00000026",
                 "corner_radius": 0,
@@ -245,7 +239,6 @@
                 "line_height": "normal",
                 "letter_spacing": "normal",
                 "case": "none",
-                "text_color": "",
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
@@ -279,7 +272,6 @@
         "icons_shape": "none",
         "section_width": "page-width",
         "gap": 28,
-        "background_color": "",
         "padding-block-start": 48,
         "padding-block-end": 48
       }
