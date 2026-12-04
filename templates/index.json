@@ -1282,6 +1282,49 @@
         "heading_spacing": 25,
         "heading_spacing_mobile": 20
       }
+    },
+    "related_searches_dJkCtD": {
+      "type": "related-searches",
+      "name": "Related Searches (Drogo)",
+      "settings": {
+        "title": "Related searches",
+        "search_tags": "ergonomic chair, office chair, gaming chair, work from home, executive chair, mesh chair, reclining chair, posture support, lumbar support, cross legged chair, meditation chair, standing desk, height adjustable desk, electric standing desk, monitor arm, monitor stand, desk accessories, laptop table, desk setup, workspace setup, computer chair, home office, gaming setup, ergonomic furniture, office furniture, recliner chair, sofa cum bed, portable table, portable chair, posture chair",
+        "heading_alignment": "center",
+        "heading_size": 24,
+        "mobile_heading_size": 20,
+        "heading_weight": "600",
+        "heading_margin_bottom": 16,
+        "tag_font_size": 14,
+        "mobile_tag_font_size": 12,
+        "tag_font_weight": "500",
+        "tag_padding_vertical": 8,
+        "tag_padding_horizontal": 16,
+        "mobile_tag_padding_vertical": 6,
+        "mobile_tag_padding_horizontal": 12,
+        "tag_border_radius": 24,
+        "tag_border_width": 1,
+        "tag_gap": 10,
+        "mobile_tag_gap": 8,
+        "tag_hover_lift": true,
+        "bg_color": "#FFFFFF",
+        "heading_color": "#171717",
+        "tag_bg_color": "#FFFFFF",
+        "tag_text_color": "#333333",
+        "tag_border_color": "#E5E5E5",
+        "tag_hover_bg_color": "#F5F5F5",
+        "tag_hover_text_color": "#111111",
+        "tag_hover_border_color": "#BDBDBD",
+        "max_width": 1300,
+        "container_padding": 20,
+        "mobile_container_padding": 16,
+        "mobile_center_tags": false,
+        "padding_top": 24,
+        "padding_bottom": 24,
+        "border_top_width": 1,
+        "border_top_color": "#EAEAEA",
+        "border_bottom_width": 0,
+        "border_bottom_color": "#EAEAEA"
+      }
     }
   },
   "order": [
@@ -1296,6 +1339,7 @@
     "drogo_shoppable_reels_RyhRPe",
     "drogo_curated_collections_7VxxQk",
     "drogo_category_mosaic_HCdqVW",
-    "drogo_why_choose_ckJLDz"
+    "drogo_why_choose_ckJLDz",
+    "related_searches_dJkCtD"
   ]
 }

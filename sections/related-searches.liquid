@@ -1,0 +1,554 @@
+
+{% comment %}
+  Section: Related Searches
+  File: sections/related-searches.liquid
+  Description: Theme-styled related search pills with merchant customization.
+{% endcomment %}
+
+{%- liquid
+  assign related_search_tags = section.settings.search_tags | split: ','
+-%}
+
+<style>
+  #RelatedSearches-{{ section.id }} {
+    --rs-bg: {{ section.settings.bg_color }};
+    --rs-heading-color: {{ section.settings.heading_color }};
+    --rs-tag-bg: {{ section.settings.tag_bg_color }};
+    --rs-tag-color: {{ section.settings.tag_text_color }};
+    --rs-tag-border: {{ section.settings.tag_border_color }};
+    --rs-tag-hover-bg: {{ section.settings.tag_hover_bg_color }};
+    --rs-tag-hover-color: {{ section.settings.tag_hover_text_color }};
+    --rs-tag-hover-border: {{ section.settings.tag_hover_border_color }};
+
+    --rs-heading-size: {{ section.settings.heading_size }}px;
+    --rs-heading-weight: {{ section.settings.heading_weight }};
+    --rs-heading-margin: {{ section.settings.heading_margin_bottom }}px;
+
+    --rs-tag-size: {{ section.settings.tag_font_size }}px;
+    --rs-tag-weight: {{ section.settings.tag_font_weight }};
+    --rs-tag-py: {{ section.settings.tag_padding_vertical }}px;
+    --rs-tag-px: {{ section.settings.tag_padding_horizontal }}px;
+    --rs-tag-radius: {{ section.settings.tag_border_radius }}px;
+    --rs-tag-gap: {{ section.settings.tag_gap }}px;
+    --rs-tag-border-width: {{ section.settings.tag_border_width }}px;
+
+    --rs-container-width: {{ section.settings.max_width }}px;
+    --rs-container-padding: {{ section.settings.container_padding }}px;
+
+    background: var(--rs-bg);
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    border-top: {{ section.settings.border_top_width }}px solid {{ section.settings.border_top_color }};
+    border-bottom: {{ section.settings.border_bottom_width }}px solid {{ section.settings.border_bottom_color }};
+    color: var(--rs-heading-color);
+  }
+
+  #RelatedSearches-{{ section.id }} .related-searches__container {
+    width: 100%;
+    max-width: var(--rs-container-width);
+    margin-inline: auto;
+    padding-inline: var(--rs-container-padding);
+  }
+
+  #RelatedSearches-{{ section.id }} .related-searches__heading {
+    margin: 0 0 var(--rs-heading-margin);
+    color: var(--rs-heading-color);
+    font-family: inherit;
+    font-size: var(--rs-heading-size);
+    font-weight: var(--rs-heading-weight);
+    line-height: 1.25;
+    text-align: {{ section.settings.heading_alignment }};
+    letter-spacing: normal;
+  }
+
+  #RelatedSearches-{{ section.id }} .related-searches__tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content:
+      {% if section.settings.heading_alignment == 'center' %}
+        center
+      {% elsif section.settings.heading_alignment == 'right' %}
+        flex-end
+      {% else %}
+        flex-start
+      {% endif %};
+    gap: var(--rs-tag-gap);
+  }
+
+  #RelatedSearches-{{ section.id }} .related-searches__tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: var(--rs-tag-py) var(--rs-tag-px);
+
+    color: var(--rs-tag-color);
+    background: var(--rs-tag-bg);
+    border: var(--rs-tag-border-width) solid var(--rs-tag-border);
+    border-radius: var(--rs-tag-radius);
+
+    font-family: inherit;
+    font-size: var(--rs-tag-size);
+    font-weight: var(--rs-tag-weight);
+    line-height: 1.35;
+    text-decoration: none;
+    text-align: center;
+
+    cursor: pointer;
+    user-select: none;
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease,
+      transform 180ms ease;
+  }
+
+  #RelatedSearches-{{ section.id }} .related-searches__tag:hover {
+    color: var(--rs-tag-hover-color);
+    background: var(--rs-tag-hover-bg);
+    border-color: var(--rs-tag-hover-border);
+
+    {% if section.settings.tag_hover_lift %}
+      transform: translateY(-2px);
+    {% endif %}
+  }
+
+  #RelatedSearches-{{ section.id }} .related-searches__tag:active {
+    transform: translateY(0);
+  }
+
+  #RelatedSearches-{{ section.id }} .related-searches__tag:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  @media screen and (max-width: 749px) {
+    #RelatedSearches-{{ section.id }} {
+      --rs-heading-size: {{ section.settings.mobile_heading_size }}px;
+      --rs-tag-size: {{ section.settings.mobile_tag_font_size }}px;
+      --rs-tag-py: {{ section.settings.mobile_tag_padding_vertical }}px;
+      --rs-tag-px: {{ section.settings.mobile_tag_padding_horizontal }}px;
+      --rs-tag-gap: {{ section.settings.mobile_tag_gap }}px;
+    }
+
+    #RelatedSearches-{{ section.id }} .related-searches__container {
+      padding-inline: {{ section.settings.mobile_container_padding }}px;
+    }
+
+    #RelatedSearches-{{ section.id }} .related-searches__tags {
+      {% if section.settings.mobile_center_tags %}
+        justify-content: center;
+      {% endif %}
+    }
+
+    #RelatedSearches-{{ section.id }} .related-searches__tag {
+      min-height: 32px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #RelatedSearches-{{ section.id }} .related-searches__tag {
+      transition: none;
+    }
+  }
+</style>
+
+<section
+  id="RelatedSearches-{{ section.id }}"
+  class="related-searches"
+  aria-label="{{ section.settings.title | default: 'Related searches' | escape }}"
+>
+  <div class="related-searches__container">
+
+    {% if section.settings.title != blank %}
+      <h2 class="related-searches__heading">
+        {{ section.settings.title | escape }}
+      </h2>
+    {% endif %}
+
+    {% if section.settings.search_tags != blank %}
+      <div class="related-searches__tags">
+        {% for tag in related_search_tags %}
+          {% assign tag_label = tag | strip %}
+
+          {% if tag_label != blank %}
+            {% assign query_param = tag_label | url_encode %}
+            {% assign tag_url = routes.search_url | append: '?q=' | append: query_param %}
+
+            <a
+              href="{{ tag_url }}"
+              class="related-searches__tag"
+              aria-label="Search for {{ tag_label | escape }}"
+            >
+              {{ tag_label | escape }}
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Related Searches",
+  "tag": "section",
+  "class": "section-related-searches",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Related searches"
+    },
+    {
+      "type": "textarea",
+      "id": "search_tags",
+      "label": "Search Tags",
+      "info": "Enter search terms separated by commas.",
+      "default": "ergonomic office chair, cross-legged chair, standing mate chair, posture pro chair, high back ergonomic chair"
+    },
+    {
+      "type": "header",
+      "content": "Heading Typography"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Content Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "min": 16,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "label": "Desktop Heading Size",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "min": 14,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "label": "Mobile Heading Size",
+      "default": 19
+    },
+    {
+      "type": "select",
+      "id": "heading_weight",
+      "label": "Heading Weight",
+      "options": [
+        { "value": "400", "label": "Normal" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi-bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "heading_margin_bottom",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading Bottom Spacing",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Tag Typography"
+    },
+    {
+      "type": "range",
+      "id": "tag_font_size",
+      "min": 11,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Desktop Font Size",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "mobile_tag_font_size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Mobile Font Size",
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "tag_font_weight",
+      "label": "Font Weight",
+      "options": [
+        { "value": "400", "label": "Normal" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi-bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "400"
+    },
+    {
+      "type": "header",
+      "content": "Tag Appearance"
+    },
+    {
+      "type": "range",
+      "id": "tag_padding_vertical",
+      "min": 4,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Desktop Vertical Padding",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "tag_padding_horizontal",
+      "min": 8,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "label": "Desktop Horizontal Padding",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_tag_padding_vertical",
+      "min": 3,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "label": "Mobile Vertical Padding",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "mobile_tag_padding_horizontal",
+      "min": 6,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Mobile Horizontal Padding",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "tag_border_radius",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Border Radius",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "tag_border_width",
+      "min": 0,
+      "max": 3,
+      "step": 1,
+      "unit": "px",
+      "label": "Border Width",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "tag_gap",
+      "min": 4,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Desktop Tag Gap",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "mobile_tag_gap",
+      "min": 4,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Mobile Tag Gap",
+      "default": 8
+    },
+    {
+      "type": "checkbox",
+      "id": "tag_hover_lift",
+      "label": "Enable Hover Lift Effect",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Section Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#171717"
+    },
+    {
+      "type": "color",
+      "id": "tag_bg_color",
+      "label": "Tag Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "tag_text_color",
+      "label": "Tag Text",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "tag_border_color",
+      "label": "Tag Border",
+      "default": "#E5E5E5"
+    },
+    {
+      "type": "color",
+      "id": "tag_hover_bg_color",
+      "label": "Hover Background",
+      "default": "#F5F5F5"
+    },
+    {
+      "type": "color",
+      "id": "tag_hover_text_color",
+      "label": "Hover Text",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "tag_hover_border_color",
+      "label": "Hover Border",
+      "default": "#BDBDBD"
+    },
+    {
+      "type": "header",
+      "content": "Layout & Spacing"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 800,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "label": "Container Maximum Width",
+      "default": 1300
+    },
+    {
+      "type": "range",
+      "id": "container_padding",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Desktop Side Padding",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_container_padding",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Mobile Side Padding",
+      "default": 16
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_center_tags",
+      "label": "Center Tags on Mobile",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Section Top Padding",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Section Bottom Padding",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Section Borders"
+    },
+    {
+      "type": "range",
+      "id": "border_top_width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "label": "Top Border Width",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "border_top_color",
+      "label": "Top Border Color",
+      "default": "#EAEAEA"
+    },
+    {
+      "type": "range",
+      "id": "border_bottom_width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom Border Width",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "border_bottom_color",
+      "label": "Bottom Border Color",
+      "default": "#EAEAEA"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Related Searches (Drogo)"
+    }
+  ]
+}
+{% endschema %}
