@@ -23,7 +23,13 @@
                     {% endif %}
                   {% endfor %}
                   {% for tile in promo_blocks %}{% if tile.settings.parent_menu == block.settings.label %}{% assign dch_promo_count = dch_promo_count | plus: 1 %}<a class="dch-promo-card" href="{{ tile.settings.link | default: '#' }}">{% if tile.settings.image %}{{ tile.settings.image | image_url: width: 720 | image_tag: loading: 'lazy', alt: tile.settings.title }}{% else %}<span class="dch-promo-placeholder" aria-hidden="true"></span>{% endif %}<span>{{ tile.settings.title | escape }}</span>{% if tile.settings.subtitle != blank %}<small>{{ tile.settings.subtitle | escape }}</small>{% endif %}<span class="dch-card-arrow" aria-hidden="true">›</span></a>{% endif %}{% endfor %}
-                  {% if dch_promo_count == 0 and dch_offer_card_count == 0 %}
+                  {% assign dch_menu_combo_count = 0 %}
+                  {% for dch_menu_combo in combo_offer_blocks %}
+                    {% if dch_menu_combo.settings.parent_menu == block.settings.label and dch_menu_combo.settings.product != blank %}
+                      {% assign dch_menu_combo_count = dch_menu_combo_count | plus: 1 %}
+                    {% endif %}
+                  {% endfor %}
+                  {% if dch_promo_count == 0 and dch_offer_card_count == 0 and dch_menu_combo_count == 0 %}
                     {% assign dch_demo_offers = 'Combo Offers|Best Deals|Recommended' | split: '|' %}{% for dch_demo_offer in dch_demo_offers %}<a class="dch-promo-card dch-demo-promo" href="{{ routes.all_products_collection_url }}"><span class="dch-promo-placeholder" aria-hidden="true"></span><span>{{ dch_demo_offer }}</span><small>Explore our featured offers</small><span class="dch-card-arrow" aria-hidden="true">›</span></a>{% endfor %}
                   {% endif %}
                 </div>

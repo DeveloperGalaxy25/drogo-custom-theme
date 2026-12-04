@@ -145,6 +145,7 @@
             "label": "All Categories",
             "menu": "",
             "product_collection": "featured-collection-best-of-gaming-chairs-online-ergonomic-gamer-chair-adjustable-chair",
+            "show_on_mobile": true,
             "product_count": 8,
             "layout": "category_grid",
             "show_chevron": true,
@@ -278,6 +279,7 @@
             "label": "Combos",
             "menu": "",
             "product_collection": "",
+            "show_on_mobile": true,
             "product_count": 8,
             "layout": "promo_cards",
             "show_chevron": true,
@@ -290,7 +292,7 @@
           "settings": {
             "parent_menu": "Combos",
             "product": "drogo-ergonomic-office-chair-for-work-from-home-high-back-computer-chair",
-            "badge": "Breathable Korean Mesh",
+            "badge": "Combo",
             "custom_title": "",
             "mrp_text": "",
             "offer_price": "",
@@ -303,12 +305,12 @@
             "mobile_visibility": true
           }
         },
-        "combo_product_offer_Jq9ErL": {
+        "combo_product_offer_4fCLMD": {
           "type": "combo_product_offer",
           "settings": {
             "parent_menu": "Combos",
             "product": "drogo-ergonomic-office-chair-for-work-from-home-high-back-computer-chair",
-            "badge": "Breathable Korean Mesh",
+            "badge": "Combo",
             "custom_title": "",
             "mrp_text": "",
             "offer_price": "",
@@ -321,12 +323,12 @@
             "mobile_visibility": true
           }
         },
-        "combo_product_offer_hVMewG": {
+        "combo_product_offer_WDT77Y": {
           "type": "combo_product_offer",
           "settings": {
             "parent_menu": "Combos",
             "product": "drogo-ergonomic-office-chair-for-work-from-home-high-back-computer-chair",
-            "badge": "Breathable Korean Mesh",
+            "badge": "Combo",
             "custom_title": "",
             "mrp_text": "",
             "offer_price": "",
@@ -339,12 +341,12 @@
             "mobile_visibility": true
           }
         },
-        "combo_product_offer_qaR6qW": {
+        "combo_product_offer_aYiAj8": {
           "type": "combo_product_offer",
           "settings": {
             "parent_menu": "Combos",
             "product": "drogo-ergonomic-office-chair-for-work-from-home-high-back-computer-chair",
-            "badge": "Breathable Korean Mesh",
+            "badge": "Combo",
             "custom_title": "",
             "mrp_text": "",
             "offer_price": "",
@@ -357,12 +359,12 @@
             "mobile_visibility": true
           }
         },
-        "combo_product_offer_rBHV3k": {
+        "combo_product_offer_EUmCbm": {
           "type": "combo_product_offer",
           "settings": {
             "parent_menu": "Combos",
             "product": "drogo-ergonomic-office-chair-for-work-from-home-high-back-computer-chair",
-            "badge": "Breathable Korean Mesh",
+            "badge": "Combo",
             "custom_title": "",
             "mrp_text": "",
             "offer_price": "",
@@ -381,6 +383,7 @@
             "label": "Bestsellers",
             "menu": "",
             "product_collection": "featured-collection-best-of-gaming-chairs-online-ergonomic-gamer-chair-adjustable-chair",
+            "show_on_mobile": true,
             "product_count": 4,
             "layout": "product_grid",
             "show_chevron": true,
@@ -394,6 +397,7 @@
             "label": "Offers",
             "menu": "",
             "product_collection": "",
+            "show_on_mobile": true,
             "product_count": 8,
             "layout": "offers_cards",
             "show_chevron": true,
@@ -538,6 +542,7 @@
             "label": "New Launches",
             "menu": "",
             "product_collection": "best-for-work",
+            "show_on_mobile": true,
             "product_count": 4,
             "layout": "product_grid",
             "show_chevron": true,
@@ -551,6 +556,7 @@
             "label": "Shop By Chair",
             "menu": "all-categories",
             "product_collection": "",
+            "show_on_mobile": true,
             "product_count": 8,
             "layout": "chair_tabs",
             "show_chevron": true,
@@ -564,6 +570,7 @@
             "label": "More",
             "menu": "",
             "product_collection": "",
+            "show_on_mobile": true,
             "product_count": 8,
             "layout": "link_columns",
             "show_chevron": true,
@@ -654,10 +661,10 @@
         "category_tile_eECE8a",
         "dch_combos",
         "combo_product_offer_PmHqzm",
-        "combo_product_offer_Jq9ErL",
-        "combo_product_offer_hVMewG",
-        "combo_product_offer_qaR6qW",
-        "combo_product_offer_rBHV3k",
+        "combo_product_offer_4fCLMD",
+        "combo_product_offer_WDT77Y",
+        "combo_product_offer_aYiAj8",
+        "combo_product_offer_EUmCbm",
         "dch_bestsellers",
         "dch_offers",
         "offer_card_qbGFUX",

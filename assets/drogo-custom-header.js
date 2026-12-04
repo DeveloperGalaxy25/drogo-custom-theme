@@ -4,6 +4,46 @@
     root.dataset.dchInitialized = 'true';
     const navItems = [...root.querySelectorAll('.dch-nav-item')];
 
+    // Desktop combo-offer carousel controls.
+    root.querySelectorAll('[data-dch-combo-desktop-carousel]').forEach((carousel) => {
+      const track = carousel.querySelector('[data-dch-combo-track-desktop]');
+      const previous = carousel.querySelector('[data-dch-combo-prev]');
+      const next = carousel.querySelector('[data-dch-combo-next]');
+      if (!track || !previous || !next) return;
+      const update = () => {
+        const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+        previous.disabled = track.scrollLeft <= 2;
+        next.disabled = track.scrollLeft >= maxScroll - 2;
+        const overflow = maxScroll > 2;
+        previous.hidden = !overflow;
+        next.hidden = !overflow;
+      };
+      const step = () => {
+        const card = track.querySelector('.dch-combo-offer-card');
+        if (!card) return track.clientWidth * 0.85;
+        const styles = window.getComputedStyle(track);
+        const gap = parseFloat(styles.columnGap || styles.gap) || 0;
+        return card.getBoundingClientRect().width + gap;
+      };
+      previous.addEventListener('click', () => track.scrollBy({
+        left: -step() * 2,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+      }));
+      next.addEventListener('click', () => track.scrollBy({
+        left: step() * 2,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+      }));
+      track.addEventListener('scroll', update, { passive: true });
+      if ('ResizeObserver' in window) {
+        const resizeObserver = new ResizeObserver(update);
+        resizeObserver.observe(track);
+        root.addEventListener('shopify:section:unload', () => resizeObserver.disconnect(), { once: true });
+      } else {
+        window.addEventListener('resize', update, { passive: true });
+      }
+      requestAnimationFrame(update);
+    });
+
     // Lightweight native-scroll product carousel for the new mobile Combos offer block.
     root.querySelectorAll('[data-dch-combo-carousel]').forEach((carousel) => {
       const track = carousel.querySelector('[data-dch-combo-track]');
