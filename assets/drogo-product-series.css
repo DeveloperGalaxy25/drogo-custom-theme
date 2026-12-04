@@ -513,3 +513,31 @@
 @media (max-width: 749px) {
   [data-drogo-product-series] .dps-card { max-width: calc(100vw - 24px); }
 }
+
+
+/* Keep product color swatches perfectly circular at every viewport size. */
+.dps-section .dps-swatches .dps-swatch {
+  box-sizing: border-box;
+  width: 14px !important;
+  min-width: 14px;
+  max-width: 14px;
+  height: 14px !important;
+  min-height: 14px;
+  max-height: 14px;
+  aspect-ratio: 1 / 1;
+  flex: 0 0 14px;
+  border-radius: 50%;
+  padding: 0;
+}
+
+@media (max-width: 749px) {
+  .dps-section .dps-swatches .dps-swatch {
+    width: 12px !important;
+    min-width: 12px;
+    max-width: 12px;
+    height: 12px !important;
+    min-height: 12px;
+    max-height: 12px;
+    flex-basis: 12px;
+  }
+}

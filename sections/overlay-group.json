@@ -85,7 +85,7 @@
         "columns_mobile": 2,
         "card_gap": 20,
         "mobile_card_gap": 12,
-        "card_aspect_ratio": "3 / 4",
+        "card_aspect_ratio": "1 / 1",
         "card_radius": 8,
         "card_footer_padding": 20,
         "mobile_card_footer_padding": 12,

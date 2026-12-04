@@ -270,7 +270,7 @@
   /* Optional badge positioned above its navigation label. */
   #DrogoHeader-{{ section.id }} .dch-nav-trigger { position: relative; }
   #DrogoHeader-{{ section.id }} .dch-nav-badge {
-    position: absolute; left: 50%; top: 5px; transform: translateX(-50%);
+    position: absolute; left: calc(50% + 18px); top: 5px; transform: translateX(-50%);
     display: inline-flex; align-items: center; justify-content: center;
     min-height: 15px; padding: 2px 6px; border-radius: 4px;
     background: var(--dch-nav-badge-bg, #ff4d5e);

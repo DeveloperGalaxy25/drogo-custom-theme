@@ -174,6 +174,11 @@
       box-shadow: 0 -3px 18px rgba(0, 0, 0, {{ section.settings.shadow_opacity | divided_by: 100.0 }});
     }
 
+    /* Keep the bottom navigation crisp white while the Offers sheet is open. */
+    body:has(#drogo-offers-modal[open]) #{{ nav_section_id }} {
+      background-color: #fff;
+    }
+
     #{{ nav_section_id }} .drogo-mobile-nav__items {
       display: grid;
       grid-template-columns: repeat({{ section.blocks.size | at_least: 1 }}, minmax(0, 1fr));
