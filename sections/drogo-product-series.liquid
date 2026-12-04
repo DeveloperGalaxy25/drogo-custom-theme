@@ -5,6 +5,15 @@
   assign series_blocks = section.blocks | where: 'type', 'series'
   assign active_series = series_blocks.first
   assign display_mode = section.settings.display_mode | default: 'tabbed'
+  assign card_size_scale = 1
+  case section.settings.card_size
+    when 'small'
+      assign card_size_scale = 0.88
+    when 'large'
+      assign card_size_scale = 1.12
+    when 'larger'
+      assign card_size_scale = 1.25
+  endcase
 %}
 
 <section
@@ -24,6 +33,7 @@
     --dps-muted: {{ section.settings.muted_color }};
     --dps-accent: {{ section.settings.accent_color }};
     --dps-card-radius: {{ section.settings.card_radius }}px;
+    --dps-card-scale: {{ card_size_scale }};
     --dps-desktop-card-width: {{ section.settings.desktop_card_width }}px;
     --dps-mobile-card-width: {{ section.settings.mobile_card_width }}px;
     --dps-image-ratio: {% if section.settings.square_image_area %}1 / 1{% else %}{{ section.settings.image_ratio }}{% endif %};
@@ -169,6 +179,19 @@
       "id": "hover_image_carousel",
       "label": "Enable image carousel on hover",
       "default": true
+    },
+    {
+      "type": "select",
+      "id": "card_size",
+      "label": "Product card size",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" },
+        { "value": "larger", "label": "Larger" }
+      ],
+      "default": "medium",
+      "info": "Scales card width, image area and content together. Larger cards remain accessible through horizontal carousel scrolling."
     },
     {
       "type": "range",
