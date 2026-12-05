@@ -1,0 +1,107 @@
+<div class="drogo-pdp__block drogo-pdp__block--drogo-pdp-upi-offer" {{ block.shopify_attributes }}>
+                {% capture upi_markup %}
+                  <span class="drogo-pdp__upi-icon" aria-hidden="true">
+                    {% if block.settings.show_icon %}{% if block.settings.icon != blank %}{{ block.settings.icon | image_url: width: 96 | image_tag: loading: 'lazy', alt: '' }}{% else %}<span>％</span>{% endif %}{% endif %}
+                  </span>
+                  <span class="drogo-pdp__upi-copy">
+                    {% if block.settings.prefix != blank %}<span>{{ block.settings.prefix | escape }}</span>{% endif %}
+                    {% if block.settings.amount != blank %}<strong>{{ block.settings.amount | escape }}</strong>{% endif %}
+                    {% if block.settings.suffix != blank %}<span>{{ block.settings.suffix | escape }}</span>{% endif %}
+                  </span>
+                  {% if block.settings.show_arrow %}<span class="drogo-pdp__upi-arrow" aria-hidden="true">→</span>{% endif %}
+                {% endcapture %}
+                {% if block.settings.url != blank %}<a class="drogo-pdp__upi" href="{{ block.settings.url }}" role="note" style="--dp-upi-bg:{{ block.settings.background }};--dp-upi-color:{{ block.settings.text_color }};--dp-upi-amount-color:{{ block.settings.amount_color }};--dp-upi-icon-color:{{ block.settings.icon_color }};--dp-upi-size:{{ block.settings.font_size }}px;--dp-upi-mobile-size:{{ block.settings.mobile_font_size }}px">{{ upi_markup }}</a>
+                {% else %}<div class="drogo-pdp__upi" role="note" style="--dp-upi-bg:{{ block.settings.background }};--dp-upi-color:{{ block.settings.text_color }};--dp-upi-amount-color:{{ block.settings.amount_color }};--dp-upi-icon-color:{{ block.settings.icon_color }};--dp-upi-size:{{ block.settings.font_size }}px;--dp-upi-mobile-size:{{ block.settings.mobile_font_size }}px">{{ upi_markup }}</div>{% endif %}
+              
+</div>
+{% schema %}
+{
+  "name": "UPI offer",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_icon",
+      "label": "Show UPI icon",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "icon",
+      "label": "UPI icon image"
+    },
+    {
+      "type": "text",
+      "id": "prefix",
+      "label": "Offer prefix",
+      "default": "Buy as Low at"
+    },
+    {
+      "type": "text",
+      "id": "amount",
+      "label": "Offer amount",
+      "default": "₹2,974"
+    },
+    {
+      "type": "text",
+      "id": "suffix",
+      "label": "Offer suffix",
+      "default": "with UPI"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrow",
+      "label": "Show arrow",
+      "default": true
+    },
+    {
+      "type": "url",
+      "id": "url",
+      "label": "UPI offer link"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Desktop font size",
+      "min": 11,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "mobile_font_size",
+      "label": "Mobile font size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Banner background",
+      "default": "#D9F5DC"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Banner text color",
+      "default": "#578B60"
+    },
+    {
+      "type": "color",
+      "id": "amount_color",
+      "label": "Offer amount color",
+      "default": "#171717"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon and arrow color",
+      "default": "#078A3D"
+    }
+  ]
+}
+{% endschema %}

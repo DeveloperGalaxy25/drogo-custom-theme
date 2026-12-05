@@ -1,0 +1,45 @@
+<div class="drogo-pdp__block drogo-pdp__block--drogo-pdp-tax-note" {{ block.shopify_attributes }}>
+                {% if block.settings.text != blank %}
+                  <small class="drogo-pdp__tax-note" style="--dp-tax-color:{{ block.settings.color }};--dp-tax-size:{{ block.settings.font_size }}px;--dp-tax-mobile-size:{{ block.settings.mobile_font_size }}px">{{ block.settings.text | escape }}</small>
+                {% endif %}
+              
+</div>
+{% schema %}
+{
+  "name": "Tax note",
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Tax / shipping note",
+      "default": "(Incl. of all taxes)"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Desktop font size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "mobile_font_size",
+      "label": "Mobile font size",
+      "min": 9,
+      "max": 17,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "Text color",
+      "default": "#999999"
+    }
+  ]
+}
+{% endschema %}

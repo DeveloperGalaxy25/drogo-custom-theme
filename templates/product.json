@@ -85,9 +85,9 @@
         },
         "pdp_upi_offer": {
           "type": "upi_offer",
-          "disabled": true,
           "settings": {
             "show_icon": true,
+            "icon": "shopify://shop_images/free-upi-logo-icon-svg-download-png-1747946.webp",
             "prefix": "Buy as Low at",
             "amount": "₹2,974",
             "suffix": "with UPI",
@@ -95,10 +95,10 @@
             "url": "",
             "font_size": 18,
             "mobile_font_size": 15,
-            "background": "#ffede9",
-            "text_color": "#f24a2f",
-            "amount_color": "#f24a2f",
-            "icon_color": "#f24a2f"
+            "background": "#ccf6e3",
+            "text_color": "#017d45",
+            "amount_color": "#016933",
+            "icon_color": "#016933"
           }
         },
         "pdp_variants": {
@@ -116,7 +116,20 @@
             "show_dynamic_checkout": false
           }
         },
-        "pdp_benefits": {
+        "pdp_support": {
+          "type": "support",
+          "settings": {
+            "whatsapp_enabled": false,
+            "whatsapp_number": "",
+            "whatsapp_label": "Have doubts? Connect on WhatsApp",
+            "whatsapp_message": "I have a question about this product.",
+            "bulk_enabled": false,
+            "bulk_label": "Looking for bulk order?",
+            "bulk_action": "Chat with us",
+            "bulk_url": ""
+          }
+        },
+        "trust_benefits_fwipA9": {
           "type": "trust_benefits",
           "settings": {
             "icon_1": "↩",
@@ -130,19 +143,6 @@
             "copy_3": "Delivery",
             "background": "#ffffff",
             "border": "#e8e8e8"
-          }
-        },
-        "pdp_support": {
-          "type": "support",
-          "settings": {
-            "whatsapp_enabled": false,
-            "whatsapp_number": "",
-            "whatsapp_label": "Have doubts? Connect on WhatsApp",
-            "whatsapp_message": "I have a question about this product.",
-            "bulk_enabled": false,
-            "bulk_label": "Looking for bulk order?",
-            "bulk_action": "Chat with us",
-            "bulk_url": ""
           }
         },
         "pdp_highlights": {
@@ -190,8 +190,8 @@
         "pdp_upi_offer",
         "pdp_variants",
         "pdp_purchase",
-        "pdp_benefits",
         "pdp_support",
+        "trust_benefits_fwipA9",
         "pdp_highlights",
         "pdp_description",
         "pdp_accordion_details",

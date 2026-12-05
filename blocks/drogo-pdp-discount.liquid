@@ -1,0 +1,61 @@
+{% assign current_variant = product.selected_or_first_available_variant %}
+<div class="drogo-pdp__block drogo-pdp__block--drogo-pdp-discount" {{ block.shopify_attributes }}>
+                {% assign discount_amount = current_variant.compare_at_price | minus: current_variant.price | times: 100.0 | divided_by: current_variant.compare_at_price | round %}
+                {% if current_variant.compare_at_price > current_variant.price or block.settings.discount_fallback != blank %}
+                  <span class="drogo-pdp__discount" data-dp-discount data-discount-label="{{ block.settings.discount_label | escape }}" data-discount-fallback="{{ block.settings.discount_fallback | escape }}"
+                    style="--dp-discount-bg:{{ block.settings.background }};--dp-discount-color:{{ block.settings.color }};--dp-discount-size:{{ block.settings.font_size }}px;--dp-discount-mobile-size:{{ block.settings.mobile_font_size }}px">
+                    {% if current_variant.compare_at_price > current_variant.price %}{{ discount_amount }}% {{ block.settings.discount_label | escape }}{% else %}{{ block.settings.discount_fallback | escape }}{% endif %}
+                  </span>
+                {% endif %}
+              
+</div>
+{% schema %}
+{
+  "name": "Discount badge",
+  "settings": [
+    {
+      "type": "text",
+      "id": "discount_label",
+      "label": "Discount suffix",
+      "default": "OFF"
+    },
+    {
+      "type": "text",
+      "id": "discount_fallback",
+      "label": "Fallback discount text"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Desktop font size",
+      "min": 10,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_font_size",
+      "label": "Mobile font size",
+      "min": 9,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Badge background",
+      "default": "#F4512A"
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "Badge text",
+      "default": "#FFFFFF"
+    }
+  ]
+}
+{% endschema %}

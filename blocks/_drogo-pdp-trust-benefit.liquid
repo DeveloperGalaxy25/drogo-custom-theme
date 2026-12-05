@@ -1,0 +1,191 @@
+<div class="drogo-pdp__benefit-item" {{ block.shopify_attributes }} style="--dp-benefit-bg:{{ block.settings.background }};--dp-benefit-border:{{ block.settings.border }};--dp-benefit-icon-size:{{ block.settings.icon_size }}px;--dp-benefit-icon-size-mobile:{{ block.settings.icon_size_mobile }}px;--dp-benefit-title-size:{{ block.settings.title_size }}px;--dp-benefit-title-size-mobile:{{ block.settings.title_size_mobile }}px;--dp-benefit-copy-size:{{ block.settings.copy_size }}px;--dp-benefit-copy-size-mobile:{{ block.settings.copy_size_mobile }}px;--dp-benefit-title-color:{{ block.settings.title_color }};--dp-benefit-copy-color:{{ block.settings.copy_color }};--dp-benefit-padding:{{ block.settings.padding }}px;--dp-benefit-padding-mobile:{{ block.settings.padding_mobile }}px;--dp-benefit-radius:{{ block.settings.radius }}px;--dp-benefit-border-width:{{ block.settings.border_width }}px;--dp-benefit-align:{{ block.settings.alignment }};--dp-benefit-text-align:{% if block.settings.alignment == 'flex-start' %}left{% elsif block.settings.alignment == 'flex-end' %}right{% else %}center{% endif %}">
+                  {% if block.settings.icon_image != blank %}
+                    <span class="drogo-pdp__benefit-icon" aria-hidden="true">{{ block.settings.icon_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}</span>
+                  {% elsif block.settings.icon_svg != blank %}
+                    <span class="drogo-pdp__benefit-icon" aria-hidden="true">{{ block.settings.icon_svg }}</span>
+                  {% elsif block.settings.icon_fallback != blank %}
+                    <span class="drogo-pdp__benefit-icon drogo-pdp__benefit-icon--text" aria-hidden="true">{{ block.settings.icon_fallback | escape }}</span>
+                  {% endif %}
+                  {% if block.settings.title != blank %}<strong>{{ block.settings.title | escape }}</strong>{% endif %}
+                  {% if block.settings.copy != blank %}<small>{{ block.settings.copy | escape }}</small>{% endif %}
+                </div>
+{% schema %}
+{
+  "name": "Trust benefit item",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "icon_image",
+      "label": "Icon image (optional)"
+    },
+    {
+      "type": "textarea",
+      "id": "icon_svg",
+      "label": "Custom SVG code",
+      "info": "Paste a complete SVG. Used when no icon image is selected."
+    },
+    {
+      "type": "text",
+      "id": "icon_fallback",
+      "label": "Text / symbol fallback",
+      "default": "↩"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "7 Days Easy Returns"
+    },
+    {
+      "type": "text",
+      "id": "copy",
+      "label": "Supporting text",
+      "default": "Easy returns"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Content alignment",
+      "options": [
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "flex-start",
+          "label": "Left"
+        },
+        {
+          "value": "flex-end",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon size (desktop)",
+      "min": 16,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "icon_size_mobile",
+      "label": "Icon size (mobile)",
+      "min": 16,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size (desktop)",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "title_size_mobile",
+      "label": "Title size (mobile)",
+      "min": 10,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "copy_size",
+      "label": "Supporting text size (desktop)",
+      "min": 9,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "copy_size_mobile",
+      "label": "Supporting text size (mobile)",
+      "min": 9,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 11
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#222222"
+    },
+    {
+      "type": "color",
+      "id": "copy_color",
+      "label": "Supporting text color",
+      "default": "#777777"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "border",
+      "label": "Border color",
+      "default": "#E8E8E8"
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "label": "Border width",
+      "min": 0,
+      "max": 3,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "label": "Padding (desktop)",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "padding_mobile",
+      "label": "Padding (mobile)",
+      "min": 0,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "default": 6
+    }
+  ]
+}
+{% endschema %}

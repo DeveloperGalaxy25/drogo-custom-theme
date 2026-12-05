@@ -1,0 +1,143 @@
+{% assign current_variant = product.selected_or_first_available_variant %}
+<div class="drogo-pdp__block drogo-pdp__block--drogo-pdp-price" {{ block.shopify_attributes }}>
+                <div class="drogo-pdp__price-card" style="--dp-price-bg:{{ block.settings.card_background }};--dp-price-border:{{ block.settings.card_border }};--dp-price-card-padding:{{ block.settings.card_padding_desktop | default: 0 }}px;--dp-price-card-padding-mobile:{{ block.settings.card_padding_mobile | default: 0 }}px;--dp-price-card-radius:{{ block.settings.card_radius | default: 22 }}px;--dp-price-border-width:{{ block.settings.card_border_width | default: 1 }}px;--dp-price-gap:{{ block.settings.price_gap | default: 10 }}px;--dp-price-row-padding:{{ block.settings.price_row_padding_desktop | default: 0 }}px;--dp-price-row-padding-mobile:{{ block.settings.price_row_padding_mobile | default: 0 }}px">
+                  <div class="drogo-pdp__price" data-dp-price style="--dp-price-size:{{ block.settings.price_font_size }}px;--dp-current-color:{{ block.settings.current_color }};--dp-compare-color:{{ block.settings.compare_color }};--dp-compare-size:{{ block.settings.compare_font_size }}px">
+                    {% if block.settings.show_current_price != false %}<span class="drogo-pdp__price-current">{{ current_variant.price | money }}</span>{% endif %}
+                    {% if block.settings.show_compare_price != false %}<s class="drogo-pdp__price-compare" {% unless current_variant.compare_at_price > current_variant.price %}hidden{% endunless %}>{{ current_variant.compare_at_price | money }}</s>{% endif %}
+                  </div>
+                </div>
+              
+</div>
+{% schema %}
+{
+  "name": "Product price",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_current_price",
+      "label": "Show current price",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_compare_price",
+      "label": "Show MRP / compare-at price",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "price_font_size",
+      "label": "Current price font size",
+      "min": 16,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "compare_font_size",
+      "label": "MRP font size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "color",
+      "id": "current_color",
+      "label": "Current price color",
+      "default": "#171717"
+    },
+    {
+      "type": "color",
+      "id": "compare_color",
+      "label": "MRP color",
+      "default": "#999999"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Price card background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "card_border",
+      "label": "Price card border",
+      "default": "#E8E8E8"
+    },
+    {
+      "type": "range",
+      "id": "card_padding_desktop",
+      "label": "Price card padding — desktop",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "card_padding_mobile",
+      "label": "Price card padding — mobile",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Price card corner radius",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "card_border_width",
+      "label": "Price card border width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "price_gap",
+      "label": "Gap between current price and MRP",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "price_row_padding_desktop",
+      "label": "Price row padding — desktop",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "price_row_padding_mobile",
+      "label": "Price row padding — mobile",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ]
+}
+{% endschema %}
