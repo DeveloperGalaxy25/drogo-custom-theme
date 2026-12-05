@@ -24,6 +24,11 @@
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-palette' -%}
     {{ 'drogo-design-system.css' | asset_url | stylesheet_tag }}
+    <style>
+      :root {
+        --drogo-homepage-max-width: {{ settings.drogo_homepage_max_width | default: 1440 }}px;
+      }
+    </style>
     {{ 'drogo-header.css' | asset_url | stylesheet_tag }}
 
     {% if request.design_mode %}
@@ -33,7 +38,7 @@
     {{ content_for_header }}
   </head>
 
-  <body class="page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
+  <body class="page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}{% if request.page_type == 'index' %} template-index{% endif %}">
     {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}
 
     {% render 'chat-drawer' %}

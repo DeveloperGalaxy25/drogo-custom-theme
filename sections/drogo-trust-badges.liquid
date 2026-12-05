@@ -14,7 +14,7 @@
   --dts-mobile-avatar: {{ section.settings.mobile_avatar_size }}px;
   --dts-mobile-text: {{ section.settings.mobile_text_size }}px;
 ">
-  <div class="dts__inner{% if section.settings.full_width %} dts__inner--full{% endif %}">
+  <div class="dts__inner{% if section.settings.full_width %} dts__inner--full{% endif %} drogo-global-content-width">
     <div class="dts__content dts__content--{{ section.settings.alignment }}">
       {% if section.settings.show_avatars and section.blocks.size > 0 %}
         <div class="dts__avatars" aria-hidden="true">

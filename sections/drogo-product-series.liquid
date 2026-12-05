@@ -45,7 +45,7 @@
   "
   {{ section.shopify_attributes }}
 >
-  <div class="dps-container{% if section.settings.full_width %} dps-container--full{% endif %}">
+  <div class="dps-container{% if section.settings.full_width %} dps-container--full{% endif %} drogo-global-content-width">
     {% render 'drogo-product-series-header', section: section %}
 
     {% if display_mode == 'tabbed' and series_blocks.size > 0 %}

@@ -23,15 +23,82 @@
             "rating": "4.8",
             "review_count": "576",
             "label": "",
-            "accent": "#00A878",
-            "background": "#F0FFF9"
+            "accent": "#00a878",
+            "background": "#f0fff9"
           }
         },
         "pdp_price": {
           "type": "price",
           "settings": {
-            "show_tax": true,
-            "tax_text": "Taxes included. Shipping calculated at checkout."
+            "show_current_price": true,
+            "show_compare_price": true,
+            "price_font_size": 28,
+            "compare_font_size": 18,
+            "current_color": "#171717",
+            "compare_color": "#7d7d7d",
+            "card_background": "#ffffff",
+            "card_border": "{{ settings.color_palette.background }}",
+            "card_padding_desktop": 0,
+            "card_padding_mobile": 0,
+            "card_radius": 22,
+            "card_border_width": 1,
+            "price_gap": 10,
+            "price_row_padding_desktop": 0,
+            "price_row_padding_mobile": 0
+          }
+        },
+        "pdp_discount": {
+          "type": "discount",
+          "settings": {
+            "discount_label": "OFF",
+            "discount_fallback": "",
+            "font_size": 14,
+            "mobile_font_size": 10,
+            "background": "#f4512a",
+            "color": "#ffffff"
+          }
+        },
+        "pdp_emi": {
+          "type": "emi_badge",
+          "settings": {
+            "show_icon": true,
+            "prefix": "No Cost EMI",
+            "amount": "",
+            "suffix": "available",
+            "show_arrow": false,
+            "url": "",
+            "font_size": 13,
+            "mobile_font_size": 12,
+            "background": "#f0fff9",
+            "text_color": "#078a3d",
+            "amount_color": "#171717"
+          }
+        },
+        "pdp_tax_note": {
+          "type": "tax_note",
+          "settings": {
+            "text": "(Incl. of all taxes)",
+            "font_size": 14,
+            "mobile_font_size": 13,
+            "color": "#999999"
+          }
+        },
+        "pdp_upi_offer": {
+          "type": "upi_offer",
+          "disabled": true,
+          "settings": {
+            "show_icon": true,
+            "prefix": "Buy as Low at",
+            "amount": "₹2,974",
+            "suffix": "with UPI",
+            "show_arrow": false,
+            "url": "",
+            "font_size": 18,
+            "mobile_font_size": 15,
+            "background": "#ffede9",
+            "text_color": "#f24a2f",
+            "amount_color": "#f24a2f",
+            "icon_color": "#f24a2f"
           }
         },
         "pdp_variants": {
@@ -61,8 +128,8 @@
             "icon_3": "♧",
             "title_3": "Free Doorstep",
             "copy_3": "Delivery",
-            "background": "#FFFFFF",
-            "border": "#E8E8E8"
+            "background": "#ffffff",
+            "border": "#e8e8e8"
           }
         },
         "pdp_support": {
@@ -74,7 +141,8 @@
             "whatsapp_message": "I have a question about this product.",
             "bulk_enabled": false,
             "bulk_label": "Looking for bulk order?",
-            "bulk_action": "Chat with us"
+            "bulk_action": "Chat with us",
+            "bulk_url": ""
           }
         },
         "pdp_highlights": {
@@ -85,7 +153,7 @@
             "item_3": "Ergonomic support",
             "item_4": "",
             "item_5": "",
-            "background": "#FFFFFF",
+            "background": "#ffffff",
             "color": "#777777"
           }
         },
@@ -116,6 +184,10 @@
         "pdp_title",
         "pdp_rating",
         "pdp_price",
+        "pdp_discount",
+        "pdp_emi",
+        "pdp_tax_note",
+        "pdp_upi_offer",
         "pdp_variants",
         "pdp_purchase",
         "pdp_benefits",
@@ -134,9 +206,24 @@
         "mobile_block_gap": 14,
         "gallery_ratio": "1 / 1",
         "mobile_gallery_ratio": "1 / 1",
-        "accent_color": "#F4512A",
+        "accent_color": "#f4512a",
         "text_color": "#171717",
-        "border_color": "#E8E8E8",
+        "border_color": "#e8e8e8",
+        "title_size_desktop": 36,
+        "title_size_mobile": 24,
+        "title_weight": 600,
+        "title_color": "#171717",
+        "thumbnail_width": 76,
+        "thumbnail_gap": 10,
+        "thumbnail_radius": 10,
+        "gallery_radius": 12,
+        "variant_min_width": 110,
+        "variant_gap": 10,
+        "variant_radius": 14,
+        "purchase_button_height": 54,
+        "purchase_button_radius": 40,
+        "purchase_button_text": "#ffffff",
+        "mobile_details_padding": 14,
         "add_to_cart_label": "Add to cart",
         "sold_out_label": "Sold out"
       }
@@ -159,6 +246,7 @@
             "letter_spacing": "normal",
             "case": "none",
             "wrap": "pretty",
+            "text_color": "",
             "background": false,
             "background_color": "#00000026",
             "corner_radius": 0,
@@ -175,9 +263,11 @@
           "static": true,
           "settings": {
             "product_card_gap": 8,
+            "background_color": "",
             "border": "none",
             "border_width": 1,
             "border_opacity": 100,
+            "border_color": "",
             "border_radius": 0,
             "padding-block-start": 0,
             "padding-block-end": 8,
@@ -193,6 +283,7 @@
                 "border": "none",
                 "border_width": 1,
                 "border_opacity": 100,
+                "border_color": "",
                 "border_radius": 0,
                 "padding-block-start": 0,
                 "padding-block-end": 0,
@@ -215,6 +306,7 @@
                 "letter_spacing": "normal",
                 "case": "none",
                 "wrap": "pretty",
+                "text_color": "",
                 "background": false,
                 "background_color": "#00000026",
                 "corner_radius": 0,
@@ -239,6 +331,7 @@
                 "line_height": "normal",
                 "letter_spacing": "normal",
                 "case": "none",
+                "text_color": "",
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
@@ -272,6 +365,7 @@
         "icons_shape": "none",
         "section_width": "page-width",
         "gap": 28,
+        "background_color": "",
         "padding-block-start": 48,
         "padding-block-end": 48
       }

@@ -46,7 +46,7 @@
     --dsr-overlay-padding: {{ section.settings.product_row_padding }}px;
     --dsr-chevron-size: {{ section.settings.brand_chevron_size }}px;
   ">
-  <div class="drogo-shoppable-reels__inner">
+  <div class="drogo-shoppable-reels__inner drogo-global-content-width">
     {% if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.description != blank %}
       <header class="drogo-shoppable-reels__header">
         {% if section.settings.eyebrow != blank %}<p class="drogo-shoppable-reels__eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}

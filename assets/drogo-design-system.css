@@ -424,3 +424,14 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Global homepage content width control */
+@media screen and (min-width: 990px) {
+  .template-index .drogo-global-content-width {
+    width: 100%;
+    max-width: var(--drogo-homepage-max-width, 1440px);
+    margin-inline: auto;
+    box-sizing: border-box;
+  }
+}

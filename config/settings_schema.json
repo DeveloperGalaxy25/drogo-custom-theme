@@ -1129,6 +1129,22 @@
     ]
   },
   {
+    "name": "Drogo homepage layout",
+    "settings": [
+      {
+        "type": "range",
+        "id": "drogo_homepage_max_width",
+        "label": "Homepage maximum content width",
+        "info": "Sets the maximum width of inner content across homepage sections on desktop. Section backgrounds can remain full width.",
+        "min": 1200,
+        "max": 1920,
+        "step": 10,
+        "unit": "px",
+        "default": 1440
+      }
+    ]
+  },
+  {
     "name": "t:names.animations",
     "settings": [
       {
