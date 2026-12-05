@@ -187,13 +187,81 @@
                   {% if block.settings.copy != blank %}<small>{{ block.settings.copy | escape }}</small>{% endif %}
                 </div>
               {% when 'support' %}
-                <div class="drogo-pdp__support">
+                {% assign wa_icon_size = block.settings.whatsapp_icon_size | default: 32 %}
+                {% assign bulk_icon_size = block.settings.bulk_icon_size | default: 40 %}
+                <div
+                  class="drogo-pdp__support"
+                  style="
+                    --support-gap: {{ block.settings.support_gap | default: 12 }}px;
+                    --support-gap-mobile: {{ block.settings.support_gap_mobile | default: 10 }}px;
+                    --support-columns: {% if block.settings.support_layout == 'row' %}2{% else %}1{% endif %};
+                    --support-columns-mobile: {% if block.settings.support_layout_mobile == 'row' %}2{% else %}1{% endif %};
+                  "
+                >
                   {% if block.settings.whatsapp_enabled and block.settings.whatsapp_number != blank %}
                     {% assign wa_number = block.settings.whatsapp_number | remove: '+' | remove: ' ' | remove: '-' %}
-                    <a href="https://wa.me/{{ wa_number }}?text={{ block.settings.whatsapp_message | default: product.title | url_encode }}" target="_blank" rel="noopener">● {{ block.settings.whatsapp_label | escape }}</a>
+                    <a
+                      class="drogo-pdp__support-card drogo-pdp__support-card--whatsapp"
+                      href="https://wa.me/{{ wa_number }}?text={{ block.settings.whatsapp_message | default: product.title | url_encode }}"
+                      target="_blank"
+                      rel="noopener"
+                      style="
+                        --support-card-bg: {{ block.settings.whatsapp_bg | default: '#E8F8EC' }};
+                        --support-card-color: {{ block.settings.whatsapp_text_color | default: '#16813B' }};
+                        --support-card-border: {{ block.settings.whatsapp_border_color | default: '#B8E5C3' }};
+                        --support-card-border-width: {{ block.settings.whatsapp_border_width | default: 1 }}px;
+                        --support-card-radius: {{ block.settings.whatsapp_radius | default: 14 }}px;
+                        --support-card-padding: {{ block.settings.whatsapp_padding | default: 14 }}px;
+                        --support-card-padding-mobile: {{ block.settings.whatsapp_padding_mobile | default: 12 }}px;
+                        --support-card-font-size: {{ block.settings.whatsapp_font_size | default: 16 }}px;
+                        --support-card-font-size-mobile: {{ block.settings.whatsapp_font_size_mobile | default: 14 }}px;
+                        --support-card-min-height: {{ block.settings.whatsapp_min_height | default: 64 }}px;
+                        --support-card-min-height-mobile: {{ block.settings.whatsapp_min_height_mobile | default: 56 }}px;
+                        --support-card-icon-size: {{ wa_icon_size }}px;
+                        --support-card-icon-size-mobile: {{ block.settings.whatsapp_icon_size_mobile | default: 28 }}px;
+                      "
+                    >
+                      <span class="drogo-pdp__support-icon" aria-hidden="true">
+                        {% if block.settings.whatsapp_icon != blank %}
+                          {{ block.settings.whatsapp_icon | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
+                        {% else %}
+                          {{ block.settings.whatsapp_icon_fallback | default: '●' | escape }}
+                        {% endif %}
+                      </span>
+                      <span class="drogo-pdp__support-label">{{ block.settings.whatsapp_label | escape }}</span>
+                    </a>
                   {% endif %}
                   {% if block.settings.bulk_enabled %}
-                    <a href="{{ block.settings.bulk_url | default: routes.contact_url }}">▣ {{ block.settings.bulk_label | escape }} <strong>{{ block.settings.bulk_action | escape }}</strong></a>
+                    <a
+                      class="drogo-pdp__support-card drogo-pdp__support-card--bulk"
+                      href="{{ block.settings.bulk_url | default: routes.contact_url }}"
+                      style="
+                        --support-card-bg: {{ block.settings.bulk_bg | default: '#FFFFFF' }};
+                        --support-card-color: {{ block.settings.bulk_text_color | default: '#171717' }};
+                        --support-card-action-color: {{ block.settings.bulk_action_color | default: '#2878D7' }};
+                        --support-card-border: {{ block.settings.bulk_border_color | default: '#E5E5E5' }};
+                        --support-card-border-width: {{ block.settings.bulk_border_width | default: 1 }}px;
+                        --support-card-radius: {{ block.settings.bulk_radius | default: 14 }}px;
+                        --support-card-padding: {{ block.settings.bulk_padding | default: 14 }}px;
+                        --support-card-padding-mobile: {{ block.settings.bulk_padding_mobile | default: 12 }}px;
+                        --support-card-font-size: {{ block.settings.bulk_font_size | default: 16 }}px;
+                        --support-card-font-size-mobile: {{ block.settings.bulk_font_size_mobile | default: 14 }}px;
+                        --support-card-min-height: {{ block.settings.bulk_min_height | default: 72 }}px;
+                        --support-card-min-height-mobile: {{ block.settings.bulk_min_height_mobile | default: 64 }}px;
+                        --support-card-icon-size: {{ bulk_icon_size }}px;
+                        --support-card-icon-size-mobile: {{ block.settings.bulk_icon_size_mobile | default: 36 }}px;
+                      "
+                    >
+                      <span class="drogo-pdp__support-icon" aria-hidden="true">
+                        {% if block.settings.bulk_icon != blank %}
+                          {{ block.settings.bulk_icon | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
+                        {% else %}
+                          {{ block.settings.bulk_icon_fallback | default: '▣' | escape }}
+                        {% endif %}
+                      </span>
+                      <span class="drogo-pdp__support-label">{{ block.settings.bulk_label | escape }}</span>
+                      <strong>{{ block.settings.bulk_action | escape }}</strong>
+                    </a>
                   {% endif %}
                 </div>
               {% when 'highlights' %}
@@ -315,9 +383,12 @@
 #DrogoPDP-{{ section.id }} .drogo-pdp__benefit-icon svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%;fill:none;stroke:currentColor}
 #DrogoPDP-{{ section.id }} .drogo-pdp__benefit-icon img{display:block;width:100%;height:100%;object-fit:contain}
 #DrogoPDP-{{ section.id }} .drogo-pdp__benefit-icon--text{font-size:var(--dp-benefit-icon-size,28px);line-height:1}
-#DrogoPDP-{{ section.id }} .drogo-pdp__support{display:grid;gap:8px}
-#DrogoPDP-{{ section.id }} .drogo-pdp__support a{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 12px;border:1px solid #dfe8df;border-radius:10px;background:#effaf1;color:#16813b;text-decoration:none;font-size:13px}
-#DrogoPDP-{{ section.id }} .drogo-pdp__support a strong{margin-inline-start:auto;color:#1769d2}
+#DrogoPDP-{{ section.id }} .drogo-pdp__support{display:grid;grid-template-columns:repeat(var(--support-columns,1),minmax(0,1fr));gap:var(--support-gap,12px);width:100%}
+#DrogoPDP-{{ section.id }} .drogo-pdp__support-card{display:flex;align-items:center;gap:14px;box-sizing:border-box;min-width:0;min-height:var(--support-card-min-height,64px);padding:var(--support-card-padding,14px);border:var(--support-card-border-width,1px) solid var(--support-card-border,#e5e5e5);border-radius:var(--support-card-radius,14px);background:var(--support-card-bg,#fff);color:var(--support-card-color,#171717);text-decoration:none;font-size:var(--support-card-font-size,16px);line-height:1.35}
+#DrogoPDP-{{ section.id }} .drogo-pdp__support-icon{display:flex;flex:0 0 var(--support-card-icon-size,32px);width:var(--support-card-icon-size,32px);height:var(--support-card-icon-size,32px);align-items:center;justify-content:center;line-height:1;font-size:var(--support-card-icon-size,32px)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__support-icon img{display:block;width:100%;height:100%;object-fit:contain}
+#DrogoPDP-{{ section.id }} .drogo-pdp__support-label{min-width:0}
+#DrogoPDP-{{ section.id }} .drogo-pdp__support-card strong{margin-inline-start:auto;flex:0 0 auto;color:var(--support-card-action-color,#2878d7);text-decoration:underline;font-weight:600}
 #DrogoPDP-{{ section.id }} .drogo-pdp__highlights{display:flex;flex-wrap:wrap;gap:10px 18px;padding:10px 12px;background:var(--dp-highlight-bg);color:var(--dp-highlight-color);font-size:12px}
 #DrogoPDP-{{ section.id }} .drogo-pdp__accordion{border-top:1px solid var(--dp-border)}
 #DrogoPDP-{{ section.id }} .drogo-pdp__accordion:last-child{border-bottom:1px solid var(--dp-border)}
@@ -390,6 +461,11 @@
   #DrogoPDP-{{ section.id }} .drogo-pdp__discount{font-size:var(--dp-discount-mobile-size,14px)}
   #DrogoPDP-{{ section.id }} .drogo-pdp__tax-note{font-size:var(--dp-tax-mobile-size,13px)}
   #DrogoPDP-{{ section.id }} .drogo-pdp__upi{font-size:var(--dp-upi-mobile-size,var(--dp-upi-size))}
+}
+@media(max-width:749px){
+ #DrogoPDP-{{ section.id }} .drogo-pdp__support{grid-template-columns:repeat(var(--support-columns-mobile,1),minmax(0,1fr));gap:var(--support-gap-mobile,10px)}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__support-card{min-height:var(--support-card-min-height-mobile,56px);padding:var(--support-card-padding-mobile,12px);font-size:var(--support-card-font-size-mobile,14px);gap:10px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__support-icon{flex-basis:var(--support-card-icon-size-mobile,28px);width:var(--support-card-icon-size-mobile,28px);height:var(--support-card-icon-size-mobile,28px);font-size:var(--support-card-icon-size-mobile,28px)}
 }
 </style>
 
@@ -1022,7 +1098,8 @@
           "step": 1,
           "unit": "px",
           "default": 0
-        }      ]
+        }
+      ]
     },
     {
       "type": "discount",
@@ -1077,18 +1154,83 @@
       "type": "emi_badge",
       "name": "EMI badge",
       "settings": [
-        { "type": "checkbox", "id": "show_icon", "label": "Show icon", "default": true },
-        { "type": "image_picker", "id": "icon", "label": "Custom EMI icon" },
-        { "type": "text", "id": "prefix", "label": "Prefix", "default": "No Cost EMI" },
-        { "type": "text", "id": "amount", "label": "EMI amount" },
-        { "type": "text", "id": "suffix", "label": "Suffix", "default": "available" },
-        { "type": "checkbox", "id": "show_arrow", "label": "Show arrow", "default": false },
-        { "type": "url", "id": "url", "label": "EMI details link" },
-        { "type": "range", "id": "font_size", "label": "Desktop font size", "min": 10, "max": 20, "step": 1, "unit": "px", "default": 13 },
-        { "type": "range", "id": "mobile_font_size", "label": "Mobile font size", "min": 9, "max": 18, "step": 1, "unit": "px", "default": 12 },
-        { "type": "color", "id": "background", "label": "Background", "default": "#F0FFF9" },
-        { "type": "color", "id": "text_color", "label": "Text color", "default": "#078A3D" },
-        { "type": "color", "id": "amount_color", "label": "Amount color", "default": "#171717" }
+        {
+          "type": "checkbox",
+          "id": "show_icon",
+          "label": "Show icon",
+          "default": true
+        },
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Custom EMI icon"
+        },
+        {
+          "type": "text",
+          "id": "prefix",
+          "label": "Prefix",
+          "default": "No Cost EMI"
+        },
+        {
+          "type": "text",
+          "id": "amount",
+          "label": "EMI amount"
+        },
+        {
+          "type": "text",
+          "id": "suffix",
+          "label": "Suffix",
+          "default": "available"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_arrow",
+          "label": "Show arrow",
+          "default": false
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "EMI details link"
+        },
+        {
+          "type": "range",
+          "id": "font_size",
+          "label": "Desktop font size",
+          "min": 10,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 13
+        },
+        {
+          "type": "range",
+          "id": "mobile_font_size",
+          "label": "Mobile font size",
+          "min": 9,
+          "max": 18,
+          "step": 1,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Background",
+          "default": "#F0FFF9"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "#078A3D"
+        },
+        {
+          "type": "color",
+          "id": "amount_color",
+          "label": "Amount color",
+          "default": "#171717"
+        }
       ]
     },
     {
@@ -1278,26 +1420,179 @@
       "type": "trust_benefit",
       "name": "Trust benefit item",
       "settings": [
-        { "type": "image_picker", "id": "icon_image", "label": "Icon image (optional)" },
-        { "type": "textarea", "id": "icon_svg", "label": "Custom SVG code", "info": "Paste a complete SVG. Used when no icon image is selected." },
-        { "type": "text", "id": "icon_fallback", "label": "Text / symbol fallback", "default": "↩" },
-        { "type": "text", "id": "title", "label": "Title", "default": "7 Days Easy Returns" },
-        { "type": "text", "id": "copy", "label": "Supporting text", "default": "Easy returns" },
-        { "type": "select", "id": "alignment", "label": "Content alignment", "options": [ { "value": "center", "label": "Center" }, { "value": "flex-start", "label": "Left" }, { "value": "flex-end", "label": "Right" } ], "default": "center" },
-        { "type": "range", "id": "icon_size", "label": "Icon size (desktop)", "min": 16, "max": 72, "step": 2, "unit": "px", "default": 28 },
-        { "type": "range", "id": "icon_size_mobile", "label": "Icon size (mobile)", "min": 16, "max": 64, "step": 2, "unit": "px", "default": 26 },
-        { "type": "range", "id": "title_size", "label": "Title size (desktop)", "min": 10, "max": 24, "step": 1, "unit": "px", "default": 14 },
-        { "type": "range", "id": "title_size_mobile", "label": "Title size (mobile)", "min": 10, "max": 22, "step": 1, "unit": "px", "default": 13 },
-        { "type": "range", "id": "copy_size", "label": "Supporting text size (desktop)", "min": 9, "max": 20, "step": 1, "unit": "px", "default": 12 },
-        { "type": "range", "id": "copy_size_mobile", "label": "Supporting text size (mobile)", "min": 9, "max": 18, "step": 1, "unit": "px", "default": 11 },
-        { "type": "color", "id": "title_color", "label": "Title color", "default": "#222222" },
-        { "type": "color", "id": "copy_color", "label": "Supporting text color", "default": "#777777" },
-        { "type": "color", "id": "background", "label": "Background", "default": "#FFFFFF" },
-        { "type": "color", "id": "border", "label": "Border color", "default": "#E8E8E8" },
-        { "type": "range", "id": "border_width", "label": "Border width", "min": 0, "max": 3, "step": 1, "unit": "px", "default": 0 },
-        { "type": "range", "id": "radius", "label": "Corner radius", "min": 0, "max": 30, "step": 1, "unit": "px", "default": 8 },
-        { "type": "range", "id": "padding", "label": "Padding (desktop)", "min": 0, "max": 32, "step": 2, "unit": "px", "default": 8 },
-        { "type": "range", "id": "padding_mobile", "label": "Padding (mobile)", "min": 0, "max": 28, "step": 2, "unit": "px", "default": 6 }
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Icon image (optional)"
+        },
+        {
+          "type": "textarea",
+          "id": "icon_svg",
+          "label": "Custom SVG code",
+          "info": "Paste a complete SVG. Used when no icon image is selected."
+        },
+        {
+          "type": "text",
+          "id": "icon_fallback",
+          "label": "Text / symbol fallback",
+          "default": "↩"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "7 Days Easy Returns"
+        },
+        {
+          "type": "text",
+          "id": "copy",
+          "label": "Supporting text",
+          "default": "Easy returns"
+        },
+        {
+          "type": "select",
+          "id": "alignment",
+          "label": "Content alignment",
+          "options": [
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "flex-start",
+              "label": "Left"
+            },
+            {
+              "value": "flex-end",
+              "label": "Right"
+            }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "range",
+          "id": "icon_size",
+          "label": "Icon size (desktop)",
+          "min": 16,
+          "max": 72,
+          "step": 2,
+          "unit": "px",
+          "default": 28
+        },
+        {
+          "type": "range",
+          "id": "icon_size_mobile",
+          "label": "Icon size (mobile)",
+          "min": 16,
+          "max": 64,
+          "step": 2,
+          "unit": "px",
+          "default": 26
+        },
+        {
+          "type": "range",
+          "id": "title_size",
+          "label": "Title size (desktop)",
+          "min": 10,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "title_size_mobile",
+          "label": "Title size (mobile)",
+          "min": 10,
+          "max": 22,
+          "step": 1,
+          "unit": "px",
+          "default": 13
+        },
+        {
+          "type": "range",
+          "id": "copy_size",
+          "label": "Supporting text size (desktop)",
+          "min": 9,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "range",
+          "id": "copy_size_mobile",
+          "label": "Supporting text size (mobile)",
+          "min": 9,
+          "max": 18,
+          "step": 1,
+          "unit": "px",
+          "default": 11
+        },
+        {
+          "type": "color",
+          "id": "title_color",
+          "label": "Title color",
+          "default": "#222222"
+        },
+        {
+          "type": "color",
+          "id": "copy_color",
+          "label": "Supporting text color",
+          "default": "#777777"
+        },
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Background",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "color",
+          "id": "border",
+          "label": "Border color",
+          "default": "#E8E8E8"
+        },
+        {
+          "type": "range",
+          "id": "border_width",
+          "label": "Border width",
+          "min": 0,
+          "max": 3,
+          "step": 1,
+          "unit": "px",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "radius",
+          "label": "Corner radius",
+          "min": 0,
+          "max": 30,
+          "step": 1,
+          "unit": "px",
+          "default": 8
+        },
+        {
+          "type": "range",
+          "id": "padding",
+          "label": "Padding (desktop)",
+          "min": 0,
+          "max": 32,
+          "step": 2,
+          "unit": "px",
+          "default": 8
+        },
+        {
+          "type": "range",
+          "id": "padding_mobile",
+          "label": "Padding (mobile)",
+          "min": 0,
+          "max": 28,
+          "step": 2,
+          "unit": "px",
+          "default": 6
+        }
       ]
     },
     {
@@ -1314,17 +1609,17 @@
           "label": "Icon",
           "default": "↩"
         },
-    {
-      "type": "image_picker",
-      "id": "icon_image_1",
-      "label": "Icon image (optional)"
-    },
-    {
-      "type": "textarea",
-      "id": "icon_svg_1",
-      "label": "Custom SVG code",
-      "info": "Paste a complete SVG. Used when no icon image is selected."
-    },
+        {
+          "type": "image_picker",
+          "id": "icon_image_1",
+          "label": "Icon image (optional)"
+        },
+        {
+          "type": "textarea",
+          "id": "icon_svg_1",
+          "label": "Custom SVG code",
+          "info": "Paste a complete SVG. Used when no icon image is selected."
+        },
         {
           "type": "text",
           "id": "title_1",
@@ -1347,17 +1642,17 @@
           "label": "Icon",
           "default": "◇"
         },
-    {
-      "type": "image_picker",
-      "id": "icon_image_2",
-      "label": "Icon image (optional)"
-    },
-    {
-      "type": "textarea",
-      "id": "icon_svg_2",
-      "label": "Custom SVG code",
-      "info": "Paste a complete SVG. Used when no icon image is selected."
-    },
+        {
+          "type": "image_picker",
+          "id": "icon_image_2",
+          "label": "Icon image (optional)"
+        },
+        {
+          "type": "textarea",
+          "id": "icon_svg_2",
+          "label": "Custom SVG code",
+          "info": "Paste a complete SVG. Used when no icon image is selected."
+        },
         {
           "type": "text",
           "id": "title_2",
@@ -1380,17 +1675,17 @@
           "label": "Icon",
           "default": "♧"
         },
-    {
-      "type": "image_picker",
-      "id": "icon_image_3",
-      "label": "Icon image (optional)"
-    },
-    {
-      "type": "textarea",
-      "id": "icon_svg_3",
-      "label": "Custom SVG code",
-      "info": "Paste a complete SVG. Used when no icon image is selected."
-    },
+        {
+          "type": "image_picker",
+          "id": "icon_image_3",
+          "label": "Icon image (optional)"
+        },
+        {
+          "type": "textarea",
+          "id": "icon_svg_3",
+          "label": "Custom SVG code",
+          "info": "Paste a complete SVG. Used when no icon image is selected."
+        },
         {
           "type": "text",
           "id": "title_3",
@@ -1466,6 +1761,342 @@
           "type": "url",
           "id": "bulk_url",
           "label": "Bulk order URL"
+        },
+        {
+          "type": "header",
+          "content": "WhatsApp card — icon"
+        },
+        {
+          "type": "image_picker",
+          "id": "whatsapp_icon",
+          "label": "WhatsApp icon image"
+        },
+        {
+          "type": "text",
+          "id": "whatsapp_icon_fallback",
+          "label": "Fallback icon (when no image)",
+          "default": "●"
+        },
+        {
+          "type": "range",
+          "id": "whatsapp_icon_size",
+          "label": "Icon size — desktop",
+          "min": 16,
+          "max": 64,
+          "step": 2,
+          "unit": "px",
+          "default": 32
+        },
+        {
+          "type": "range",
+          "id": "whatsapp_icon_size_mobile",
+          "label": "Icon size — mobile",
+          "min": 16,
+          "max": 56,
+          "step": 2,
+          "unit": "px",
+          "default": 28
+        },
+        {
+          "type": "header",
+          "content": "WhatsApp card — appearance"
+        },
+        {
+          "type": "color",
+          "id": "whatsapp_bg",
+          "label": "Background",
+          "default": "#E8F8EC"
+        },
+        {
+          "type": "color",
+          "id": "whatsapp_text_color",
+          "label": "Text color",
+          "default": "#16813B"
+        },
+        {
+          "type": "color",
+          "id": "whatsapp_border_color",
+          "label": "Border color",
+          "default": "#B8E5C3"
+        },
+        {
+          "type": "range",
+          "id": "whatsapp_border_width",
+          "label": "Border width",
+          "min": 0,
+          "max": 4,
+          "step": 1,
+          "unit": "px",
+          "default": 1
+        },
+        {
+          "type": "range",
+          "id": "whatsapp_radius",
+          "label": "Corner radius",
+          "min": 0,
+          "max": 32,
+          "step": 2,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "whatsapp_padding",
+          "label": "Padding — desktop",
+          "min": 6,
+          "max": 32,
+          "step": 2,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "whatsapp_padding_mobile",
+          "label": "Padding — mobile",
+          "min": 6,
+          "max": 28,
+          "step": 2,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "range",
+          "id": "whatsapp_font_size",
+          "label": "Text size — desktop",
+          "min": 11,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "whatsapp_font_size_mobile",
+          "label": "Text size — mobile",
+          "min": 11,
+          "max": 22,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "whatsapp_min_height",
+          "label": "Minimum height — desktop",
+          "min": 40,
+          "max": 120,
+          "step": 4,
+          "unit": "px",
+          "default": 64
+        },
+        {
+          "type": "range",
+          "id": "whatsapp_min_height_mobile",
+          "label": "Minimum height — mobile",
+          "min": 40,
+          "max": 100,
+          "step": 4,
+          "unit": "px",
+          "default": 56
+        },
+        {
+          "type": "header",
+          "content": "Bulk order card — icon"
+        },
+        {
+          "type": "image_picker",
+          "id": "bulk_icon",
+          "label": "Bulk order icon image"
+        },
+        {
+          "type": "text",
+          "id": "bulk_icon_fallback",
+          "label": "Fallback icon (when no image)",
+          "default": "▣"
+        },
+        {
+          "type": "range",
+          "id": "bulk_icon_size",
+          "label": "Icon size — desktop",
+          "min": 16,
+          "max": 64,
+          "step": 2,
+          "unit": "px",
+          "default": 40
+        },
+        {
+          "type": "range",
+          "id": "bulk_icon_size_mobile",
+          "label": "Icon size — mobile",
+          "min": 16,
+          "max": 56,
+          "step": 2,
+          "unit": "px",
+          "default": 36
+        },
+        {
+          "type": "header",
+          "content": "Bulk order card — appearance"
+        },
+        {
+          "type": "color",
+          "id": "bulk_bg",
+          "label": "Background",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "color",
+          "id": "bulk_text_color",
+          "label": "Text color",
+          "default": "#171717"
+        },
+        {
+          "type": "color",
+          "id": "bulk_action_color",
+          "label": "Action text color",
+          "default": "#2878D7"
+        },
+        {
+          "type": "color",
+          "id": "bulk_border_color",
+          "label": "Border color",
+          "default": "#E5E5E5"
+        },
+        {
+          "type": "range",
+          "id": "bulk_border_width",
+          "label": "Border width",
+          "min": 0,
+          "max": 4,
+          "step": 1,
+          "unit": "px",
+          "default": 1
+        },
+        {
+          "type": "range",
+          "id": "bulk_radius",
+          "label": "Corner radius",
+          "min": 0,
+          "max": 32,
+          "step": 2,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "bulk_padding",
+          "label": "Padding — desktop",
+          "min": 6,
+          "max": 32,
+          "step": 2,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "bulk_padding_mobile",
+          "label": "Padding — mobile",
+          "min": 6,
+          "max": 28,
+          "step": 2,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "range",
+          "id": "bulk_font_size",
+          "label": "Text size — desktop",
+          "min": 11,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "bulk_font_size_mobile",
+          "label": "Text size — mobile",
+          "min": 11,
+          "max": 22,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "bulk_min_height",
+          "label": "Minimum height — desktop",
+          "min": 40,
+          "max": 120,
+          "step": 4,
+          "unit": "px",
+          "default": 72
+        },
+        {
+          "type": "range",
+          "id": "bulk_min_height_mobile",
+          "label": "Minimum height — mobile",
+          "min": 40,
+          "max": 100,
+          "step": 4,
+          "unit": "px",
+          "default": 64
+        },
+        {
+          "type": "header",
+          "content": "Shared layout"
+        },
+        {
+          "type": "range",
+          "id": "support_gap",
+          "label": "Card spacing — desktop",
+          "min": 4,
+          "max": 32,
+          "step": 2,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "range",
+          "id": "support_gap_mobile",
+          "label": "Card spacing — mobile",
+          "min": 4,
+          "max": 28,
+          "step": 2,
+          "unit": "px",
+          "default": 10
+        },
+        {
+          "type": "select",
+          "id": "support_layout",
+          "label": "Desktop card layout",
+          "default": "stack",
+          "options": [
+            {
+              "value": "stack",
+              "label": "Stacked"
+            },
+            {
+              "value": "row",
+              "label": "Side by side"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "support_layout_mobile",
+          "label": "Mobile card layout",
+          "default": "stack",
+          "options": [
+            {
+              "value": "stack",
+              "label": "Stacked"
+            },
+            {
+              "value": "row",
+              "label": "Side by side"
+            }
+          ]
         }
       ]
     },
@@ -1544,20 +2175,90 @@
       "name": "Combo bundle offers",
       "limit": 1,
       "settings": [
-        { "type": "checkbox", "id": "show_heading", "label": "Show heading", "default": true },
-        { "type": "text", "id": "heading_prefix", "label": "Heading prefix", "default": "COMBO" },
-        { "type": "text", "id": "heading", "label": "Heading", "default": "Chair Accessories Bundle Offers" },
-        { "type": "checkbox", "id": "preselect_products", "label": "Select additional products by default", "default": true },
-        { "type": "checkbox", "id": "show_product_vendor", "label": "Show product vendor", "default": false },
-        { "type": "checkbox", "id": "show_combo_button", "label": "Show bundle add to cart button", "default": true },
-        { "type": "text", "id": "button_label", "label": "Button label", "default": "Add to cart" },
-        { "type": "color", "id": "accent_color", "label": "Checkbox accent", "default": "#F4512A" },
-        { "type": "color", "id": "border_color", "label": "Card border", "default": "#F4512A" },
-        { "type": "color", "id": "card_background", "label": "Card background", "default": "#FFF5F2" },
-        { "type": "color", "id": "save_background", "label": "Save badge background", "default": "#13851B" },
-        { "type": "color", "id": "save_color", "label": "Save badge text", "default": "#FFFFFF" },
-        { "type": "color", "id": "button_background", "label": "Button background", "default": "#F4512A" },
-        { "type": "color", "id": "button_color", "label": "Button text", "default": "#FFFFFF" }
+        {
+          "type": "checkbox",
+          "id": "show_heading",
+          "label": "Show heading",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "heading_prefix",
+          "label": "Heading prefix",
+          "default": "COMBO"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Chair Accessories Bundle Offers"
+        },
+        {
+          "type": "checkbox",
+          "id": "preselect_products",
+          "label": "Select additional products by default",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_product_vendor",
+          "label": "Show product vendor",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "show_combo_button",
+          "label": "Show bundle add to cart button",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "default": "Add to cart"
+        },
+        {
+          "type": "color",
+          "id": "accent_color",
+          "label": "Checkbox accent",
+          "default": "#F4512A"
+        },
+        {
+          "type": "color",
+          "id": "border_color",
+          "label": "Card border",
+          "default": "#F4512A"
+        },
+        {
+          "type": "color",
+          "id": "card_background",
+          "label": "Card background",
+          "default": "#FFF5F2"
+        },
+        {
+          "type": "color",
+          "id": "save_background",
+          "label": "Save badge background",
+          "default": "#13851B"
+        },
+        {
+          "type": "color",
+          "id": "save_color",
+          "label": "Save badge text",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "color",
+          "id": "button_background",
+          "label": "Button background",
+          "default": "#F4512A"
+        },
+        {
+          "type": "color",
+          "id": "button_color",
+          "label": "Button text",
+          "default": "#FFFFFF"
+        }
       ]
     }
   ],
@@ -1594,15 +2295,27 @@
         },
         {
           "type": "trust_benefit",
-          "settings": { "icon_fallback": "↩", "title": "7 Days Easy Returns", "copy": "Easy returns" }
+          "settings": {
+            "icon_fallback": "↩",
+            "title": "7 Days Easy Returns",
+            "copy": "Easy returns"
+          }
         },
         {
           "type": "trust_benefit",
-          "settings": { "icon_fallback": "◇", "title": "Safe & Secure", "copy": "Payments" }
+          "settings": {
+            "icon_fallback": "◇",
+            "title": "Safe & Secure",
+            "copy": "Payments"
+          }
         },
         {
           "type": "trust_benefit",
-          "settings": { "icon_fallback": "♧", "title": "Free Doorstep", "copy": "Delivery" }
+          "settings": {
+            "icon_fallback": "♧",
+            "title": "Free Doorstep",
+            "copy": "Delivery"
+          }
         },
         {
           "type": "support"
