@@ -317,6 +317,55 @@
         "sold_out_label": "Sold out"
       }
     },
+    "drogo_recommended_products_wxDcJh": {
+      "type": "drogo-recommended-products",
+      "name": "Recommended products",
+      "settings": {
+        "recommended_products_namespace": "custom",
+        "recommended_products_key": "recommended_products",
+        "recommended_product_limit": 8,
+        "heading": "You May Also Like",
+        "description": "",
+        "heading_alignment": "center",
+        "heading_max_width": 900,
+        "heading_size_mobile": 26,
+        "heading_size_desktop": 2.4,
+        "heading_size_max": 34,
+        "full_width": true,
+        "show_navigation": true,
+        "show_view_all": false,
+        "view_all_label": "View all products",
+        "view_all_url": "",
+        "square_image_area": true,
+        "product_card_body_background": "#FFFFFF",
+        "hover_image_carousel": true,
+        "card_size": "larger",
+        "desktop_card_width": 232,
+        "mobile_card_width": 164,
+        "card_gap": 10,
+        "image_ratio": "1 / 1",
+        "desktop_image_height": 230,
+        "mobile_image_height": 160,
+        "card_radius": 14,
+        "show_rating": true,
+        "show_features": true,
+        "show_product_tags": true,
+        "features_namespace": "custom",
+        "features_key": "product_features",
+        "show_color_swatches": true,
+        "color_option_name": "Color",
+        "discount_label": "OFF",
+        "add_to_cart_label": "Add to cart",
+        "sold_out_label": "Out of stock",
+        "background": "#FFFFFF",
+        "card_background": "#F7F7F7",
+        "text_color": "#111111",
+        "muted_color": "#777777",
+        "accent_color": "#F4512A",
+        "padding_top": 28,
+        "padding_bottom": 28
+      }
+    },
     "product_recommendations_qggXJq": {
       "type": "product-recommendations",
       "blocks": {
@@ -439,6 +488,7 @@
       "block_order": [
         "text_cbcgyb"
       ],
+      "disabled": true,
       "name": "t:names.product_recommendations",
       "settings": {
         "product": "{{ closest.product }}",
@@ -462,6 +512,7 @@
   },
   "order": [
     "main",
+    "drogo_recommended_products_wxDcJh",
     "product_recommendations_qggXJq"
   ]
 }
