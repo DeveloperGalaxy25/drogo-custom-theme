@@ -255,8 +255,8 @@
           "type": "accordion",
           "settings": {
             "heading": "Product details",
-            "content": "<p>Add product details in the theme editor.</p>",
-            "open": false
+            "content": "",
+            "open": true
           }
         },
         "pdp_accordion_shipping": {
@@ -265,6 +265,18 @@
             "heading": "Shipping and returns",
             "content": "<p>Add your shipping and returns information in the theme editor.</p>",
             "open": false
+          }
+        },
+        "sales_activity_pdDhbR": {
+          "type": "sales_activity",
+          "settings": {
+            "randomize_count": true,
+            "minimum_count": 20,
+            "maximum_count": 67,
+            "units_sold": 500,
+            "label": "units sold in last 24 hours",
+            "font_size": 14,
+            "text_color": "#a3a3a3"
           }
         }
       },
@@ -284,7 +296,8 @@
         "pdp_highlights",
         "pdp_description",
         "pdp_accordion_details",
-        "pdp_accordion_shipping"
+        "pdp_accordion_shipping",
+        "sales_activity_pdDhbR"
       ],
       "settings": {
         "max_width": 1440,
@@ -324,11 +337,12 @@
         "recommended_products_namespace": "custom",
         "recommended_products_key": "recommended_products",
         "recommended_product_limit": 8,
+        "fallback_collection": "",
         "heading": "You May Also Like",
         "description": "",
         "heading_alignment": "center",
         "heading_max_width": 900,
-        "heading_size_mobile": 26,
+        "heading_size_mobile": 24,
         "heading_size_desktop": 2.4,
         "heading_size_max": 34,
         "full_width": true,
@@ -337,7 +351,7 @@
         "view_all_label": "View all products",
         "view_all_url": "",
         "square_image_area": true,
-        "product_card_body_background": "#FFFFFF",
+        "product_card_body_background": "#ffffff",
         "hover_image_carousel": true,
         "card_size": "larger",
         "desktop_card_width": 232,
@@ -357,11 +371,11 @@
         "discount_label": "OFF",
         "add_to_cart_label": "Add to cart",
         "sold_out_label": "Out of stock",
-        "background": "#FFFFFF",
-        "card_background": "#F7F7F7",
+        "background": "#ffffff",
+        "card_background": "#f7f7f7",
         "text_color": "#111111",
         "muted_color": "#777777",
-        "accent_color": "#F4512A",
+        "accent_color": "#f4512a",
         "padding_top": 28,
         "padding_bottom": 28
       }
