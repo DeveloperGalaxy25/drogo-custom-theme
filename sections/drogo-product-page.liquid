@@ -134,7 +134,7 @@
                   </div>
                 {% endunless %}
               {% when 'quantity_buy' %}
-                <div class="drogo-pdp__purchase">
+                <div class="drogo-pdp__purchase{% unless block.settings.show_quantity %} drogo-pdp__purchase--no-quantity{% endunless %}">
                   {% if block.settings.show_quantity %}
                     <div class="drogo-pdp__quantity" aria-label="Quantity">
                       <button type="button" data-dp-qty-minus aria-label="Decrease quantity">−</button>
@@ -142,9 +142,28 @@
                       <button type="button" data-dp-qty-plus aria-label="Increase quantity">+</button>
                     </div>
                   {% endif %}
-                  <button class="drogo-pdp__add" type="submit" name="add" data-dp-add {% unless current_variant.available %}disabled{% endunless %}>
-                    {% if current_variant.available %}{{ block.settings.add_label | escape }}{% else %}{{ block.settings.sold_label | escape }}{% endif %}
-                  </button>
+                  <div class="drogo-pdp__purchase-actions">
+                    <button
+                      class="drogo-pdp__add drogo-pdp__add-to-cart"
+                      type="button"
+                      data-dp-add-to-cart
+                      data-cart-label="{{ block.settings.cart_label | default: 'Add to cart' | escape }}"
+                      data-sold-label="{{ block.settings.sold_label | escape }}"
+                      {% unless current_variant.available %}disabled{% endunless %}
+                    >
+                      {% if current_variant.available %}{{ block.settings.cart_label | default: 'Add to cart' | escape }}{% else %}{{ block.settings.sold_label | escape }}{% endif %}
+                    </button>
+                    <button
+                      class="drogo-pdp__add drogo-pdp__buy-now"
+                      type="button"
+                      data-dp-buy-now
+                      data-buy-label="Buy now"
+                      data-sold-label="{{ block.settings.sold_label | escape }}"
+                      {% unless current_variant.available %}disabled{% endunless %}
+                    >
+                      {% if current_variant.available %}Buy now{% else %}{{ block.settings.sold_label | escape }}{% endif %}
+                    </button>
+                  </div>
                 </div>
                 {% if block.settings.show_dynamic_checkout %}{{ form | payment_button }}{% endif %}
               {% when 'description' %}
@@ -279,25 +298,118 @@
                 {% comment %}Products are sourced from product metafield custom.combo_products (List of products).{% endcomment %}
                 {% assign combo_products = product.metafields.custom.combo_products.value %}
                 {% if combo_products != blank %}
-                  <div class="drogo-pdp__combo-offer" style="--dp-combo-accent:{{ block.settings.accent_color }};--dp-combo-border:{{ block.settings.border_color }};--dp-combo-card-bg:{{ block.settings.card_background }};--dp-combo-save-bg:{{ block.settings.save_background }};--dp-combo-save-color:{{ block.settings.save_color }};--dp-combo-button-bg:{{ block.settings.button_background }};--dp-combo-button-color:{{ block.settings.button_color }}">
-                    {% if block.settings.show_heading %}<h3 class="drogo-pdp__combo-heading"><span>{{ block.settings.heading_prefix | escape }}</span>{% if block.settings.heading != blank %} : {{ block.settings.heading | escape }}{% endif %}</h3>{% endif %}
+                  <div
+                    class="drogo-pdp__combo-offer"
+                    style="
+                      --dp-combo-accent:{{ block.settings.accent_color }};
+                      --dp-combo-border:{{ block.settings.border_color }};
+                      --dp-combo-card-bg:{{ block.settings.card_background }};
+                      --dp-combo-card-text:{{ block.settings.card_text_color }};
+                      --dp-combo-save-bg:{{ block.settings.save_background }};
+                      --dp-combo-save-color:{{ block.settings.save_color }};
+                      --dp-combo-button-bg:{{ block.settings.button_background }};
+                      --dp-combo-button-color:{{ block.settings.button_color }};
+                      --dp-combo-heading-size:{{ block.settings.heading_size }}px;
+                      --dp-combo-heading-size-mobile:{{ block.settings.heading_size_mobile }}px;
+                      --dp-combo-heading-color:{{ block.settings.heading_color }};
+                      --dp-combo-radius:{{ block.settings.card_radius }}px;
+                      --dp-combo-border-width:{{ block.settings.card_border_width }}px;
+                      --dp-combo-gap:{{ block.settings.card_gap }}px;
+                      --dp-combo-gap-mobile:{{ block.settings.card_gap_mobile }}px;
+                      --dp-combo-padding:{{ block.settings.card_padding }}px;
+                      --dp-combo-padding-mobile:{{ block.settings.card_padding_mobile }}px;
+                      --dp-combo-min-height:{{ block.settings.card_min_height }}px;
+                      --dp-combo-min-height-mobile:{{ block.settings.card_min_height_mobile }}px;
+                      --dp-combo-check-size:{{ block.settings.checkbox_size }}px;
+                      --dp-combo-check-size-mobile:{{ block.settings.checkbox_size_mobile }}px;
+                      --dp-combo-image-width:{{ block.settings.image_width }}px;
+                      --dp-combo-image-height:{{ block.settings.image_height }}px;
+                      --dp-combo-image-width-mobile:{{ block.settings.image_width_mobile }}px;
+                      --dp-combo-image-height-mobile:{{ block.settings.image_height_mobile }}px;
+                      --dp-combo-title-size:{{ block.settings.product_title_size }}px;
+                      --dp-combo-title-size-mobile:{{ block.settings.product_title_size_mobile }}px;
+                      --dp-combo-price-size:{{ block.settings.price_size }}px;
+                      --dp-combo-price-size-mobile:{{ block.settings.price_size_mobile }}px;
+                      --dp-combo-compare-size:{{ block.settings.compare_price_size }}px;
+                      --dp-combo-badge-size:{{ block.settings.badge_font_size }}px;
+                      --dp-combo-badge-y:{{ block.settings.badge_padding_y }}px;
+                      --dp-combo-badge-x:{{ block.settings.badge_padding_x }}px;
+                      --dp-combo-button-height:{{ block.settings.button_height }}px;
+                      --dp-combo-button-height-mobile:{{ block.settings.button_height_mobile }}px;
+                      --dp-combo-button-size:{{ block.settings.button_font_size }}px;
+                      --dp-combo-button-size-mobile:{{ block.settings.button_font_size_mobile }}px;
+                    "
+                  >
+                    <details class="drogo-pdp__combo-disclosure" open>
+                      <summary class="drogo-pdp__combo-summary">
+                        <span class="drogo-pdp__combo-heading">
+                          {% if block.settings.show_heading %}
+                            {% if block.settings.heading_prefix != blank %}<span>{{ block.settings.heading_prefix | escape }}</span>{% endif %}
+                            {% if block.settings.heading != blank %}{% if block.settings.heading_prefix != blank %} : {% endif %}{{ block.settings.heading | escape }}{% endif %}
+                          {% else %}
+                            Combo offers
+                          {% endif %}
+                        </span>
+                        <span class="drogo-pdp__combo-chevron" aria-hidden="true"></span>
+                      </summary>
                     <div class="drogo-pdp__combo-list">
                       {% for combo_product in combo_products %}
                         {% assign combo_variant = combo_product.selected_or_first_available_variant %}
                         {% if combo_variant %}
                           {% assign combo_discount = 0 %}
-                          {% if combo_variant.compare_at_price > combo_variant.price and combo_variant.compare_at_price > 0 %}{% assign combo_discount = combo_variant.compare_at_price | minus: combo_variant.price | times: 100.0 | divided_by: combo_variant.compare_at_price | round %}{% endif %}
-                          <label class="drogo-pdp__combo-card">
-                            <input type="checkbox" data-dp-combo data-variant-id="{{ combo_variant.id }}" {% if block.settings.preselect_products %}checked{% endif %} {% unless combo_variant.available %}disabled{% endunless %}>
-                            {% if combo_product.featured_image %}{{ combo_product.featured_image | image_url: width: 240 | image_tag: loading: 'lazy', alt: combo_product.title }}{% else %}<span class="drogo-pdp__combo-placeholder"></span>{% endif %}
-                            <span class="drogo-pdp__combo-info"><strong>{{ combo_product.title | escape }}</strong>{% if block.settings.show_product_vendor and combo_product.vendor != blank %}<small>{{ combo_product.vendor | escape }}</small>{% endif %}</span>
-                            <span class="drogo-pdp__combo-pricing">{% if combo_variant.compare_at_price > combo_variant.price %}<s>{{ combo_variant.compare_at_price | money }}</s>{% endif %}<b>{{ combo_variant.price | money }}</b></span>
-                            {% if combo_discount > 0 %}<span class="drogo-pdp__combo-save">Save {{ combo_discount }}%</span>{% endif %}
+                          {% if combo_variant.compare_at_price > combo_variant.price and combo_variant.compare_at_price > 0 %}
+                            {% assign combo_discount = combo_variant.compare_at_price | minus: combo_variant.price | times: 100.0 | divided_by: combo_variant.compare_at_price | round %}
+                          {% endif %}
+                          {%- comment -%}
+                            Prefer the transparent product image metafield when available.
+                            Supports both common key spellings; falls back to the product's
+                            main/featured image when no transparent image has been assigned.
+                          {%- endcomment -%}
+                          {% assign combo_transparent_media = combo_product.metafields.custom.transparent_image.value %}
+                          {% if combo_transparent_media == blank %}
+                            {% assign combo_transparent_media = combo_product.metafields.custom.translucent_image.value %}
+                          {% endif %}
+                          {% assign combo_transparent_image = combo_transparent_media.preview_image %}
+                          {% if combo_transparent_image == blank %}
+                            {% assign combo_transparent_image = combo_transparent_media %}
+                          {% endif %}
+                          {% assign combo_display_image = combo_transparent_image %}
+                          {% if combo_display_image == blank %}
+                            {% assign combo_display_image = combo_product.featured_image %}
+                          {% endif %}
+                          <label class="drogo-pdp__combo-card{% unless combo_variant.available %} is-unavailable{% endunless %}">
+                            <input
+                              type="checkbox"
+                              data-dp-combo
+                              data-available="{{ combo_variant.available }}"
+                              data-variant-id="{{ combo_variant.id }}"
+                              data-product-id="{{ combo_product.id }}"
+                              {% if block.settings.preselect_products and combo_variant.available %}checked{% endif %}
+                              aria-label="{% if combo_variant.available %}Add {{ combo_product.title | escape }} to bundle{% else %}{{ combo_product.title | escape }} is currently unavailable{% endif %}"
+                            >
+                            {% if combo_display_image %}
+                              {{ combo_display_image | image_url: width: 360 | image_tag: loading: 'lazy', alt: combo_product.title, class: 'drogo-pdp__combo-image' }}
+                            {% else %}
+                              <span class="drogo-pdp__combo-placeholder" aria-hidden="true"></span>
+                            {% endif %}
+                            <span class="drogo-pdp__combo-info">
+                              <strong>{{ combo_product.title | escape }}</strong>
+                              {% if block.settings.show_product_vendor and combo_product.vendor != blank %}<small>{{ combo_product.vendor | escape }}</small>{% endif %}
+                              <span class="drogo-pdp__combo-pricing">
+                                {% if block.settings.show_compare_price and combo_variant.compare_at_price > combo_variant.price %}
+                                  <s>{{ combo_variant.compare_at_price | money }}</s>
+                                {% endif %}
+                                <b>{{ combo_variant.price | money }}</b>
+                              </span>
+                            </span>
+                            {% if block.settings.show_savings_badge and combo_discount > 0 %}
+                              <span class="drogo-pdp__combo-save">Save {{ combo_discount }}%</span>
+                            {% endif %}
                           </label>
                         {% endif %}
                       {% endfor %}
                     </div>
-                    {% if block.settings.show_combo_button %}<button type="submit" class="drogo-pdp__combo-submit" data-dp-combo-submit>{{ block.settings.button_label | escape }}</button>{% endif %}
+                    </details>
                   </div>
                 {% endif %}
             {% endcase %}
@@ -310,7 +422,7 @@
 
 <style>
 #DrogoPDP-{{ section.id }}{--dp-orange:{{ section.settings.accent_color }};--dp-text:{{ section.settings.text_color }};--dp-border:{{ section.settings.border_color }};color:var(--dp-text);padding:{{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px}
-#DrogoPDP-{{ section.id }} .drogo-pdp__layout{width:min(calc(100% - 40px),{{ section.settings.max_width }}px);max-width:{{ section.settings.max_width }}px;margin-inline:auto;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,.9fr);gap:clamp(28px,4vw,64px);align-items:start}
+#DrogoPDP-{{ section.id }} .drogo-pdp__layout{width:min(calc(100% - 40px),{{ section.settings.max_width }}px,1440px);max-width:min({{ section.settings.max_width }}px,1440px);margin-inline:auto;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,.9fr);gap:clamp(28px,4vw,64px);align-items:start}
 #DrogoPDP-{{ section.id }} .drogo-pdp__gallery{display:grid;grid-template-columns:{{ section.settings.thumbnail_width }}px minmax(0,1fr);grid-template-rows:auto;gap:14px;min-width:0;position:sticky;top:24px;align-self:start;align-items:start}
 #DrogoPDP-{{ section.id }} .drogo-pdp__thumbs{display:flex;flex-direction:column;gap:{{ section.settings.thumbnail_gap }}px;height:var(--dp-gallery-stage-height,720px);max-height:var(--dp-gallery-stage-height,720px);min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;overscroll-behavior-y:contain;scrollbar-width:none;-ms-overflow-style:none;order:0;align-self:start} #DrogoPDP-{{ section.id }} .drogo-pdp__thumbs::-webkit-scrollbar{display:none;width:0;height:0}
 #DrogoPDP-{{ section.id }} .drogo-pdp__thumb{display:block;flex:0 0 auto;width:100%;aspect-ratio:1/1;height:auto;padding:0;border:1px solid var(--dp-border);border-radius:{{ section.settings.thumbnail_radius }}px;overflow:hidden;background:#f6f6f6;cursor:pointer}
@@ -359,10 +471,15 @@
 #DrogoPDP-{{ section.id }} .drogo-pdp__option-value input{position:absolute;opacity:0;pointer-events:none}
 #DrogoPDP-{{ section.id }} .drogo-pdp__option-value span{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:10px 12px;border:1px solid #ddd;border-radius:{{ section.settings.variant_radius }}px;text-align:center;overflow-wrap:anywhere}
 #DrogoPDP-{{ section.id }} .drogo-pdp__option-value input:checked+span{border-color:var(--dp-orange);background:color-mix(in srgb,var(--dp-orange) 7%,white)}
-#DrogoPDP-{{ section.id }} .drogo-pdp__purchase{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px}
-#DrogoPDP-{{ section.id }} .drogo-pdp__quantity{display:flex;align-items:center;min-height:54px;border:1px solid #ddd;border-radius:999px;overflow:hidden}
-#DrogoPDP-{{ section.id }} .drogo-pdp__quantity button{width:40px;height:100%;border:0;background:#fff;font-size:20px;cursor:pointer}
-#DrogoPDP-{{ section.id }} .drogo-pdp__quantity input{width:36px;border:0;text-align:center;appearance:textfield;padding:0}
+#DrogoPDP-{{ section.id }} .drogo-pdp__purchase{display:grid;grid-template-columns:minmax(112px,0.42fr) minmax(0,1fr);grid-template-areas:"quantity cart" "buy buy";gap:8px 10px;align-items:stretch}
+#DrogoPDP-{{ section.id }} .drogo-pdp__quantity{grid-area:quantity;display:flex;align-items:center;justify-content:space-between;min-width:0;min-height:{{ section.settings.purchase_button_height }}px;height:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:999px;overflow:hidden}
+#DrogoPDP-{{ section.id }} .drogo-pdp__purchase-actions{display:contents}
+#DrogoPDP-{{ section.id }} .drogo-pdp__purchase-actions .drogo-pdp__add{width:100%;min-width:0;padding-inline:12px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__purchase-actions .drogo-pdp__add-to-cart{grid-area:cart;background:#fff;color:var(--dp-orange);border:1px solid var(--dp-orange)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__purchase-actions .drogo-pdp__buy-now{grid-area:buy}
+#DrogoPDP-{{ section.id }} .drogo-pdp__purchase--no-quantity{grid-template-columns:minmax(0,1fr);grid-template-areas:"cart" "buy"}
+#DrogoPDP-{{ section.id }} .drogo-pdp__quantity button{flex:0 0 36px;width:36px;min-width:36px;height:100%;min-height:48px;border:0;background:#fff;font-size:20px;cursor:pointer}
+#DrogoPDP-{{ section.id }} .drogo-pdp__quantity input{flex:1 1 32px;width:32px;min-width:24px;border:0;text-align:center;appearance:textfield;padding:0;background:transparent}
 #DrogoPDP-{{ section.id }} .drogo-pdp__quantity input::-webkit-inner-spin-button{-webkit-appearance:none}
 #DrogoPDP-{{ section.id }} .drogo-pdp__add{min-height:{{ section.settings.purchase_button_height }}px;border:0;border-radius:{{ section.settings.purchase_button_radius }}px;background:var(--dp-orange);color:{{ section.settings.purchase_button_text }};font:inherit;font-weight:650;padding:12px 24px;cursor:pointer}
 #DrogoPDP-{{ section.id }} .drogo-pdp__add:disabled{opacity:.5;cursor:not-allowed}
@@ -395,24 +512,37 @@
 #DrogoPDP-{{ section.id }} .drogo-pdp__accordion summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 2px;cursor:pointer;list-style:none;font-size:14px;font-weight:650}
 #DrogoPDP-{{ section.id }} .drogo-pdp__accordion summary::-webkit-details-marker{display:none}
 #DrogoPDP-{{ section.id }} .drogo-pdp__accordion-content{padding:0 2px 16px;font-size:13px;line-height:1.6}
-#DrogoPDP-{{ section.id }} .drogo-pdp__combo-offer{display:flex;flex-direction:column;gap:9px;width:100%;min-width:0}
-#DrogoPDP-{{ section.id }} .drogo-pdp__combo-heading{margin:0 0 8px;font-size:18px;line-height:1.3;font-weight:600;color:var(--dp-text)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-offer{display:flex;flex-direction:column;gap:7px;width:100%;min-width:0}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-heading{margin:0 0 3px;font-size:min(var(--dp-combo-heading-size,18px),18px);line-height:1.3;font-weight:600;color:var(--dp-combo-heading-color,var(--dp-text))}
 #DrogoPDP-{{ section.id }} .drogo-pdp__combo-heading span{color:#bdbdbd;font-weight:400}
-#DrogoPDP-{{ section.id }} .drogo-pdp__combo-list{display:flex;flex-direction:column;gap:9px}
-#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card{position:relative;display:grid;grid-template-columns:22px 116px minmax(0,1fr) auto auto;align-items:center;gap:12px;min-height:92px;padding:12px 16px;border:1px solid var(--dp-combo-border);border-radius:14px;background:var(--dp-combo-card-bg);cursor:pointer;box-sizing:border-box}
-#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card>input{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:0;border:1px solid #c9c9c9;border-radius:6px;background:#fff;cursor:pointer;display:grid;place-items:center}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-list{display:flex;flex-direction:column;gap:var(--dp-combo-gap,8px)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card{position:relative;display:grid;grid-template-columns:min(1.25rem,var(--dp-combo-check-size,1.25rem)) minmax(3.25rem,min(var(--dp-combo-image-width,4.25rem),4.25rem)) minmax(0,1fr) auto;align-items:center;column-gap:clamp(.2rem,.45vw,.4rem);row-gap:clamp(.25rem,.5vw,.4rem);min-height:clamp(5.1rem,7.2vw,6.1rem);padding:clamp(.45rem,.7vw,.6rem) clamp(.55rem,1vw,.8rem);border:var(--dp-combo-border-width,1px) solid var(--dp-combo-border);border-radius:var(--dp-combo-radius,14px);background:var(--dp-combo-card-bg);color:var(--dp-combo-card-text,var(--dp-text));cursor:pointer;box-sizing:border-box}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-card{background:color-mix(in srgb,var(--dp-combo-accent) 7%,#fff);border-color:color-mix(in srgb,var(--dp-combo-accent) 65%,#fff)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card>input{appearance:none;-webkit-appearance:none;width:var(--dp-combo-check-size,22px);height:var(--dp-combo-check-size,22px);margin:0;border:1px solid var(--dp-combo-accent);border-radius:6px;background:#fff;cursor:pointer;display:grid;place-items:center;flex:none}
 #DrogoPDP-{{ section.id }} .drogo-pdp__combo-card>input:checked{background:var(--dp-combo-accent);border-color:var(--dp-combo-accent)}
 #DrogoPDP-{{ section.id }} .drogo-pdp__combo-card>input:checked:after{content:'✓';font-size:15px;font-weight:700;line-height:1;color:#fff}
-#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card>img{display:block;width:116px;height:64px;object-fit:contain}
-#DrogoPDP-{{ section.id }} .drogo-pdp__combo-placeholder{width:116px;height:64px;background:#f1f1f1;border-radius:8px}
-#DrogoPDP-{{ section.id }} .drogo-pdp__combo-info{display:flex;flex-direction:column;gap:3px;min-width:0}
-#DrogoPDP-{{ section.id }} .drogo-pdp__combo-info strong{font-size:16px;line-height:1.25;font-weight:600;color:var(--dp-text)}
-#DrogoPDP-{{ section.id }} .drogo-pdp__combo-info small{font-size:12px;color:#777}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card>input:disabled{opacity:.45;cursor:not-allowed}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-image,#DrogoPDP-{{ section.id }} .drogo-pdp__combo-placeholder{display:block;width:min(var(--dp-combo-image-width,4.25rem),4.25rem);height:min(var(--dp-combo-image-height,3.6rem),3.6rem);object-fit:contain;object-position:center}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-placeholder{background:rgba(0,0,0,.04);border-radius:8px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-info{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-info strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis;font-size:min(var(--dp-combo-title-size,14px),16px);line-height:1.25;font-weight:600;color:var(--dp-combo-card-text,var(--dp-text));min-width:0;max-height:2.5em}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-info small{grid-column:1/-1;font-size:12px;color:#777}
 #DrogoPDP-{{ section.id }} .drogo-pdp__combo-pricing{display:flex;flex-direction:column;align-items:flex-end;gap:2px;white-space:nowrap}
-#DrogoPDP-{{ section.id }} .drogo-pdp__combo-pricing s{font-size:12px;color:#aaa}
-#DrogoPDP-{{ section.id }} .drogo-pdp__combo-pricing b{font-size:17px;line-height:1.1;color:var(--dp-text)}
-#DrogoPDP-{{ section.id }} .drogo-pdp__combo-save{display:inline-flex;align-items:center;justify-content:center;padding:6px 9px;border-radius:20px;background:var(--dp-combo-save-bg);color:var(--dp-combo-save-color);font-size:12px;font-weight:700;white-space:nowrap}
-#DrogoPDP-{{ section.id }} .drogo-pdp__combo-submit{width:100%;min-height:62px;margin-top:12px;padding:14px 20px;border:0;border-radius:14px;background:var(--dp-combo-button-bg);color:var(--dp-combo-button-color);font:inherit;font-size:20px;font-weight:750;text-transform:uppercase;cursor:pointer;box-shadow:0 3px 5px rgba(0,0,0,.16)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-pricing s{font-size:min(var(--dp-combo-compare-size,11px),12px);line-height:1.2;color:#aaa}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-pricing b{font-size:min(var(--dp-combo-price-size,16px),18px);line-height:1.2;color:var(--dp-combo-card-text,var(--dp-text))}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-save{display:inline-flex;align-items:center;justify-content:center;justify-self:end;padding:4px 8px;border-radius:999px;background:var(--dp-combo-save-bg);color:var(--dp-combo-save-color);font-size:min(var(--dp-combo-badge-size,11px),12px);line-height:1.2;font-weight:700;white-space:nowrap}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card.is-unavailable{opacity:1;cursor:pointer;background:color-mix(in srgb,var(--dp-combo-accent) 8%,#fff);border-color:var(--dp-combo-accent);color:var(--dp-text)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card.is-unavailable>input{cursor:pointer}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card.is-unavailable .drogo-pdp__combo-info strong{color:var(--dp-text)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-disclosure{width:100%;min-width:0}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px;margin:0 0 9px;cursor:pointer;list-style:none}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-summary::-webkit-details-marker{display:none}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-summary::marker{content:""}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-heading{display:block;margin:0;font-size:min(var(--dp-combo-heading-size,18px),18px);line-height:1.3;font-weight:650;color:var(--dp-combo-heading-color,var(--dp-text))}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-heading span{color:#999;font-weight:400}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-chevron{width:9px;height:9px;flex:0 0 9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s ease;margin:0 4px 5px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-disclosure:not([open]) .drogo-pdp__combo-chevron{transform:rotate(-45deg);margin-bottom:0}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-submit{width:100%;min-height:min(var(--dp-combo-button-height,54px),56px);margin-top:7px;padding:10px 16px;border:0;border-radius:var(--dp-combo-radius,14px);background:var(--dp-combo-button-bg);color:var(--dp-combo-button-color);font:inherit;font-size:min(var(--dp-combo-button-size,18px),18px);line-height:1.2;font-weight:700;text-transform:uppercase;cursor:pointer;box-shadow:0 3px 5px rgba(0,0,0,.16)}
 #DrogoPDP-{{ section.id }} .drogo-pdp__combo-submit:hover{filter:brightness(.97)}
 #DrogoPDP-{{ section.id }} .drogo-pdp__combo-submit:disabled{opacity:.55;cursor:not-allowed}
 #DrogoPDP-{{ section.id }} .drogo-pdp__rte{font-size:14px;line-height:1.6}
@@ -447,15 +577,22 @@
  #DrogoPDP-{{ section.id }} .drogo-pdp__upi-icon{width:42px;height:38px;flex-basis:42px}
  #DrogoPDP-{{ section.id }} .drogo-pdp__upi-arrow{font-size:28px}
  #DrogoPDP-{{ section.id }} .drogo-pdp__emi{font-size:var(--dp-emi-mobile-size,var(--dp-emi-size));padding:6px 10px}
- #DrogoPDP-{{ section.id }} .drogo-pdp__purchase{grid-template-columns:auto minmax(0,1fr);gap:8px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__purchase{grid-template-columns:minmax(0,1fr);gap:8px}
  #DrogoPDP-{{ section.id }} .drogo-pdp__quantity{min-height:50px}
- #DrogoPDP-{{ section.id }} .drogo-pdp__add{min-height:{{ section.settings.purchase_button_height }}px;padding:10px 12px}
- #DrogoPDP-{{ section.id }} .drogo-pdp__combo-card{grid-template-columns:20px 70px minmax(0,1fr) auto;gap:8px;padding:10px;min-height:78px}
- #DrogoPDP-{{ section.id }} .drogo-pdp__combo-card>img,#DrogoPDP-{{ section.id }} .drogo-pdp__combo-placeholder{width:70px;height:52px}
- #DrogoPDP-{{ section.id }} .drogo-pdp__combo-info strong{font-size:13px}
- #DrogoPDP-{{ section.id }} .drogo-pdp__combo-pricing b{font-size:14px}
- #DrogoPDP-{{ section.id }} .drogo-pdp__combo-save{grid-column:4;justify-self:end;font-size:10px;padding:4px 7px}
- #DrogoPDP-{{ section.id }} .drogo-pdp__combo-submit{min-height:54px;font-size:17px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__add{min-height:{{ section.settings.purchase_button_height }}px;padding:10px 8px;font-size:13px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__purchase-actions{grid-template-columns:minmax(0,1fr);gap:7px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-heading{font-size:min(var(--dp-combo-heading-size-mobile,16px),17px)}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-list{gap:var(--dp-combo-gap-mobile,9px)}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-card{grid-template-columns:min(1.125rem,var(--dp-combo-check-size-mobile,1.125rem)) minmax(3rem,min(var(--dp-combo-image-width-mobile,3.75rem),3.75rem)) minmax(0,1fr) auto;column-gap:clamp(.18rem,.7vw,.35rem);row-gap:clamp(.2rem,.5vw,.35rem);padding:clamp(.4rem,1.2vw,.55rem);min-height:clamp(4.6rem,13vw,5.3rem)}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-card>input{width:var(--dp-combo-check-size-mobile,20px);height:var(--dp-combo-check-size-mobile,20px)}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-image,#DrogoPDP-{{ section.id }} .drogo-pdp__combo-placeholder{width:min(var(--dp-combo-image-width-mobile,64px),66px);height:min(var(--dp-combo-image-height-mobile,50px),50px)}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-info{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-info strong{font-size:min(var(--dp-combo-title-size-mobile,13px),14px);line-height:1.25}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-pricing{flex-direction:row;align-items:baseline;justify-content:flex-start;gap:6px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-pricing s{font-size:min(var(--dp-combo-compare-size,11px),11px)}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-pricing b{font-size:min(var(--dp-combo-price-size-mobile,14px),16px);line-height:1.2}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-save{font-size:min(var(--dp-combo-badge-size,11px),11px);line-height:1.2;padding:4px 7px;align-self:center}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-submit{min-height:min(var(--dp-combo-button-height-mobile,50px),52px);font-size:min(var(--dp-combo-button-size-mobile,16px),16px)}
 }
 @media(max-width:749px){
   #DrogoPDP-{{ section.id }} .drogo-pdp__discount{font-size:var(--dp-discount-mobile-size,14px)}
@@ -466,6 +603,10 @@
  #DrogoPDP-{{ section.id }} .drogo-pdp__support{grid-template-columns:repeat(var(--support-columns-mobile,1),minmax(0,1fr));gap:var(--support-gap-mobile,10px)}
  #DrogoPDP-{{ section.id }} .drogo-pdp__support-card{min-height:var(--support-card-min-height-mobile,56px);padding:var(--support-card-padding-mobile,12px);font-size:var(--support-card-font-size-mobile,14px);gap:10px}
  #DrogoPDP-{{ section.id }} .drogo-pdp__support-icon{flex-basis:var(--support-card-icon-size-mobile,28px);width:var(--support-card-icon-size-mobile,28px);height:var(--support-card-icon-size-mobile,28px);font-size:var(--support-card-icon-size-mobile,28px)}
+}
+@media(max-width:390px){
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-card{grid-template-columns:min(1.125rem,var(--dp-combo-check-size-mobile,1.125rem)) minmax(2.8rem,3.5rem) minmax(0,1fr) auto;column-gap:.2rem;row-gap:.25rem}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-save{font-size:9px;padding:4px 5px}
 }
 </style>
 
@@ -564,7 +705,8 @@
   const optionInputs = [...root.querySelectorAll('.drogo-pdp__option input')];
   const idInput = root.querySelector('[data-dp-variant-id]');
   const priceWrap = root.querySelector('[data-dp-price]');
-  const addButton = root.querySelector('[data-dp-add]');
+  const addButton = root.querySelector('[data-dp-buy-now]');
+  const cartButton = root.querySelector('[data-dp-add-to-cart]');
   const formatMoney = (cents) => {
     const currency = {{ cart.currency.iso_code | default: shop.currency | json }};
     try { return new Intl.NumberFormat({{ request.locale.iso_code | json }}, {style:'currency',currency}).format(cents/100); }
@@ -573,7 +715,7 @@
   const updateVariant = () => {
     const selected = [...root.querySelectorAll('.drogo-pdp__option')].map(field => field.querySelector('input:checked')?.value);
     const variant = variants.find(v => v.options.every((value,i) => value === selected[i])) || null;
-    if (!variant) { if(addButton){addButton.disabled=true;addButton.textContent='Unavailable';} return; }
+    if (!variant) { if(addButton){addButton.disabled=true;addButton.textContent='Unavailable';} if(cartButton){cartButton.disabled=true;cartButton.textContent='Unavailable';} return; }
     idInput.value = variant.id;
     if(priceWrap){
       const currentPrice = priceWrap.querySelector('.drogo-pdp__price-current');
@@ -592,7 +734,8 @@
         } else { discount.hidden = true; }
       }
     }
-    if(addButton){addButton.disabled=!variant.available;addButton.textContent=variant.available?{{ section.settings.add_to_cart_label | json }}:{{ section.settings.sold_out_label | json }};}
+    if(addButton){addButton.disabled=!variant.available;addButton.textContent=variant.available?(addButton.dataset.buyLabel || 'Buy now'):(addButton.dataset.soldLabel || 'Sold out');}
+    if(cartButton){cartButton.disabled=!variant.available;cartButton.textContent=variant.available?(cartButton.dataset.cartLabel || 'Add to cart'):(cartButton.dataset.soldLabel || 'Sold out');}
     root.querySelectorAll('[data-dp-selected-option]').forEach((el,i)=>{el.textContent=selected[i]||'';});
     if (variant.featured_media?.id) {
       const index = media.findIndex(el => el.dataset.mediaId === String(variant.featured_media.id));
@@ -603,22 +746,153 @@
   optionInputs.forEach(input => input.addEventListener('change', updateVariant));
   root.querySelector('[data-dp-qty-minus]')?.addEventListener('click',()=>{const q=root.querySelector('[data-dp-quantity]');q.value=Math.max(1,(parseInt(q.value,10)||1)-1);});
   root.querySelector('[data-dp-qty-plus]')?.addEventListener('click',()=>{const q=root.querySelector('[data-dp-quantity]');q.value=(parseInt(q.value,10)||1)+1;});
-  form?.addEventListener('submit', async (event) => {
-    const selectedCombos = [...root.querySelectorAll('[data-dp-combo]:checked')];
-    if (!selectedCombos.length) return;
-    event.preventDefault();
-    const items = [{id:Number(idInput.value),quantity:Math.max(1,Number(root.querySelector('[data-dp-quantity]')?.value)||1)},...selectedCombos.map(el=>({id:Number(el.dataset.variantId),quantity:1}))];
-    const button = event.submitter || addButton;
-    const originalButtonLabel = button?.textContent;
-    if(button){button.disabled=true;button.textContent='Adding…';}
-    try {
-      const response = await fetch((window.Shopify?.routes?.root || '/')+'cart/add.js',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({items})});
-      if(!response.ok) throw new Error('Cart request failed');
-      window.location.href=(window.Shopify?.routes?.root || '/')+'cart';
-    } catch(error) {
-      if(button){button.disabled=false;button.textContent=originalButtonLabel || {{ section.settings.add_to_cart_label | json }};}
-      alert('Unable to add the selected items. Please try again.');
+  const cartAddUrl = (window.Shopify?.routes?.root || '/') + 'cart/add.js';
+  const cartUrl = (window.Shopify?.routes?.root || '/') + 'cart';
+  const checkoutUrl = (window.Shopify?.routes?.root || '/') + 'checkout';
+
+  let purchaseInProgress = false;
+
+  /**
+   * Collect the main variant and selected combo variant IDs into one array.
+   * Shopify cart endpoints require variant IDs (not product IDs).
+   */
+  const getSelectedVariantIds = () => {
+    const mainVariantId = Number.parseInt(idInput?.value, 10);
+    if (!Number.isSafeInteger(mainVariantId) || mainVariantId <= 0) {
+      throw new Error('Please select a valid main product variant.');
     }
+
+    const mainVariant = variants.find(variant => Number(variant.id) === mainVariantId);
+    if (!mainVariant || !mainVariant.available) {
+      throw new Error('The selected main product variant is unavailable.');
+    }
+
+    const selectedVariantIds = [mainVariantId];
+
+    root.querySelectorAll('[data-dp-combo]:checked').forEach((checkbox) => {
+      // Only explicitly unavailable combos are excluded.
+      if (checkbox.getAttribute('data-available') === 'false') return;
+
+      const comboVariantId = Number.parseInt(
+        checkbox.getAttribute('data-variant-id'),
+        10
+      );
+
+      if (!Number.isSafeInteger(comboVariantId) || comboVariantId <= 0) {
+        throw new Error('A selected combo has an invalid variant ID. Please refresh the page and try again.');
+      }
+
+      selectedVariantIds.push(comboVariantId);
+    });
+
+    // Remove duplicate variants while preserving the selection order.
+    return [...new Set(selectedVariantIds)];
+  };
+
+  /**
+   * Convert variant IDs into Shopify's required cart line-item format.
+   * The main product uses the quantity selector; each combo defaults to 1.
+   */
+  const buildCartItems = (variantIds) => {
+    const mainVariantId = variantIds[0];
+    const mainQuantity = Math.max(
+      1,
+      Number.parseInt(root.querySelector('[data-dp-quantity]')?.value, 10) || 1
+    );
+
+    return variantIds.map((variantId, index) => ({
+      id: variantId,
+      quantity: index === 0 ? mainQuantity : 1
+    }));
+  };
+
+  const addSelectedProductsToCart = async (items) => {
+    const response = await fetch(cartAddUrl, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: JSON.stringify({ items })
+    });
+
+    const payload = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(
+        payload?.description ||
+        payload?.message ||
+        'Shopify could not add the selected products. Please check the selected variants and try again.'
+      );
+    }
+
+    return payload;
+  };
+
+  const handlePurchase = async (event, clickedButton, destination) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (purchaseInProgress || !clickedButton || clickedButton.disabled) return;
+
+    let selectedVariantIds;
+    let cartItems;
+
+    try {
+      selectedVariantIds = getSelectedVariantIds();
+      cartItems = buildCartItems(selectedVariantIds);
+    } catch (error) {
+      window.alert(error.message);
+      return;
+    }
+
+    // Keep a useful debug trace of the exact variant IDs and payload.
+    console.info('[Drogo PDP] Selected variant IDs:', selectedVariantIds);
+    console.info('[Drogo PDP] Shopify cart items:', cartItems);
+
+    purchaseInProgress = true;
+
+    const otherButton = clickedButton === addButton ? cartButton : addButton;
+    const originalClickedLabel = clickedButton.textContent.trim();
+    const originalOtherDisabled = otherButton?.disabled ?? false;
+
+    clickedButton.disabled = true;
+    if (otherButton) otherButton.disabled = true;
+    clickedButton.textContent = destination === 'checkout' ? 'Processing…' : 'Adding…';
+    clickedButton.setAttribute('aria-busy', 'true');
+
+    try {
+      await addSelectedProductsToCart(cartItems);
+
+      // Shopify stores all line items in the cart. Checkout then uses that cart.
+      window.location.assign(destination === 'checkout' ? checkoutUrl : cartUrl);
+    } catch (error) {
+      purchaseInProgress = false;
+      clickedButton.disabled = false;
+      clickedButton.textContent = originalClickedLabel;
+      clickedButton.removeAttribute('aria-busy');
+      if (otherButton) otherButton.disabled = originalOtherDisabled;
+
+      console.error('[Drogo PDP] Cart request failed:', error);
+      window.alert(error.message || 'Unable to add the selected products. Please try again.');
+    }
+  };
+
+  // Stop the theme's native form submit from adding only the main product.
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+  }, true);
+
+  addButton?.addEventListener('click', (event) => {
+    handlePurchase(event, addButton, 'checkout');
+  });
+
+  cartButton?.addEventListener('click', (event) => {
+    handlePurchase(event, cartButton, 'cart');
   });
   updateVariant();
 })();
@@ -635,7 +909,7 @@
       "id": "max_width",
       "label": "Content max width",
       "min": 1100,
-      "max": 1800,
+      "max": 1440,
       "step": 10,
       "unit": "px",
       "default": 1440
@@ -1387,7 +1661,13 @@
         {
           "type": "text",
           "id": "add_label",
-          "label": "Add to cart label",
+          "label": "Buy now button label",
+          "default": "Buy now"
+        },
+        {
+          "type": "text",
+          "id": "cart_label",
+          "label": "Add to cart button label",
           "default": "Add to cart"
         },
         {
@@ -2197,25 +2477,13 @@
           "type": "checkbox",
           "id": "preselect_products",
           "label": "Select additional products by default",
-          "default": true
+          "default": false
         },
         {
           "type": "checkbox",
           "id": "show_product_vendor",
           "label": "Show product vendor",
           "default": false
-        },
-        {
-          "type": "checkbox",
-          "id": "show_combo_button",
-          "label": "Show bundle add to cart button",
-          "default": true
-        },
-        {
-          "type": "text",
-          "id": "button_label",
-          "label": "Button label",
-          "default": "Add to cart"
         },
         {
           "type": "color",
@@ -2258,6 +2526,310 @@
           "id": "button_color",
           "label": "Button text",
           "default": "#FFFFFF"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_compare_price",
+          "label": "Show compare-at price",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_savings_badge",
+          "label": "Show savings badge",
+          "default": true
+        },
+        {
+          "type": "color",
+          "id": "card_text_color",
+          "label": "Product text and price color",
+          "default": "#171717"
+        },
+        {
+          "type": "color",
+          "id": "heading_color",
+          "label": "Heading color",
+          "default": "#171717"
+        },
+        {
+          "type": "range",
+          "id": "heading_size",
+          "label": "Heading size — desktop",
+          "min": 12,
+          "max": 30,
+          "step": 1,
+          "unit": "px",
+          "default": 18
+        },
+        {
+          "type": "range",
+          "id": "heading_size_mobile",
+          "label": "Heading size — mobile",
+          "min": 12,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "card_radius",
+          "label": "Card and button corner radius",
+          "min": 0,
+          "max": 30,
+          "step": 2,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "card_border_width",
+          "label": "Card border width",
+          "min": 0,
+          "max": 4,
+          "step": 1,
+          "unit": "px",
+          "default": 1
+        },
+        {
+          "type": "range",
+          "id": "card_gap",
+          "label": "Space between cards — desktop",
+          "min": 4,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 9
+        },
+        {
+          "type": "range",
+          "id": "card_gap_mobile",
+          "label": "Space between cards — mobile",
+          "min": 4,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 9
+        },
+        {
+          "type": "range",
+          "id": "card_padding",
+          "label": "Card padding — desktop",
+          "min": 6,
+          "max": 28,
+          "step": 2,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "range",
+          "id": "card_padding_mobile",
+          "label": "Card padding — mobile",
+          "min": 6,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 10
+        },
+        {
+          "type": "range",
+          "id": "card_min_height",
+          "label": "Card minimum height — desktop",
+          "min": 64,
+          "max": 150,
+          "step": 2,
+          "unit": "px",
+          "default": 92
+        },
+        {
+          "type": "range",
+          "id": "card_min_height_mobile",
+          "label": "Card minimum height — mobile",
+          "min": 60,
+          "max": 130,
+          "step": 2,
+          "unit": "px",
+          "default": 78
+        },
+        {
+          "type": "range",
+          "id": "checkbox_size",
+          "label": "Checkbox size — desktop",
+          "min": 16,
+          "max": 30,
+          "step": 2,
+          "unit": "px",
+          "default": 22
+        },
+        {
+          "type": "range",
+          "id": "checkbox_size_mobile",
+          "label": "Checkbox size — mobile",
+          "min": 16,
+          "max": 28,
+          "step": 2,
+          "unit": "px",
+          "default": 20
+        },
+        {
+          "type": "range",
+          "id": "image_width",
+          "label": "Product image width — desktop",
+          "min": 60,
+          "max": 180,
+          "step": 5,
+          "unit": "px",
+          "default": 115
+        },
+        {
+          "type": "range",
+          "id": "image_height",
+          "label": "Product image height — desktop",
+          "min": 40,
+          "max": 110,
+          "step": 5,
+          "unit": "px",
+          "default": 70
+        },
+        {
+          "type": "range",
+          "id": "image_width_mobile",
+          "label": "Product image width — mobile",
+          "min": 50,
+          "max": 120,
+          "step": 2,
+          "unit": "px",
+          "default": 92
+        },
+        {
+          "type": "range",
+          "id": "image_height_mobile",
+          "label": "Product image height — mobile",
+          "min": 36,
+          "max": 90,
+          "step": 2,
+          "unit": "px",
+          "default": 58
+        },
+        {
+          "type": "range",
+          "id": "product_title_size",
+          "label": "Product title size — desktop",
+          "min": 12,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "product_title_size_mobile",
+          "label": "Product title size — mobile",
+          "min": 10,
+          "max": 19,
+          "step": 1,
+          "unit": "px",
+          "default": 13
+        },
+        {
+          "type": "range",
+          "id": "price_size",
+          "label": "Price size — desktop",
+          "min": 13,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 18
+        },
+        {
+          "type": "range",
+          "id": "price_size_mobile",
+          "label": "Price size — mobile",
+          "min": 12,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 15
+        },
+        {
+          "type": "range",
+          "id": "compare_price_size",
+          "label": "Compare-at price size",
+          "min": 9,
+          "max": 16,
+          "step": 1,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "range",
+          "id": "badge_font_size",
+          "label": "Savings badge text size",
+          "min": 9,
+          "max": 16,
+          "step": 1,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "range",
+          "id": "badge_padding_y",
+          "label": "Savings badge vertical padding",
+          "min": 2,
+          "max": 10,
+          "step": 1,
+          "unit": "px",
+          "default": 6
+        },
+        {
+          "type": "range",
+          "id": "badge_padding_x",
+          "label": "Savings badge horizontal padding",
+          "min": 4,
+          "max": 16,
+          "step": 1,
+          "unit": "px",
+          "default": 10
+        },
+        {
+          "type": "range",
+          "id": "button_height",
+          "label": "Button height — desktop",
+          "min": 44,
+          "max": 90,
+          "step": 2,
+          "unit": "px",
+          "default": 64
+        },
+        {
+          "type": "range",
+          "id": "button_height_mobile",
+          "label": "Button height — mobile",
+          "min": 44,
+          "max": 80,
+          "step": 2,
+          "unit": "px",
+          "default": 56
+        },
+        {
+          "type": "range",
+          "id": "button_font_size",
+          "label": "Button text size — desktop",
+          "min": 14,
+          "max": 26,
+          "step": 1,
+          "unit": "px",
+          "default": 20
+        },
+        {
+          "type": "range",
+          "id": "button_font_size_mobile",
+          "label": "Button text size — mobile",
+          "min": 13,
+          "max": 22,
+          "step": 1,
+          "unit": "px",
+          "default": 17
         }
       ]
     }
