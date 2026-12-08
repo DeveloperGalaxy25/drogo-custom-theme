@@ -1,0 +1,1046 @@
+{% comment %}
+  Drogo Product A+ Images
+  Product metafields:
+  - custom.product_metafields_custom_a_plus_desktop_images: List of files
+  - custom.product_metafields_custom_a_plus_mobile_images: List of files
+
+  In the storefront, this section renders only when at least one metafield has images.
+  In Shopify Theme Editor preview, configurable placeholders are shown when both are empty.
+{% endcomment %}
+
+{%- liquid
+  assign desktop_metafield_parts = section.settings.desktop_metafield | strip | split: '.'
+  assign mobile_metafield_parts = section.settings.mobile_metafield | strip | split: '.'
+
+  assign desktop_namespace = desktop_metafield_parts[0]
+  assign desktop_key = desktop_metafield_parts[1]
+  assign mobile_namespace = mobile_metafield_parts[0]
+  assign mobile_key = mobile_metafield_parts[1]
+
+  assign desktop_images = blank
+  assign mobile_images = blank
+
+  comment
+    Read the merchant-confirmed product metafields directly first.
+    These are List of files (Image/File) metafields.
+  endcomment
+  assign desktop_images = product.metafields.custom.product_metafields_custom_a_plus_desktop_images.value
+  assign mobile_images = product.metafields.custom.product_metafields_custom_a_plus_mobile_images.value
+
+  comment
+    Allow the namespace.key settings to override the defaults when a merchant changes them.
+  endcomment
+  if desktop_namespace != blank and desktop_key != blank and section.settings.desktop_metafield != 'custom.product_metafields_custom_a_plus_desktop_images'
+    assign desktop_images = product.metafields[desktop_namespace][desktop_key].value
+  endif
+
+  if mobile_namespace != blank and mobile_key != blank and section.settings.mobile_metafield != 'custom.product_metafields_custom_a_plus_mobile_images'
+    assign mobile_images = product.metafields[mobile_namespace][mobile_key].value
+  endif
+
+  assign desktop_count = desktop_images.size | default: 0
+  assign mobile_count = mobile_images.size | default: 0
+
+  if desktop_count > 0
+    assign image_count = desktop_count
+  else
+    assign image_count = mobile_count
+  endif
+
+  assign show_placeholders = false
+  if image_count == 0 and request.design_mode and section.settings.show_preview_placeholders
+    assign show_placeholders = true
+    assign image_count = section.settings.placeholder_count
+  endif
+-%}
+
+{%- if product and image_count > 0 -%}
+  <section
+    id="DrogoAplus-{{ section.id }}"
+    class="drogo-aplus drogo-aplus--view-{{ section.settings.view_mode }}{% if section.settings.layout_width == 'full' %} drogo-aplus--full{% endif %}"
+    data-drogo-aplus
+    data-section-id="{{ section.id }}"
+    style="
+      --aplus-gap: {{ section.settings.gap }}px;
+      --aplus-desktop-columns: {{ section.settings.desktop_columns }};
+      --aplus-mobile-columns: {{ section.settings.mobile_columns }};
+      --aplus-mobile-radius: {{ section.settings.mobile_radius }}px;
+      --aplus-desktop-radius: {{ section.settings.desktop_radius }}px;
+      --aplus-section-padding-top: {{ section.settings.padding_top }}px;
+      --aplus-section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --aplus-max-width: {{ section.settings.max_width }}px;
+      --aplus-side-padding: {{ section.settings.side_padding }}px;
+      --aplus-header-gap: {{ section.settings.header_gap }}px;
+      --aplus-desktop-ratio: {{ section.settings.desktop_ratio }};
+      --aplus-mobile-ratio: {{ section.settings.mobile_ratio }};
+      --aplus-image-fit: {{ section.settings.image_fit }};
+      --aplus-image-background: {{ section.settings.image_background }};
+      --aplus-section-background: {{ section.settings.section_background }};
+      --aplus-text-color: {{ section.settings.text_color }};
+    "
+  >
+    <div class="drogo-aplus__inner">
+      {%- if section.settings.heading != blank or section.settings.description != blank -%}
+        <div class="drogo-aplus__header">
+          {%- if section.settings.heading != blank -%}
+            <h2 class="drogo-aplus__heading">{{ section.settings.heading | escape }}</h2>
+          {%- endif -%}
+          {%- if section.settings.description != blank -%}
+            <div class="drogo-aplus__description">{{ section.settings.description }}</div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      <div class="drogo-aplus__carousel" data-aplus-carousel>
+        <div
+          class="drogo-aplus__track"
+          data-aplus-track
+          tabindex="0"
+          aria-label="{{ section.settings.aria_label | escape }}"
+        >
+          {%- if desktop_count > 0 -%}
+            {%- for desktop_file in desktop_images -%}
+              {%- assign desktop_index = forloop.index0 -%}
+              {%- assign mobile_file = blank -%}
+              {%- assign mobile_image = blank -%}
+              {%- for candidate_mobile_file in mobile_images -%}
+                {%- if forloop.index0 == desktop_index -%}
+                  {%- assign mobile_file = candidate_mobile_file -%}
+                  {%- assign mobile_image = candidate_mobile_file.preview_image | default: candidate_mobile_file -%}
+                  {%- break -%}
+                {%- endif -%}
+              {%- endfor -%}
+              {%- assign desktop_image = desktop_file.preview_image | default: desktop_file -%}
+
+              <div class="drogo-aplus__slide" data-aplus-slide>
+                <div class="drogo-aplus__media">
+                  {%- if desktop_image != blank -%}
+                    <picture class="drogo-aplus__picture">
+                      {%- if mobile_image != blank -%}
+                        <source
+                          media="(max-width: 749px)"
+                          srcset="{{ mobile_image | image_url: width: 1800 }}"
+                        >
+                      {%- endif -%}
+                      <img
+                        class="drogo-aplus__image"
+                        src="{{ desktop_image | image_url: width: 1800 }}"
+                        srcset="
+                          {{ desktop_image | image_url: width: 750 }} 750w,
+                          {{ desktop_image | image_url: width: 1100 }} 1100w,
+                          {{ desktop_image | image_url: width: 1500 }} 1500w,
+                          {{ desktop_image | image_url: width: 1800 }} 1800w
+                        "
+                        sizes="(min-width: 1200px) 25vw, (min-width: 750px) 33vw, 100vw"
+                        alt="{{ desktop_image.alt | default: product.title | escape }}"
+                        loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                        width="{{ desktop_image.width }}"
+                        height="{{ desktop_image.height }}"
+                      >
+                    </picture>
+                  {%- endif -%}
+                </div>
+              </div>
+            {%- endfor -%}
+          {%- elsif mobile_count > 0 -%}
+            {%- for mobile_file in mobile_images -%}
+              {%- assign mobile_image = mobile_file.preview_image | default: mobile_file -%}
+              <div class="drogo-aplus__slide" data-aplus-slide>
+                <div class="drogo-aplus__media">
+                  {%- if mobile_image != blank -%}
+                    <picture class="drogo-aplus__picture">
+                      <img
+                        class="drogo-aplus__image"
+                        src="{{ mobile_image | image_url: width: 1800 }}"
+                        alt="{{ mobile_image.alt | default: product.title | escape }}"
+                        loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                        width="{{ mobile_image.width }}"
+                        height="{{ mobile_image.height }}"
+                      >
+                    </picture>
+                  {%- endif -%}
+                </div>
+              </div>
+            {%- endfor -%}
+          {%- elsif show_placeholders -%}
+            {%- for item in (1..image_count) -%}
+              <div class="drogo-aplus__slide drogo-aplus__slide--placeholder" data-aplus-slide>
+                <div class="drogo-aplus__media drogo-aplus__media--placeholder">
+                  {{ 'lifestyle-1' | placeholder_svg_tag: 'drogo-aplus__placeholder-svg' }}
+                  <span class="drogo-aplus__placeholder-label">A+ image {{ forloop.index }} preview</span>
+                </div>
+              </div>
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+
+        {%- if image_count > 1 -%}
+          <div class="drogo-aplus__controls">
+            {%- if section.settings.show_progress -%}
+              <div class="drogo-aplus__progress" aria-hidden="true">
+                <span class="drogo-aplus__progress-bar" data-aplus-progress></span>
+              </div>
+            {%- endif -%}
+
+            {%- if section.settings.show_dots or section.settings.view_mode == "focus" -%}
+              <div class="drogo-aplus__dots" data-aplus-dots aria-label="Choose image">
+                {%- for item in (1..image_count) -%}
+                  <button
+                    class="drogo-aplus__dot{% if forloop.first %} is-active{% endif %}"
+                    type="button"
+                    data-aplus-dot="{{ forloop.index0 }}"
+                    aria-label="Go to image {{ forloop.index }}"
+                    aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+                  ></button>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+
+            {%- if section.settings.show_arrows or section.settings.view_mode == "focus" -%}
+              <div class="drogo-aplus__arrows">
+                <button class="drogo-aplus__arrow" type="button" data-aplus-prev aria-label="Previous image">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button class="drogo-aplus__arrow" type="button" data-aplus-next aria-label="Next image">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </section>
+
+  <style>
+    #DrogoAplus-{{ section.id }} {
+      width: 100%;
+      padding-block: var(--aplus-section-padding-top) var(--aplus-section-padding-bottom);
+      overflow: hidden;
+      background: var(--aplus-section-background);
+      color: var(--aplus-text-color);
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__inner {
+      width: min(100% - (var(--aplus-side-padding) * 2), var(--aplus-max-width));
+      margin-inline: auto;
+    }
+
+    #DrogoAplus-{{ section.id }}.drogo-aplus--full .drogo-aplus__inner {
+      width: 100%;
+      max-width: none;
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__header {
+      text-align: {{ section.settings.heading_alignment }};
+      margin-bottom: var(--aplus-header-gap);
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__heading {
+      margin: 0;
+      font-size: clamp({{ section.settings.heading_size_mobile }}px, 2.2vw, {{ section.settings.heading_size_desktop }}px);
+      line-height: 1.2;
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__description {
+      margin-top: .5rem;
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__track {
+      display: flex;
+      gap: var(--aplus-gap);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 0 0 .25rem;
+      overscroll-behavior-inline: contain;
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__track::-webkit-scrollbar {
+      display: none;
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__slide {
+      flex: 0 0 calc((100% - (var(--aplus-gap) * (var(--aplus-desktop-columns) - 1))) / var(--aplus-desktop-columns));
+      min-width: 0;
+      scroll-snap-align: start;
+      overflow: hidden;
+      border-radius: var(--aplus-desktop-radius);
+      background: var(--aplus-image-background);
+    }
+
+    /* Focus carousel: one large image with the next image partially visible. */
+    #DrogoAplus-{{ section.id }}.drogo-aplus--view-focus .drogo-aplus__slide {
+      flex-basis: 80%;
+      scroll-snap-align: center;
+    }
+
+    #DrogoAplus-{{ section.id }}.drogo-aplus--view-focus .drogo-aplus__track {
+      padding-inline: 0;
+      scroll-padding-inline: 0;
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__picture,
+    #DrogoAplus-{{ section.id }} .drogo-aplus__media {
+      display: block;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__picture {
+      height: 100%;
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__media {
+      {% if section.settings.desktop_ratio != 'adapt' %}
+        aspect-ratio: var(--aplus-desktop-ratio);
+      {% endif %}
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__image {
+      display: block;
+      width: 100%;
+      {% if section.settings.desktop_ratio != 'adapt' %}
+        height: 100%;
+        object-fit: var(--aplus-image-fit);
+      {% else %}
+        height: auto;
+        object-fit: contain;
+      {% endif %}
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__media--placeholder {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 8rem;
+      background: #eef0f2;
+      color: #777;
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__placeholder-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      fill: #d7dbe0;
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__placeholder-label {
+      position: absolute;
+      left: .5rem;
+      right: .5rem;
+      bottom: .5rem;
+      padding: .35rem .5rem;
+      border-radius: .25rem;
+      background: rgba(255,255,255,.88);
+      color: #444;
+      font-size: .75rem;
+      text-align: center;
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: {{ section.settings.controls_spacing }}px;
+      min-height: 2.5rem;
+      position: relative;
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: {{ section.settings.progress_height }}px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, .12);
+      border-radius: 999px;
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__progress-bar {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: currentColor;
+      transition: width .2s ease;
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: {{ section.settings.dot_gap }}px;
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__dot {
+      width: {{ section.settings.dot_size }}px;
+      height: {{ section.settings.dot_size }}px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: currentColor;
+      opacity: .25;
+      cursor: pointer;
+      transition: width .2s ease, opacity .2s ease;
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__dot.is-active {
+      width: {{ section.settings.active_dot_width }}px;
+      opacity: 1;
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__arrows {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__arrow {
+      display: grid;
+      place-items: center;
+      width: {{ section.settings.arrow_size }}px;
+      height: {{ section.settings.arrow_size }}px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, .07);
+      color: inherit;
+      cursor: pointer;
+      transition: background .2s ease, opacity .2s ease;
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__arrow:hover {
+      background: rgba(0, 0, 0, .13);
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__arrow:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+    }
+
+    #DrogoAplus-{{ section.id }} .drogo-aplus__arrow svg {
+      width: 1.1rem;
+      height: 1.1rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @media screen and (max-width: 749px) {
+      #DrogoAplus-{{ section.id }} .drogo-aplus__inner {
+        width: 100%;
+      }
+
+      #DrogoAplus-{{ section.id }} .drogo-aplus__header {
+        padding-inline: var(--aplus-side-padding);
+      }
+
+      #DrogoAplus-{{ section.id }} .drogo-aplus__track {
+        gap: 0;
+        padding-inline: 0;
+        scroll-padding-inline: 0;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y;
+      }
+
+      #DrogoAplus-{{ section.id }} .drogo-aplus__slide {
+        flex: 0 0 100%;
+        width: 100%;
+        border-radius: var(--aplus-mobile-radius);
+      }
+
+      
+
+      #DrogoAplus-{{ section.id }} .drogo-aplus__media {
+        {% if section.settings.mobile_ratio != 'adapt' %}
+          aspect-ratio: var(--aplus-mobile-ratio);
+        {% else %}
+          aspect-ratio: auto;
+        {% endif %}
+      }
+
+      #DrogoAplus-{{ section.id }} .drogo-aplus__image {
+        {% if section.settings.mobile_ratio != 'adapt' %}
+          height: 100%;
+          object-fit: var(--aplus-image-fit);
+        {% else %}
+          height: auto;
+          object-fit: contain;
+        {% endif %}
+      }
+
+      #DrogoAplus-{{ section.id }} .drogo-aplus__controls {
+        display: none !important;
+      }
+
+      #DrogoAplus-{{ section.id }} .drogo-aplus__progress {
+        display: {% if section.settings.show_progress_mobile %}block{% else %}none{% endif %};
+      }
+
+      #DrogoAplus-{{ section.id }} .drogo-aplus__arrow {
+        width: {{ section.settings.mobile_arrow_size }}px;
+        height: {{ section.settings.mobile_arrow_size }}px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #DrogoAplus-{{ section.id }} .drogo-aplus__track {
+        scroll-behavior: auto;
+      }
+    }
+  </style>
+
+  <script>
+    (() => {
+      const root = document.getElementById('DrogoAplus-{{ section.id }}');
+      if (!root || root.dataset.aplusInitialized === 'true') return;
+      root.dataset.aplusInitialized = 'true';
+
+      const track = root.querySelector('[data-aplus-track]');
+      const slides = Array.from(root.querySelectorAll('[data-aplus-slide]'));
+      const dots = Array.from(root.querySelectorAll('[data-aplus-dot]'));
+      const prev = root.querySelector('[data-aplus-prev]');
+      const next = root.querySelector('[data-aplus-next]');
+      const progress = root.querySelector('[data-aplus-progress]');
+      if (!track || slides.length < 2) return;
+
+      let rafPending = false;
+
+      const getClosestIndex = () => {
+        const trackRect = track.getBoundingClientRect();
+        const trackCenter = trackRect.left + trackRect.width / 2;
+        let closest = 0;
+        let smallestDistance = Infinity;
+
+        slides.forEach((slide, index) => {
+          const rect = slide.getBoundingClientRect();
+          const slideCenter = rect.left + rect.width / 2;
+          const distance = Math.abs(slideCenter - trackCenter);
+          if (distance < smallestDistance) {
+            smallestDistance = distance;
+            closest = index;
+          }
+        });
+        return closest;
+      };
+
+      const updateControls = () => {
+        const activeIndex = getClosestIndex();
+
+        dots.forEach((dot, index) => {
+          const isActive = index === activeIndex;
+          dot.classList.toggle('is-active', isActive);
+          dot.setAttribute('aria-current', isActive ? 'true' : 'false');
+        });
+
+        if (prev) prev.disabled = activeIndex === 0;
+        if (next) next.disabled = activeIndex >= slides.length - 1;
+
+        if (progress) {
+          const maxScroll = track.scrollWidth - track.clientWidth;
+          const percentage = maxScroll > 0 ? (track.scrollLeft / maxScroll) * 100 : 100;
+          progress.style.width = percentage + '%';
+        }
+      };
+
+      const scheduleUpdate = () => {
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(() => {
+          updateControls();
+          rafPending = false;
+        });
+      };
+
+      const goTo = (index) => {
+        const boundedIndex = Math.max(0, Math.min(index, slides.length - 1));
+        slides[boundedIndex].scrollIntoView({
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          block: 'nearest',
+          inline: 'start'
+        });
+      };
+
+      prev?.addEventListener('click', () => goTo(getClosestIndex() - 1));
+      next?.addEventListener('click', () => goTo(getClosestIndex() + 1));
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => goTo(Number(dot.dataset.aplusDot)));
+      });
+
+      track.addEventListener('scroll', scheduleUpdate, { passive: true });
+      window.addEventListener('resize', scheduleUpdate);
+      updateControls();
+    })();
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Product A+ images",
+  "tag": "section",
+  "class": "section-drogo-aplus",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "text",
+      "id": "aria_label",
+      "label": "Carousel accessibility label",
+      "default": "Product feature images"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "label": "Desktop heading size",
+      "min": 16,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Mobile heading size",
+      "min": 14,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "header_gap",
+      "label": "Space below heading",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "select",
+      "id": "view_mode",
+      "label": "Image display style",
+      "options": [
+        {
+          "value": "reference",
+          "label": "Reference layout (multiple images)"
+        },
+        {
+          "value": "focus",
+          "label": "Focus carousel (80% width with next image peek)"
+        }
+      ],
+      "default": "reference",
+      "info": "Focus carousel automatically enables previous/next arrows and pagination dots."
+    },
+    {
+      "type": "select",
+      "id": "layout_width",
+      "label": "Section width",
+      "options": [
+        {
+          "value": "contained",
+          "label": "Contained"
+        },
+        {
+          "value": "full",
+          "label": "Full width"
+        }
+      ],
+      "default": "contained"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Content max width",
+      "min": 900,
+      "max": 1800,
+      "step": 50,
+      "unit": "px",
+      "default": 1600
+    },
+    {
+      "type": "range",
+      "id": "side_padding",
+      "label": "Side padding",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "desktop_columns",
+      "label": "Desktop cards visible",
+      "min": 2,
+      "max": 5,
+      "step": 0.5,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "mobile_columns",
+      "label": "Mobile cards visible",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "1.1",
+          "label": "1.1 (peek next)"
+        },
+        {
+          "value": "1.2",
+          "label": "1.2 (peek next)"
+        },
+        {
+          "value": "1.5",
+          "label": "1.5"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "select",
+      "id": "desktop_ratio",
+      "label": "Desktop image ratio",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "Adapt to image"
+        },
+        {
+          "value": "2/1",
+          "label": "2:1 Wide"
+        },
+        {
+          "value": "16/9",
+          "label": "16:9 Landscape"
+        },
+        {
+          "value": "3/2",
+          "label": "3:2 Landscape"
+        },
+        {
+          "value": "4/3",
+          "label": "4:3 Landscape"
+        },
+        {
+          "value": "1/1",
+          "label": "1:1 Square"
+        },
+        {
+          "value": "3/4",
+          "label": "3:4 Portrait"
+        },
+        {
+          "value": "9/16",
+          "label": "9:16 Tall"
+        }
+      ],
+      "default": "adapt"
+    },
+    {
+      "type": "select",
+      "id": "mobile_ratio",
+      "label": "Mobile image ratio",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "Adapt to image"
+        },
+        {
+          "value": "2/1",
+          "label": "2:1 Wide"
+        },
+        {
+          "value": "16/9",
+          "label": "16:9 Landscape"
+        },
+        {
+          "value": "3/2",
+          "label": "3:2 Landscape"
+        },
+        {
+          "value": "4/3",
+          "label": "4:3 Landscape"
+        },
+        {
+          "value": "1/1",
+          "label": "1:1 Square"
+        },
+        {
+          "value": "3/4",
+          "label": "3:4 Portrait"
+        },
+        {
+          "value": "9/16",
+          "label": "9:16 Tall"
+        }
+      ],
+      "default": "adapt"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Image fit when ratio is fixed",
+      "options": [
+        {
+          "value": "contain",
+          "label": "Contain (show full image)"
+        },
+        {
+          "value": "cover",
+          "label": "Cover (fill frame)"
+        }
+      ],
+      "default": "contain"
+    },
+    {
+      "type": "color",
+      "id": "image_background",
+      "label": "Image frame background",
+      "default": "#F3F4F5"
+    },
+    {
+      "type": "color",
+      "id": "section_background",
+      "label": "Section background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#171717"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Image gap",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "desktop_radius",
+      "label": "Desktop image corner radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "mobile_radius",
+      "label": "Mobile image corner radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show navigation arrows",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "arrow_size",
+      "label": "Desktop arrow size",
+      "min": 28,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_arrow_size",
+      "label": "Mobile arrow size",
+      "min": 28,
+      "max": 56,
+      "step": 2,
+      "unit": "px",
+      "default": 38
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show pagination dots",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "dot_size",
+      "label": "Pagination dot size",
+      "min": 4,
+      "max": 12,
+      "step": 1,
+      "unit": "px",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "active_dot_width",
+      "label": "Active pagination width",
+      "min": 12,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "dot_gap",
+      "label": "Pagination dot gap",
+      "min": 4,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "checkbox",
+      "id": "show_progress",
+      "label": "Show desktop progress bar",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_progress_mobile",
+      "label": "Show mobile progress bar",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "progress_height",
+      "label": "Progress bar thickness",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "controls_spacing",
+      "label": "Desktop controls spacing",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_controls_spacing",
+      "label": "Mobile controls spacing",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "checkbox",
+      "id": "show_preview_placeholders",
+      "label": "Show placeholder images when metafields are empty (Theme Editor only)",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "placeholder_count",
+      "label": "Preview placeholder image count",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "text",
+      "id": "desktop_metafield",
+      "label": "Desktop images metafield",
+      "info": "Enter namespace.key for a product metafield containing a list of files.",
+      "default": "custom.product_metafields_custom_a_plus_desktop_images"
+    },
+    {
+      "type": "text",
+      "id": "mobile_metafield",
+      "label": "Mobile images metafield",
+      "info": "Enter namespace.key for a product metafield containing a list of files.",
+      "default": "custom.product_metafields_custom_a_plus_mobile_images"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product A+ images"
+    }
+  ]
+}
+{% endschema %}
