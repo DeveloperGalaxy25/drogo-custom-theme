@@ -1,0 +1,580 @@
+{% comment %}
+  Drogo — All Categories
+  Add one "Category" block per collection. Optional image priority:
+  block image override -> configured collection image metafield -> collection image.
+{% endcomment %}
+
+{%- liquid
+  assign section_id = 'DrogoAllCategories-' | append: section.id
+  assign visible_blocks = 0
+  for block in section.blocks
+    if block.settings.collection != blank
+      assign visible_blocks = visible_blocks | plus: 1
+    endif
+  endfor
+-%}
+
+{%- if visible_blocks > 0 or request.design_mode -%}
+<section
+  id="{{ section_id }}"
+  class="drogo-all-categories color-{{ section.settings.color_scheme }}"
+  data-drogo-all-categories
+  style="
+    --dac-content-width: {{ section.settings.content_width }}px;
+    --dac-columns-desktop: {{ section.settings.columns_desktop }};
+    --dac-columns-tablet: {{ section.settings.columns_tablet }};
+    --dac-columns-mobile: {{ section.settings.columns_mobile }};
+    --dac-gap: {{ section.settings.card_gap }}px;
+    --dac-card-bg: {{ section.settings.card_background }};
+    --dac-card-radius: {{ section.settings.card_radius }}px;
+    --dac-image-radius: {{ section.settings.image_radius }}px;
+    --dac-card-padding: {{ section.settings.card_padding }}px;
+    --dac-image-ratio: {{ section.settings.image_ratio }};
+    --dac-title-size: {{ section.settings.title_size }}px;
+    --dac-label-size: {{ section.settings.label_size }}px;
+    --dac-section-top: {{ section.settings.padding_top }}px;
+    --dac-section-bottom: {{ section.settings.padding_bottom }}px;
+    --dac-text-color: {{ section.settings.text_color }};
+    --dac-muted-color: {{ section.settings.muted_color }};
+    --dac-border-color: {{ section.settings.border_color }};
+  "
+>
+  <div class="drogo-all-categories__container">
+    {% if section.settings.show_breadcrumbs %}
+      <nav class="drogo-all-categories__breadcrumbs" aria-label="Breadcrumb">
+        <a href="{{ routes.root_url }}">{{ section.settings.home_label | escape }}</a>
+        <span aria-hidden="true" class="drogo-all-categories__breadcrumb-separator">›</span>
+        <span aria-current="page">{{ section.settings.breadcrumb_label | escape }}</span>
+      </nav>
+    {% endif %}
+
+    <div class="drogo-all-categories__header">
+      <div class="drogo-all-categories__heading-wrap">
+        {% if section.settings.eyebrow != blank %}
+          <p class="drogo-all-categories__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {% endif %}
+        {% if section.settings.heading != blank %}
+          <h1 class="drogo-all-categories__heading">{{ section.settings.heading | escape }}</h1>
+        {% endif %}
+        {% if section.settings.description != blank %}
+          <div class="drogo-all-categories__description">{{ section.settings.description }}</div>
+        {% endif %}
+      </div>
+
+      {% if section.settings.show_search %}
+        <div class="drogo-all-categories__search-wrap">
+          <label class="visually-hidden" for="{{ section_id }}-search">
+            {{ section.settings.search_label | escape }}
+          </label>
+          <svg class="drogo-all-categories__search-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.8"></circle>
+            <path d="m16 16 4.2 4.2"></path>
+          </svg>
+          <input
+            id="{{ section_id }}-search"
+            class="drogo-all-categories__search"
+            type="search"
+            placeholder="{{ section.settings.search_placeholder | escape }}"
+            autocomplete="off"
+            data-category-search
+          >
+          {% if section.settings.show_search_clear %}
+            <button class="drogo-all-categories__search-clear" type="button" aria-label="Clear search" data-search-clear hidden>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"></path></svg>
+            </button>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="drogo-all-categories__grid" data-category-grid>
+      {% for block in section.blocks %}
+        {% liquid
+          assign category_collection = block.settings.collection
+          assign category_image = block.settings.image
+          assign metafield_namespace = section.settings.image_metafield_namespace | strip
+          assign metafield_key = section.settings.image_metafield_key | strip
+
+          if category_image == blank and category_collection != blank and metafield_namespace != blank and metafield_key != blank
+            assign category_metafield = category_collection.metafields[metafield_namespace][metafield_key]
+            if category_metafield != blank
+              assign category_image = category_metafield.value
+            endif
+          endif
+
+          if category_image == blank and category_collection != blank
+            assign category_image = category_collection.featured_image
+          endif
+
+          assign category_title = block.settings.title
+          if category_title == blank and category_collection != blank
+            assign category_title = category_collection.title
+          endif
+          assign category_alt = category_image.alt | default: category_title
+        %}
+        {% if category_collection != blank %}
+          <a
+            class="drogo-all-categories__card"
+            href="{{ category_collection.url }}"
+            data-category-card
+            data-category-name="{{ category_title | downcase | escape }}"
+            data-category-handle="{{ category_collection.handle | downcase | escape }}"
+            {{ block.shopify_attributes }}
+          >
+            <div class="drogo-all-categories__media">
+              {% if category_image != blank %}
+                {{
+                  category_image
+                  | image_url: width: 720
+                  | image_tag:
+                    class: 'drogo-all-categories__image',
+                    loading: 'lazy',
+                    widths: '160, 240, 320, 420, 540, 720',
+                    sizes: '(min-width: 1200px) 14vw, (min-width: 750px) 22vw, 46vw',
+                    alt: category_alt
+                }}
+              {% elsif request.design_mode and section.settings.show_editor_placeholders %}
+                <div class="drogo-all-categories__placeholder">
+                  {{ 'collection-1' | placeholder_svg_tag: 'drogo-all-categories__placeholder-svg' }}
+                </div>
+              {% endif %}
+            </div>
+            <span class="drogo-all-categories__card-title">{{ category_title | escape }}</span>
+          </a>
+        {% elsif request.design_mode %}
+          <div class="drogo-all-categories__empty-block" {{ block.shopify_attributes }}>
+            Select a collection for this category block
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <p class="drogo-all-categories__no-results" data-no-results hidden>
+      {{ section.settings.no_results_text | escape }}
+    </p>
+  </div>
+</section>
+{%- endif -%}
+
+<style>
+  #{{ section_id }} {
+    color: var(--dac-text-color);
+    padding-block: var(--dac-section-top) var(--dac-section-bottom);
+  }
+  #{{ section_id }} .drogo-all-categories__container {
+    width: min(calc(100% - 2 * {{ section.settings.page_gutter }}px), var(--dac-content-width));
+    margin-inline: auto;
+  }
+  #{{ section_id }} .drogo-all-categories__breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    margin-bottom: {{ section.settings.breadcrumb_spacing }}px;
+    color: var(--dac-muted-color);
+    font-size: {{ section.settings.breadcrumb_size }}px;
+    line-height: 1.4;
+  }
+  #{{ section_id }} .drogo-all-categories__breadcrumbs a {
+    color: inherit;
+    text-decoration: none;
+  }
+  #{{ section_id }} .drogo-all-categories__breadcrumbs a:hover {
+    color: var(--dac-text-color);
+    text-decoration: underline;
+  }
+  #{{ section_id }} .drogo-all-categories__breadcrumb-separator {
+    font-size: 1.2em;
+  }
+  #{{ section_id }} .drogo-all-categories__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: {{ section.settings.header_spacing }}px;
+  }
+  #{{ section_id }} .drogo-all-categories__heading-wrap { min-width: 0; }
+  #{{ section_id }} .drogo-all-categories__eyebrow {
+    margin: 0 0 .35rem;
+    color: var(--dac-muted-color);
+    font-size: .82rem;
+  }
+  #{{ section_id }} .drogo-all-categories__heading {
+    margin: 0;
+    color: var(--dac-text-color);
+    font-size: clamp(1.45rem, 2vw, var(--dac-title-size));
+    line-height: 1.15;
+    letter-spacing: -.035em;
+    font-weight: {{ section.settings.heading_weight }};
+  }
+  #{{ section_id }} .drogo-all-categories__description {
+    margin-top: .55rem;
+    color: var(--dac-muted-color);
+    font-size: .95rem;
+    line-height: 1.5;
+  }
+  #{{ section_id }} .drogo-all-categories__search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 0 1 {{ section.settings.search_width }}px;
+    min-width: min(100%, 220px);
+  }
+  #{{ section_id }} .drogo-all-categories__search {
+    width: 100%;
+    min-height: {{ section.settings.search_height }}px;
+    padding: .65rem 2.7rem .65rem 2.9rem;
+    border: 1px solid var(--dac-border-color);
+    border-radius: {{ section.settings.search_radius }}px;
+    background: {{ section.settings.search_background }};
+    color: var(--dac-text-color);
+    font: inherit;
+    font-size: {{ section.settings.search_font_size }}px;
+    outline-offset: 2px;
+    appearance: none;
+  }
+  #{{ section_id }} .drogo-all-categories__search::placeholder { color: #a4a4a4; }
+  #{{ section_id }} .drogo-all-categories__search-icon {
+    position: absolute;
+    left: 1rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    pointer-events: none;
+  }
+  #{{ section_id }} .drogo-all-categories__search-clear {
+    position: absolute;
+    right: .6rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--dac-muted-color);
+    cursor: pointer;
+  }
+  #{{ section_id }} .drogo-all-categories__search-clear svg {
+    width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8;
+  }
+  #{{ section_id }} .drogo-all-categories__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--dac-columns-desktop), minmax(0, 1fr));
+    gap: var(--dac-gap);
+  }
+  #{{ section_id }} [hidden] { display: none !important; }
+  #{{ section_id }} .drogo-all-categories__card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    overflow: hidden;
+    padding: var(--dac-card-padding);
+    border: {{ section.settings.card_border_width }}px solid var(--dac-border-color);
+    border-radius: var(--dac-card-radius);
+    background: var(--dac-card-bg);
+    color: inherit;
+    text-decoration: none;
+    text-align: {{ section.settings.label_alignment }};
+    transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease;
+  }
+  #{{ section_id }} .drogo-all-categories__card:hover {
+    {% if section.settings.enable_hover_effect %}
+      transform: translateY(-{{ section.settings.hover_lift }}px);
+      box-shadow: 0 {{ section.settings.hover_shadow }}px {{ section.settings.hover_shadow | times: 2 }}px rgba(0,0,0,.08);
+    {% endif %}
+  }
+  #{{ section_id }} .drogo-all-categories__media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--dac-image-ratio);
+    overflow: hidden;
+    border-radius: var(--dac-image-radius);
+    background: {{ section.settings.image_background }};
+  }
+  #{{ section_id }} .drogo-all-categories__image,
+  #{{ section_id }} .drogo-all-categories__placeholder,
+  #{{ section_id }} .drogo-all-categories__placeholder-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #{{ section_id }} .drogo-all-categories__image {
+    object-fit: {{ section.settings.image_fit }};
+    object-position: {{ section.settings.image_position }};
+    transition: transform .3s ease;
+  }
+  #{{ section_id }} .drogo-all-categories__card:hover .drogo-all-categories__image {
+    {% if section.settings.enable_image_hover %}
+      transform: scale(1.04);
+    {% endif %}
+  }
+  #{{ section_id }} .drogo-all-categories__placeholder {
+    display: grid;
+    place-items: center;
+    background: #f0f0f0;
+  }
+  #{{ section_id }} .drogo-all-categories__placeholder-svg { opacity: .35; }
+  #{{ section_id }} .drogo-all-categories__card-title {
+    display: block;
+    margin-top: {{ section.settings.label_spacing }}px;
+    color: {{ section.settings.label_color }};
+    font-size: var(--dac-label-size);
+    font-weight: {{ section.settings.label_weight }};
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  #{{ section_id }} .drogo-all-categories__no-results {
+    margin: 2rem 0 0;
+    color: var(--dac-muted-color);
+    text-align: center;
+  }
+  #{{ section_id }} .drogo-all-categories__empty-block {
+    min-height: 9rem;
+    display: grid;
+    place-items: center;
+    border: 1px dashed var(--dac-border-color);
+    border-radius: var(--dac-card-radius);
+    color: var(--dac-muted-color);
+    font-size: .85rem;
+  }
+  @media (min-width: 750px) and (max-width: 1099px) {
+    #{{ section_id }} .drogo-all-categories__grid {
+      grid-template-columns: repeat(var(--dac-columns-tablet), minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 749px) {
+    #{{ section_id }} {
+      padding-block: {{ section.settings.mobile_padding_top }}px {{ section.settings.mobile_padding_bottom }}px;
+    }
+    #{{ section_id }} .drogo-all-categories__container {
+      width: calc(100% - 2 * {{ section.settings.mobile_page_gutter }}px);
+    }
+    #{{ section_id }} .drogo-all-categories__breadcrumbs {
+      margin-bottom: {{ section.settings.mobile_breadcrumb_spacing }}px;
+      font-size: {{ section.settings.mobile_breadcrumb_size }}px;
+    }
+    #{{ section_id }} .drogo-all-categories__header {
+      align-items: stretch;
+      flex-direction: column;
+      gap: {{ section.settings.mobile_header_gap }}px;
+      margin-bottom: {{ section.settings.mobile_header_spacing }}px;
+    }
+    #{{ section_id }} .drogo-all-categories__heading {
+      font-size: {{ section.settings.mobile_title_size }}px;
+    }
+    #{{ section_id }} .drogo-all-categories__search-wrap {
+      flex: 0 0 auto;
+      width: 100%;
+    }
+    #{{ section_id }} .drogo-all-categories__search {
+      min-height: {{ section.settings.mobile_search_height }}px;
+    }
+    #{{ section_id }} .drogo-all-categories__grid {
+      grid-template-columns: repeat(var(--dac-columns-mobile), minmax(0, 1fr));
+      gap: {{ section.settings.mobile_card_gap }}px;
+    }
+    #{{ section_id }} .drogo-all-categories__card {
+      padding: {{ section.settings.mobile_card_padding }}px;
+    }
+    #{{ section_id }} .drogo-all-categories__card-title {
+      margin-top: {{ section.settings.mobile_label_spacing }}px;
+      font-size: {{ section.settings.mobile_label_size }}px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #{{ section_id }} .drogo-all-categories__card,
+    #{{ section_id }} .drogo-all-categories__image { transition: none; }
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById({{ section_id | json }});
+    if (!root || root.dataset.categorySearchInitialized === 'true') return;
+    root.dataset.categorySearchInitialized = 'true';
+
+    const input = root.querySelector('[data-category-search]');
+    const cards = Array.from(root.querySelectorAll('[data-category-card]'));
+    const noResults = root.querySelector('[data-no-results]');
+    const clearButton = root.querySelector('[data-search-clear]');
+
+    if (!input) return;
+
+    const normalize = (value) => (value || '').toLocaleLowerCase().trim();
+
+    const filterCards = () => {
+      const query = normalize(input.value);
+      let visible = 0;
+
+      cards.forEach((card) => {
+        const name = normalize(card.dataset.categoryName);
+        const handle = normalize(card.dataset.categoryHandle);
+        const matches = !query || name.includes(query) || handle.includes(query);
+        card.hidden = !matches;
+        if (matches) visible += 1;
+      });
+
+      if (noResults) noResults.hidden = visible !== 0;
+      if (clearButton) clearButton.hidden = !query;
+    };
+
+    input.addEventListener('input', filterCards);
+    if (clearButton) {
+      clearButton.addEventListener('click', () => {
+        input.value = '';
+        filterCards();
+        input.focus();
+      });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Drogo - All Categories",
+  "tag": "section",
+  "class": "section-drogo-all-categories",
+  "max_blocks": 50,
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "checkbox", "id": "show_breadcrumbs", "label": "Show breadcrumbs", "default": true },
+    { "type": "text", "id": "home_label", "label": "Home breadcrumb", "default": "Home" },
+    { "type": "text", "id": "breadcrumb_label", "label": "Current breadcrumb", "default": "All Categories" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Shop by category" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "All Categories" },
+    { "type": "richtext", "id": "description", "label": "Description" },
+    { "type": "checkbox", "id": "show_search", "label": "Enable category search", "default": true },
+    { "type": "text", "id": "search_label", "label": "Search accessibility label", "default": "Search categories" },
+    { "type": "text", "id": "search_placeholder", "label": "Search placeholder", "default": "Search for a category" },
+    { "type": "checkbox", "id": "show_search_clear", "label": "Show clear search button", "default": true },
+    { "type": "text", "id": "no_results_text", "label": "No results message", "default": "No categories found." },
+
+    { "type": "header", "content": "Category image source" },
+    { "type": "text", "id": "image_metafield_namespace", "label": "Collection image metafield namespace", "default": "custom" },
+    { "type": "text", "id": "image_metafield_key", "label": "Collection image metafield key", "default": "category_image" },
+    { "type": "checkbox", "id": "show_editor_placeholders", "label": "Show image placeholders in theme editor", "default": true },
+
+    { "type": "header", "content": "Desktop layout" },
+    { "type": "range", "id": "content_width", "label": "Content max width", "min": 900, "max": 1800, "step": 50, "unit": "px", "default": 1500 },
+    { "type": "range", "id": "columns_desktop", "label": "Desktop columns", "min": 3, "max": 10, "step": 1, "default": 8 },
+    { "type": "range", "id": "columns_tablet", "label": "Tablet columns", "min": 2, "max": 6, "step": 1, "default": 4 },
+    { "type": "range", "id": "card_gap", "label": "Desktop card gap", "min": 4, "max": 32, "step": 2, "unit": "px", "default": 12 },
+    { "type": "range", "id": "page_gutter", "label": "Desktop side spacing", "min": 12, "max": 80, "step": 2, "unit": "px", "default": 24 },
+    { "type": "range", "id": "header_spacing", "label": "Header bottom spacing", "min": 8, "max": 60, "step": 2, "unit": "px", "default": 24 },
+    { "type": "range", "id": "breadcrumb_spacing", "label": "Breadcrumb bottom spacing", "min": 4, "max": 40, "step": 2, "unit": "px", "default": 18 },
+
+    { "type": "header", "content": "Mobile layout" },
+    { "type": "range", "id": "columns_mobile", "label": "Mobile columns", "min": 1, "max": 3, "step": 1, "default": 2 },
+    { "type": "range", "id": "mobile_card_gap", "label": "Mobile card gap", "min": 4, "max": 24, "step": 2, "unit": "px", "default": 10 },
+    { "type": "range", "id": "mobile_page_gutter", "label": "Mobile side spacing", "min": 8, "max": 32, "step": 2, "unit": "px", "default": 14 },
+    { "type": "range", "id": "mobile_header_gap", "label": "Mobile heading/search gap", "min": 6, "max": 28, "step": 2, "unit": "px", "default": 12 },
+    { "type": "range", "id": "mobile_header_spacing", "label": "Mobile header bottom spacing", "min": 8, "max": 36, "step": 2, "unit": "px", "default": 16 },
+    { "type": "range", "id": "mobile_breadcrumb_spacing", "label": "Mobile breadcrumb spacing", "min": 4, "max": 24, "step": 2, "unit": "px", "default": 12 },
+    { "type": "range", "id": "mobile_padding_top", "label": "Mobile top padding", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 20 },
+    { "type": "range", "id": "mobile_padding_bottom", "label": "Mobile bottom padding", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 32 },
+
+    { "type": "header", "content": "Card design" },
+    { "type": "color", "id": "card_background", "label": "Card background", "default": "#F0F0F0" },
+    { "type": "color", "id": "image_background", "label": "Image background", "default": "#F0F0F0" },
+    { "type": "color", "id": "text_color", "label": "Heading/text color", "default": "#171717" },
+    { "type": "color", "id": "muted_color", "label": "Muted text color", "default": "#777777" },
+    { "type": "color", "id": "label_color", "label": "Category label color", "default": "#666666" },
+    { "type": "color", "id": "border_color", "label": "Border color", "default": "#E5E5E5" },
+    { "type": "range", "id": "card_radius", "label": "Card corner radius", "min": 0, "max": 28, "step": 1, "unit": "px", "default": 6 },
+    { "type": "range", "id": "image_radius", "label": "Image corner radius", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 4 },
+    { "type": "range", "id": "card_padding", "label": "Desktop card padding", "min": 0, "max": 20, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "mobile_card_padding", "label": "Mobile card padding", "min": 0, "max": 16, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "card_border_width", "label": "Card border width", "min": 0, "max": 2, "step": 1, "unit": "px", "default": 0 },
+    { "type": "select", "id": "image_ratio", "label": "Image aspect ratio", "default": "1 / 1", "options": [
+      { "value": "1 / 1", "label": "Square (1:1)" },
+      { "value": "4 / 5", "label": "Portrait (4:5)" },
+      { "value": "5 / 4", "label": "Landscape (5:4)" },
+      { "value": "3 / 2", "label": "Landscape (3:2)" }
+    ]},
+    { "type": "select", "id": "image_fit", "label": "Image fit", "default": "contain", "options": [
+      { "value": "contain", "label": "Contain" },
+      { "value": "cover", "label": "Cover" }
+    ]},
+    { "type": "select", "id": "image_position", "label": "Image position", "default": "center", "options": [
+      { "value": "center", "label": "Center" },
+      { "value": "top", "label": "Top" },
+      { "value": "bottom", "label": "Bottom" },
+      { "value": "left", "label": "Left" },
+      { "value": "right", "label": "Right" }
+    ]},
+    { "type": "range", "id": "label_spacing", "label": "Desktop label spacing", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 10 },
+    { "type": "range", "id": "mobile_label_spacing", "label": "Mobile label spacing", "min": 0, "max": 20, "step": 1, "unit": "px", "default": 8 },
+    { "type": "range", "id": "label_size", "label": "Desktop label size", "min": 10, "max": 20, "step": 1, "unit": "px", "default": 13 },
+    { "type": "range", "id": "mobile_label_size", "label": "Mobile label size", "min": 10, "max": 18, "step": 1, "unit": "px", "default": 12 },
+    { "type": "select", "id": "label_weight", "label": "Label font weight", "default": "400", "options": [
+      { "value": "400", "label": "Regular" },
+      { "value": "500", "label": "Medium" },
+      { "value": "600", "label": "Semibold" },
+      { "value": "700", "label": "Bold" }
+    ]},
+    { "type": "select", "id": "label_alignment", "label": "Label alignment", "default": "center", "options": [
+      { "value": "left", "label": "Left" },
+      { "value": "center", "label": "Center" },
+      { "value": "right", "label": "Right" }
+    ]},
+    { "type": "checkbox", "id": "enable_hover_effect", "label": "Enable card hover lift", "default": false },
+    { "type": "range", "id": "hover_lift", "label": "Hover lift distance", "min": 1, "max": 10, "step": 1, "unit": "px", "default": 3 },
+    { "type": "range", "id": "hover_shadow", "label": "Hover shadow strength", "min": 1, "max": 12, "step": 1, "unit": "px", "default": 3 },
+    { "type": "checkbox", "id": "enable_image_hover", "label": "Enable image zoom on hover", "default": false },
+
+    { "type": "header", "content": "Search field design" },
+    { "type": "range", "id": "search_width", "label": "Search width", "min": 200, "max": 500, "step": 10, "unit": "px", "default": 300 },
+    { "type": "range", "id": "search_height", "label": "Search height", "min": 36, "max": 64, "step": 2, "unit": "px", "default": 42 },
+    { "type": "range", "id": "mobile_search_height", "label": "Mobile search height", "min": 36, "max": 60, "step": 2, "unit": "px", "default": 42 },
+    { "type": "range", "id": "search_radius", "label": "Search corner radius", "min": 0, "max": 30, "step": 1, "unit": "px", "default": 10 },
+    { "type": "range", "id": "search_font_size", "label": "Search font size", "min": 11, "max": 16, "step": 1, "unit": "px", "default": 12 },
+    { "type": "color", "id": "search_background", "label": "Search background", "default": "#FFFFFF" },
+
+    { "type": "header", "content": "Typography" },
+    { "type": "range", "id": "title_size", "label": "Desktop heading size", "min": 20, "max": 48, "step": 1, "unit": "px", "default": 24 },
+    { "type": "range", "id": "mobile_title_size", "label": "Mobile heading size", "min": 18, "max": 36, "step": 1, "unit": "px", "default": 22 },
+    { "type": "select", "id": "heading_weight", "label": "Heading font weight", "default": "700", "options": [
+      { "value": "500", "label": "Medium" },
+      { "value": "600", "label": "Semibold" },
+      { "value": "700", "label": "Bold" },
+      { "value": "800", "label": "Extra bold" }
+    ]},
+    { "type": "range", "id": "breadcrumb_size", "label": "Desktop breadcrumb size", "min": 10, "max": 16, "step": 1, "unit": "px", "default": 11 },
+    { "type": "range", "id": "mobile_breadcrumb_size", "label": "Mobile breadcrumb size", "min": 10, "max": 14, "step": 1, "unit": "px", "default": 10 },
+
+    { "type": "header", "content": "Section spacing" },
+    { "type": "range", "id": "padding_top", "label": "Desktop top padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 28 },
+    { "type": "range", "id": "padding_bottom", "label": "Desktop bottom padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 40 },
+    { "type": "select", "id": "color_scheme", "label": "Theme color scheme", "default": "background-1", "options": [
+      { "value": "background-1", "label": "Background 1" },
+      { "value": "background-2", "label": "Background 2" },
+      { "value": "inverse", "label": "Inverse" }
+    ]}
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "title", "label": "Custom category title", "info": "Leave blank to use the collection title." },
+        { "type": "image_picker", "id": "image", "label": "Custom category image", "info": "Overrides the collection metafield and collection image." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Drogo - All Categories",
+      "blocks": [
+        { "type": "category" },
+        { "type": "category" },
+        { "type": "category" },
+        { "type": "category" }
+      ]
+    }
+  ]
+}
+{% endschema %}
