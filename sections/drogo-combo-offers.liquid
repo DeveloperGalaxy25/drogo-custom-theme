@@ -1,0 +1,454 @@
+{% comment %}
+  Drogo Combo Offers
+  Products are loaded from the selected collection. Product cutout images use custom.transparent_image.
+{% endcomment %}
+
+{% liquid
+  assign combo_collection = section.settings.collection
+  assign product_limit = section.settings.products_to_show
+%}
+
+{% if combo_collection != blank and combo_collection.products_count > 0 %}
+<section
+  id="DrogoComboOffers-{{ section.id }}"
+  class="drogo-combo-offers"
+  style="
+    --dco-bg: {{ section.settings.section_background }};
+    --dco-card-bg: {{ section.settings.card_background }};
+    --dco-heading: {{ section.settings.heading_color }};
+    --dco-title: {{ section.settings.title_color }};
+    --dco-badge-bg: {{ section.settings.badge_background }};
+    --dco-badge-color: {{ section.settings.badge_color }};
+    --dco-price: {{ section.settings.offer_price_color }};
+    --dco-mrp: {{ section.settings.mrp_color }};
+    --dco-radius: {{ section.settings.card_radius }}px;
+    --dco-gap: {{ section.settings.card_gap }}px;
+    --dco-image-width: {{ section.settings.image_width }}%;
+    --dco-card-min-height: {{ section.settings.card_min_height }}px;
+    --dco-max-width: {{ section.settings.content_width }}px;
+    --dco-pt: {{ section.settings.padding_top }}px;
+    --dco-pb: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="drogo-combo-offers__container">
+    {% if section.settings.heading != blank %}
+      <div class="drogo-combo-offers__header">
+        <h2 class="drogo-combo-offers__heading">{{ section.settings.heading | escape }}</h2>
+      </div>
+    {% endif %}
+
+    <div class="drogo-combo-offers__grid">
+      {% for product in combo_collection.products limit: product_limit %}
+        {% liquid
+          assign offer_badge = section.settings.badge_text
+          if section.settings.use_product_type_badge and product.type != blank
+            assign offer_badge = product.type
+          endif
+
+          assign current_variant = product.selected_or_first_available_variant
+
+          comment
+            Prefer the product's transparent image metafield.
+            Fall back to the product's featured image when the metafield is empty.
+            Metafield definition: custom.transparent_image (Image).
+          endcomment
+          assign offer_image = product.metafields.custom.transparent_image.value
+          if offer_image == blank
+            assign offer_image = product.featured_image
+          endif
+          assign current_price = current_variant.price
+          assign compare_price = current_variant.compare_at_price
+          if compare_price == blank or compare_price <= current_price
+            assign compare_price = product.compare_at_price_max
+          endif
+        %}
+
+        <a class="drogo-combo-offers__card" href="{{ product.url }}">
+          <div class="drogo-combo-offers__content">
+            {% if offer_badge != blank %}
+              <span class="drogo-combo-offers__badge">{{ offer_badge | escape }}</span>
+            {% endif %}
+
+            <h3 class="drogo-combo-offers__product-title">{{ product.title | escape }}</h3>
+
+            <div class="drogo-combo-offers__pricing">
+              {% if compare_price > current_price %}
+                <span class="drogo-combo-offers__mrp">
+                  {{ section.settings.mrp_label | escape }} {{ compare_price | money }}
+                </span>
+              {% endif %}
+              <span class="drogo-combo-offers__offer-price">
+                {{ section.settings.offer_label | escape }} {{ current_price | money }}
+              </span>
+            </div>
+          </div>
+
+          <div class="drogo-combo-offers__image-wrap">
+            {% if offer_image != blank %}
+              {{
+                offer_image
+                | image_url: width: 600
+                | image_tag:
+                  class: 'drogo-combo-offers__image',
+                  loading: 'lazy',
+                  widths: '180, 240, 360, 480, 600',
+                  sizes: '(max-width: 749px) 38vw, 18vw',
+                  alt: offer_image.alt | default: product.title
+              }}
+            {% else %}
+              {{ 'product-1' | placeholder_svg_tag: 'drogo-combo-offers__placeholder' }}
+            {% endif %}
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<style>
+  #DrogoComboOffers-{{ section.id }} {
+    width: 100%;
+    background: var(--dco-bg);
+    padding-block: var(--dco-pt) var(--dco-pb);
+  }
+
+  #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__container {
+    width: min(calc(100% - 2 * {{ section.settings.side_padding }}px), var(--dco-max-width));
+    margin-inline: auto;
+  }
+
+  #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__header {
+    margin-bottom: {{ section.settings.heading_bottom_spacing }}px;
+    text-align: {{ section.settings.heading_alignment }};
+  }
+
+  #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__heading {
+    margin: 0;
+    color: var(--dco-heading);
+    font-size: clamp({{ section.settings.heading_size_mobile }}px, 2vw, {{ section.settings.heading_size }}px);
+    line-height: 1.2;
+    font-weight: {{ section.settings.heading_weight }};
+    letter-spacing: -0.025em;
+  }
+
+  #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__grid {
+    display: flex;
+    align-items: stretch;
+    gap: 24px;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding: 0 0 4px;
+    box-sizing: border-box;
+  }
+  #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__grid::-webkit-scrollbar { display: none; }
+
+  #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 0 0 calc((100% - 72px) / 3.35);
+    min-width: 320px;
+    min-height: 200px;
+    overflow: hidden;
+    padding: 22px 18px 20px 24px;
+    box-sizing: border-box;
+    scroll-snap-align: start;
+    border-radius: var(--dco-radius);
+    background: var(--dco-card-bg);
+    color: inherit;
+    text-decoration: none;
+    isolation: isolate;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+
+  #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__card:hover {
+    transform: translateY(-{{ section.settings.hover_lift }}px);
+    {% if section.settings.enable_hover_shadow %}
+      box-shadow: 0 0.45rem 1.25rem rgb(0 0 0 / 10%);
+    {% endif %}
+  }
+
+  #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    max-width: {{ section.settings.text_width }}%;
+  }
+
+  #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__badge {
+    display: inline-flex;
+    max-width: 100%;
+    margin-bottom: {{ section.settings.badge_bottom_spacing }}px;
+    padding: {{ section.settings.badge_padding_y }}px {{ section.settings.badge_padding_x }}px;
+    border-radius: {{ section.settings.badge_radius }}px;
+    background: var(--dco-badge-bg);
+    color: var(--dco-badge-color);
+    font-size: {{ section.settings.badge_size }}px;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__product-title {
+    display: -webkit-box;
+    margin: 0 0 {{ section.settings.title_bottom_spacing }}px;
+    color: var(--dco-title);
+    font-size: {{ section.settings.title_size }}px;
+    font-weight: {{ section.settings.title_weight }};
+    line-height: 1.25;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: {{ section.settings.title_lines }};
+  }
+
+  #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__pricing {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: {{ section.settings.price_gap }}px;
+    font-size: {{ section.settings.price_size }}px;
+    line-height: 1.25;
+  }
+
+  #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__mrp {
+    color: var(--dco-mrp);
+    font-size: {{ section.settings.mrp_size }}px;
+    text-decoration: {% if section.settings.strike_mrp %}line-through{% else %}none{% endif %};
+  }
+
+  #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__offer-price {
+    color: var(--dco-price);
+    font-weight: {{ section.settings.offer_price_weight }};
+  }
+
+  #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__image-wrap {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    right: {{ section.settings.image_inset }}px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--dco-image-width);
+    height: calc(100% - 2 * {{ section.settings.image_vertical_inset }}px);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: {{ section.settings.image_fit }};
+    object-position: center;
+  }
+
+  #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__placeholder {
+    width: 100%;
+    height: 100%;
+    opacity: .35;
+  }
+
+  @media (max-width: 1200px) {
+    #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__card { flex-basis: calc((100% - 48px) / 2.7); }
+  }
+  @media (max-width: 990px) {
+    #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__card {
+      flex-basis: calc((100% - 24px) / 2);
+      min-width: 280px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #DrogoComboOffers-{{ section.id }} {
+      padding-block: {{ section.settings.mobile_padding_top }}px {{ section.settings.mobile_padding_bottom }}px;
+    }
+
+    #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__container {
+      width: calc(100% - 2 * {{ section.settings.mobile_side_padding }}px);
+    }
+
+    #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__header {
+      margin-bottom: {{ section.settings.mobile_heading_bottom_spacing }}px;
+      text-align: {{ section.settings.mobile_heading_alignment }};
+    }
+
+    #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__heading {
+      font-size: {{ section.settings.mobile_heading_size }}px;
+    }
+
+    #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__grid {
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-inline: 0;
+    }
+
+    #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__card {
+      flex: 0 0 min(270px, calc(100% - 44px));
+      width: min(270px, calc(100% - 44px));
+      min-width: 0;
+      min-height: 138px;
+      padding: 14px 12px 13px 16px;
+      scroll-snap-align: center;
+    }
+
+    #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__content {
+      max-width: {{ section.settings.mobile_text_width }}%;
+    }
+
+    #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__badge {
+      margin-bottom: {{ section.settings.mobile_badge_bottom_spacing }}px;
+      padding: {{ section.settings.mobile_badge_padding_y }}px {{ section.settings.mobile_badge_padding_x }}px;
+      font-size: {{ section.settings.mobile_badge_size }}px;
+    }
+
+    #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__product-title {
+      margin-bottom: {{ section.settings.mobile_title_bottom_spacing }}px;
+      font-size: {{ section.settings.mobile_title_size }}px;
+      -webkit-line-clamp: {{ section.settings.mobile_title_lines }};
+    }
+
+    #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__pricing {
+      gap: {{ section.settings.mobile_price_gap }}px;
+      font-size: {{ section.settings.mobile_price_size }}px;
+    }
+
+    #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__mrp {
+      font-size: {{ section.settings.mobile_mrp_size }}px;
+    }
+
+    #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__image-wrap {
+      right: {{ section.settings.mobile_image_inset }}px;
+      width: {{ section.settings.mobile_image_width }}%;
+      height: calc(100% - 2 * {{ section.settings.mobile_image_vertical_inset }}px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__card {
+      transition: none;
+    }
+    #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__card:hover {
+      transform: none;
+    }
+  }
+</style>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Drogo Combo Offers",
+  "tag": "section",
+  "class": "section-drogo-combo-offers",
+  "settings": [
+    { "type": "collection", "id": "collection", "label": "Combo offers collection" },
+    { "type": "range", "id": "products_to_show", "label": "Products to show", "min": 1, "max": 30, "step": 1, "default": 10 },
+    { "type": "header", "content": "Heading" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Combo Offers" },
+    { "type": "select", "id": "heading_alignment", "label": "Desktop heading alignment", "options": [
+      { "value": "left", "label": "Left" }, { "value": "center", "label": "Center" }, { "value": "right", "label": "Right" }
+    ], "default": "left" },
+    { "type": "select", "id": "mobile_heading_alignment", "label": "Mobile heading alignment", "options": [
+      { "value": "left", "label": "Left" }, { "value": "center", "label": "Center" }, { "value": "right", "label": "Right" }
+    ], "default": "left" },
+    { "type": "range", "id": "heading_size", "label": "Desktop heading size", "min": 16, "max": 48, "step": 1, "default": 24 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size clamp minimum", "min": 14, "max": 32, "step": 1, "default": 18 },
+    { "type": "range", "id": "mobile_heading_size", "label": "Mobile heading size", "min": 14, "max": 32, "step": 1, "default": 20 },
+    { "type": "select", "id": "heading_weight", "label": "Heading weight", "options": [
+      { "value": "500", "label": "Medium" }, { "value": "600", "label": "Semibold" }, { "value": "700", "label": "Bold" }
+    ], "default": "700" },
+    { "type": "range", "id": "heading_bottom_spacing", "label": "Heading bottom spacing", "min": 0, "max": 48, "step": 2, "default": 28 },
+    { "type": "range", "id": "mobile_heading_bottom_spacing", "label": "Mobile heading bottom spacing", "min": 0, "max": 36, "step": 2, "default": 18 },
+    { "type": "header", "content": "Desktop layout" },
+    { "type": "range", "id": "desktop_columns", "label": "Desktop columns", "min": 2, "max": 6, "step": 1, "default": 5 },
+    { "type": "range", "id": "tablet_columns", "label": "Tablet columns", "min": 1, "max": 4, "step": 1, "default": 3 },
+    { "type": "range", "id": "card_gap", "label": "Desktop card gap", "min": 4, "max": 40, "step": 2, "default": 18 },
+    { "type": "range", "id": "content_width", "label": "Content maximum width", "min": 800, "max": 1800, "step": 50, "default": 1600 },
+    { "type": "range", "id": "side_padding", "label": "Desktop side padding", "min": 0, "max": 60, "step": 2, "default": 24 },
+    { "type": "header", "content": "Mobile layout" },
+    { "type": "range", "id": "mobile_columns", "label": "Mobile columns", "min": 1, "max": 3, "step": 1, "default": 2 },
+    { "type": "range", "id": "mobile_card_gap", "label": "Mobile card gap", "min": 4, "max": 24, "step": 2, "default": 10 },
+    { "type": "range", "id": "mobile_side_padding", "label": "Mobile side padding", "min": 8, "max": 28, "step": 2, "default": 14 },
+    { "type": "header", "content": "Card layout" },
+    { "type": "range", "id": "card_min_height", "label": "Desktop card minimum height", "min": 90, "max": 220, "step": 5, "default": 120 },
+    { "type": "range", "id": "card_padding", "label": "Desktop card padding", "min": 8, "max": 28, "step": 1, "default": 16 },
+    { "type": "range", "id": "card_radius", "label": "Card corner radius", "min": 0, "max": 32, "step": 1, "default": 18 },
+    { "type": "range", "id": "text_width", "label": "Desktop text width", "min": 35, "max": 75, "step": 1, "default": 58 },
+    { "type": "range", "id": "image_width", "label": "Desktop image width", "min": 25, "max": 65, "step": 1, "default": 43 },
+    { "type": "range", "id": "image_inset", "label": "Desktop image side inset", "min": 0, "max": 30, "step": 1, "default": 8 },
+    { "type": "range", "id": "image_vertical_inset", "label": "Desktop image vertical inset", "min": 0, "max": 24, "step": 1, "default": 5 },
+    { "type": "select", "id": "image_fit", "label": "Image fit", "options": [
+      { "value": "contain", "label": "Contain" }, { "value": "cover", "label": "Cover" }
+    ], "default": "contain" },
+    { "type": "range", "id": "hover_lift", "label": "Hover lift", "min": 0, "max": 8, "step": 1, "default": 2 },
+    { "type": "checkbox", "id": "enable_hover_shadow", "label": "Enable hover shadow", "default": false },
+    { "type": "header", "content": "Mobile card layout" },
+    { "type": "range", "id": "mobile_card_min_height", "label": "Mobile card minimum height", "min": 90, "max": 200, "step": 5, "default": 125 },
+    { "type": "range", "id": "mobile_card_padding", "label": "Mobile card padding", "min": 6, "max": 20, "step": 1, "default": 10 },
+    { "type": "range", "id": "mobile_text_width", "label": "Mobile text width", "min": 35, "max": 75, "step": 1, "default": 60 },
+    { "type": "range", "id": "mobile_image_width", "label": "Mobile image width", "min": 25, "max": 65, "step": 1, "default": 43 },
+    { "type": "range", "id": "mobile_image_inset", "label": "Mobile image side inset", "min": 0, "max": 20, "step": 1, "default": 3 },
+    { "type": "range", "id": "mobile_image_vertical_inset", "label": "Mobile image vertical inset", "min": 0, "max": 20, "step": 1, "default": 4 },
+    { "type": "header", "content": "Product badge and text" },
+    { "type": "text", "id": "badge_text", "label": "Badge text", "default": "Combo Offer" },
+    { "type": "checkbox", "id": "use_product_type_badge", "label": "Use product type as badge", "default": false },
+    { "type": "range", "id": "badge_size", "label": "Desktop badge font size", "min": 8, "max": 14, "step": 1, "default": 10 },
+    { "type": "range", "id": "mobile_badge_size", "label": "Mobile badge font size", "min": 7, "max": 12, "step": 1, "default": 8 },
+    { "type": "range", "id": "badge_radius", "label": "Badge radius", "min": 0, "max": 12, "step": 1, "default": 3 },
+    { "type": "range", "id": "badge_padding_x", "label": "Badge horizontal padding", "min": 2, "max": 10, "step": 1, "default": 5 },
+    { "type": "range", "id": "badge_padding_y", "label": "Badge vertical padding", "min": 1, "max": 6, "step": 1, "default": 2 },
+    { "type": "range", "id": "mobile_badge_padding_x", "label": "Mobile badge horizontal padding", "min": 1, "max": 8, "step": 1, "default": 3 },
+    { "type": "range", "id": "mobile_badge_padding_y", "label": "Mobile badge vertical padding", "min": 1, "max": 5, "step": 1, "default": 1 },
+    { "type": "range", "id": "badge_bottom_spacing", "label": "Badge bottom spacing", "min": 0, "max": 16, "step": 1, "default": 6 },
+    { "type": "range", "id": "mobile_badge_bottom_spacing", "label": "Mobile badge bottom spacing", "min": 0, "max": 12, "step": 1, "default": 4 },
+    { "type": "range", "id": "title_size", "label": "Desktop title size", "min": 10, "max": 20, "step": 1, "default": 13 },
+    { "type": "range", "id": "mobile_title_size", "label": "Mobile title size", "min": 9, "max": 16, "step": 1, "default": 11 },
+    { "type": "select", "id": "title_weight", "label": "Product title weight", "options": [
+      { "value": "500", "label": "Medium" }, { "value": "600", "label": "Semibold" }, { "value": "700", "label": "Bold" }
+    ], "default": "600" },
+    { "type": "range", "id": "title_lines", "label": "Desktop title lines", "min": 1, "max": 3, "step": 1, "default": 2 },
+    { "type": "range", "id": "mobile_title_lines", "label": "Mobile title lines", "min": 1, "max": 3, "step": 1, "default": 2 },
+    { "type": "range", "id": "title_bottom_spacing", "label": "Title bottom spacing", "min": 0, "max": 16, "step": 1, "default": 6 },
+    { "type": "range", "id": "mobile_title_bottom_spacing", "label": "Mobile title bottom spacing", "min": 0, "max": 12, "step": 1, "default": 4 },
+    { "type": "text", "id": "mrp_label", "label": "MRP label", "default": "MRP" },
+    { "type": "text", "id": "offer_label", "label": "Offer price label", "default": "Offer Price" },
+    { "type": "range", "id": "price_size", "label": "Desktop offer price size", "min": 9, "max": 16, "step": 1, "default": 11 },
+    { "type": "range", "id": "mobile_price_size", "label": "Mobile offer price size", "min": 8, "max": 14, "step": 1, "default": 9 },
+    { "type": "range", "id": "mrp_size", "label": "Desktop MRP size", "min": 8, "max": 14, "step": 1, "default": 9 },
+    { "type": "range", "id": "mobile_mrp_size", "label": "Mobile MRP size", "min": 7, "max": 12, "step": 1, "default": 8 },
+    { "type": "range", "id": "price_gap", "label": "Price row gap", "min": 0, "max": 8, "step": 1, "default": 3 },
+    { "type": "range", "id": "mobile_price_gap", "label": "Mobile price row gap", "min": 0, "max": 6, "step": 1, "default": 2 },
+    { "type": "select", "id": "offer_price_weight", "label": "Offer price weight", "options": [
+      { "value": "500", "label": "Medium" }, { "value": "600", "label": "Semibold" }, { "value": "700", "label": "Bold" }
+    ], "default": "500" },
+    { "type": "checkbox", "id": "strike_mrp", "label": "Strike through MRP", "default": false },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "section_background", "label": "Section background", "default": "#FFFFFF" },
+    { "type": "color", "id": "card_background", "label": "Card background", "default": "#FFE36A" },
+    { "type": "color", "id": "heading_color", "label": "Heading color", "default": "#111111" },
+    { "type": "color", "id": "title_color", "label": "Product title color", "default": "#806500" },
+    { "type": "color", "id": "badge_background", "label": "Badge background", "default": "#292929" },
+    { "type": "color", "id": "badge_color", "label": "Badge text color", "default": "#FFFFFF" },
+    { "type": "color", "id": "offer_price_color", "label": "Offer price color", "default": "#111111" },
+    { "type": "color", "id": "mrp_color", "label": "MRP color", "default": "#A18A31" },
+    { "type": "header", "content": "Section spacing" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 100, "step": 4, "default": 24 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 100, "step": 4, "default": 24 },
+    { "type": "range", "id": "mobile_padding_top", "label": "Mobile top padding (reserved)", "min": 0, "max": 80, "step": 4, "default": 20 },
+    { "type": "range", "id": "mobile_padding_bottom", "label": "Mobile bottom padding (reserved)", "min": 0, "max": 80, "step": 4, "default": 20 }
+  ],
+  "presets": [
+    { "name": "Drogo Combo Offers" }
+  ]
+}
+{% endschema %}
