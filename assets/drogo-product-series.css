@@ -541,3 +541,13 @@
     flex-basis: 12px;
   }
 }
+
+
+/* Single-image hover gallery: no cloned/overlapping slide layers. */
+[data-drogo-product-series] .dps-card-media .dps-hover-slide,
+[data-drogo-product-series] .dps-card-media .dps-card-image.dps-image-transitioning {
+  display: none !important;
+}
+[data-drogo-product-series] .dps-card-media .dps-card-image {
+  will-change: opacity;
+}

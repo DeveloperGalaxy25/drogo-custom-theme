@@ -141,7 +141,9 @@
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
     scrollbar-width: none;
-    padding: 0 0 4px;
+    /* Vertical breathing room prevents hover lift/shadow from being clipped
+       by the horizontal scroll viewport. */
+    padding: 14px 0 18px;
     box-sizing: border-box;
   }
   #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__grid::-webkit-scrollbar { display: none; }

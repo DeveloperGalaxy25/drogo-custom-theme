@@ -1,272 +1,1216 @@
-<script
-  src="{{ 'results-list.js' | asset_url }}"
-  type="module"
-  fetchpriority="low"
-></script>
+{{ 'drogo-product-series.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'drogo-product-series.js' | asset_url }}" defer="defer"></script>
 
-{% javascript %}
-  const url = new URL(window.location.href);
-  if (url.hash) {
-    document.addEventListener(
-      'DOMContentLoaded',
-      () => {
-        const card = document.getElementById(url.hash.slice(1));
-        if (card) {
-          card.scrollIntoView({ behavior: 'instant' });
-        }
-      },
-      { once: true }
-    );
-  }
-{% endjavascript %}
-
-{% comment %} We always render this full-width, as the child blocks have width: page/full settings {% endcomment %}
 {% liquid
-  if section.settings.background_color != blank
-    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
-  endif
+  assign sort_by = collection.sort_by | default: collection.default_sort_by
+  assign active_filter_count = 0
+  for filter in collection.filters
+    unless filter.param_name contains 'availability' or filter.label == 'Availability'
+      assign active_filter_count = active_filter_count | plus: filter.active_values.size
+    endunless
+    if filter.type == 'price_range'
+      if filter.min_value.value != blank or filter.max_value.value != blank
+        assign active_filter_count = active_filter_count | plus: 1
+      endif
+    endif
+  endfor
+  assign grid_columns = section.settings.desktop_columns | default: 4
+  assign available_products_count = collection.products_count
+  for collection_filter in collection.filters
+    if collection_filter.param_name contains 'availability' or collection_filter.label == 'Availability'
+      for availability_value in collection_filter.values
+        if availability_value.value == '1'
+          assign available_products_count = availability_value.count
+        endif
+      endfor
+    endif
+  endfor
 %}
 
-{% render 'collection-wrapper-styles' %}
+<section
+  id="DrogoMainCollection-{{ section.id }}"
+  class="dps-section dmc-section"
+  data-drogo-product-series
+  data-dps-display-mode="collection"
+  data-dps-transparent-metafield="custom.transparent_image"
+  data-dps-hover-gallery="{{ section.settings.hover_image_carousel }}"
+  data-dps-hover-delay="750"
+  data-dps-hover-interval="1500"
+  data-dmc-layout-mode="{{ section.settings.collection_layout }}"
+  data-dmc-infinite-enabled="{% if section.settings.collection_layout == 'infinite' %}true{% else %}false{% endif %}"
+  style="
+    --dps-bg: {{ section.settings.background }};
+    --dps-card-bg: {{ section.settings.card_background }};
+    --dps-card-body-bg: {{ section.settings.product_card_body_background }};
+    --dps-text: {{ section.settings.text_color }};
+    --dps-muted: {{ section.settings.muted_color }};
+    --dps-accent: {{ section.settings.accent_color }};
+    --dps-card-radius: {{ section.settings.card_radius }}px;
+    --dps-card-scale: 1;
+    --dps-desktop-card-width: 100%;
+    --dps-mobile-card-width: 100%;
+    --dps-image-ratio: {{ section.settings.image_ratio }};
+    --dps-image-height: {{ section.settings.desktop_image_height }}px;
+    --dps-mobile-image-height: {{ section.settings.mobile_image_height }}px;
+    --dps-gap: {{ section.settings.card_gap }}px;
+    --dps-section-padding-top: {{ section.settings.padding_top }}px;
+    --dps-section-padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+  {{ section.shopify_attributes }}
+>
+  <div class="dmc-container{% if section.settings.full_width %} dmc-container--full{% endif %}">
+    {% for block in section.blocks %}
+      {% case block.type %}
+        {% when 'eyebrow' %}
+          <p class="dmc-eyebrow" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</p>
+        {% when 'heading' %}
+          <h1 class="dmc-heading" {{ block.shopify_attributes }}>{{ block.settings.text | default: collection.title | escape }}</h1>
+        {% when 'description' %}
+          {% if block.settings.show_description and collection.description != blank %}
+            <div class="dmc-description rte" {{ block.shopify_attributes }}>{{ collection.description }}</div>
+          {% elsif block.settings.custom_text != blank %}
+            <div class="dmc-description rte" {{ block.shopify_attributes }}>{{ block.settings.custom_text }}</div>
+          {% endif %}
+        {% when 'image' %}
+          {% if block.settings.image != blank %}
+            <div class="dmc-banner" {{ block.shopify_attributes }}>
+              {{ block.settings.image | image_url: width: 2200 | image_tag: loading: 'lazy', widths: '750,1100,1500,1800,2200', alt: block.settings.image.alt | default: collection.title }}
+            </div>
+          {% endif %}
+        {% when 'custom_liquid' %}
+          <div class="dmc-custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.code }}</div>
+      {% endcase %}
+    {% endfor %}
 
-<div
-  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
-></div>
-<collection-component view-event-payload="{{ collection | standard_event_data: 'view' | escape }}">
-  <results-list
-    class="section product-grid-container{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
-    style="--padding-block-start: {{ section.settings.padding-block-start }}px; --padding-block-end: {{ section.settings.padding-block-end }}px;"
-    section-id="{{ section.id }}"
-    infinite-scroll="{{ section.settings.enable_infinite_scroll }}"
-  >
-    {% render 'skip-to-content-link', href: '#ResultsList', text: 'accessibility.skip_to_results_list' %}
+    {% if collection.description != blank and section.blocks.size == 0 %}
+      <div class="dmc-description rte">{{ collection.description }}</div>
+    {% endif %}
 
-    <div
-      class="collection-wrapper grid gap-style{% if section.settings.product_grid_width == 'full-width' %} collection-wrapper--grid-full-width{% endif %}"
-    >
-      {% content_for 'block',
-        type: 'filters',
-        id: 'filters',
-        results: collection,
-        results_size: collection.products_count
-      %}
-
-      {% assign products_per_page = 24 %}
-
-      {% if section.settings.enable_infinite_scroll == false %}
-        {% assign products_per_page = section.settings.products_per_page %}
-      {% endif %}
-
-      {% paginate collection.products by products_per_page %}
-        {% capture children %}
-          {% for product in collection.products %}
-            <li
-              id="{{ section.id }}-{{ product.id }}"
-              class="product-grid__item product-grid__item--{{ forloop.index0 }}"
-              data-page="{{ paginate.current_page }}"
-              data-product-id="{{ product.id }}"
-              ref="cards[]"
-            >
-              {% content_for 'block',
-                type: '_product-card',
-                id: 'product-card',
-                closest.product: product,
-                product_view_context: 'collection'
-              %}
-            </li>
-          {% endfor %}
-        {% endcapture %}
-
-        {% render 'product-grid',
-          section: section,
-          children: children,
-          products: collection.products,
-          paginate: paginate,
-          enable_infinite_scroll: section.settings.enable_infinite_scroll
-        %}
-      {% endpaginate %}
+    <div class="dmc-toolbar">
+      <div class="dmc-result-count">
+        {% if section.settings.show_product_count %}
+          {{ available_products_count }} {% if available_products_count == 1 %}product{% else %}products{% endif %}
+        {% endif %}
+      </div>
+      <div class="dmc-toolbar-actions">
+        <button class="dmc-filter-toggle" type="button" aria-controls="DMCFilters-{{ section.id }}" aria-expanded="false">
+          <span aria-hidden="true">☷</span> {{ section.settings.filter_button_label | escape }}
+          {% if active_filter_count > 0 %}<span class="dmc-count">{{ active_filter_count }}</span>{% endif %}
+        </button>
+        {% if section.settings.enable_sorting %}
+          <label class="dmc-sort-label" for="DMCSort-{{ section.id }}">{{ section.settings.sort_label | escape }}</label>
+          <select id="DMCSort-{{ section.id }}" class="dmc-sort" form="DMCFilterForm-{{ section.id }}">
+            {% for option in collection.sort_options %}
+              <option value="{{ option.value | escape }}"{% if option.value == sort_by %} selected{% endif %}>{{ option.name | escape }}</option>
+            {% endfor %}
+          </select>
+        {% endif %}
+      </div>
     </div>
-  </results-list>
-</collection-component>
+
+    <div class="dmc-layout">
+      <aside class="dmc-sidebar" id="DMCFilters-{{ section.id }}" aria-label="Collection filters">
+        <div class="dmc-sidebar-head">
+          <strong>{{ section.settings.filter_heading | escape }}</strong>
+          <button type="button" class="dmc-filter-close" aria-label="Close filters">×</button>
+        </div>
+        <form id="DMCFilterForm-{{ section.id }}" class="dmc-filter-form" method="get" action="{{ collection.url }}">
+          
+          {% if section.settings.enable_sorting %}<input type="hidden" name="sort_by" value="{{ sort_by | escape }}" data-dmc-sort-hidden>{% endif %}
+          {% for filter in collection.filters %}
+            {% unless filter.param_name contains 'availability' or filter.label == 'Availability' %}
+            <details class="dmc-filter-group" {% if section.settings.expand_filters %}open{% endif %}>
+              <summary>
+                <span>{{ filter.label | escape }}</span>
+                {% if filter.active_values.size > 0 %}<span class="dmc-filter-active-count">{{ filter.active_values.size }}</span>{% endif %}
+                <span class="dmc-chevron" aria-hidden="true"></span>
+              </summary>
+              <div class="dmc-filter-options">
+                {% case filter.type %}
+                  {% when 'list', 'boolean' %}
+                    {% if section.settings.enable_filter_search and filter.values.size > section.settings.filter_search_threshold %}
+                      <input class="dmc-filter-search" type="search" placeholder="Search {{ filter.label | escape }}" aria-label="Search {{ filter.label | escape }}" data-dmc-filter-search>
+                    {% endif %}
+                    {% for value in filter.values %}
+                      <label class="dmc-filter-option{% if value.count == 0 and value.active == false %} is-disabled{% endif %}">
+                        <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value | escape }}" {% if value.active %}checked{% endif %} {% if value.count == 0 and value.active == false %}disabled{% endif %}>
+                        <span class="dmc-checkmark"></span>
+                        <span class="dmc-option-label">{{ value.label | escape }}</span>
+                        {% if section.settings.show_filter_counts %}<small>{{ value.count }}</small>{% endif %}
+                      </label>
+                    {% endfor %}
+                  {% when 'price_range' %}
+                    <div class="dmc-price-range">
+                      <p>{{ section.settings.price_caption | escape }} {% if filter.range_max > 0 %}{{ filter.range_max | money }}{% endif %}</p>
+                      <div class="dmc-price-inputs">
+                        <label><span>{{ cart.currency.symbol }}</span><input name="{{ filter.min_value.param_name }}" type="number" min="0" max="{{ filter.range_max | money_without_currency | replace: ',', '' }}" placeholder="Min" value="{% if filter.min_value.value %}{{ filter.min_value.value | money_without_currency | replace: ',', '' }}{% endif %}"></label>
+                        <label><span>{{ cart.currency.symbol }}</span><input name="{{ filter.max_value.param_name }}" type="number" min="0" max="{{ filter.range_max | money_without_currency | replace: ',', '' }}" placeholder="Max" value="{% if filter.max_value.value %}{{ filter.max_value.value | money_without_currency | replace: ',', '' }}{% endif %}"></label>
+                      </div>
+                    </div>
+                {% endcase %}
+              </div>
+            </details>
+            {% endunless %}
+          {% endfor %}
+          <div class="dmc-filter-footer">
+            <button type="submit" class="dmc-apply">{{ section.settings.apply_label | escape }}</button>
+            {% if active_filter_count > 0 %}<a class="dmc-clear" href="{{ collection.url }}?sort_by={{ sort_by | url_encode }}">{{ section.settings.clear_label | escape }}</a>{% endif %}
+          </div>
+        </form>
+      </aside>
+
+      <div class="dmc-filter-backdrop" hidden></div>
+
+      <div class="dmc-products-area">
+        {% if active_filter_count > 0 %}
+          <div class="dmc-active-filters">
+            {% for filter in collection.filters %}
+              {% unless filter.param_name contains 'availability' or filter.label == 'Availability' %}
+              {% for value in filter.active_values %}
+                <a class="dmc-active-chip" href="{{ value.url_to_remove }}">{{ value.label | escape }} <span aria-hidden="true">×</span></a>
+              {% endfor %}
+              {% if filter.type == 'price_range' %}
+                {% if filter.min_value.value != blank or filter.max_value.value != blank %}
+                  <a class="dmc-active-chip" href="{{ filter.url_to_remove }}">{{ filter.label }} <span aria-hidden="true">×</span></a>
+                {% endif %}
+              {% endif %}
+              {% endunless %}
+            {% endfor %}
+            <a class="dmc-clear-all" href="{{ collection.url }}">{{ section.settings.clear_all_label | escape }}</a>
+          </div>
+        {% endif %}
+
+        {% paginate collection.products by section.settings.products_per_page %}
+          {% if available_products_count == 0 %}
+            <div class="dmc-empty">
+              <h2>{{ section.settings.empty_heading | escape }}</h2>
+              <p>{{ section.settings.empty_text | escape }}</p>
+              <a href="{{ collection.url }}" class="dmc-apply">{{ section.settings.clear_label | escape }}</a>
+            </div>
+          {% else %}
+            <div class="dmc-grid" data-dmc-product-grid style="--dmc-columns: {{ grid_columns }}; --dmc-columns-tablet: {{ section.settings.tablet_columns }}; --dmc-columns-mobile: {{ section.settings.mobile_columns }};">
+              {% for product in collection.products %}
+                {% if product.available %}
+                  <div class="dmc-grid-item" style="--dmc-item-index: {{ forloop.index0 }}">{% render 'drogo-product-series-card', product: product %}</div>
+                {% endif %}
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          {% if section.settings.collection_layout == 'standard' %}
+            {% if paginate.pages > 1 %}
+              <nav class="dmc-pagination" role="navigation" aria-label="Pagination">
+                {% if paginate.previous %}<a href="{{ paginate.previous.url }}" aria-label="Previous page">‹</a>{% endif %}
+                {% for part in paginate.parts %}
+                  {% if part.is_link %}<a href="{{ part.url }}">{{ part.title }}</a>
+                  {% else %}<span class="{% if part.title == paginate.current_page %}is-current{% endif %}">{{ part.title }}</span>{% endif %}
+                {% endfor %}
+                {% if paginate.next %}<a href="{{ paginate.next.url }}" aria-label="Next page">›</a>{% endif %}
+              </nav>
+            {% endif %}
+          {% else %}
+            <div class="dmc-infinite-status" data-dmc-infinite-status aria-live="polite" aria-atomic="true">
+              {% if paginate.next %}
+                <span class="dmc-infinite-spinner" aria-hidden="true"></span>
+                <span data-dmc-status-text>{{ section.settings.infinite_loading_text | escape }}</span>
+              {% else %}
+                <span data-dmc-status-text>{{ section.settings.infinite_end_text | escape }}</span>
+              {% endif %}
+            </div>
+            {% if paginate.next %}
+              <button class="dmc-infinite-retry" type="button" data-dmc-infinite-retry hidden>
+                {{ section.settings.infinite_retry_label | escape }}
+              </button>
+            {% endif %}
+            <a class="dmc-infinite-next" data-dmc-infinite-next href="{{ paginate.next.url }}" hidden{% unless paginate.next %} aria-hidden="true"{% endunless %}>Next products</a>
+          {% endif %}
+        {% endpaginate %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#DrogoMainCollection-{{ section.id }}{overflow:visible}
+#DrogoMainCollection-{{ section.id }} .dmc-container{width:min(calc(100% - 48px),{{ section.settings.max_width }}px);margin-inline:auto}
+#DrogoMainCollection-{{ section.id }} .dmc-container--full{width:calc(100% - 40px);max-width:none}
+#DrogoMainCollection-{{ section.id }} .dmc-eyebrow{text-align:center;color:var(--dps-muted);margin:0 0 8px;font-size:13px}
+#DrogoMainCollection-{{ section.id }} .dmc-heading{text-align:center;font-size:clamp(28px,3vw,42px);line-height:1.12;margin:0 0 14px;color:var(--dps-text);font-weight:700}
+#DrogoMainCollection-{{ section.id }} .dmc-description{max-width:900px;margin:0 auto 28px;text-align:center;color:var(--dps-muted)}
+#DrogoMainCollection-{{ section.id }} .dmc-banner{margin-bottom:24px;border-radius:var(--dps-card-radius);overflow:hidden}
+#DrogoMainCollection-{{ section.id }} .dmc-banner img{display:block;width:100%;height:auto}
+#DrogoMainCollection-{{ section.id }} .dmc-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #e8e8e8;border-bottom:1px solid #e8e8e8;margin-bottom:20px}
+#DrogoMainCollection-{{ section.id }} .dmc-result-count{font-size:13px;color:var(--dps-muted)}
+#DrogoMainCollection-{{ section.id }} .dmc-toolbar-actions{display:flex;align-items:center;gap:10px}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-toggle{display:none;align-items:center;gap:7px;border:1px solid #ddd;background:#fff;border-radius:8px;padding:9px 13px;font:inherit;cursor:pointer}
+#DrogoMainCollection-{{ section.id }} .dmc-count,.dmc-filter-active-count{display:inline-grid;place-items:center;min-width:19px;height:19px;border-radius:50%;background:var(--dps-accent);color:#fff;font-size:11px}
+#DrogoMainCollection-{{ section.id }} .dmc-sort-label{font-size:13px;color:var(--dps-muted)}
+#DrogoMainCollection-{{ section.id }} .dmc-sort{border:1px solid #ddd;border-radius:8px;padding:9px 32px 9px 11px;background:#fff;color:#222;font:inherit;max-width:220px}
+#DrogoMainCollection-{{ section.id }} .dmc-layout{display:grid;grid-template-columns:{{ section.settings.sidebar_width }}px minmax(0,1fr);gap:{{ section.settings.layout_gap }}px;align-items:start}
+#DrogoMainCollection-{{ section.id }} .dmc-sidebar{min-width:0}
+#DrogoMainCollection-{{ section.id }} .dmc-sidebar-head{display:flex;align-items:center;justify-content:space-between;padding:0 0 12px;font-size:17px}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-close{display:none;border:0;background:none;font-size:28px;line-height:1;cursor:pointer}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-group{border-top:1px solid #e8e8e8;padding:0}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-group summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:15px 0;font-weight:600;font-size:14px}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-group summary::-webkit-details-marker{display:none}
+#DrogoMainCollection-{{ section.id }} .dmc-chevron{margin-left:auto;width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .2s}
+#DrogoMainCollection-{{ section.id }} details[open] .dmc-chevron{transform:rotate(225deg)}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-options{padding:0 0 14px;max-height:300px;overflow:auto}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-option{display:flex;align-items:center;gap:9px;padding:6px 0;font-size:13px;cursor:pointer}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-option input{position:absolute;opacity:0;width:1px;height:1px}
+#DrogoMainCollection-{{ section.id }} .dmc-checkmark{width:16px;height:16px;border:1px solid #b8b8b8;border-radius:3px;flex:0 0 16px}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-option input:checked+.dmc-checkmark{background:var(--dps-accent);border-color:var(--dps-accent);box-shadow:inset 0 0 0 3px #fff}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-option input:focus-visible+.dmc-checkmark{outline:2px solid var(--dps-accent);outline-offset:2px}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-option small{margin-left:auto;color:#999}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-option.is-disabled{opacity:.4}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-search{width:100%;border:1px solid #ddd;border-radius:7px;padding:9px;margin:0 0 8px;font:inherit}
+#DrogoMainCollection-{{ section.id }} .dmc-price-range p{font-size:12px;color:var(--dps-muted);margin:0 0 9px}
+#DrogoMainCollection-{{ section.id }} .dmc-price-inputs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#DrogoMainCollection-{{ section.id }} .dmc-price-inputs label{display:flex;align-items:center;border:1px solid #ddd;border-radius:7px;padding:0 7px;min-width:0}
+#DrogoMainCollection-{{ section.id }} .dmc-price-inputs label span{font-size:12px;color:#777}
+#DrogoMainCollection-{{ section.id }} .dmc-price-inputs input{width:100%;min-width:0;border:0;padding:9px 3px;outline:none;font:inherit}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-footer{display:flex;gap:10px;align-items:center;padding-top:14px}
+#DrogoMainCollection-{{ section.id }} .dmc-apply{display:inline-flex;justify-content:center;align-items:center;background:var(--dps-accent);color:#fff;border:1px solid var(--dps-accent);border-radius:8px;padding:11px 16px;text-decoration:none;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+#DrogoMainCollection-{{ section.id }} .dmc-clear,.dmc-clear-all{font-size:12px;color:var(--dps-text);text-decoration:underline;text-underline-offset:3px}
+#DrogoMainCollection-{{ section.id }} .dmc-active-filters{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}
+#DrogoMainCollection-{{ section.id }} .dmc-active-chip{display:inline-flex;gap:8px;align-items:center;padding:7px 10px;border:1px solid #ddd;border-radius:999px;color:var(--dps-text);font-size:12px;text-decoration:none}
+#DrogoMainCollection-{{ section.id }} .dmc-grid{display:grid;grid-template-columns:repeat(var(--dmc-columns),minmax(0,1fr));gap:var(--dps-gap);align-items:stretch}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card{width:100%;min-width:0;max-width:none;flex:none;scroll-snap-align:unset}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-media{height:{{ section.settings.desktop_image_height }}px;max-height:none;aspect-ratio:auto}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-body{background:var(--dps-card-body-bg)}
+#DrogoMainCollection-{{ section.id }} .dmc-pagination{display:flex;justify-content:center;align-items:center;gap:7px;margin:32px 0 0}
+#DrogoMainCollection-{{ section.id }} .dmc-pagination a,#DrogoMainCollection-{{ section.id }} .dmc-pagination span{display:grid;place-items:center;min-width:36px;height:36px;padding:0 9px;border:1px solid #e4e4e4;border-radius:7px;text-decoration:none;color:var(--dps-text);font-size:13px}
+#DrogoMainCollection-{{ section.id }} .dmc-pagination .is-current{background:var(--dps-text);color:#fff;border-color:var(--dps-text)}
+#DrogoMainCollection-{{ section.id }} .dmc-empty{text-align:center;padding:60px 20px}
+#DrogoMainCollection-{{ section.id }} .dmc-empty h2{margin:0 0 8px}
+#DrogoMainCollection-{{ section.id }} .dmc-empty p{color:var(--dps-muted)}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-backdrop{display:none}
+@media(max-width: 989px){
+ #DrogoMainCollection-{{ section.id }} .dmc-layout{grid-template-columns:220px minmax(0,1fr);gap:20px}
+ #DrogoMainCollection-{{ section.id }} .dmc-grid{grid-template-columns:repeat(var(--dmc-columns-tablet),minmax(0,1fr))}
+ #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-media{height:{{ section.settings.mobile_image_height }}px}
+}
+@media(max-width: 749px){
+ #DrogoMainCollection-{{ section.id }} .dmc-container,#DrogoMainCollection-{{ section.id }} .dmc-container--full{width:calc(100% - 28px)}
+ #DrogoMainCollection-{{ section.id }} .dmc-toolbar{align-items:center}
+ #DrogoMainCollection-{{ section.id }} .dmc-filter-toggle{display:inline-flex}
+ #DrogoMainCollection-{{ section.id }} .dmc-sort-label{display:none}
+ #DrogoMainCollection-{{ section.id }} .dmc-layout{display:block}
+ #DrogoMainCollection-{{ section.id }} .dmc-sidebar{position:fixed;z-index:1001;inset:0 auto 0 0;width:min(88vw,380px);max-width:100%;padding:20px;background:#fff;transform:translateX(-105%);transition:transform .25s ease;overflow:auto;box-shadow:12px 0 40px rgba(0,0,0,.12)}
+ #DrogoMainCollection-{{ section.id }}.filters-open .dmc-sidebar{transform:translateX(0)}
+ #DrogoMainCollection-{{ section.id }} .dmc-sidebar-head{position:sticky;top:-20px;background:#fff;z-index:2;padding:4px 0 16px}
+ #DrogoMainCollection-{{ section.id }} .dmc-filter-close{display:block}
+ #DrogoMainCollection-{{ section.id }} .dmc-filter-backdrop{position:fixed;z-index:1000;inset:0;background:rgba(0,0,0,.42)}
+ #DrogoMainCollection-{{ section.id }}.filters-open .dmc-filter-backdrop{display:block}
+ #DrogoMainCollection-{{ section.id }} .dmc-grid{grid-template-columns:repeat(var(--dmc-columns-mobile),minmax(0,1fr));gap:12px}
+ #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-media{height:{{ section.settings.mobile_image_height }}px}
+ #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-body{padding:9px}
+ #DrogoMainCollection-{{ section.id }} .dmc-heading{font-size:28px}
+}
+
+/* ---------- Drogo collection refinement ---------- */
+#DrogoMainCollection-{{ section.id }} {
+  color: var(--dps-text);
+  isolation: isolate;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-container {
+  padding-block: clamp(18px, 2.4vw, 36px);
+}
+#DrogoMainCollection-{{ section.id }} .dmc-toolbar {
+  position: relative;
+  min-height: 66px;
+  padding: 12px 0;
+  margin-bottom: clamp(18px, 2vw, 28px);
+  border-color: rgba(20, 20, 20, .10);
+}
+#DrogoMainCollection-{{ section.id }} .dmc-result-count {
+  font-size: 14px;
+  letter-spacing: .01em;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-toolbar-actions {
+  gap: 12px;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-sort {
+  min-height: 44px;
+  min-width: 190px;
+  border-color: rgba(20,20,20,.16);
+  border-radius: 10px;
+  padding-inline: 14px 34px;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-sort:focus-visible,
+#DrogoMainCollection-{{ section.id }} .dmc-filter-toggle:focus-visible,
+#DrogoMainCollection-{{ section.id }} .dmc-apply:focus-visible {
+  outline: 2px solid var(--dps-accent);
+  outline-offset: 3px;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-layout {
+  grid-template-columns: minmax(220px, {{ section.settings.sidebar_width }}px) minmax(0, 1fr);
+  gap: clamp(20px, 2.2vw, {{ section.settings.layout_gap }}px);
+}
+#DrogoMainCollection-{{ section.id }} .dmc-sidebar {
+  position: sticky;
+  top: 24px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0,0,0,.24) transparent;
+  padding-right: 5px;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-sidebar-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--dps-bg);
+  padding: 4px 0 14px;
+  font-size: 18px;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-group {
+  border-color: rgba(20,20,20,.10);
+}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-group summary {
+  min-height: 48px;
+  font-size: 14px;
+  letter-spacing: .005em;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-option {
+  min-height: 32px;
+  border-radius: 6px;
+  transition: color .16s ease, opacity .16s ease;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-option:hover {
+  color: var(--dps-accent);
+}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-search,
+#DrogoMainCollection-{{ section.id }} .dmc-price-inputs label {
+  min-height: 44px;
+  border-color: rgba(20,20,20,.16);
+  border-radius: 9px;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-search:focus,
+#DrogoMainCollection-{{ section.id }} .dmc-price-inputs label:focus-within {
+  outline: 2px solid color-mix(in srgb, var(--dps-accent) 24%, transparent);
+  border-color: var(--dps-accent);
+}
+#DrogoMainCollection-{{ section.id }} .dmc-products-area {
+  min-width: 0;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-active-filters {
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-active-chip {
+  min-height: 34px;
+  padding: 7px 12px;
+  background: rgba(0,0,0,.025);
+  border-color: rgba(20,20,20,.14);
+  transition: border-color .18s ease, background .18s ease;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-active-chip:hover {
+  border-color: var(--dps-accent);
+  background: color-mix(in srgb, var(--dps-accent) 6%, white);
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid {
+  grid-template-columns: repeat(var(--dmc-columns), minmax(0, 1fr));
+  gap: clamp(14px, 1.4vw, var(--dps-gap));
+  align-items: stretch;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid > * {
+  min-width: 0;
+  animation: dmc-card-enter .38s both;
+  animation-delay: calc(min(var(--dmc-item-index, 0), 8) * 35ms);
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(20,20,20,.09);
+  border-radius: var(--dps-card-radius, 14px);
+  background: var(--dps-card-body-bg, #fff);
+  box-shadow: 0 1px 2px rgba(0,0,0,.025);
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(20,20,20,.15);
+  box-shadow: 0 12px 30px rgba(20,20,20,.09);
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-media {
+  position: relative;
+  flex: 0 0 auto;
+  height: clamp(190px, 20vw, {{ section.settings.desktop_image_height }}px);
+  overflow: hidden;
+  background: #f6f7f8;
+  border-radius: max(0px, calc(var(--dps-card-radius, 14px) - 1px));
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-image-link {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-media img {
+  transition: transform .35s cubic-bezier(.2,.7,.2,1);
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card:hover .dps-card-media img.dps-card-image:not(.dps-hover-slide):not(.dps-image-transitioning) {
+  transform: scale(1.035);
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(12px, 1vw, 16px);
+  background: var(--dps-card-body-bg, #fff);
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-title {
+  display: -webkit-box;
+  min-height: 2.7em;
+  margin: 0;
+  overflow: hidden;
+  font-size: clamp(13px, .95vw, 15px);
+  line-height: 1.38;
+  font-weight: 600;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-title a {
+  color: inherit;
+  text-decoration: none;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-title a:hover {
+  color: var(--dps-accent);
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: auto;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-discount {
+  align-self: flex-start;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-body form,
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-body .dps-add-form {
+  margin-top: 4px;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-pagination {
+  gap: 8px;
+  margin-top: clamp(28px, 4vw, 48px);
+}
+#DrogoMainCollection-{{ section.id }} .dmc-pagination a,
+#DrogoMainCollection-{{ section.id }} .dmc-pagination span {
+  min-width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-pagination a:hover {
+  border-color: var(--dps-accent);
+  color: var(--dps-accent);
+}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-backdrop {
+  backdrop-filter: blur(2px);
+}
+@keyframes dmc-card-enter {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (min-width: 990px) {
+  #DrogoMainCollection-{{ section.id }} .dmc-grid {
+    grid-template-columns: repeat(var(--dmc-columns), minmax(0, 1fr));
+  }
+}
+@media (max-width: 989px) {
+  #DrogoMainCollection-{{ section.id }} .dmc-layout {
+    grid-template-columns: minmax(190px, 220px) minmax(0, 1fr);
+    gap: 18px;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-media {
+    height: clamp(170px, 24vw, {{ section.settings.mobile_image_height }}px);
+  }
+}
+@media (max-width: 749px) {
+  #DrogoMainCollection-{{ section.id }} .dmc-container,
+  #DrogoMainCollection-{{ section.id }} .dmc-container--full {
+    width: calc(100% - 28px);
+    padding-block: 14px 28px;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-toolbar {
+    min-height: 58px;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-result-count {
+    font-size: 12px;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-filter-toggle {
+    min-height: 40px;
+    border-radius: 9px;
+    padding: 8px 11px;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-sort {
+    min-width: 0;
+    max-width: 155px;
+    min-height: 40px;
+    font-size: 12px;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-sidebar {
+    position: fixed;
+    z-index: 1001;
+    inset: 0 auto 0 0;
+    top: 0;
+    bottom: 0;
+    max-height: none;
+    overflow-y: auto;
+    background: #fff;
+    width: min(90vw, 390px);
+    padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+    transform: translate3d(-105%, 0, 0);
+    transition: transform .24s cubic-bezier(.2,.7,.2,1);
+    will-change: transform;
+  }
+  #DrogoMainCollection-{{ section.id }}.filters-open .dmc-sidebar {
+    transform: translate3d(0, 0, 0);
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-sidebar-head {
+    top: -18px;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-grid {
+    gap: 12px;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-media {
+    height: {{ section.settings.mobile_image_height }}px;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-body {
+    gap: 6px;
+    padding: 9px;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-title {
+    min-height: 2.6em;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #DrogoMainCollection-{{ section.id }} *,
+  #DrogoMainCollection-{{ section.id }} *::before,
+  #DrogoMainCollection-{{ section.id }} *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+/* Infinite collection loading */
+#DrogoMainCollection-{{ section.id }}[data-dmc-infinite-enabled="true"] .dmc-pagination { display: none !important; }
+#DrogoMainCollection-{{ section.id }} .dmc-infinite-status {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 18px 12px;
+  color: var(--dps-muted);
+  font-size: 13px;
+  text-align: center;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-infinite-spinner {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  border: 2px solid rgba(0,0,0,.14);
+  border-top-color: var(--dps-accent);
+  border-radius: 50%;
+  animation: dmc-infinite-spin .7s linear infinite;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-infinite-retry {
+  display: block;
+  margin: 0 auto 24px;
+  padding: 11px 18px;
+  border: 1px solid var(--dps-accent);
+  border-radius: 9px;
+  background: var(--dps-accent);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-infinite-retry[hidden],
+#DrogoMainCollection-{{ section.id }} .dmc-infinite-next[hidden] { display: none !important; }
+@keyframes dmc-infinite-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #DrogoMainCollection-{{ section.id }} .dmc-infinite-spinner { animation-duration: 1.8s; }
+}
+
+
+/* ---------- Image ratio, card polish & scrollbar refinement ---------- */
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card {
+  border: 1px solid rgba(20, 20, 20, .085);
+  border-radius: var(--dps-card-radius, 14px);
+  background: var(--dps-card-body-bg, #fff);
+  box-shadow: 0 2px 8px rgba(20, 20, 20, .035);
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-media {
+  position: relative;
+  width: 100%;
+  height: auto !important;
+  aspect-ratio: 1 / 1;
+  flex: 0 0 auto;
+  overflow: hidden;
+  background: #f5f6f7;
+  border-radius: max(0px, calc(var(--dps-card-radius, 14px) - 1px));
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-image-link {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  transition: transform .32s cubic-bezier(.2,.7,.2,1);
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-body {
+  min-width: 0;
+  padding: clamp(13px, 1.15vw, 17px);
+  gap: 9px;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-title {
+  min-height: 2.76em;
+  font-size: clamp(13px, .98vw, 15px);
+  line-height: 1.38;
+  letter-spacing: -.01em;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(20,20,20,.085);
+}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-options,
+#DrogoMainCollection-{{ section.id }} .dmc-sidebar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-options::-webkit-scrollbar,
+#DrogoMainCollection-{{ section.id }} .dmc-sidebar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-filter-options {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 3px;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-sidebar {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 989px) {
+  #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-media {
+    height: auto !important;
+    aspect-ratio: 1 / 1;
+  }
+}
+@media (max-width: 749px) {
+  #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-media {
+    height: auto !important;
+    aspect-ratio: 1 / 1;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-body {
+    padding: 10px;
+    gap: 7px;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-title {
+    min-height: 2.6em;
+    font-size: 12px;
+    line-height: 1.32;
+  }
+}
+
+
+/* Main Collection-only Product Series card typography controls.
+   Every selector is rooted at this section ID; reusable cards elsewhere are untouched. */
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-title {
+  font-size: {{ section.settings.card_title_size_desktop }}px !important;
+  font-weight: {{ section.settings.card_title_weight_desktop }} !important;
+  line-height: {{ section.settings.card_title_line_height_desktop | divided_by: 100.0 }} !important;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-price-current {
+  font-size: {{ section.settings.card_price_size_desktop }}px !important;
+  font-weight: {{ section.settings.card_price_weight_desktop }} !important;
+  line-height: 1.25;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-price-compare {
+  font-size: {{ section.settings.card_compare_size_desktop }}px !important;
+  font-weight: {{ section.settings.card_compare_weight_desktop }} !important;
+  line-height: 1.25;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-discount {
+  font-size: {{ section.settings.card_discount_size_desktop }}px !important;
+  font-weight: {{ section.settings.card_discount_weight_desktop }} !important;
+  line-height: 1.2;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-add-button {
+  font-size: {{ section.settings.card_button_size_desktop }}px !important;
+  font-weight: {{ section.settings.card_button_weight_desktop }} !important;
+  line-height: 1.2;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-rating {
+  font-size: {{ section.settings.card_rating_size_desktop }}px !important;
+  font-weight: {{ section.settings.card_rating_weight_desktop }} !important;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-feature,
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-product-tag {
+  font-size: {{ section.settings.card_label_size_desktop }}px !important;
+  font-weight: {{ section.settings.card_label_weight_desktop }} !important;
+}
+@media (max-width: 749px) {
+  #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-title {
+    font-size: {{ section.settings.card_title_size_mobile }}px !important;
+    font-weight: {{ section.settings.card_title_weight_mobile }} !important;
+    line-height: {{ section.settings.card_title_line_height_mobile | divided_by: 100.0 }} !important;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-price-current {
+    font-size: {{ section.settings.card_price_size_mobile }}px !important;
+    font-weight: {{ section.settings.card_price_weight_mobile }} !important;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-price-compare {
+    font-size: {{ section.settings.card_compare_size_mobile }}px !important;
+    font-weight: {{ section.settings.card_compare_weight_mobile }} !important;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-discount {
+    font-size: {{ section.settings.card_discount_size_mobile }}px !important;
+    font-weight: {{ section.settings.card_discount_weight_mobile }} !important;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-add-button {
+    font-size: {{ section.settings.card_button_size_mobile }}px !important;
+    font-weight: {{ section.settings.card_button_weight_mobile }} !important;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-rating {
+    font-size: {{ section.settings.card_rating_size_mobile }}px !important;
+    font-weight: {{ section.settings.card_rating_weight_mobile }} !important;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-feature,
+  #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-product-tag {
+    font-size: {{ section.settings.card_label_size_mobile }}px !important;
+    font-weight: {{ section.settings.card_label_weight_mobile }} !important;
+  }
+}
+
+
+/* Collection grid owns card sizing; override the reusable track-card width rules here only. */
+#DrogoMainCollection-{{ section.id }} .dmc-grid {
+  display: grid !important;
+  grid-template-columns: repeat(var(--dmc-columns), minmax(0, 1fr));
+  align-items: stretch;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid-item {
+  min-width: 0;
+  width: 100%;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid-item > .dps-card,
+#DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card {
+  display: flex;
+  flex: initial !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+@media (max-width: 989px) {
+  #DrogoMainCollection-{{ section.id }} .dmc-grid {
+    grid-template-columns: repeat(var(--dmc-columns-tablet), minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 749px) {
+  #DrogoMainCollection-{{ section.id }} .dmc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card {
+    flex-direction: column;
+    height: 100%;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-body {
+    padding: 10px !important;
+    gap: 7px;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-card-title {
+    font-size: clamp(12px, 3.4vw, 14px);
+    line-height: 1.32;
+    min-height: 2.64em;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-grid .dps-add-button {
+    width: 100%;
+    min-height: 38px;
+    white-space: normal;
+  }
+}
+
+</style>
+
+<script>
+(() => {
+  const root = document.getElementById('DrogoMainCollection-{{ section.id }}');
+  if (!root || root.dataset.dmcReady === 'true') return;
+  root.dataset.dmcReady = 'true';
+
+  const form = root.querySelector('.dmc-filter-form');
+  const drawer = root.querySelector('.dmc-sidebar');
+  const toggle = root.querySelector('.dmc-filter-toggle');
+  const close = root.querySelector('.dmc-filter-close');
+  const backdrop = root.querySelector('.dmc-filter-backdrop');
+  const sort = root.querySelector('.dmc-sort');
+  const hiddenSort = root.querySelector('[data-dmc-sort-hidden]');
+
+  const openDrawer = () => {
+    root.classList.add('filters-open');
+    toggle?.setAttribute('aria-expanded', 'true');
+    document.documentElement.style.overflow = 'hidden';
+    close?.focus({ preventScroll: true });
+  };
+  const closeDrawer = () => {
+    root.classList.remove('filters-open');
+    toggle?.setAttribute('aria-expanded', 'false');
+    document.documentElement.style.overflow = '';
+    toggle?.focus({ preventScroll: true });
+  };
+
+  toggle?.addEventListener('click', openDrawer);
+  close?.addEventListener('click', closeDrawer);
+  backdrop?.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && root.classList.contains('filters-open')) closeDrawer();
+  });
+
+  sort?.addEventListener('change', () => {
+    if (hiddenSort) hiddenSort.value = sort.value;
+    form?.requestSubmit();
+  });
+
+  form?.querySelectorAll('input[type="checkbox"]').forEach(input => {
+    input.addEventListener('change', () => form.requestSubmit());
+  });
+
+  form?.querySelectorAll('[data-dmc-filter-search]').forEach(search => {
+    search.addEventListener('input', () => {
+      const term = search.value.toLocaleLowerCase();
+      search.closest('.dmc-filter-options')?.querySelectorAll('.dmc-filter-option').forEach(option => {
+        option.hidden = !option.textContent.toLocaleLowerCase().includes(term);
+      });
+    });
+  });
+
+  /* Infinite scroll uses Shopify's server-rendered collection pagination.
+     It fetches the next page, extracts only this section's product cards,
+     and appends them without replacing the existing cards or reloading. */
+  if (root.dataset.dmcInfiniteEnabled !== 'true') return;
+
+  const grid = root.querySelector('[data-dmc-product-grid]');
+  const status = root.querySelector('[data-dmc-infinite-status]');
+  const statusText = root.querySelector('[data-dmc-status-text]');
+  const retryButton = root.querySelector('[data-dmc-infinite-retry]');
+  const nextAnchor = root.querySelector('[data-dmc-infinite-next]');
+  if (!grid || !status || !nextAnchor) return;
+
+  let nextUrl = nextAnchor.getAttribute('href') || '';
+  let loading = false;
+  let finished = !nextUrl;
+  let observer = null;
+  let requestController = null;
+  let appendedCount = 0;
+
+  const loadingText = {{ section.settings.infinite_loading_text | json }};
+  const errorText = {{ section.settings.infinite_error_text | json }};
+  const endText = {{ section.settings.infinite_end_text | json }};
+
+  const setStatus = (message, showSpinner = false) => {
+    if (statusText) statusText.textContent = message;
+    const spinner = status.querySelector('.dmc-infinite-spinner');
+    if (showSpinner && !spinner) {
+      const element = document.createElement('span');
+      element.className = 'dmc-infinite-spinner';
+      element.setAttribute('aria-hidden', 'true');
+      status.prepend(element);
+    } else if (!showSpinner && spinner) {
+      spinner.remove();
+    }
+  };
+
+  const getProductKey = element => {
+    const link = element.querySelector('a[href*="/products/"]');
+    if (!link) return '';
+    try {
+      const url = new URL(link.href, window.location.origin);
+      return url.pathname.replace(/\/$/, '');
+    } catch (_) {
+      return link.getAttribute('href') || '';
+    }
+  };
+
+  const existingKeys = new Set(
+    Array.from(grid.children).map(getProductKey).filter(Boolean)
+  );
+
+  const showRetry = () => {
+    if (retryButton) retryButton.hidden = false;
+  };
+
+  const hideRetry = () => {
+    if (retryButton) retryButton.hidden = true;
+  };
+
+  const stopObserver = () => {
+    if (observer) observer.disconnect();
+    observer = null;
+  };
+
+  const finish = () => {
+    finished = true;
+    nextUrl = '';
+    stopObserver();
+    hideRetry();
+    setStatus(endText, false);
+  };
+
+  const loadNextPage = async () => {
+    if (loading || finished || !nextUrl) return;
+    loading = true;
+    hideRetry();
+    setStatus(loadingText, true);
+
+    requestController = new AbortController();
+    let pagesScanned = 0;
+    const maxPagesPerPass = 5;
+
+    try {
+      while (nextUrl && pagesScanned < maxPagesPerPass) {
+        const requestedUrl = new URL(nextUrl, window.location.origin);
+        const response = await fetch(requestedUrl.href, {
+          method: 'GET',
+          credentials: 'same-origin',
+          headers: {
+            'Accept': 'text/html',
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          signal: requestController.signal
+        });
+
+        if (!response.ok) throw new Error('Collection page request failed: ' + response.status);
+
+        const html = await response.text();
+        const parsed = new DOMParser().parseFromString(html, 'text/html');
+        const fetchedRoot = parsed.getElementById(root.id);
+        const fetchedGrid = fetchedRoot?.querySelector('[data-dmc-product-grid]');
+        const fetchedNext = fetchedRoot?.querySelector('[data-dmc-infinite-next]');
+        if (!fetchedGrid) throw new Error('Could not find the next product grid in the response.');
+
+        const fragment = document.createDocumentFragment();
+        let addedThisPage = 0;
+        Array.from(fetchedGrid.children).forEach(item => {
+          const key = getProductKey(item);
+          if (key && existingKeys.has(key)) return;
+          if (key) existingKeys.add(key);
+          const clone = document.importNode(item, true);
+          clone.style.setProperty('--dmc-item-index', String(Math.min(appendedCount++, 8)));
+          fragment.appendChild(clone);
+          addedThisPage += 1;
+        });
+
+        if (addedThisPage > 0) grid.appendChild(fragment);
+        nextUrl = fetchedNext?.getAttribute('href') || '';
+        pagesScanned += 1;
+
+        if (!nextUrl) {
+          finish();
+          break;
+        }
+        /* Stop after adding cards. If the page contained only unavailable products,
+           continue scanning the next page rather than falsely ending the collection. */
+        if (addedThisPage > 0) {
+          nextAnchor.href = nextUrl;
+          setStatus(loadingText, false);
+          if (observer && sentinel) observer.observe(sentinel);
+          break;
+        }
+      }
+
+      if (!finished && !nextUrl) finish();
+      else if (!finished && pagesScanned >= maxPagesPerPass) {
+        nextAnchor.href = nextUrl;
+        setStatus(loadingText, false);
+        if (observer && sentinel) observer.observe(sentinel);
+      }
+
+      if (window.DrogoProductSeries?.init) window.DrogoProductSeries.init(root);
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        console.error('[Drogo collection] Infinite scroll could not load products:', error);
+        setStatus(errorText, false);
+        showRetry();
+      }
+    } finally {
+      loading = false;
+      requestController = null;
+    }
+  };
+
+  let sentinel = document.createElement('div');
+  sentinel.className = 'dmc-infinite-sentinel';
+  sentinel.setAttribute('aria-hidden', 'true');
+  sentinel.style.cssText = 'width:100%;height:1px;pointer-events:none;';
+  status.before(sentinel);
+
+  retryButton?.addEventListener('click', loadNextPage);
+
+  if (finished) {
+    finish();
+  } else if ('IntersectionObserver' in window) {
+    observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer?.unobserve(sentinel);
+        loadNextPage();
+      }
+    }, {
+      root: null,
+      rootMargin: '850px 0px',
+      threshold: 0
+    });
+    observer.observe(sentinel);
+  } else {
+    /* Older browser fallback: manual button instead of scroll-event polling. */
+    setStatus(errorText, false);
+    showRetry();
+  }
+
+  root.addEventListener('shopify:section:unload', () => {
+    stopObserver();
+    requestController?.abort();
+    document.documentElement.style.overflow = '';
+  }, { once: true });
+})();
+</script>
 
 {% schema %}
 {
-  "name": "t:names.collection_container",
-  "enabled_on": {
-    "templates": ["collection"]
-  },
-  "settings": [
-    {
-      "type": "select",
-      "id": "layout_type",
-      "label": "t:settings.type",
-      "options": [
-        {
-          "value": "grid",
-          "label": "t:options.grid"
-        },
-        {
-          "value": "organic",
-          "label": "t:options.editorial"
-        }
-      ],
-      "default": "grid"
-    },
-    {
-      "type": "select",
-      "id": "product_card_size",
-      "label": "t:settings.card_size",
-      "options": [
-        {
-          "value": "small",
-          "label": "t:options.small"
-        },
-        {
-          "value": "medium",
-          "label": "t:options.medium"
-        },
-        {
-          "value": "large",
-          "label": "t:options.large"
-        },
-        {
-          "value": "extra-large",
-          "label": "t:options.extra_large"
-        }
-      ],
-      "default": "medium",
-      "visible_if": "{{ section.settings.layout_type == 'grid' }}"
-    },
-    {
-      "type": "select",
-      "id": "mobile_product_card_size",
-      "label": "t:settings.mobile_card_size",
-      "options": [
-        {
-          "value": "small",
-          "label": "t:options.small"
-        },
-        {
-          "value": "large",
-          "label": "t:options.large"
-        }
-      ],
-      "default": "small"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_infinite_scroll",
-      "label": "t:settings.auto_load_products",
-      "default": true
-    },
-    {
-      "type": "range",
-      "id": "products_per_page",
-      "label": "t:settings.products_per_page",
-      "min": 8,
-      "max": 36,
-      "step": 4,
-      "default": 24,
-      "visible_if": "{{ section.settings.enable_infinite_scroll == false }}"
-    },
-    {
-      "type": "header",
-      "content": "t:content.layout"
-    },
-    {
-      "type": "select",
-      "id": "product_grid_width",
-      "label": "t:settings.width",
-      "options": [
-        {
-          "value": "centered",
-          "label": "t:options.page"
-        },
-        {
-          "value": "full-width",
-          "label": "t:options.full"
-        }
-      ],
-      "default": "centered"
-    },
-    {
-      "type": "checkbox",
-      "id": "full_width_on_mobile",
-      "label": "t:settings.full_width_on_mobile",
-      "default": true,
-      "visible_if": "{{ section.settings.product_grid_width != 'full-width' }}"
-    },
-    {
-      "type": "range",
-      "id": "columns_gap_horizontal",
-      "label": "t:settings.horizontal_gap",
-      "min": 0,
-      "max": 50,
-      "step": 1,
-      "unit": "px",
-      "default": 16
-    },
-    {
-      "type": "range",
-      "id": "columns_gap_vertical",
-      "label": "t:settings.vertical_gap",
-      "min": 0,
-      "max": 50,
-      "step": 1,
-      "unit": "px",
-      "default": 16
-    },
-    {
-      "type": "range",
-      "id": "padding-inline-start",
-      "label": "t:settings.left_padding",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 0
-    },
-    {
-      "type": "range",
-      "id": "padding-inline-end",
-      "label": "t:settings.right_padding",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 0
-    },
-    {
-      "type": "header",
-      "content": "t:content.section_layout"
-    },
-    {
-      "type": "color",
-      "id": "background_color",
-      "label": "t:settings.background_color",
-      "placeholder": "t:settings.default"
-    },
-    {
-      "type": "range",
-      "id": "padding-block-start",
-      "label": "t:settings.top_padding",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 8
-    },
-    {
-      "type": "range",
-      "id": "padding-block-end",
-      "label": "t:settings.bottom_padding",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 8
-    }
+  "name": "Drogo main collection",
+  "tag": "section",
+  "class": "section-drogo-main-collection",
+  "max_blocks": 12,
+  "blocks": [
+    {"type":"eyebrow","name":"Eyebrow","settings":[{"type":"text","id":"text","label":"Text","default":"Shop the collection"}]},
+    {"type":"heading","name":"Heading","settings":[{"type":"text","id":"text","label":"Heading","default":"Collection"}]},
+    {"type":"description","name":"Description","settings":[{"type":"checkbox","id":"show_description","label":"Show collection description","default":true},{"type":"richtext","id":"custom_text","label":"Custom description"}]},
+    {"type":"image","name":"Banner image","settings":[{"type":"image_picker","id":"image","label":"Image"}]},
+    {"type":"custom_liquid","name":"Custom liquid","settings":[{"type":"liquid","id":"code","label":"Liquid"}]}
   ],
-  "presets": []
+  "settings": [
+    {"type":"checkbox","id":"full_width","label":"Full width layout","default":false},
+    {"type":"range","id":"max_width","label":"Content maximum width","min":1000,"max":2000,"step":50,"unit":"px","default":1600},
+    {"type":"range","id":"sidebar_width","label":"Desktop filter sidebar width","min":190,"max":340,"step":10,"unit":"px","default":250},
+    {"type":"range","id":"layout_gap","label":"Sidebar to products gap","min":12,"max":60,"step":4,"unit":"px","default":28},
+    {"type":"checkbox","id":"show_product_count","label":"Show product count","default":true},
+    {"type":"checkbox","id":"enable_sorting","label":"Enable sorting","default":true},
+    {"type":"text","id":"sort_label","label":"Sort label","default":"Sort by"},
+    {"type":"text","id":"filter_button_label","label":"Filter button label","default":"Filters"},
+    {"type":"text","id":"filter_heading","label":"Filter heading","default":"Filter by"},
+    {"type":"checkbox","id":"expand_filters","label":"Expand filter groups by default","default":true},
+    {"type":"checkbox","id":"show_filter_counts","label":"Show result counts beside filter values","default":true},
+    {"type":"checkbox","id":"enable_filter_search","label":"Enable search inside long filter lists","default":true},
+    {"type":"range","id":"filter_search_threshold","label":"Show filter search above this many values","min":5,"max":30,"step":1,"default":10},
+    {"type":"text","id":"price_caption","label":"Price filter caption","default":"The highest price is"},
+    {"type":"text","id":"apply_label","label":"Apply button label","default":"Apply filters"},
+    {"type":"text","id":"clear_label","label":"Clear button label","default":"Clear"},
+    {"type":"text","id":"clear_all_label","label":"Clear all label","default":"Clear all"},
+    {"type":"select","id":"collection_layout","label":"Collection product loading layout","options":[{"value":"standard","label":"Standard — pagination"},{"value":"infinite","label":"Infinite scroll — automatic loading"}],"default":"standard"},
+    {"type":"range","id":"products_per_page","label":"Products per page / batch size","min":8,"max":48,"step":4,"default":24},
+    {"type":"text","id":"infinite_loading_text","label":"Infinite scroll loading text","default":"Loading more products..."},
+    {"type":"text","id":"infinite_end_text","label":"Infinite scroll end text","default":"You have viewed all products."},
+    {"type":"text","id":"infinite_error_text","label":"Infinite scroll fallback text","default":"We couldn't load more products. Please try again."},
+    {"type":"text","id":"infinite_retry_label","label":"Infinite scroll retry button","default":"Try loading again"},
+    {"type":"range","id":"desktop_columns","label":"Desktop columns","min":2,"max":5,"step":1,"default":3},
+    {"type":"select","id":"tablet_columns","label":"Tablet columns","options":[{"value":"2","label":"2"},{"value":"3","label":"3"}],"default":"2"},
+    {"type":"select","id":"mobile_columns","label":"Mobile columns","options":[{"value":"1","label":"1"},{"value":"2","label":"2"}],"default":"2"},
+    {"type":"range","id":"card_gap","label":"Product card gap","min":8,"max":36,"step":2,"unit":"px","default":18},
+    {"type":"checkbox","id":"hover_image_carousel","label":"Enable image carousel on hover","default":true},
+    {"type":"checkbox","id":"show_rating","label":"Show product rating","default":true},
+    {"type":"text","id":"rating_namespace","label":"Rating metafield namespace","default":"reviews"},
+    {"type":"text","id":"rating_key","label":"Rating metafield key","default":"rating"},
+    {"type":"text","id":"review_count_key","label":"Review count metafield key","default":"rating_count"},
+    {"type":"checkbox","id":"show_features","label":"Show product feature chips","default":true},
+    {"type":"text","id":"features_namespace","label":"Features metafield namespace","default":"custom"},
+    {"type":"text","id":"features_key","label":"Features metafield key","default":"product_features"},
+    {"type":"checkbox","id":"show_product_tags","label":"Show product tags","default":false},
+    {"type":"checkbox","id":"show_color_swatches","label":"Show color option swatches","default":true},
+    {"type":"header","content":"Product card typography — desktop"},
+    {"type":"range","id":"card_title_size_desktop","label":"Product title size","min":11,"max":24,"step":1,"unit":"px","default":15},
+    {"type":"select","id":"card_title_weight_desktop","label":"Product title weight","options":[{"value":"400","label":"Regular"},{"value":"500","label":"Medium"},{"value":"600","label":"Semi-bold"},{"value":"700","label":"Bold"}],"default":"600"},
+    {"type":"range","id":"card_title_line_height_desktop","label":"Product title line height","min":110,"max":180,"step":5,"unit":"%","default":140},
+    {"type":"range","id":"card_price_size_desktop","label":"Selling price size","min":10,"max":22,"step":1,"unit":"px","default":15},
+    {"type":"select","id":"card_price_weight_desktop","label":"Selling price weight","options":[{"value":"400","label":"Regular"},{"value":"500","label":"Medium"},{"value":"600","label":"Semi-bold"},{"value":"700","label":"Bold"}],"default":"700"},
+    {"type":"range","id":"card_compare_size_desktop","label":"Compare-at price size","min":9,"max":18,"step":1,"unit":"px","default":11},
+    {"type":"select","id":"card_compare_weight_desktop","label":"Compare-at price weight","options":[{"value":"400","label":"Regular"},{"value":"500","label":"Medium"},{"value":"600","label":"Semi-bold"}],"default":"400"},
+    {"type":"range","id":"card_discount_size_desktop","label":"Discount badge size","min":9,"max":16,"step":1,"unit":"px","default":11},
+    {"type":"select","id":"card_discount_weight_desktop","label":"Discount badge weight","options":[{"value":"400","label":"Regular"},{"value":"500","label":"Medium"},{"value":"600","label":"Semi-bold"},{"value":"700","label":"Bold"}],"default":"700"},
+    {"type":"range","id":"card_button_size_desktop","label":"Add to cart text size","min":10,"max":18,"step":1,"unit":"px","default":13},
+    {"type":"select","id":"card_button_weight_desktop","label":"Add to cart text weight","options":[{"value":"400","label":"Regular"},{"value":"500","label":"Medium"},{"value":"600","label":"Semi-bold"},{"value":"700","label":"Bold"}],"default":"700"},
+    {"type":"range","id":"card_rating_size_desktop","label":"Rating text size","min":9,"max":16,"step":1,"unit":"px","default":11},
+    {"type":"select","id":"card_rating_weight_desktop","label":"Rating text weight","options":[{"value":"400","label":"Regular"},{"value":"500","label":"Medium"},{"value":"600","label":"Semi-bold"}],"default":"400"},
+    {"type":"range","id":"card_label_size_desktop","label":"Feature/tag text size","min":9,"max":16,"step":1,"unit":"px","default":11},
+    {"type":"select","id":"card_label_weight_desktop","label":"Feature/tag text weight","options":[{"value":"400","label":"Regular"},{"value":"500","label":"Medium"},{"value":"600","label":"Semi-bold"},{"value":"700","label":"Bold"}],"default":"500"},
+    {"type":"header","content":"Product card typography — mobile"},
+    {"type":"range","id":"card_title_size_mobile","label":"Product title size","min":10,"max":20,"step":1,"unit":"px","default":12},
+    {"type":"select","id":"card_title_weight_mobile","label":"Product title weight","options":[{"value":"400","label":"Regular"},{"value":"500","label":"Medium"},{"value":"600","label":"Semi-bold"},{"value":"700","label":"Bold"}],"default":"600"},
+    {"type":"range","id":"card_title_line_height_mobile","label":"Product title line height","min":110,"max":180,"step":5,"unit":"%","default":135},
+    {"type":"range","id":"card_price_size_mobile","label":"Selling price size","min":10,"max":19,"step":1,"unit":"px","default":13},
+    {"type":"select","id":"card_price_weight_mobile","label":"Selling price weight","options":[{"value":"400","label":"Regular"},{"value":"500","label":"Medium"},{"value":"600","label":"Semi-bold"},{"value":"700","label":"Bold"}],"default":"700"},
+    {"type":"range","id":"card_compare_size_mobile","label":"Compare-at price size","min":8,"max":15,"step":1,"unit":"px","default":10},
+    {"type":"select","id":"card_compare_weight_mobile","label":"Compare-at price weight","options":[{"value":"400","label":"Regular"},{"value":"500","label":"Medium"},{"value":"600","label":"Semi-bold"}],"default":"400"},
+    {"type":"range","id":"card_discount_size_mobile","label":"Discount badge size","min":8,"max":14,"step":1,"unit":"px","default":10},
+    {"type":"select","id":"card_discount_weight_mobile","label":"Discount badge weight","options":[{"value":"400","label":"Regular"},{"value":"500","label":"Medium"},{"value":"600","label":"Semi-bold"},{"value":"700","label":"Bold"}],"default":"700"},
+    {"type":"range","id":"card_button_size_mobile","label":"Add to cart text size","min":9,"max":16,"step":1,"unit":"px","default":11},
+    {"type":"select","id":"card_button_weight_mobile","label":"Add to cart text weight","options":[{"value":"400","label":"Regular"},{"value":"500","label":"Medium"},{"value":"600","label":"Semi-bold"},{"value":"700","label":"Bold"}],"default":"700"},
+    {"type":"range","id":"card_rating_size_mobile","label":"Rating text size","min":8,"max":14,"step":1,"unit":"px","default":10},
+    {"type":"select","id":"card_rating_weight_mobile","label":"Rating text weight","options":[{"value":"400","label":"Regular"},{"value":"500","label":"Medium"},{"value":"600","label":"Semi-bold"}],"default":"400"},
+    {"type":"range","id":"card_label_size_mobile","label":"Feature/tag text size","min":8,"max":14,"step":1,"unit":"px","default":10},
+    {"type":"select","id":"card_label_weight_mobile","label":"Feature/tag text weight","options":[{"value":"400","label":"Regular"},{"value":"500","label":"Medium"},{"value":"600","label":"Semi-bold"},{"value":"700","label":"Bold"}],"default":"500"},
+    {"type":"text","id":"color_option_name","label":"Color option name","default":"Color"},
+    {"type":"text","id":"discount_label","label":"Discount badge text","default":"OFF"},
+    {"type":"text","id":"add_to_cart_label","label":"Add to cart label","default":"Add to cart"},
+    {"type":"text","id":"sold_out_label","label":"Sold out label","default":"Out of stock"},
+    {"type":"select","id":"image_ratio","label":"Product image ratio","options":[{"value":"1 / 1","label":"Square"},{"value":"4 / 3","label":"Landscape"},{"value":"3 / 2","label":"Wide"}],"default":"1 / 1"},
+    {"type":"range","id":"desktop_image_height","label":"Desktop product image height","min":140,"max":360,"step":10,"unit":"px","default":240},
+    {"type":"range","id":"mobile_image_height","label":"Mobile product image height","min":120,"max":280,"step":10,"unit":"px","default":170},
+    {"type":"range","id":"card_radius","label":"Card corner radius","min":0,"max":28,"step":2,"unit":"px","default":12},
+    {"type":"color","id":"background","label":"Section background","default":"#FFFFFF"},
+    {"type":"color","id":"card_background","label":"Product image background","default":"#F7F8FA"},
+    {"type":"color","id":"product_card_body_background","label":"Product card content background","default":"#FFFFFF"},
+    {"type":"color","id":"text_color","label":"Text color","default":"#171717"},
+    {"type":"color","id":"muted_color","label":"Secondary text color","default":"#777777"},
+    {"type":"color","id":"accent_color","label":"Accent color","default":"#F4512A"},
+    {"type":"range","id":"padding_top","label":"Section top padding","min":0,"max":120,"step":4,"unit":"px","default":28},
+    {"type":"range","id":"padding_bottom","label":"Section bottom padding","min":0,"max":120,"step":4,"unit":"px","default":36},
+    {"type":"text","id":"empty_heading","label":"Empty state heading","default":"No products found"},
+    {"type":"text","id":"empty_text","label":"Empty state text","default":"Try removing some filters or explore the full collection."}
+  ],
+  "presets":[{"name":"Drogo main collection","category":"Products","blocks":[{"type":"heading"},{"type":"description"}]}]
 }
 {% endschema %}

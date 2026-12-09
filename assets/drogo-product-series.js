@@ -27,84 +27,99 @@
       });
     });
 
-    // Hover image carousel: use two absolutely layered images inside the
-    // clipped media frame. This prevents the outgoing image from participating
-    // in flex layout and overlapping/expanding the product card during motion.
+    // Hover image carousel: update the existing image element only.
+    // A single-layer fade avoids two copies of the same image sliding in
+    // opposite directions when the browser resolves responsive srcset URLs.
     if (root.dataset.dpsHoverGallery !== 'false') {
       root.querySelectorAll('[data-dps-card]').forEach(card => {
         const media = card.querySelector('.dps-card-media');
-        const link = card.querySelector('.dps-card-image-link');
         const image = card.querySelector('.dps-card-image');
-        const sources = Array.from(card.querySelectorAll('[data-dps-gallery-image]'))
-          .map(node => ({ src: node.dataset.dpsGalleryImage, alt: node.dataset.dpsGalleryAlt || image?.alt || '' }))
+        if (!media || !image || media.dataset.dpsHoverInitialized === 'true') return;
+
+        const rawSources = Array.from(card.querySelectorAll('[data-dps-gallery-image]'))
+          .map(node => ({
+            src: node.dataset.dpsGalleryImage,
+            alt: node.dataset.dpsGalleryAlt || image.alt || ''
+          }))
           .filter(item => item.src);
 
-        if (!media || !link || !image || sources.length < 2 || media.dataset.dpsHoverInitialized === 'true') return;
+        const normalizeImageUrl = value => {
+          if (!value) return '';
+          try {
+            const url = new URL(value, window.location.href);
+            return `${url.origin}${url.pathname}`;
+          } catch (_) {
+            return String(value).split('?')[0];
+          }
+        };
+
+        // De-duplicate source URLs and remove the card's initial image from
+        // the rotation. The first hover frame can therefore never be a replay.
+        const initialUrl = normalizeImageUrl(image.currentSrc || image.src || image.getAttribute('src'));
+        const seen = new Set();
+        const sources = rawSources.filter(item => {
+          const key = normalizeImageUrl(item.src);
+          if (!key || key === initialUrl || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+
+        if (!sources.length) return;
         media.dataset.dpsHoverInitialized = 'true';
 
         const originalSrc = image.getAttribute('src');
         const originalSrcset = image.getAttribute('srcset');
         const originalSizes = image.getAttribute('sizes');
         const originalAlt = image.alt;
+        let current = -1;
         let startTimer = null;
         let slideTimer = null;
-        let current = -1;
-        let animating = false;
+        let changing = false;
+        let sequence = 0;
 
         const delay = Math.max(0, Number(root.dataset.dpsHoverDelay) || 0);
         const interval = Math.max(500, Number(root.dataset.dpsHoverInterval) || 1500);
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        const slideToNext = () => {
-          if (animating || !media.matches(':hover')) return;
+        const showNext = () => {
+          if (!media.matches(':hover') || changing || !sources.length) return;
           const next = (current + 1) % sources.length;
-          const incoming = document.createElement('img');
-          incoming.className = 'dps-card-image dps-hover-slide dps-hover-slide--incoming';
-          incoming.alt = sources[next].alt;
-          incoming.src = sources[next].src;
-          incoming.setAttribute('aria-hidden', 'true');
-          incoming.draggable = false;
+          const target = sources[next];
+          const token = ++sequence;
+          const preload = new Image();
 
-          incoming.style.transform = 'translateX(100%)';
-          incoming.addEventListener('load', () => {
-            if (animating || !incoming.isConnected) return;
-            animating = true;
-            current = next;
-            image.classList.add('dps-image-transitioning');
-            // Commit the off-canvas position before starting the transition.
-            void incoming.offsetWidth;
-            requestAnimationFrame(() => {
-              image.style.transform = 'translateX(-100%)';
-              incoming.style.transform = 'translateX(0)';
-            });
+          changing = true;
+          preload.onload = () => {
+            if (token !== sequence || !media.matches(':hover')) {
+              changing = false;
+              return;
+            }
 
-            let finished = false;
-            const finish = () => {
-              if (finished) return;
-              finished = true;
-              image.src = sources[next].src;
-              image.alt = sources[next].alt;
+            const commit = () => {
+              if (token !== sequence) return;
+              image.src = target.src;
               image.removeAttribute('srcset');
               image.removeAttribute('sizes');
-              image.style.transform = '';
-              image.classList.remove('dps-image-transitioning');
-              incoming.remove();
-              animating = false;
+              image.alt = target.alt;
+              image.style.opacity = '1';
+              current = next;
+              changing = false;
             };
-            incoming.addEventListener('transitionend', finish, { once: true });
-            window.setTimeout(finish, 500);
-          }, { once: true });
 
-          incoming.addEventListener('error', () => {
-            incoming.remove();
-            animating = false;
-          }, { once: true });
+            if (reducedMotion) {
+              commit();
+              return;
+            }
 
-          // Keep the incoming slide in the clipped media frame while loading.
-          // It is translated off-canvas, so it never changes the card's layout.
-          link.appendChild(incoming);
-          if (incoming.complete && incoming.naturalWidth) {
-            incoming.dispatchEvent(new Event('load'));
-          }
+            image.style.transition = 'opacity 140ms ease';
+            image.style.opacity = '0';
+            window.setTimeout(commit, 145);
+          };
+          preload.onerror = () => {
+            if (token === sequence) changing = false;
+          };
+          preload.src = target.src;
+          if (preload.complete && preload.naturalWidth) preload.onload();
         };
 
         const restore = () => {
@@ -112,26 +127,25 @@
           window.clearInterval(slideTimer);
           startTimer = null;
           slideTimer = null;
+          sequence++;
+          changing = false;
           current = -1;
-          const transient = link.querySelector('.dps-hover-slide');
-          if (transient) transient.remove();
-          image.classList.remove('dps-image-transitioning');
-          image.style.transform = '';
+          image.style.opacity = '1';
+          image.style.transition = '';
           image.src = originalSrc;
           if (originalSrcset) image.setAttribute('srcset', originalSrcset);
           else image.removeAttribute('srcset');
           if (originalSizes) image.setAttribute('sizes', originalSizes);
           else image.removeAttribute('sizes');
           image.alt = originalAlt;
-          animating = false;
         };
 
         media.addEventListener('pointerenter', () => {
           if (window.matchMedia('(hover: none)').matches || startTimer || slideTimer) return;
           startTimer = window.setTimeout(() => {
             startTimer = null;
-            slideToNext();
-            slideTimer = window.setInterval(slideToNext, interval);
+            showNext();
+            slideTimer = window.setInterval(showNext, interval);
           }, delay);
         });
         media.addEventListener('pointerleave', restore);
