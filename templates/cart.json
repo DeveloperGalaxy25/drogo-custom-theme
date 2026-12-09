@@ -112,7 +112,7 @@
         "padding-block-end": 40
       }
     },
-    "drogo_recommended_products_BVKCtE": {
+    "drogo_recommended_products_a9HrHU": {
       "type": "drogo-recommended-products",
       "name": "Recommended products",
       "settings": {
@@ -165,6 +165,6 @@
   },
   "order": [
     "cart-section",
-    "drogo_recommended_products_BVKCtE"
+    "drogo_recommended_products_a9HrHU"
   ]
 }

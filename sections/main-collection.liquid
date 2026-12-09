@@ -66,7 +66,7 @@
         {% when 'heading' %}
           <h1 class="dmc-heading" {{ block.shopify_attributes }}>{{ block.settings.text | default: collection.title | escape }}</h1>
         {% when 'description' %}
-          {% if block.settings.show_description and collection.description != blank %}
+          {% if section.settings.show_collection_description and block.settings.show_description and collection.description != blank %}
             <div class="dmc-description rte" {{ block.shopify_attributes }}>{{ collection.description }}</div>
           {% elsif block.settings.custom_text != blank %}
             <div class="dmc-description rte" {{ block.shopify_attributes }}>{{ block.settings.custom_text }}</div>
@@ -81,10 +81,6 @@
           <div class="dmc-custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.code }}</div>
       {% endcase %}
     {% endfor %}
-
-    {% if collection.description != blank and section.blocks.size == 0 %}
-      <div class="dmc-description rte">{{ collection.description }}</div>
-    {% endif %}
 
     <div class="dmc-toolbar">
       <div class="dmc-result-count">
@@ -536,6 +532,33 @@
   }
 }
 @media (max-width: 749px) {
+  #DrogoMainCollection-{{ section.id }} .dmc-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 10px;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-result-count {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-toolbar-actions {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-sort {
+    display: block;
+    flex: 1 1 0;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: 42px;
+    margin-left: 0;
+  }
   #DrogoMainCollection-{{ section.id }} .dmc-container,
   #DrogoMainCollection-{{ section.id }} .dmc-container--full {
     width: calc(100% - 28px);
@@ -555,9 +578,12 @@
     padding: 8px 11px;
   }
   #DrogoMainCollection-{{ section.id }} .dmc-sort {
+    flex: 1 1 0;
+    width: 100%;
     min-width: 0;
-    max-width: 155px;
+    max-width: none;
     min-height: 40px;
+    margin-left: 0;
     font-size: 12px;
   }
   #DrogoMainCollection-{{ section.id }} .dmc-sidebar {
@@ -865,6 +891,273 @@
   }
 }
 
+
+
+/* Portal styling: drawer is moved to body so section-scoped selectors need equivalents. */
+@media (max-width: 749px) {
+  .dmc-sidebar.dmc-sidebar-portal {
+    box-sizing: border-box !important;
+    color: #171717 !important;
+    font: inherit !important;
+  }
+  .dmc-sidebar.dmc-sidebar-portal *,
+  .dmc-sidebar.dmc-sidebar-portal *::before,
+  .dmc-sidebar.dmc-sidebar-portal *::after { box-sizing: border-box; }
+
+  .dmc-sidebar-portal .dmc-sidebar-head {
+    position: sticky;
+    top: -18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: -18px -24px 12px -18px;
+    padding: 18px 22px 14px 18px;
+    background: #fff;
+    border-bottom: 1px solid #ededed;
+    z-index: 8;
+    font-size: 17px;
+    line-height: 1.3;
+  }
+  .dmc-sidebar-portal .dmc-filter-close {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid #dedede !important;
+    border-radius: 50%;
+    background: #f7f7f7 !important;
+    color: #222;
+    font-size: 22px !important;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .dmc-sidebar-portal .dmc-filter-form { display: block; width: 100%; }
+  .dmc-sidebar-portal .dmc-filter-group {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid #e8e8e8;
+  }
+  .dmc-sidebar-portal .dmc-filter-group > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 13px 0;
+    color: #171717;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    list-style: none;
+    cursor: pointer;
+  }
+  .dmc-sidebar-portal .dmc-filter-group > summary::-webkit-details-marker { display: none; }
+  .dmc-sidebar-portal .dmc-chevron {
+    width: 8px;
+    height: 8px;
+    margin-left: auto;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform .2s ease;
+  }
+  .dmc-sidebar-portal details[open] .dmc-chevron { transform: rotate(225deg); }
+  .dmc-sidebar-portal .dmc-filter-options {
+    display: block;
+    max-height: 300px;
+    overflow: auto;
+    padding: 0 0 14px;
+  }
+  .dmc-sidebar-portal .dmc-filter-option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 34px;
+    padding: 6px 0;
+    color: #333;
+    font-size: 14px;
+    line-height: 1.35;
+    cursor: pointer;
+  }
+  .dmc-sidebar-portal .dmc-filter-option input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+  .dmc-sidebar-portal .dmc-checkmark {
+    display: inline-block;
+    flex: 0 0 17px;
+    width: 17px;
+    height: 17px;
+    border: 1px solid #b8b8b8;
+    border-radius: 4px;
+    background: #fff;
+  }
+  .dmc-sidebar-portal .dmc-filter-option input:checked + .dmc-checkmark {
+    border-color: #f4512a;
+    background: #f4512a;
+    box-shadow: inset 0 0 0 3px #fff;
+  }
+  .dmc-sidebar-portal .dmc-option-label { flex: 1 1 auto; }
+  .dmc-sidebar-portal .dmc-filter-option small { color: #888; font-size: 12px; }
+  .dmc-sidebar-portal .dmc-price-range p {
+    margin: 0 0 12px;
+    color: #666;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .dmc-sidebar-portal .dmc-price-inputs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+  }
+  .dmc-sidebar-portal .dmc-price-inputs label {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    height: 48px;
+    padding: 0 11px;
+    border: 1px solid #d9d9d9;
+    border-radius: 11px;
+    background: #fff;
+    color: #666;
+  }
+  .dmc-sidebar-portal .dmc-price-inputs label span {
+    flex: 0 0 auto;
+    margin-right: 4px;
+    font-size: 14px;
+  }
+  .dmc-sidebar-portal .dmc-price-inputs input {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #171717;
+    font: inherit;
+    font-size: 14px;
+    box-shadow: none;
+  }
+  .dmc-sidebar-portal .dmc-filter-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 20px 0 8px;
+  }
+  .dmc-sidebar-portal .dmc-apply {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid #f4512a;
+    border-radius: 9px;
+    background: #f4512a;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .dmc-sidebar-portal .dmc-clear {
+    color: #333;
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .dmc-sidebar-portal .dmc-filter-active-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 20px;
+    background: #f4512a;
+    color: #fff;
+    font-size: 11px;
+  }
+  .dmc-sidebar-portal .dmc-drag-dismiss {
+    right: -1px;
+    width: 18px;
+    height: 100px;
+    border: 0;
+    border-radius: 10px 0 0 10px;
+    background: #f3f3f3;
+    box-shadow: -2px 0 9px rgba(0,0,0,.10);
+  }
+  .dmc-sidebar-portal .dmc-drag-dismiss::before {
+    width: 3px;
+    height: 34px;
+    border-radius: 4px;
+    background: #999;
+  }
+}
+
+/* Mobile filter drawer: keep it above the site header and provide a centered swipe grip. */
+@media (max-width: 749px) {
+  body.dmc-filter-drawer-active .dmc-sidebar.dmc-sidebar-portal {
+    position: fixed !important;
+    z-index: 2147483001 !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    width: min(90vw, 390px) !important;
+    padding: 18px 24px 22px 18px !important;
+    overflow-y: auto !important;
+    background: #fff !important;
+    transform: translate3d(0, 0, 0) !important;
+    box-shadow: 12px 0 40px rgba(0,0,0,.18) !important;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+  body.dmc-filter-drawer-active .dmc-filter-backdrop.dmc-backdrop-portal {
+    position: fixed !important;
+    z-index: 2147483000 !important;
+    inset: 0 !important;
+    display: block !important;
+    background: rgba(0,0,0,.46) !important;
+  }
+  .dmc-sidebar-portal .dmc-drag-dismiss {
+    position: fixed;
+    z-index: 5;
+    top: 50%;
+    right: 0;
+    width: 18px;
+    height: 100px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px 0 0 10px;
+    background: #ededed;
+    box-shadow: -2px 0 8px rgba(0,0,0,.08);
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    touch-action: none;
+  }
+  .dmc-sidebar-portal .dmc-drag-dismiss::before {
+    content: "";
+    width: 3px;
+    height: 34px;
+    border-radius: 4px;
+    background: #999;
+  }
+  .dmc-sidebar-portal .dmc-drag-dismiss:active { cursor: grabbing; }
+}
+
 </style>
 
 <script>
@@ -881,17 +1174,68 @@
   const sort = root.querySelector('.dmc-sort');
   const hiddenSort = root.querySelector('[data-dmc-sort-hidden]');
 
-  const openDrawer = () => {
-    root.classList.add('filters-open');
-    toggle?.setAttribute('aria-expanded', 'true');
-    document.documentElement.style.overflow = 'hidden';
-    close?.focus({ preventScroll: true });
+  let drawerHome = null;
+  let backdropHome = null;
+  let dragHandle = null;
+
+  const restoreDrawer = () => {
+    if (drawerHome && drawer?.parentNode === document.body) {
+      drawerHome.parent.insertBefore(drawer, drawerHome.next && drawerHome.next.parentNode === drawerHome.parent ? drawerHome.next : null);
+    }
+    if (backdropHome && backdrop?.parentNode === document.body) {
+      backdropHome.parent.insertBefore(backdrop, backdropHome.next && backdropHome.next.parentNode === backdropHome.parent ? backdropHome.next : null);
+    }
+    drawer?.classList.remove('dmc-sidebar-portal');
+    backdrop?.classList.remove('dmc-backdrop-portal');
+    dragHandle?.remove();
+    dragHandle = null;
+    document.body.classList.remove('dmc-filter-drawer-active');
   };
+
   const closeDrawer = () => {
     root.classList.remove('filters-open');
     toggle?.setAttribute('aria-expanded', 'false');
     document.documentElement.style.overflow = '';
+    restoreDrawer();
     toggle?.focus({ preventScroll: true });
+  };
+
+  const openDrawer = () => {
+    if (!drawer || !backdrop) return;
+    drawerHome = { parent: drawer.parentNode, next: drawer.nextSibling };
+    backdropHome = { parent: backdrop.parentNode, next: backdrop.nextSibling };
+    document.body.appendChild(backdrop);
+    document.body.appendChild(drawer);
+    drawer.classList.add('dmc-sidebar-portal');
+    backdrop.classList.add('dmc-backdrop-portal');
+    document.body.classList.add('dmc-filter-drawer-active');
+    root.classList.add('filters-open');
+    toggle?.setAttribute('aria-expanded', 'true');
+    document.documentElement.style.overflow = 'hidden';
+
+    dragHandle = document.createElement('button');
+    dragHandle.type = 'button';
+    dragHandle.className = 'dmc-drag-dismiss';
+    dragHandle.setAttribute('aria-label', 'Drag left or tap to close filters');
+    drawer.appendChild(dragHandle);
+
+    let startX = 0;
+    let lastX = 0;
+    dragHandle.addEventListener('pointerdown', event => {
+      startX = event.clientX;
+      lastX = startX;
+      dragHandle.setPointerCapture?.(event.pointerId);
+    });
+    dragHandle.addEventListener('pointermove', event => {
+      if (!startX) return;
+      lastX = event.clientX;
+    });
+    dragHandle.addEventListener('pointerup', () => {
+      if (startX - lastX > 35) closeDrawer();
+      startX = 0;
+    });
+    dragHandle.addEventListener('click', closeDrawer);
+    close?.focus({ preventScroll: true });
   };
 
   toggle?.addEventListener('click', openDrawer);
@@ -1127,6 +1471,7 @@
     {"type":"range","id":"max_width","label":"Content maximum width","min":1000,"max":2000,"step":50,"unit":"px","default":1600},
     {"type":"range","id":"sidebar_width","label":"Desktop filter sidebar width","min":190,"max":340,"step":10,"unit":"px","default":250},
     {"type":"range","id":"layout_gap","label":"Sidebar to products gap","min":12,"max":60,"step":4,"unit":"px","default":28},
+    {"type":"checkbox","id":"show_collection_description","label":"Show collection description","default":false},
     {"type":"checkbox","id":"show_product_count","label":"Show product count","default":true},
     {"type":"checkbox","id":"enable_sorting","label":"Enable sorting","default":true},
     {"type":"text","id":"sort_label","label":"Sort label","default":"Sort by"},
