@@ -1,0 +1,77 @@
+<section class="drogo-404" aria-labelledby="Drogo404Title">
+  <div class="drogo-404__inner page-width">
+    <div class="drogo-404__visual" aria-hidden="true">
+      <span class="drogo-404__orbit drogo-404__orbit--one"></span>
+      <span class="drogo-404__orbit drogo-404__orbit--two"></span>
+      <span class="drogo-404__number">404</span>
+      <span class="drogo-404__spark drogo-404__spark--one">✳</span>
+      <span class="drogo-404__spark drogo-404__spark--two">✦</span>
+    </div>
+    <div class="drogo-404__content">
+      {% if section.settings.eyebrow != blank %}<p class="drogo-404__eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+      <h1 id="Drogo404Title" class="drogo-404__title">{{ section.settings.heading | escape }}</h1>
+      <p class="drogo-404__description">{{ section.settings.description | escape }}</p>
+      {% if section.settings.show_search %}
+        <form class="drogo-404__search" action="{{ routes.search_url }}" method="get" role="search">
+          <label class="visually-hidden" for="Drogo404Search">{{ section.settings.search_label | escape }}</label>
+          <input id="Drogo404Search" type="search" name="q" placeholder="{{ section.settings.search_placeholder | escape }}" autocomplete="off">
+          <input type="hidden" name="options[prefix]" value="last">
+          <button type="submit" aria-label="{{ section.settings.search_button_label | escape }}">
+            <span>{{ section.settings.search_button_label | escape }}</span><span aria-hidden="true">↗</span>
+          </button>
+        </form>
+      {% endif %}
+      <div class="drogo-404__actions">
+        <a class="drogo-404__button drogo-404__button--primary" href="{{ section.settings.primary_link | default: routes.all_products_collection_url }}">{{ section.settings.primary_label | escape }} <span aria-hidden="true">↗</span></a>
+        <a class="drogo-404__button drogo-404__button--secondary" href="{{ routes.root_url }}">{{ section.settings.secondary_label | escape }}</a>
+      </div>
+      {% if section.settings.note != blank %}<p class="drogo-404__note">{{ section.settings.note | escape }}</p>{% endif %}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+.drogo-404{--d404-ink:var(--color-foreground,#171717);--d404-paper:var(--color-background,#f7f6f2);--d404-accent:#d9ff43;position:relative;overflow:hidden;background:var(--d404-paper);color:var(--d404-ink);padding:clamp(3.5rem,8vw,7.5rem) 0}
+.drogo-404__inner{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:clamp(2rem,7vw,7rem);max-width:1440px;margin-inline:auto}
+.drogo-404__visual{position:relative;display:grid;place-items:center;min-height:clamp(250px,34vw,500px);isolation:isolate}
+.drogo-404__visual:before{content:"";position:absolute;width:min(78%,420px);aspect-ratio:1;border-radius:50%;background:var(--d404-accent);z-index:-2}
+.drogo-404__visual:after{content:"";position:absolute;width:min(62%,335px);aspect-ratio:1;border:1px solid currentColor;border-radius:50%;opacity:.18;z-index:-1}
+.drogo-404__number{font-size:clamp(7.5rem,19vw,17rem);font-weight:800;line-height:.78;letter-spacing:-.105em;padding-right:.1em}
+.drogo-404__orbit{position:absolute;border:1px solid currentColor;border-radius:50%;opacity:.22;transform:rotate(-28deg)}
+.drogo-404__orbit--one{width:95%;height:45%}.drogo-404__orbit--two{width:82%;height:60%;transform:rotate(38deg)}
+.drogo-404__spark{position:absolute;font-size:clamp(1.5rem,3vw,2.7rem);line-height:1}.drogo-404__spark--one{top:12%;right:14%}.drogo-404__spark--two{bottom:15%;left:10%;font-size:clamp(1rem,2vw,1.8rem)}
+.drogo-404__content{max-width:540px;padding-block:1rem}.drogo-404__eyebrow{margin:0 0 1.1rem;font-size:.72rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:.65}
+.drogo-404__title{margin:0;font-size:clamp(2.5rem,5.2vw,5.25rem);line-height:.98;letter-spacing:-.065em;font-weight:750}
+.drogo-404__description{max-width:38rem;margin:1.35rem 0 0;font-size:clamp(.98rem,1.25vw,1.1rem);line-height:1.65;opacity:.72}
+.drogo-404__search{display:flex;gap:.5rem;margin-top:2rem;padding:.4rem;border:1px solid rgb(from var(--d404-ink) r g b / .2);border-radius:3px;max-width:470px}
+.drogo-404__search input{min-width:0;flex:1;border:0;background:transparent;color:inherit;padding:.8rem .85rem;font:inherit;outline-offset:3px}
+.drogo-404__search button{display:flex;align-items:center;gap:1.2rem;border:0;background:var(--d404-ink);color:var(--d404-paper);padding:.8rem 1rem;font:inherit;font-size:.82rem;font-weight:650;cursor:pointer}
+.drogo-404__actions{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin-top:1.6rem}
+.drogo-404__button{display:inline-flex;align-items:center;justify-content:center;gap:1.5rem;min-height:3.25rem;padding:.85rem 1.25rem;text-decoration:none;font-size:.82rem;font-weight:700;transition:transform .2s ease,background .2s ease}
+.drogo-404__button:hover{transform:translateY(-2px)}.drogo-404__button--primary{background:var(--d404-ink);color:var(--d404-paper)}.drogo-404__button--secondary{border:1px solid rgb(from var(--d404-ink) r g b / .25);color:inherit}
+.drogo-404__note{margin:1.5rem 0 0;font-size:.75rem;opacity:.55}
+@media(max-width:749px){.drogo-404{padding:2.5rem 0 3.5rem}.drogo-404__inner{grid-template-columns:1fr;gap:1.5rem}.drogo-404__visual{min-height:clamp(210px,62vw,330px);order:0}.drogo-404__number{font-size:clamp(8rem,38vw,13rem)}.drogo-404__content{order:1;margin-inline:auto;text-align:center}.drogo-404__description{margin-inline:auto}.drogo-404__search{margin-inline:auto}.drogo-404__actions{justify-content:center}.drogo-404__note{margin-top:1.2rem}}
+@media(prefers-reduced-motion:reduce){.drogo-404__button{transition:none}}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Drogo 404 page",
+  "tag": "section",
+  "class": "section-wrapper drogo-404-wrapper",
+  "settings": [
+    {"type":"text","id":"eyebrow","label":"Eyebrow","default":"Looks like you took a wrong turn"},
+    {"type":"text","id":"heading","label":"Heading","default":"This page is off the map."},
+    {"type":"textarea","id":"description","label":"Description","default":"The page you're looking for may have moved, been removed, or never existed. Let's get you back to the good stuff."},
+    {"type":"checkbox","id":"show_search","label":"Show search field","default":true},
+    {"type":"text","id":"search_label","label":"Search accessibility label","default":"Search products"},
+    {"type":"text","id":"search_placeholder","label":"Search placeholder","default":"Search for something you love"},
+    {"type":"text","id":"search_button_label","label":"Search button label","default":"Search"},
+    {"type":"text","id":"primary_label","label":"Primary button label","default":"Explore all products"},
+    {"type":"url","id":"primary_link","label":"Primary button link"},
+    {"type":"text","id":"secondary_label","label":"Secondary button label","default":"Back to homepage"},
+    {"type":"text","id":"note","label":"Small note","default":"If you typed the address, double-check the spelling."}
+  ],
+  "presets": [{"name":"Drogo 404 page"}]
+}
+{% endschema %}
