@@ -1,0 +1,105 @@
+/* Drogo contact page — screenshot-led responsive support layout */
+.drogo-contact-page {
+  --dcp-ink: var(--drogo-color-text, #111);
+  --dcp-muted: var(--drogo-color-text-muted, #777);
+  --dcp-border: #e8e8e8;
+  --dcp-accent: var(--drogo-brand-tiger-flame, #f25a2f);
+  padding-block: var(--dcp-padding-top, 2.25rem) var(--dcp-padding-bottom, 4rem);
+  color: var(--dcp-ink);
+  background: var(--drogo-color-surface, #fff);
+}
+.drogo-contact-page__container {
+  width: min(100% - 2 * clamp(1rem, 3.2vw, 2.5rem), var(--dcp-content-width, 92.5rem));
+  max-width: var(--dcp-content-width, 92.5rem);
+  margin-inline: auto;
+}
+.drogo-contact-page__header {
+  display: flex;
+  align-items: center;
+  gap: clamp(.8rem, 1.5vw, 1.25rem);
+  margin-bottom: clamp(1.5rem, 2.2vw, 2rem);
+}
+.drogo-contact-page__header--left { justify-content: flex-start; text-align: left; }
+.drogo-contact-page__header--center { justify-content: center; text-align: center; }
+.drogo-contact-page__header--center .drogo-contact-page__title-rule,
+.drogo-contact-page__header--right .drogo-contact-page__title-rule { display: none; }
+.drogo-contact-page__header--right { justify-content: flex-end; text-align: right; }
+.drogo-contact-page__title {
+  flex: 0 0 auto;
+  margin: 0;
+  font-family: var(--drogo-font-family, var(--font-heading--family, inherit));
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  font-weight: var(--drogo-font-medium, 600);
+  letter-spacing: -.035em;
+  line-height: 1.15;
+}
+.drogo-contact-page__title-rule { height: 1px; flex: 1 1 auto; background: var(--dcp-border); }
+.drogo-contact-page__actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .75rem;
+  margin-bottom: clamp(1.5rem, 2.2vw, 2rem);
+}
+.drogo-contact-card {
+  display: flex;
+  min-width: 0;
+  min-height: 9.7rem;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(1rem, 1.5vw, 1.25rem);
+  border: 1px solid var(--dcp-border);
+  border-radius: .8rem;
+  background: #fff;
+  box-shadow: 0 .1rem .2rem rgb(0 0 0 / 4%);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.drogo-contact-card:hover { border-color: #d7d7d7; box-shadow: 0 .35rem 1rem rgb(0 0 0 / 5%); transform: translateY(-1px); }
+.drogo-contact-card__icon { display: flex; width: 1.5rem; height: 1.5rem; align-items: center; justify-content: center; margin-bottom: .85rem; color: #b7b7b7; }
+.drogo-contact-card__icon svg { width: 1.35rem; height: 1.35rem; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.drogo-contact-card__title { width: 100%; text-align: var(--dcp-card-heading-align, left); margin: 0 0 .45rem; font-size: clamp(.95rem, 1vw, 1.05rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.25; }
+.drogo-contact-card__description { margin: 0 0 .9rem; color: var(--dcp-muted); font-size: .82rem; line-height: 1.55; }
+.drogo-contact-card__link { display: inline-flex; align-items: center; gap: .45rem; margin-top: auto; color: var(--dcp-accent); font-size: .82rem; font-weight: 500; line-height: 1.4; text-decoration: none; }
+.drogo-contact-card__link svg { width: .9rem; height: .9rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .18s ease; }
+a.drogo-contact-card__link:hover svg { transform: translateX(3px); }
+.drogo-contact-card__link:focus-visible, .drogo-contact-page a:focus-visible { outline: 2px solid var(--dcp-accent); outline-offset: 3px; border-radius: 2px; }
+.drogo-contact-page__location { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(15rem, .8fr); gap: clamp(1.25rem, 2vw, 1.75rem); align-items: start; }
+.drogo-contact-page__map-wrap { position: relative; min-width: 0; overflow: hidden; aspect-ratio: 1.78 / 1; border: 1px solid var(--dcp-border); border-radius: .65rem; background: #f3f4f4; }
+.drogo-contact-page__map, .drogo-contact-page__map-image { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; }
+.drogo-contact-page__map-placeholder { display: flex; width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; color: var(--dcp-muted); font-size: .9rem; }
+.drogo-contact-page__map-pin { color: var(--dcp-accent); font-size: 2rem; }
+.drogo-contact-page__map-open { position: absolute; top: .65rem; left: .65rem; display: inline-flex; align-items: center; gap: .4rem; padding: .5rem .7rem; border-radius: .3rem; background: #fff; box-shadow: 0 .15rem .5rem rgb(0 0 0 / 13%); color: #1d5eb8; font-size: .75rem; font-weight: 600; text-decoration: none; }
+.drogo-contact-page__map-open svg { width: .85rem; height: .85rem; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.drogo-contact-page__info { display: flex; min-width: 0; flex-direction: column; gap: clamp(1.25rem, 2vw, 1.65rem); padding-block: .1rem; }
+.drogo-contact-info h2 { text-align: var(--dcp-info-heading-align, left); margin: 0 0 .65rem; font-size: 1rem; font-weight: 650; letter-spacing: -.025em; line-height: 1.3; }
+.drogo-contact-info p { margin: 0 0 .38rem; color: var(--dcp-muted); font-size: .78rem; line-height: 1.55; overflow-wrap: anywhere; }
+.drogo-contact-info p span { color: var(--dcp-muted); }
+.drogo-contact-info a { color: var(--dcp-ink); text-decoration: none; }
+.drogo-contact-info a:hover { color: var(--dcp-accent); }
+.drogo-contact-info__hours { margin-top: .55rem !important; }
+.drogo-contact-page__socials { display: flex; flex-wrap: wrap; gap: .55rem; }
+.drogo-contact-page__socials a { display: inline-flex; width: 2rem; height: 2rem; align-items: center; justify-content: center; border: 1px solid var(--dcp-border); border-radius: 50%; color: var(--dcp-ink); font-size: 1rem; font-weight: 600; text-decoration: none; transition: border-color .18s ease, color .18s ease; }
+.drogo-contact-page__socials a:hover { border-color: var(--dcp-accent); color: var(--dcp-accent); }
+.drogo-contact-page__socials svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.drogo-contact-page__socials svg .dot { fill: currentColor; stroke: none; }
+@media (min-width: 1200px) { .drogo-contact-page__container { width: min(100% - 3rem, var(--dcp-content-width, 92.5rem)); max-width: var(--dcp-content-width, 92.5rem); } }
+@media (max-width: 749px) {
+  .drogo-contact-page { padding-block: 1.5rem 2.5rem; }
+  .drogo-contact-page__container { width: calc(100% - 1.5rem); }
+  .drogo-contact-page__header { gap: .65rem; margin-bottom: 1.15rem; }
+  .drogo-contact-page__title { font-size: 1.35rem; }
+  .drogo-contact-page__actions { grid-template-columns: minmax(0, 1fr); gap: .55rem; margin-bottom: 1.15rem; }
+  .drogo-contact-card { min-height: 0; padding: .9rem .95rem; border-radius: .7rem; }
+  .drogo-contact-card__icon { width: 1.2rem; height: 1.2rem; margin-bottom: .55rem; }
+  .drogo-contact-card__icon svg { width: 1.15rem; height: 1.15rem; }
+  .drogo-contact-card__title { margin-bottom: .3rem; font-size: .85rem; }
+  .drogo-contact-card__description { margin-bottom: .55rem; font-size: .72rem; line-height: 1.45; }
+  .drogo-contact-card__link { font-size: .72rem; }
+  .drogo-contact-page__location { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .drogo-contact-page__map-wrap { aspect-ratio: 1.15 / 1; border-radius: .55rem; }
+  .drogo-contact-page__info { gap: 1rem; padding: 0 .1rem; }
+  .drogo-contact-info h2 { margin-bottom: .45rem; font-size: .9rem; }
+  .drogo-contact-info p { margin-bottom: .25rem; font-size: .7rem; }
+  .drogo-contact-page__socials { gap: .45rem; }
+  .drogo-contact-page__socials a { width: 1.9rem; height: 1.9rem; }
+}
+@media (prefers-reduced-motion: reduce) { .drogo-contact-card, .drogo-contact-card__link svg, .drogo-contact-page__socials a { transition: none; } }

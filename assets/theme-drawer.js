@@ -3,21 +3,16 @@ import { trapFocus, removeTrapFocus } from '@theme/focus';
 import { isClickedOutside, lockScroll, onAnimationEnd, unlockScroll } from '@theme/utilities';
 import { getScrollTop, scrollTo } from '@theme/scroll-container';
 
-/** Viewport width below which the drawer opens as a modal overlay (no squeeze). */
+/** Viewport width below which standard drawers open as modal overlays (no squeeze). */
 const MODAL_BREAKPOINT = 990;
 
 /**
  * A drawer that opens from the right side.
  *
- * On wide viewports (≥ 990px) the drawer squeezes page content alongside it.
- * The panel is a non-modal dialog (`show()`); we install a focus trap via
- * `trapFocus()` so Tab cycles within the drawer, mirroring the modal-mode
- * a11y contract. Focus moves to the close button on open and returns to
- * the trigger on close.
- *
- * On narrow viewports (< 990px) the drawer overlays with a backdrop. The
- * panel is a modal dialog (`showModal()`) — native focus trap, scroll-lock,
- * and ARIA semantics. Same focus-on-close-button + restore-on-close UX.
+ * Standard drawers squeeze page content on wide viewports (≥ 990px) and
+ * use a modal overlay on narrow viewports. Drawers marked `data-modal` always
+ * use the modal overlay at every viewport size. Modal mode provides the
+ * native focus trap, scroll lock, backdrop, and dialog semantics.
  *
  * Dispatches {@link DrawerOpenEvent} and {@link DrawerCloseEvent}.
  *
@@ -53,6 +48,11 @@ export class ThemeDrawer extends Component {
     return this.hasAttribute('open');
   }
 
+  /** Whether this drawer should use native modal-dialog behavior. */
+  #isModal() {
+    return this.hasAttribute('data-modal') || this.#modalQuery.matches;
+  }
+
   connectedCallback() {
     super.connectedCallback();
     this.#modalQuery.addEventListener('change', this.#onModalBreakpointChange);
@@ -79,7 +79,7 @@ export class ThemeDrawer extends Component {
    */
   #onRestore() {
     const { panel } = this.refs;
-    if (this.#modalQuery.matches) {
+    if (this.#isModal()) {
       lockScroll(panel);
     }
 
@@ -99,8 +99,7 @@ export class ThemeDrawer extends Component {
 
   /**
    * Closes the drawer when the user clicks the backdrop (outside the dialog
-   * content area). Only meaningful in modal mode — in sidebar mode the
-   * dialog has no backdrop so this handler is inert.
+   * content area).
    *
    * @param {MouseEvent} event - The mouse event.
    */
@@ -142,11 +141,11 @@ export class ThemeDrawer extends Component {
   }
 
   /**
-   * Switches the dialog between modal and non-modal when the viewport
-   * crosses the modal breakpoint while the drawer is open.
+   * Re-evaluates dialog mode when the viewport crosses the breakpoint.
+   * Drawers marked `data-modal` remain modal at every viewport size.
    */
   #onModalBreakpointChange = () => {
-    if (!this.isOpen) return;
+    if (!this.isOpen || this.hasAttribute('data-modal')) return;
 
     const { panel } = this.refs;
     const nestedDialog = this.#getOpenNestedDialog();
@@ -160,7 +159,7 @@ export class ThemeDrawer extends Component {
     panel.close();
     removeTrapFocus();
 
-    if (this.#modalQuery.matches) {
+    if (this.#isModal()) {
       lockScroll(panel);
       panel.showModal();
     } else {
@@ -231,7 +230,7 @@ export class ThemeDrawer extends Component {
 
     this.#previouslyFocused = /** @type {HTMLElement | null} */ (document.activeElement);
 
-    if (this.#modalQuery.matches) {
+    if (this.#isModal()) {
       lockScroll(panel);
       panel.showModal();
     } else {
@@ -268,7 +267,7 @@ export class ThemeDrawer extends Component {
     // In modal mode, dialogs live in the browser's top layer where z-index
     // is ignored — stacking follows showModal() call order. Re-calling
     // showModal() moves this dialog to the top of the stack.
-    if (this.#modalQuery.matches && panel.open) {
+    if (this.#isModal() && panel.open) {
       lockScroll(panel);
       panel.close();
       panel.showModal();
@@ -337,7 +336,7 @@ export class ThemeDrawer extends Component {
     // closing the dialog, and restoring focus can each move the root scroller,
     // leaving the shopper at the top of the page instead of where they were
     // browsing. Capture the offset up front and re-apply it once the drawer is gone.
-    const closingAsModal = this.#modalQuery.matches;
+    const closingAsModal = this.#isModal();
     const scrollTopWhileLocked = closingAsModal ? getScrollTop() : null;
 
     this.removeAttribute('open');

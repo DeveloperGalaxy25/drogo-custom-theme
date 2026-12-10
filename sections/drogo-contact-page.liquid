@@ -1,0 +1,212 @@
+{{ 'drogo-contact-page.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign contact_heading = section.settings.heading | default: page.title | default: 'Contact Us'
+  assign map_title = section.settings.map_title | default: 'Drogo store location'
+-%}
+
+<section class="drogo-contact-page" data-section-id="{{ section.id }}" style="--dcp-content-width: {{ section.settings.content_width }}px; --dcp-card-heading-align: {{ section.settings.card_heading_alignment }}; --dcp-info-heading-align: {{ section.settings.info_heading_alignment }}; --dcp-padding-top: {{ section.settings.section_padding_top }}px; --dcp-padding-bottom: {{ section.settings.section_padding_bottom }}px;">
+  <div class="drogo-contact-page__container">
+    <header class="drogo-contact-page__header drogo-contact-page__header--{{ section.settings.heading_alignment }}">
+      <h1 class="drogo-contact-page__title">{{ contact_heading | escape }}</h1>
+      <span class="drogo-contact-page__title-rule" aria-hidden="true"></span>
+    </header>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="drogo-contact-page__actions" role="list">
+        {%- for block in section.blocks -%}
+          <article class="drogo-contact-card" role="listitem" {{ block.shopify_attributes }}>
+            <div class="drogo-contact-card__icon" aria-hidden="true">
+              {%- case block.settings.icon -%}
+                {%- when 'help' -%}
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M8 7V4h12v13h-3M4 7h12v13H4z"/><path d="M7 10h6M7 13h6"/></svg>
+                {%- when 'whatsapp' -%}
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.4-4A8 8 0 1 1 20 11.6Z"/><path d="M9 8.5c.3 2 2.5 4.2 4.5 4.5l1.2-1.2 2 1c-.2 1.4-1.2 2.2-2.5 2.2-3.5-.2-7-3.7-7.2-7.2 0-1.3.8-2.3 2.2-2.5l1 2L9 8.5Z"/></svg>
+                {%- when 'phone' -%}
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M6.5 3.5h3l1.4 4-2 1.5a15 15 0 0 0 6.1 6.1l1.5-2 4 1.4v3c0 1.1-.9 2-2 2C10 19.5 4.5 14 4.5 5.5c0-1.1.9-2 2-2Z"/></svg>
+                {%- when 'track' -%}
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M3 6h12v11H3zM15 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="18" cy="18" r="1.8"/></svg>
+                {%- when 'store' -%}
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M4 10v10h16V10M3 9l2-5h14l2 5M3 9c0 1.3 1 2.3 2.3 2.3S7.5 10.3 7.5 9c0 1.3 1 2.3 2.3 2.3S12 10.3 12 9c0 1.3 1 2.3 2.3 2.3S16.5 10.3 16.5 9c0 1.3 1 2.3 2.3 2.3S21 10.3 21 9M9 20v-5h6v5"/></svg>
+                {%- else -%}
+                  <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+              {%- endcase -%}
+            </div>
+            <h2 class="drogo-contact-card__title">{{ block.settings.title | escape }}</h2>
+            {%- if block.settings.description != blank -%}
+              <p class="drogo-contact-card__description">{{ block.settings.description | escape }}</p>
+            {%- endif -%}
+            {%- liquid
+              assign action_href = block.settings.link
+              if action_href == blank and block.settings.icon == 'phone' and section.settings.store_phone != blank
+                assign action_href = 'tel:' | append: section.settings.store_phone | remove: ' ' | remove: '-'
+              elsif action_href == blank and block.settings.icon == 'whatsapp' and section.settings.whatsapp_url != blank
+                assign action_href = section.settings.whatsapp_url
+              endif
+            -%}
+            {%- if action_href != blank and block.settings.link_label != blank -%}
+              <a class="drogo-contact-card__link" href="{{ action_href }}"{% if block.settings.external or block.settings.icon == 'whatsapp' %} target="_blank" rel="noopener noreferrer"{% endif %}>
+                <span>{{ block.settings.link_label | escape }}</span>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10m-4-4 4 4-4 4"/></svg>
+              </a>
+            {%- elsif block.settings.link_label != blank -%}
+              <span class="drogo-contact-card__link drogo-contact-card__link--static">{{ block.settings.link_label | escape }}</span>
+            {%- endif -%}
+          </article>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <div class="drogo-contact-page__location">
+      <div class="drogo-contact-page__map-wrap">
+        {%- if section.settings.map_embed_url != blank -%}
+          <iframe
+            class="drogo-contact-page__map"
+            src="{{ section.settings.map_embed_url | escape }}"
+            title="{{ map_title | escape }}"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen
+          ></iframe>
+        {%- elsif section.settings.map_image != blank -%}
+          {{ section.settings.map_image | image_url: width: 1400 | image_tag: class: 'drogo-contact-page__map-image', loading: 'lazy', widths: '480, 720, 960, 1200, 1400', sizes: '(min-width: 750px) 55vw, 100vw', alt: map_title }}
+        {%- else -%}
+          <div class="drogo-contact-page__map-placeholder">
+            <span class="drogo-contact-page__map-pin" aria-hidden="true">⌖</span>
+            <span>{{ section.settings.map_placeholder | escape }}</span>
+          </div>
+        {%- endif -%}
+        {%- if section.settings.map_link != blank -%}
+          <a class="drogo-contact-page__map-open" href="{{ section.settings.map_link }}" target="_blank" rel="noopener noreferrer">
+            <span>{{ section.settings.map_link_label | escape }}</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2.5h4.5V7M13.2 2.8 7 9M11 8.5v4H3.5V5h4"/></svg>
+          </a>
+        {%- endif -%}
+      </div>
+
+      <div class="drogo-contact-page__info">
+        {%- if section.settings.address_heading != blank -%}
+          <section class="drogo-contact-info">
+            <h2>{{ section.settings.address_heading | escape }}</h2>
+            {%- if section.settings.address != blank -%}<p>{{ section.settings.address | escape | newline_to_br }}</p>{%- endif -%}
+            {%- if section.settings.store_phone != blank -%}<p><span>{{ section.settings.phone_label | escape }}:</span> <a href="tel:{{ section.settings.store_phone | remove: ' ' | remove: '-' | remove: '(' | remove: ')' | escape }}">{{ section.settings.store_phone | escape }}</a></p>{%- endif -%}
+            {%- if section.settings.store_email != blank -%}<p><span>{{ section.settings.email_label | escape }}:</span> <a href="mailto:{{ section.settings.store_email | escape }}">{{ section.settings.store_email | escape }}</a></p>{%- endif -%}
+            {%- if section.settings.hours != blank -%}<p class="drogo-contact-info__hours">{{ section.settings.hours | escape | newline_to_br }}</p>{%- endif -%}
+          </section>
+        {%- endif -%}
+
+        {%- if section.settings.service_heading != blank -%}
+          <section class="drogo-contact-info">
+            <h2>{{ section.settings.service_heading | escape }}</h2>
+            {%- if section.settings.service_phone != blank -%}<p><span>{{ section.settings.phone_label | escape }}:</span> <a href="tel:{{ section.settings.service_phone | remove: ' ' | remove: '-' | remove: '(' | remove: ')' | escape }}">{{ section.settings.service_phone | escape }}</a></p>{%- endif -%}
+            {%- if section.settings.service_email != blank -%}<p><span>{{ section.settings.email_label | escape }}:</span> <a href="mailto:{{ section.settings.service_email | escape }}">{{ section.settings.service_email | escape }}</a></p>{%- endif -%}
+          </section>
+        {%- endif -%}
+
+        {%- assign has_social = false -%}
+        {%- if section.settings.facebook_url != blank or section.settings.instagram_url != blank or section.settings.whatsapp_url != blank or section.settings.x_url != blank -%}
+          {%- assign has_social = true -%}
+        {%- endif -%}
+        {%- if has_social -%}
+          <section class="drogo-contact-info drogo-contact-info--social">
+            <h2>{{ section.settings.social_heading | escape }}</h2>
+            <div class="drogo-contact-page__socials">
+              {%- if section.settings.facebook_url != blank -%}<a href="{{ section.settings.facebook_url }}" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">f</span></a>{%- endif -%}
+              {%- if section.settings.instagram_url != blank -%}<a href="{{ section.settings.instagram_url }}" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><circle cx="17.5" cy="6.8" r=".8" class="dot"/></svg></a>{%- endif -%}
+              {%- if section.settings.whatsapp_url != blank -%}<a href="{{ section.settings.whatsapp_url }}" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.4-4A8 8 0 1 1 20 11.5Z"/><path d="M9 8.5c.3 2 2.5 4.2 4.5 4.5l1.2-1.2 2 1"/></svg></a>{%- endif -%}
+              {%- if section.settings.x_url != blank -%}<a href="{{ section.settings.x_url }}" aria-label="X" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 4 14 16M19 4 5 20M5 4h4l10 16h-4"/></svg></a>{%- endif -%}
+            </div>
+          </section>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Drogo contact page",
+  "tag": "section",
+  "class": "drogo-contact-page-section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Page heading", "default": "Contact Us" },
+    { "type": "select", "id": "heading_alignment", "label": "Page heading alignment", "default": "left", "options": [
+      { "value": "left", "label": "Left" },
+      { "value": "center", "label": "Center" },
+      { "value": "right", "label": "Right" }
+    ] },
+    { "type": "select", "id": "card_heading_alignment", "label": "Contact card heading alignment", "default": "left", "options": [
+      { "value": "left", "label": "Left" },
+      { "value": "center", "label": "Center" },
+      { "value": "right", "label": "Right" }
+    ] },
+    { "type": "select", "id": "info_heading_alignment", "label": "Store information heading alignment", "default": "left", "options": [
+      { "value": "left", "label": "Left" },
+      { "value": "center", "label": "Center" },
+      { "value": "right", "label": "Right" }
+    ] },
+    { "type": "header", "content": "Store location" },
+    { "type": "text", "id": "map_title", "label": "Map accessible title", "default": "Drogo store location" },
+    { "type": "textarea", "id": "map_embed_url", "label": "Google Maps embed URL", "default": "https://www.google.com/maps?q=RMM+Palmgrove,+No.+23,+5,+Alagappa+Road,+Purasawalkkam,+Chennai,+Tamil+Nadu+600084&output=embed", "info": "Paste the embed URL from Google Maps. Leave blank to use the map image or placeholder." },
+    { "type": "image_picker", "id": "map_image", "label": "Fallback map image" },
+    { "type": "text", "id": "map_placeholder", "label": "Map placeholder text", "default": "Store map will appear here" },
+    { "type": "url", "id": "map_link", "label": "Open in Maps URL" },
+    { "type": "text", "id": "map_link_label", "label": "Map link label", "default": "Open in Maps" },
+    { "type": "header", "content": "Address and store contact" },
+    { "type": "text", "id": "address_heading", "label": "Address heading", "default": "Address" },
+    { "type": "textarea", "id": "address", "label": "Store address", "default": "No. 23, 5, Alagappa Road, Purasawalkkam, Chennai, Tamil Nadu 600084" },
+    { "type": "text", "id": "phone_label", "label": "Phone label", "default": "Phone" },
+    { "type": "text", "id": "store_phone", "label": "Store phone", "default": "+91 73581 12078" },
+    { "type": "text", "id": "email_label", "label": "Email label", "default": "Email" },
+    { "type": "text", "id": "store_email", "label": "Store email", "default": "care@drogo.in" },
+    { "type": "textarea", "id": "hours", "label": "Working hours", "default": "Working Hours - 10:00 AM - 07:00 PM\nSunday Closed" },
+    { "type": "header", "content": "Customer service" },
+    { "type": "text", "id": "service_heading", "label": "Customer service heading", "default": "Connect with Drogo Customer Service" },
+    { "type": "text", "id": "service_phone", "label": "Customer service phone", "default": "+91 73581 12078" },
+    { "type": "text", "id": "service_email", "label": "Customer service email", "default": "care@drogo.in" },
+    { "type": "header", "content": "Social links" },
+    { "type": "text", "id": "social_heading", "label": "Social heading", "default": "Stay Connected" },
+    { "type": "url", "id": "facebook_url", "label": "Facebook URL" },
+    { "type": "url", "id": "instagram_url", "label": "Instagram URL" },
+    { "type": "url", "id": "whatsapp_url", "label": "WhatsApp URL" },
+    { "type": "url", "id": "x_url", "label": "X URL" },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "content_width", "label": "Content max width", "min": 960, "max": 1800, "step": 20, "unit": "px", "default": 1480 },
+    { "type": "range", "id": "section_padding_top", "label": "Top spacing", "min": 16, "max": 100, "step": 4, "unit": "px", "default": 36 },
+    { "type": "range", "id": "section_padding_bottom", "label": "Bottom spacing", "min": 16, "max": 100, "step": 4, "unit": "px", "default": 64 }
+  ],
+  "blocks": [
+    {
+      "type": "contact_action",
+      "name": "Contact action card",
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "default": "help", "options": [
+          { "value": "help", "label": "Help center" },
+          { "value": "whatsapp", "label": "WhatsApp" },
+          { "value": "phone", "label": "Phone" },
+          { "value": "track", "label": "Track order" },
+          { "value": "store", "label": "Store" }
+        ] },
+        { "type": "text", "id": "title", "label": "Title", "default": "Help Center" },
+        { "type": "textarea", "id": "description", "label": "Description", "default": "It's the fastest way to get solutions without waiting!" },
+        { "type": "text", "id": "link_label", "label": "Link label", "default": "I'll try this first!" },
+        { "type": "url", "id": "link", "label": "Link URL" },
+        { "type": "checkbox", "id": "external", "label": "Open link in new tab", "default": false }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Drogo contact page",
+      "blocks": [
+        { "type": "contact_action", "settings": { "icon": "help", "title": "Help Center", "description": "It's the fastest way to get solutions without waiting!", "link_label": "I'll try this first!" } },
+        { "type": "contact_action", "settings": { "icon": "whatsapp", "title": "WhatsApp", "description": "Chat with our support team - no bots, just helpful humans", "link_label": "Let's chat" } },
+        { "type": "contact_action", "settings": { "icon": "phone", "title": "Call Us Here", "description": "You can reach out to us Mon - Sat between 10:00 AM - 07:00 PM", "link_label": "Call Now" } },
+        { "type": "contact_action", "settings": { "icon": "track", "title": "Track Your Order", "description": "Track your order seamlessly, every step of the way.", "link_label": "Track" } },
+        { "type": "contact_action", "settings": { "icon": "store", "title": "Contact Drogo", "description": "Reach out to your nearest store for quick help.", "link_label": "Find Nearby Office" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

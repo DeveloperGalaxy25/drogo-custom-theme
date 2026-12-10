@@ -35,7 +35,7 @@
     var dialogs = [];
     for (var i = 0; i < drawerIds.length; i++) {
       var drawer = document.getElementById(drawerIds[i]);
-      if (!drawer) continue;
+      if (!drawer || drawer.hasAttribute('data-modal')) continue;
 
       drawer.setAttribute('open', '');
 
@@ -87,22 +87,24 @@
 
   // ── Squeeze coordination ──
   // Listens to all drawers. Only squeezes on wide viewports.
+  function hasSqueezeDrawerOpen() {
+    return Boolean(document.querySelector('theme-drawer[open]:not([data-modal])'));
+  }
+
   document.addEventListener('theme-drawer:open', () => {
-    if (squeezeQuery.matches) {
+    if (squeezeQuery.matches && hasSqueezeDrawerOpen()) {
       pageWrapper?.classList.add('page-wrapper--drawer-open');
     }
   });
 
   document.addEventListener('theme-drawer:close', () => {
-    const openDrawer = document.querySelector('theme-drawer[open]');
-    if (!openDrawer) {
+    if (!hasSqueezeDrawerOpen()) {
       pageWrapper?.classList.remove('page-wrapper--drawer-open');
     }
   });
 
   squeezeQuery.addEventListener('change', () => {
-    const openDrawer = document.querySelector('theme-drawer[open]');
-    pageWrapper?.classList.toggle('page-wrapper--drawer-open', Boolean(openDrawer) && squeezeQuery.matches);
+    pageWrapper?.classList.toggle('page-wrapper--drawer-open', hasSqueezeDrawerOpen() && squeezeQuery.matches);
   });
 
   // ── State persistence ──

@@ -10,137 +10,103 @@
 {
   "sections": {
     "main": {
-      "type": "main-page",
+      "type": "drogo-contact-page",
       "blocks": {
-        "title": {
-          "type": "text",
-          "name": "t:names.title",
+        "help": {
+          "type": "contact_action",
           "settings": {
-            "text": "<h1>{{ closest.page.title }}</h1>",
-            "width": "100%",
-            "max_width": "normal",
-            "alignment": "center",
-            "type_preset": "h2",
-            "font": "var(--font-body--family)",
-            "font_size": "",
-            "line_height": "normal",
-            "letter_spacing": "normal",
-            "case": "none",
-            "wrap": "pretty",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {}
+            "icon": "help",
+            "title": "Help Center",
+            "description": "It's the fastest way to get solutions without waiting!",
+            "link_label": "I'll try this first!",
+            "link": "",
+            "external": false
+          }
         },
-        "content": {
-          "type": "text",
-          "name": "t:names.content",
+        "whatsapp": {
+          "type": "contact_action",
           "settings": {
-            "text": "{{ closest.page.content }}",
-            "width": "100%",
-            "max_width": "narrow",
-            "alignment": "center",
-            "type_preset": "rte",
-            "font": "var(--font-body--family)",
-            "font_size": "",
-            "line_height": "normal",
-            "letter_spacing": "normal",
-            "case": "none",
-            "wrap": "pretty",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {}
+            "icon": "whatsapp",
+            "title": "WhatsApp",
+            "description": "Chat with our support team - no bots, just helpful humans",
+            "link_label": "Let's chat",
+            "link": "",
+            "external": false
+          }
+        },
+        "call": {
+          "type": "contact_action",
+          "settings": {
+            "icon": "phone",
+            "title": "Call Us Here",
+            "description": "You can reach out to us Mon - Sat between 10:00 AM - 07:00 PM",
+            "link_label": "Call Now",
+            "link": "",
+            "external": false
+          }
+        },
+        "track": {
+          "type": "contact_action",
+          "settings": {
+            "icon": "track",
+            "title": "Track Your Order",
+            "description": "Track your order seamlessly, every step of the way.",
+            "link_label": "Track",
+            "link": "",
+            "external": false
+          }
+        },
+        "store": {
+          "type": "contact_action",
+          "settings": {
+            "icon": "store",
+            "title": "Contact Drogo",
+            "description": "Reach out to your nearest store for quick help.",
+            "link_label": "Find Nearby Office",
+            "link": "",
+            "external": false
+          }
         }
       },
       "block_order": [
-        "title",
-        "content"
+        "help",
+        "whatsapp",
+        "call",
+        "track",
+        "store"
       ],
       "settings": {
-        "content_direction": "column",
-        "gap": 32,
-        "padding-block-start": 40,
-        "padding-block-end": 0
-      }
-    },
-    "form": {
-      "type": "section",
-      "blocks": {
-        "contact_form_UwiCkQ": {
-          "type": "contact-form",
-          "settings": {
-            "width": "custom",
-            "custom_width": 50,
-            "width_mobile": "custom",
-            "custom_width_mobile": 100,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {
-            "submit-button": {
-              "type": "contact-form-submit-button",
-              "static": true,
-              "settings": {
-                "label": "Submit",
-                "style_class": "button",
-                "width": "fit-content",
-                "custom_width": 100,
-                "width_mobile": "fit-content",
-                "custom_width_mobile": 100
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": []
-        }
-      },
-      "block_order": [
-        "contact_form_UwiCkQ"
-      ],
-      "name": "t:names.contact_form",
-      "settings": {
-        "content_direction": "column",
-        "vertical_on_mobile": true,
-        "horizontal_alignment": "flex-start",
-        "vertical_alignment": "center",
-        "align_baseline": false,
-        "horizontal_alignment_flex_direction_column": "center",
-        "vertical_alignment_flex_direction_column": "center",
-        "gap": 32,
-        "section_width": "page-width",
-        "section_height": "",
-        "section_height_custom": 50,
-        "background_media": "none",
-        "video_position": "cover",
-        "background_image_position": "cover",
-        "toggle_overlay": false,
-        "overlay_color": "#00000026",
-        "overlay_style": "solid",
-        "gradient_direction": "to top",
-        "border": "none",
-        "border_width": 1,
-        "border_opacity": 100,
-        "border_radius": 0,
-        "padding-block-start": 32,
-        "padding-block-end": 84
+        "heading": "Contact Us",
+        "heading_alignment": "center",
+        "card_heading_alignment": "left",
+        "info_heading_alignment": "left",
+        "map_title": "RMM Palmgrove - Drogo store location",
+        "map_embed_url": "https://www.google.com/maps?q=RMM+Palmgrove,+No.+23,+5,+Alagappa+Road,+Purasawalkkam,+Chennai,+Tamil+Nadu+600084&output=embed",
+        "map_placeholder": "Store map will appear here",
+        "map_link": "https://www.google.com/maps/search/?api=1&query=RMM+Palmgrove,+No.+23,+5,+Alagappa+Road,+Purasawalkkam,+Chennai,+Tamil+Nadu+600084",
+        "map_link_label": "Open in Maps",
+        "address_heading": "Address",
+        "address": "No. 23, 5, Alagappa Road, Purasawalkkam, Chennai, Tamil Nadu 600084",
+        "phone_label": "Phone",
+        "store_phone": "+91 73581 12078",
+        "email_label": "Email",
+        "store_email": "care@drogo.in",
+        "hours": "Working Hours - 10:00 AM - 07:00 PM\nSunday Closed",
+        "service_heading": "Connect with Drogo Customer Service",
+        "service_phone": "+91 73581 12078",
+        "service_email": "care@drogo.in",
+        "social_heading": "Stay Connected",
+        "facebook_url": "",
+        "instagram_url": "",
+        "whatsapp_url": "",
+        "x_url": "",
+        "content_width": 1440,
+        "section_padding_top": 36,
+        "section_padding_bottom": 64
       }
     }
   },
   "order": [
-    "main",
-    "form"
+    "main"
   ]
 }
