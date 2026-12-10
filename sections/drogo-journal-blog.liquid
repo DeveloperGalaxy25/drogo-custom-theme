@@ -23,25 +23,23 @@
             endif
           %}
           <article class="djb__item" data-djb-item>
-            <div class="djb__card">
-              <a class="djb__image-link" href="{{ article.url }}" aria-label="{{ article.title | escape }}">
-                <div class="djb__media">
-                  {% if djb_image != blank %}
-                    {{ djb_image | image_url: width: 1000 | image_tag: loading: 'lazy', widths: '240,360,480,640,800,1000', sizes: '(max-width: 749px) 46vw, (max-width: 989px) 44vw, 25vw', class: 'djb__image', alt: article.title }}
-                  {% else %}
-                    {{ 'image' | placeholder_svg_tag: 'djb__image djb__image--placeholder' }}
-                  {% endif %}
-                </div>
-              </a>
-              <div class="djb__body">
-                {% if false %}<p class="djb__meta">{{ article.published_at | date: "%b %d, %Y" }}</p>{% endif %}
-                <h3 class="djb__title"><a href="{{ article.url }}">{{ article.title | escape }}</a></h3>
-                {% if false and article.excerpt != blank %}<p class="djb__excerpt">{{ article.excerpt | strip_html | truncate: 120 }}</p>{% endif %}
-                {% if section.settings.show_read_more %}
-                  <a class="djb__read-more" href="{{ article.url }}">{{ section.settings.read_more_label | escape }}{% if section.settings.show_arrow %}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endif %}</a>
+            <a class="djb__card" href="{{ article.url }}" aria-label="{{ article.title | escape }}">
+              <div class="djb__media">
+                {% if djb_image != blank %}
+                  {{ djb_image | image_url: width: 1000 | image_tag: loading: 'lazy', widths: '240,360,480,640,800,1000', sizes: '(max-width: 749px) 78vw, (max-width: 989px) 42vw, 30vw', class: 'djb__image', alt: article.title }}
+                {% else %}
+                  {{ 'image' | placeholder_svg_tag: 'djb__image djb__image--placeholder' }}
                 {% endif %}
               </div>
-            </div>
+              <div class="djb__content">
+                <span class="djb__quote-mark" aria-hidden="true">“</span>
+                <h3 class="djb__title">{{ article.title | escape }}</h3>
+                {% assign djb_excerpt = article.excerpt | strip_html %}
+                {% if djb_excerpt == blank %}{% assign djb_excerpt = article.content | strip_html %}{% endif %}
+                {% if djb_excerpt != blank %}<p class="djb__excerpt">{{ djb_excerpt | truncate: 105 }}</p>{% endif %}
+                <p class="djb__date">{{ article.published_at | date: "%b %d, %Y" }}</p>
+              </div>
+            </a>
           </article>
         {% endfor %}
       </div>
@@ -100,125 +98,87 @@
 #DrogoJournalBlog-{{ section.id }} .djb__track {
   display: grid;
   grid-template-columns: repeat({{ section.settings.desktop_columns }}, minmax(0, 1fr));
+  justify-content: center;
   gap: {{ section.settings.desktop_gap }}px;
+  width: 100%;
+  max-width: none;
+  margin-inline: auto;
 }
-{% if section.settings.desktop_horizontal_scroll %}
-@media (min-width: 750px) {
-  #DrogoJournalBlog-{{ section.id }} .djb__track {
-    grid-auto-flow: column;
-    grid-auto-columns: calc((100% - ({{ section.settings.desktop_columns | minus: 1 }} * {{ section.settings.desktop_gap }}px)) / {{ section.settings.desktop_columns }});
-    grid-template-columns: none;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-  #DrogoJournalBlog-{{ section.id }} .djb__track::-webkit-scrollbar { display: none; }
-}
-{% endif %}
 #DrogoJournalBlog-{{ section.id }} .djb__item { min-width: 0; scroll-snap-align: start; }
 #DrogoJournalBlog-{{ section.id }} .djb__card {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid {{ "#EAEAEA" }};
-  border-radius: {{ section.settings.card_radius }}px;
-  background: {{ "#FFFFFF" }};
+  position: relative; isolation: isolate; display: block;
+  height: clamp(300px, 30vw, 390px); overflow: hidden;
+  border: 1px solid #e9e9e9; border-radius: {{ section.settings.card_radius }}px;
+  background: #f3f3f3; color: inherit; text-decoration: none;
+  box-shadow: 0 1px 3px rgba(0,0,0,.035);
 }
-#DrogoJournalBlog-{{ section.id }} .djb__image-link { display: block; }
-#DrogoJournalBlog-{{ section.id }} .djb__media {
-  aspect-ratio: {{ section.settings.image_ratio }};
-  overflow: hidden;
-  background: #f1f1f1;
-}
+#DrogoJournalBlog-{{ section.id }} .djb__media { position: absolute; inset: 0; overflow: hidden; background: #f1f1f1; }
 #DrogoJournalBlog-{{ section.id }} .djb__image {
-  display: block;
-  width: 100%;
-  height: 100%;
+  display: block; width: 100%; height: 100%;
   object-fit: {{ section.settings.image_fit }};
   object-position: {{ section.settings.image_position }};
-  transition: transform {{ 300 }}ms ease;
+  transition: transform 450ms ease;
 }
-#DrogoJournalBlog-{{ section.id }} .djb__image-link:hover .djb__image { transform: scale({{ 103 | divided_by: 100.0 }}); }
-#DrogoJournalBlog-{{ section.id }} .djb__body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: {{ 6 }}px;
-  padding: {{ 10 }}px;
+#DrogoJournalBlog-{{ section.id }} .djb__card:hover .djb__image { transform: scale(1.035); }
+#DrogoJournalBlog-{{ section.id }} .djb__content {
+  position: absolute; z-index: 1; inset: 35% 0 0;
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding: 48px 18px 16px;
+  background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.82) 31%, #fff 58%);
 }
-#DrogoJournalBlog-{{ section.id }} .djb__meta {
-  margin: 0;
-  color: {{ section.settings.secondary_color }};
-  font-size: {{ 10 }}px;
+#DrogoJournalBlog-{{ section.id }} .djb__quote-mark {
+  display: block; margin-bottom: 2px; color: #171717;
+  font-family: Georgia,serif; font-size: 30px; font-weight: 700; line-height: .8;
 }
 #DrogoJournalBlog-{{ section.id }} .djb__title {
-  margin: 0;
-  font-size: {{ section.settings.title_size }}px;
-  line-height: 1.3;
-  font-weight: {{ section.settings.title_weight }};
+  display: -webkit-box; overflow: hidden; margin: 0 0 5px;
+  color: {{ section.settings.text_color }}; font-size: {{ section.settings.title_size }}px;
+  font-weight: {{ section.settings.title_weight }}; line-height: 1.28;
+  -webkit-box-orient: vertical; -webkit-line-clamp: 2;
 }
-#DrogoJournalBlog-{{ section.id }} .djb__title a { color: inherit; text-decoration: none; }
 #DrogoJournalBlog-{{ section.id }} .djb__excerpt {
-  margin: 0;
-  color: {{ section.settings.secondary_color }};
-  font-size: {{ 12 }}px;
-  line-height: 1.45;
+  display: -webkit-box; overflow: hidden; margin: 0;
+  color: {{ section.settings.secondary_color }}; font-size: 12px; line-height: 1.42;
+  -webkit-box-orient: vertical; -webkit-line-clamp: 3;
 }
-#DrogoJournalBlog-{{ section.id }} .djb__read-more {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  min-height: {{ section.settings.read_more_height }}px;
-  margin-top: auto;
-  border-radius: {{ 7 }}px;
-  background: {{ section.settings.read_more_background }};
-  color: {{ section.settings.read_more_color }};
-  font-size: {{ section.settings.read_more_size }}px;
-  font-weight: {{ "400" }};
-  text-decoration: none;
+#DrogoJournalBlog-{{ section.id }} .djb__date {
+  align-self: flex-end; margin: auto 0 0; color: #929292; font-size: 10px; line-height: 1.2;
 }
-#DrogoJournalBlog-{{ section.id }} .djb__read-more svg { width: {{ 14 }}px; height: {{ 14 }}px; }
 #DrogoJournalBlog-{{ section.id }} .djb__controls {
   display: {% if section.settings.desktop_horizontal_scroll and section.settings.show_desktop_controls %}flex{% else %}none{% endif %};
-  justify-content: flex-end;
-  margin-top: {{ 12 }}px;
+  justify-content: flex-end; margin-top: 12px;
 }
 #DrogoJournalBlog-{{ section.id }} .djb__dots { display: none; }
 #DrogoJournalBlog-{{ section.id }} .djb__arrows { display: flex; gap: 8px; }
 #DrogoJournalBlog-{{ section.id }} .djb__arrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: {{ section.settings.arrow_size }}px;
-  height: {{ section.settings.arrow_size }}px;
-  border: 0;
-  border-radius: 50%;
-  background: {{ "#F0F0F0" }};
-  color: {{ "#111111" }};
-  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: {{ section.settings.arrow_size }}px; height: {{ section.settings.arrow_size }}px;
+  border: 0; border-radius: 50%; background: #f0f0f0; color: #111; cursor: pointer;
 }
 #DrogoJournalBlog-{{ section.id }} .djb__arrow:disabled { opacity: .35; cursor: default; }
 #DrogoJournalBlog-{{ section.id }} .djb__arrow svg { width: 20px; height: 20px; }
 #DrogoJournalBlog-{{ section.id }} .djb__view-all {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: {{ 46 }}px;
-  margin-top: {{ 14 }}px;
-  border-radius: {{ 8 }}px;
-  background: {{ section.settings.view_all_background }};
-  color: {{ section.settings.view_all_color }};
-  font-size: {{ 14 }}px;
-  font-weight: {{ "500" }};
-  text-decoration: none;
+  display: flex; align-items: center; justify-content: center; width: max-content;
+  min-height: 42px; margin: 18px auto 0; padding: 0 22px;
+  border: 1px solid #e8e8e8; border-radius: 999px;
+  background: {{ section.settings.view_all_background }}; color: {{ section.settings.view_all_color }};
+  font-size: 13px; font-weight: 500; text-decoration: none;
 }
-#DrogoJournalBlog-{{ section.id }} .djb__empty { text-align: center; color: {{ section.settings.secondary_color }}; }
+#DrogoJournalBlog-{{ section.id }} .djb__view-all:hover { border-color: currentColor; }
+
+
+
+
+@media (min-width: 1400px) {
+  #DrogoJournalBlog-{{ section.id }} .djb__track {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: visible;
+  }
+  #DrogoJournalBlog-{{ section.id }} .djb__item {
+    min-width: 0;
+    width: auto;
+  }
+}
 
 @media (max-width: 989px) and (min-width: 750px) {
   #DrogoJournalBlog-{{ section.id }} .djb__track { grid-template-columns: repeat({{ 2 }}, minmax(0, 1fr)); gap: {{ 10 }}px; }
