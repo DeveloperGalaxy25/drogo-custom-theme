@@ -10,100 +10,66 @@
 {
   "sections": {
     "main": {
-      "type": "main-blog",
-      "blocks": {
-        "title": {
-          "type": "text",
-          "name": "t:names.title",
-          "settings": {
-            "text": "<h1>{{ closest.blog.title }}</h1>",
-            "width": "fit-content",
-            "max_width": "narrow",
-            "alignment": "left",
-            "type_preset": "h2",
-            "font": "var(--font-body--family)",
-            "font_size": "",
-            "line_height": "normal",
-            "letter_spacing": "normal",
-            "case": "none",
-            "wrap": "pretty",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
-            "padding-block-start": 48,
-            "padding-block-end": 48,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {}
-        },
-        "static-blog-post-card": {
-          "type": "_blog-post-card",
-          "static": true,
-          "settings": {
-            "alignment": "left"
-          },
-          "blocks": {
-            "heading": {
-              "type": "_heading",
-              "name": "t:names.title",
-              "static": true,
-              "settings": {
-                "type_preset": "h4",
-                "font": "var(--font-body--family)",
-                "font_size": "",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "text": "",
-                "read_only": true,
-                "alignment": "left",
-                "show_alignment": false,
-                "padding-block-start": 0,
-                "padding-block-end": 10,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "blog-post-details": {
-              "type": "_blog-post-info-text",
-              "name": "t:names.details",
-              "static": true,
-              "settings": {
-                "show_date": true,
-                "show_author": false,
-                "type_preset": "",
-                "alignment": "left",
-                "show_alignment": false,
-                "padding-block-start": 0,
-                "padding-block-end": 0
-              },
-              "blocks": {}
-            },
-            "image": {
-              "type": "_blog-post-image",
-              "static": true,
-              "settings": {
-                "height": "large",
-                "border": "none",
-                "border_width": 1,
-                "border_opacity": 100,
-                "border_radius": 4
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": []
-        }
-      },
-      "block_order": [
-        "title"
-      ],
+      "type": "drogo-blog-listing",
       "settings": {
-        "padding-block-start": 0,
-        "padding-block-end": 48
+        "show_page_heading": false,
+        "eyebrow": "DROGO JOURNAL",
+        "custom_heading": "Stories for better living",
+        "intro": "",
+        "heading_size": 42,
+        "mobile_heading_size": 28,
+        "show_featured": true,
+        "article_cover_namespace": "custom",
+        "article_cover_key": "blog_section_image",
+        "desktop_image_namespace": "custom",
+        "desktop_image_key": "blog_hero_desktop",
+        "mobile_image_namespace": "custom",
+        "mobile_image_key": "blog_hero_mobile",
+        "hero_image_alt": "Drogo Journal featured story",
+        "hero_title": "Stories for better living",
+        "hero_excerpt": "Ideas, guides and inspiration for a more comfortable everyday.",
+        "hero_link": "",
+        "featured_label": "Featured",
+        "show_hero_excerpt": true,
+        "show_hero_arrow": true,
+        "hero_overlay": "#000000",
+        "hero_overlay_opacity": 30,
+        "hero_radius": 18,
+        "show_recent_heading": true,
+        "recent_heading": "Recent blog posts",
+        "show_article_count": false,
+        "articles_label": "articles",
+        "articles_per_page": 10,
+        "desktop_columns": 4,
+        "show_card_category": false,
+        "show_card_excerpt": true,
+        "card_excerpt_length": 100,
+        "card_title_size": 18,
+        "mobile_card_title_size": 17,
+        "show_author": false,
+        "show_date": true,
+        "date_format": "%b %d, %Y",
+        "desktop_image_ratio": "1 / 1",
+        "mobile_image_ratio": "1 / 1",
+        "card_radius": 14,
+        "show_pagination": true,
+        "load_more_label": "Load more",
+        "previous_label": "Previous",
+        "empty_message": "No articles have been published yet.",
+        "background": "#ffffff",
+        "text_color": "#171717",
+        "muted_color": "#777777",
+        "accent_color": "#f04432",
+        "card_background": "#ffffff",
+        "card_border": "#e7e7e7",
+        "button_background": "#151515",
+        "button_text": "#ffffff",
+        "content_width": 1450,
+        "side_padding": 32,
+        "desktop_gap": 24,
+        "mobile_gap": 18,
+        "section_padding_top": 24,
+        "section_padding_bottom": 64
       }
     }
   },

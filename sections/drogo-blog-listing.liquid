@@ -1,0 +1,337 @@
+{% liquid
+  assign articles_to_show = section.settings.articles_per_page | default: 10
+  assign desktop_hero_image = blank
+  assign mobile_hero_image = blank
+  if section.settings.desktop_image_namespace != blank and section.settings.desktop_image_key != blank
+    assign desktop_image_field = blog.metafields[section.settings.desktop_image_namespace][section.settings.desktop_image_key]
+    if desktop_image_field != blank
+      assign desktop_hero_image = desktop_image_field.value
+    endif
+  endif
+  if section.settings.mobile_image_namespace != blank and section.settings.mobile_image_key != blank
+    assign mobile_image_field = blog.metafields[section.settings.mobile_image_namespace][section.settings.mobile_image_key]
+    if mobile_image_field != blank
+      assign mobile_hero_image = mobile_image_field.value
+    endif
+  endif
+%}
+
+<section id="DrogoBlog-{{ section.id }}" class="drogo-blog" style="
+  --db-bg: {{ section.settings.background }};
+  --db-text: {{ section.settings.text_color }};
+  --db-muted: {{ section.settings.muted_color }};
+  --db-accent: {{ section.settings.accent_color }};
+  --db-card-bg: {{ section.settings.card_background }};
+  --db-card-border: {{ section.settings.card_border }};
+  --db-overlay: {{ section.settings.hero_overlay }};
+  --db-overlay-opacity: {{ section.settings.hero_overlay_opacity | divided_by: 100.0 }};
+  --db-content-width: {{ section.settings.content_width }}px;
+  --db-desktop-gap: {{ section.settings.desktop_gap }}px;
+  --db-mobile-gap: {{ section.settings.mobile_gap }}px;
+  --db-card-radius: {{ section.settings.card_radius }}px;
+  --db-hero-radius: {{ section.settings.hero_radius }}px;
+  --db-desktop-image-ratio: {{ section.settings.desktop_image_ratio }};
+  --db-mobile-image-ratio: {{ section.settings.mobile_image_ratio }};
+  --db-heading-size: {{ section.settings.heading_size }}px;
+  --db-mobile-heading-size: {{ section.settings.mobile_heading_size }}px;
+  --db-card-title-size: {{ section.settings.card_title_size }}px;
+  --db-mobile-card-title-size: {{ section.settings.mobile_card_title_size }}px;
+  --db-section-top: {{ section.settings.section_padding_top }}px;
+  --db-section-bottom: {{ section.settings.section_padding_bottom }}px;
+  --db-desktop-columns: {{ section.settings.desktop_columns }};
+  --db-button-bg: {{ section.settings.button_background }};
+  --db-button-text: {{ section.settings.button_text }};
+  --db-side-padding: {{ section.settings.side_padding }}px;
+">
+  <div class="drogo-blog__inner">
+    {% if section.settings.show_page_heading %}
+      <header class="drogo-blog__header">
+        {% if section.settings.eyebrow != blank %}
+          <p class="drogo-blog__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {% endif %}
+        <h1 class="drogo-blog__heading">
+          {% if section.settings.custom_heading != blank %}
+            {{ section.settings.custom_heading | escape }}
+          {% else %}
+            {{ blog.title | escape }}
+          {% endif %}
+        </h1>
+        {% if section.settings.intro != blank %}
+          <div class="drogo-blog__intro">{{ section.settings.intro }}</div>
+        {% endif %}
+      </header>
+    {% endif %}
+
+    {% if section.settings.show_featured %}
+      <section class="drogo-blog__hero" aria-label="{{ section.settings.featured_label | escape }}">
+        {% if section.settings.hero_link != blank %}
+          <a class="drogo-blog__hero-link" href="{{ section.settings.hero_link }}" aria-label="{{ section.settings.hero_title | escape }}">
+        {% else %}
+          <div class="drogo-blog__hero-link">
+        {% endif %}
+          {% if desktop_hero_image != blank %}
+            {{ desktop_hero_image | image_url: width: 2400 | image_tag: class: 'drogo-blog__hero-image drogo-blog__hero-image--desktop', widths: '750, 1000, 1400, 1800, 2200, 2400', sizes: '(min-width: 1200px) calc(100vw - 80px), 100vw', loading: 'eager', fetchpriority: 'high', alt: section.settings.hero_image_alt }}
+          {% endif %}
+          {% if mobile_hero_image != blank %}
+            {{ mobile_hero_image | image_url: width: 1200 | image_tag: class: 'drogo-blog__hero-image drogo-blog__hero-image--mobile', widths: '360, 480, 750, 1000, 1200', sizes: '100vw', loading: 'eager', fetchpriority: 'high', alt: section.settings.hero_image_alt }}
+          {% endif %}
+          <span class="drogo-blog__hero-shade"></span>
+          <div class="drogo-blog__hero-content">
+            {% if section.settings.featured_label != blank %}<span class="drogo-blog__featured-label">{{ section.settings.featured_label | escape }}</span>{% endif %}
+            {% if section.settings.hero_title != blank %}<h2 class="drogo-blog__hero-title">{{ section.settings.hero_title | escape }}</h2>{% endif %}
+            {% if section.settings.show_hero_excerpt and section.settings.hero_excerpt != blank %}<p class="drogo-blog__hero-excerpt">{{ section.settings.hero_excerpt | escape }}</p>{% endif %}
+          </div>
+          {% if section.settings.show_hero_arrow %}<span class="drogo-blog__hero-arrow" aria-hidden="true">↗</span>{% endif %}
+        {% if section.settings.hero_link != blank %}</a>{% else %}</div>{% endif %}
+      </section>
+    {% endif %}
+
+    {% if section.settings.show_recent_heading %}
+      <div class="drogo-blog__section-heading">
+        <h2>{{ section.settings.recent_heading | escape }}</h2>
+        {% if section.settings.show_article_count %}
+          <span>{{ blog.articles_count }} {{ section.settings.articles_label | escape }}</span>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% paginate blog.articles by articles_to_show %}
+      <div class="drogo-blog__grid" role="list">
+        {% for article in blog.articles %}
+          {% liquid
+            assign article_cover_image = blank
+            if section.settings.article_cover_namespace != blank and section.settings.article_cover_key != blank
+              assign article_cover_field = article.metafields[section.settings.article_cover_namespace][section.settings.article_cover_key]
+              if article_cover_field != blank
+                assign article_cover_image = article_cover_field.value
+              endif
+            endif
+          %}
+          <article class="drogo-blog-card" role="listitem">
+            <a class="drogo-blog-card__image-link" href="{{ article.url }}" aria-label="{{ article.title | escape }}">
+              {% if article_cover_image != blank %}
+                {{ article_cover_image | image_url: width: 1000 | image_tag:
+                  class: 'drogo-blog-card__image',
+                  widths: '320, 480, 640, 800, 1000',
+                  sizes: '(min-width: 1200px) 24vw, (min-width: 750px) 46vw, 100vw',
+                  loading: 'lazy',
+                  alt: article_cover_image.alt | default: article.title
+                }}
+              {% else %}
+                <div class="drogo-blog-card__placeholder" aria-hidden="true"></div>
+              {% endif %}
+            </a>
+            <div class="drogo-blog-card__body">
+              {% if section.settings.show_card_category and article.tags.size > 0 %}
+                <p class="drogo-blog-card__category">{{ article.tags.first | escape }}</p>
+              {% endif %}
+              <h3 class="drogo-blog-card__title"><a href="{{ article.url }}">{{ article.title | escape }}</a></h3>
+              {% if section.settings.show_card_excerpt %}
+                <p class="drogo-blog-card__excerpt">{{ article.excerpt_or_content | strip_html | truncate: section.settings.card_excerpt_length }}</p>
+              {% endif %}
+              <div class="drogo-blog-card__meta">
+                {% if section.settings.show_author and article.author != blank %}
+                  <span>{{ article.author | escape }}</span>
+                {% endif %}
+                {% if section.settings.show_date %}
+                  <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: section.settings.date_format }}</time>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+        {% else %}
+          <p class="drogo-blog__empty">{{ section.settings.empty_message | escape }}</p>
+        {% endfor %}
+      </div>
+
+      {% if paginate.pages > 1 and section.settings.show_pagination %}
+        <nav class="drogo-blog__pagination" role="navigation" aria-label="Pagination">
+          {% if paginate.previous %}
+            <a class="drogo-blog__page-button" href="{{ paginate.previous.url }}">{{ section.settings.previous_label | escape }}</a>
+          {% endif %}
+          <span class="drogo-blog__page-count">{{ paginate.current_page }} / {{ paginate.pages }}</span>
+          {% if paginate.next %}
+            <a class="drogo-blog__page-button" href="{{ paginate.next.url }}">{{ section.settings.load_more_label | escape }}</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% endpaginate %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .drogo-blog {
+    background: var(--db-bg);
+    color: var(--db-text);
+    padding: var(--db-section-top) var(--db-side-padding) var(--db-section-bottom);
+    overflow: clip;
+  }
+  .drogo-blog__inner { width: 100%; max-width: var(--db-content-width); margin: 0 auto; }
+  .drogo-blog__header { text-align: center; margin: 0 auto 34px; max-width: 760px; }
+  .drogo-blog__eyebrow { color: var(--db-muted); font-size: 13px; letter-spacing: .04em; margin: 0 0 8px; }
+  .drogo-blog__heading { color: var(--db-text); font-size: var(--db-heading-size); line-height: 1.08; letter-spacing: -.035em; margin: 0; }
+  .drogo-blog__intro { color: var(--db-muted); margin: 12px auto 0; max-width: 620px; font-size: 15px; line-height: 1.6; }
+  .drogo-blog__hero { border-radius: var(--db-hero-radius); overflow: hidden; margin-bottom: 54px; }
+  .drogo-blog__hero-link { position: relative; display: block; min-height: 460px; color: #fff; background: #222; text-decoration: none; }
+  .drogo-blog__hero-picture { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .drogo-blog__hero-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .drogo-blog__hero-image--mobile { display: none; }
+  .drogo-blog__hero-placeholder { background: #333; }
+  .drogo-blog__hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, var(--db-overlay), transparent 80%), linear-gradient(0deg, var(--db-overlay), transparent 65%); opacity: var(--db-overlay-opacity); }
+  .drogo-blog__hero-content { position: absolute; left: clamp(24px, 5vw, 64px); right: 12%; bottom: clamp(24px, 5vw, 58px); max-width: 850px; }
+  .drogo-blog__featured-label, .drogo-blog__hero-category { display: inline-block; font-size: 13px; font-weight: 600; margin: 0 10px 12px 0; }
+  .drogo-blog__hero-title { color: #fff; font-size: clamp(30px, 4vw, 54px); line-height: 1.08; letter-spacing: -.035em; margin: 0; max-width: 900px; }
+  .drogo-blog__hero-excerpt { color: rgb(255 255 255 / .9); font-size: 14px; line-height: 1.55; max-width: 680px; margin: 14px 0 0; }
+  .drogo-blog__hero-arrow { position: absolute; right: 38px; top: 50%; transform: translateY(-50%); font-size: 52px; line-height: 1; }
+  .drogo-blog__section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 0 22px; }
+  .drogo-blog__section-heading h2 { color: var(--db-text); font-size: 23px; line-height: 1.2; margin: 0; letter-spacing: -.02em; }
+  .drogo-blog__section-heading span { color: var(--db-muted); font-size: 13px; }
+  .drogo-blog__grid { display: grid; grid-template-columns: repeat(var(--db-desktop-columns), minmax(0, 1fr)); gap: var(--db-desktop-gap); }
+  .drogo-blog-card { min-width: 0; background: var(--db-card-bg); border: 1px solid var(--db-card-border); border-radius: var(--db-card-radius); overflow: hidden; display: flex; flex-direction: column; }
+  .drogo-blog-card__image-link { display: block; position: relative; width: 100%; aspect-ratio: var(--db-desktop-image-ratio); overflow: hidden; background: #eee; }
+  .drogo-blog-card__image, .drogo-blog-card__placeholder { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
+  .drogo-blog-card:hover .drogo-blog-card__image { transform: scale(1.035); }
+  .drogo-blog-card__placeholder { background: #eee; }
+  .drogo-blog-card__body { display: flex; flex: 1; flex-direction: column; padding: 16px 16px 17px; }
+  .drogo-blog-card__category { color: var(--db-accent); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 7px; }
+  .drogo-blog-card__title { font-size: var(--db-card-title-size); line-height: 1.3; letter-spacing: -.015em; margin: 0; }
+  .drogo-blog-card__title a { color: var(--db-text); text-decoration: none; }
+  .drogo-blog-card__title a:hover { color: var(--db-accent); }
+  .drogo-blog-card__excerpt { color: var(--db-muted); font-size: 13px; line-height: 1.5; margin: 8px 0 14px; }
+  .drogo-blog-card__meta { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; color: var(--db-muted); font-size: 11px; margin-top: auto; padding-top: 12px; }
+  .drogo-blog__pagination { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 38px; }
+  .drogo-blog__page-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 7px; background: var(--db-button-bg); color: var(--db-button-text); text-decoration: none; font-size: 13px; font-weight: 600; }
+  .drogo-blog__page-count { color: var(--db-muted); font-size: 12px; }
+  .drogo-blog__empty { color: var(--db-muted); grid-column: 1 / -1; text-align: center; padding: 40px 0; }
+
+  @media (max-width: 749px) {
+    .drogo-blog { padding: clamp(26px, 7vw, 38px) 16px clamp(36px, 9vw, 52px); }
+    .drogo-blog__header { margin-bottom: 22px; text-align: left; }
+    .drogo-blog__eyebrow { font-size: 11px; margin-bottom: 6px; }
+    .drogo-blog__heading { font-size: var(--db-mobile-heading-size); line-height: 1.1; }
+    .drogo-blog__intro { font-size: 13px; line-height: 1.5; margin: 8px 0 0; }
+    .drogo-blog__hero { margin-bottom: 34px; border-radius: min(var(--db-hero-radius), 18px); }
+    .drogo-blog__hero-link { min-height: 0; aspect-ratio: 4 / 5; }
+    .drogo-blog__hero-image--desktop { display: none; }
+    .drogo-blog__hero-image--mobile { display: block; }
+    .drogo-blog__hero-shade { background: linear-gradient(0deg, rgb(0 0 0 / .76), rgb(0 0 0 / .04) 76%); }
+    .drogo-blog__hero-content { left: 18px; right: 18px; bottom: 20px; }
+    .drogo-blog__featured-label, .drogo-blog__hero-category { font-size: 11px; margin-bottom: 8px; }
+    .drogo-blog__hero-title { font-size: clamp(23px, 6.5vw, 32px); line-height: 1.08; }
+    .drogo-blog__hero-excerpt { font-size: 12px; line-height: 1.45; margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .drogo-blog__hero-arrow { right: 14px; top: 14px; transform: none; font-size: 30px; }
+    .drogo-blog__section-heading { margin-bottom: 15px; }
+    .drogo-blog__section-heading h2 { font-size: 19px; }
+    .drogo-blog__section-heading span { font-size: 11px; }
+    .drogo-blog__grid { grid-template-columns: 1fr; gap: var(--db-mobile-gap); }
+    .drogo-blog-card { border-radius: var(--db-card-radius); }
+    .drogo-blog-card__image-link { aspect-ratio: var(--db-mobile-image-ratio); }
+    .drogo-blog-card__body { padding: 13px 14px 14px; }
+    .drogo-blog-card__category { font-size: 10px; margin-bottom: 5px; }
+    .drogo-blog-card__title { font-size: var(--db-mobile-card-title-size); line-height: 1.28; }
+    .drogo-blog-card__excerpt { font-size: 12px; line-height: 1.45; margin: 6px 0 10px; }
+    .drogo-blog-card__meta { font-size: 10px; padding-top: 8px; }
+    .drogo-blog__pagination { margin-top: 26px; gap: 12px; }
+    .drogo-blog__page-button { min-height: 44px; padding: 0 18px; }
+  }
+  @media (min-width: 750px) and (max-width: 1023px) {
+    .drogo-blog__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .drogo-blog__hero-link { min-height: 390px; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Drogo blog listing",
+  "tag": "section",
+  "class": "section-drogo-blog-listing",
+  "settings": [
+    { "type": "header", "content": "Page heading" },
+    { "type": "checkbox", "id": "show_page_heading", "label": "Show page heading", "default": false },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "DROGO JOURNAL" },
+    { "type": "text", "id": "custom_heading", "label": "Custom heading", "default": "Stories for better living" },
+    { "type": "richtext", "id": "intro", "label": "Introduction" },
+    { "type": "range", "id": "heading_size", "label": "Desktop heading size", "min": 24, "max": 72, "step": 1, "unit": "px", "default": 42 },
+    { "type": "range", "id": "mobile_heading_size", "label": "Mobile heading size", "min": 20, "max": 42, "step": 1, "unit": "px", "default": 28 },
+
+    { "type": "header", "content": "Featured article" },
+    { "type": "checkbox", "id": "show_featured", "label": "Show featured article", "default": true },
+    { "type": "paragraph", "content": "Hero images are loaded only from the selected blog metafields. No latest-article image or content fallback is used." },
+    { "type": "paragraph", "content": "Article card cover images use the same article metafield as the Drogo Journal Blog section. No Shopify article featured-image fallback is used." },
+    { "type": "text", "id": "article_cover_namespace", "label": "Article cover metafield namespace", "default": "custom" },
+    { "type": "text", "id": "article_cover_key", "label": "Article cover metafield key", "default": "blog_section_image", "info": "Matches Drogo Journal Blog: custom.blog_section_image" },
+    { "type": "text", "id": "desktop_image_namespace", "label": "Desktop image metafield namespace", "default": "custom" },
+    { "type": "text", "id": "desktop_image_key", "label": "Desktop image metafield key", "default": "blog_hero_desktop" },
+    { "type": "text", "id": "mobile_image_namespace", "label": "Mobile image metafield namespace", "default": "custom" },
+    { "type": "text", "id": "mobile_image_key", "label": "Mobile image metafield key", "default": "blog_hero_mobile" },
+    { "type": "text", "id": "hero_image_alt", "label": "Hero image alt text", "default": "Drogo Journal featured story" },
+    { "type": "text", "id": "hero_title", "label": "Hero title", "default": "Stories for better living" },
+    { "type": "textarea", "id": "hero_excerpt", "label": "Hero description", "default": "Ideas, guides and inspiration for a more comfortable everyday." },
+    { "type": "url", "id": "hero_link", "label": "Hero destination (optional)" },
+    { "type": "text", "id": "featured_label", "label": "Featured label", "default": "Featured" },
+    { "type": "checkbox", "id": "show_hero_excerpt", "label": "Show featured excerpt", "default": true },
+    { "type": "checkbox", "id": "show_hero_arrow", "label": "Show hero arrow", "default": true },
+    { "type": "color", "id": "hero_overlay", "label": "Hero overlay color", "default": "#000000" },
+    { "type": "range", "id": "hero_overlay_opacity", "label": "Hero overlay opacity", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 30 },
+    { "type": "range", "id": "hero_radius", "label": "Hero corner radius", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 18 },
+
+    { "type": "header", "content": "Recent articles" },
+    { "type": "checkbox", "id": "show_recent_heading", "label": "Show recent heading", "default": true },
+    { "type": "text", "id": "recent_heading", "label": "Recent heading", "default": "Recent blog posts" },
+    { "type": "checkbox", "id": "show_article_count", "label": "Show article count", "default": false },
+    { "type": "text", "id": "articles_label", "label": "Article count label", "default": "articles" },
+    { "type": "range", "id": "articles_per_page", "label": "Articles per page (including featured)", "min": 4, "max": 24, "step": 1, "default": 10 },
+    { "type": "range", "id": "desktop_columns", "label": "Desktop columns", "min": 2, "max": 4, "step": 1, "default": 4 },
+    { "type": "checkbox", "id": "show_card_category", "label": "Show first article tag", "default": false },
+    { "type": "checkbox", "id": "show_card_excerpt", "label": "Show article excerpts", "default": true },
+    { "type": "range", "id": "card_excerpt_length", "label": "Card excerpt length", "min": 40, "max": 180, "step": 10, "default": 100 },
+    { "type": "range", "id": "card_title_size", "label": "Desktop card title size", "min": 14, "max": 28, "step": 1, "unit": "px", "default": 18 },
+    { "type": "range", "id": "mobile_card_title_size", "label": "Mobile card title size", "min": 14, "max": 24, "step": 1, "unit": "px", "default": 17 },
+    { "type": "checkbox", "id": "show_author", "label": "Show author", "default": false },
+    { "type": "checkbox", "id": "show_date", "label": "Show publication date", "default": true },
+    { "type": "select", "id": "date_format", "label": "Date format", "options": [
+      { "value": "%b %d, %Y", "label": "Nov 23, 2026" },
+      { "value": "%d %b %Y", "label": "23 Nov 2026" },
+      { "value": "%B %d, %Y", "label": "November 23, 2026" }
+    ], "default": "%b %d, %Y" },
+    { "type": "select", "id": "desktop_image_ratio", "label": "Desktop card image ratio", "options": [
+      { "value": "16 / 9", "label": "Landscape 16:9" },
+      { "value": "5 / 4", "label": "Landscape 5:4" },
+      { "value": "1 / 1", "label": "Square 1:1" },
+      { "value": "4 / 5", "label": "Portrait 4:5" }
+    ], "default": "1 / 1" },
+    { "type": "select", "id": "mobile_image_ratio", "label": "Mobile card image ratio", "options": [
+      { "value": "16 / 9", "label": "Landscape 16:9" },
+      { "value": "5 / 4", "label": "Landscape 5:4" },
+      { "value": "1 / 1", "label": "Square 1:1" },
+      { "value": "4 / 5", "label": "Portrait 4:5" }
+    ], "default": "1 / 1" },
+    { "type": "range", "id": "card_radius", "label": "Card corner radius", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 14 },
+
+    { "type": "header", "content": "Pagination" },
+    { "type": "checkbox", "id": "show_pagination", "label": "Show pagination", "default": true },
+    { "type": "text", "id": "load_more_label", "label": "Next page label", "default": "Load more" },
+    { "type": "text", "id": "previous_label", "label": "Previous page label", "default": "Previous" },
+    { "type": "text", "id": "empty_message", "label": "Empty blog message", "default": "No articles have been published yet." },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background", "label": "Section background", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#171717" },
+    { "type": "color", "id": "muted_color", "label": "Secondary text", "default": "#777777" },
+    { "type": "color", "id": "accent_color", "label": "Accent color", "default": "#F04432" },
+    { "type": "color", "id": "card_background", "label": "Card background", "default": "#FFFFFF" },
+    { "type": "color", "id": "card_border", "label": "Card border", "default": "#E7E7E7" },
+    { "type": "color", "id": "button_background", "label": "Pagination button background", "default": "#151515" },
+    { "type": "color", "id": "button_text", "label": "Pagination button text", "default": "#FFFFFF" },
+
+    { "type": "header", "content": "Layout and spacing" },
+    { "type": "range", "id": "content_width", "label": "Maximum content width", "min": 900, "max": 1800, "step": 50, "unit": "px", "default": 1600 },
+    { "type": "range", "id": "side_padding", "label": "Desktop side padding", "min": 12, "max": 80, "step": 2, "unit": "px", "default": 32 },
+    { "type": "range", "id": "desktop_gap", "label": "Desktop grid gap", "min": 12, "max": 48, "step": 2, "unit": "px", "default": 24 },
+    { "type": "range", "id": "mobile_gap", "label": "Mobile card gap", "min": 10, "max": 32, "step": 2, "unit": "px", "default": 18 },
+    { "type": "range", "id": "section_padding_top", "label": "Section top padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 24 },
+    { "type": "range", "id": "section_padding_bottom", "label": "Section bottom padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 64 }
+  ],
+  "presets": [{ "name": "Drogo blog listing" }]
+}
+{% endschema %}
