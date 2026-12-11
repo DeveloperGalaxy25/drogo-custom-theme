@@ -9,6 +9,23 @@
  */
 {
   "sections": {
+    "enquiry": {
+      "type": "drogo-contact-enquiry",
+      "settings": {
+        "section_heading": "Contact Us",
+        "section_subheading": "<p>We're here to help. Select the type of enquiry below and our team will get back to you.</p>",
+        "selector_heading": "How can we help you?",
+        "max_width": 1400,
+        "padding_top": 55,
+        "padding_bottom": 70,
+        "background_color": "{{ settings.color_palette.background }}",
+        "text_color": "{{ settings.color_palette.foreground }}",
+        "muted_color": "#999999",
+        "border_color": "{{ settings.color_palette.color3 }}",
+        "button_color": "#F24A2F",
+        "button_text_color": "{{ settings.color_palette.background }}"
+      }
+    },
     "main": {
       "type": "drogo-contact-page",
       "blocks": {
@@ -76,17 +93,19 @@
         "store"
       ],
       "settings": {
-        "heading": "Contact Us",
+        "heading": "",
         "heading_alignment": "center",
         "card_heading_alignment": "left",
         "info_heading_alignment": "left",
-        "map_title": "RMM Palmgrove - Drogo store location",
-        "map_embed_url": "https://www.google.com/maps?q=RMM+Palmgrove,+No.+23,+5,+Alagappa+Road,+Purasawalkkam,+Chennai,+Tamil+Nadu+600084&output=embed",
+        "show_map": true,
+        "show_address": true,
+        "map_title": "Drogo location - Chennai, Tamil Nadu 600084",
+        "map_embed_url": "https://www.google.com/maps?q=Chennai,+Tamil+Nadu+600084&output=embed",
         "map_placeholder": "Store map will appear here",
-        "map_link": "https://www.google.com/maps/search/?api=1&query=RMM+Palmgrove,+No.+23,+5,+Alagappa+Road,+Purasawalkkam,+Chennai,+Tamil+Nadu+600084",
+        "map_link": "https://www.google.com/maps/search/?api=1&query=Chennai%2C+Tamil+Nadu+600084",
         "map_link_label": "Open in Maps",
         "address_heading": "Address",
-        "address": "No. 23, 5, Alagappa Road, Purasawalkkam, Chennai, Tamil Nadu 600084",
+        "address": "Chennai, Tamil Nadu 600084",
         "phone_label": "Phone",
         "store_phone": "+91 73581 12078",
         "email_label": "Email",
@@ -107,6 +126,7 @@
     }
   },
   "order": [
+    "enquiry",
     "main"
   ]
 }

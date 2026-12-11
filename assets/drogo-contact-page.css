@@ -103,3 +103,6 @@ a.drogo-contact-card__link:hover svg { transform: translateX(3px); }
   .drogo-contact-page__socials a { width: 1.9rem; height: 1.9rem; }
 }
 @media (prefers-reduced-motion: reduce) { .drogo-contact-card, .drogo-contact-card__link svg, .drogo-contact-page__socials a { transition: none; } }
+
+/* Contact page layout when the map is disabled in section settings. */
+.drogo-contact-page__location--map-hidden { grid-template-columns: minmax(0, 1fr); }

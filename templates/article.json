@@ -45,10 +45,6 @@
         "show_share": true,
         "share_title": "Share this article",
         "show_tags": true,
-        "show_related": true,
-        "related_heading": "You may also like",
-        "related_count": 4,
-        "show_all_link": true,
         "background_color": "#ffffff",
         "card_background": "#f7f7f5",
         "text_color": "#171717"

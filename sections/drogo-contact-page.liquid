@@ -1,16 +1,18 @@
 {{ 'drogo-contact-page.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
-  assign contact_heading = section.settings.heading | default: page.title | default: 'Contact Us'
+  assign contact_heading = section.settings.heading
   assign map_title = section.settings.map_title | default: 'Drogo store location'
 -%}
 
 <section class="drogo-contact-page" data-section-id="{{ section.id }}" style="--dcp-content-width: {{ section.settings.content_width }}px; --dcp-card-heading-align: {{ section.settings.card_heading_alignment }}; --dcp-info-heading-align: {{ section.settings.info_heading_alignment }}; --dcp-padding-top: {{ section.settings.section_padding_top }}px; --dcp-padding-bottom: {{ section.settings.section_padding_bottom }}px;">
   <div class="drogo-contact-page__container">
-    <header class="drogo-contact-page__header drogo-contact-page__header--{{ section.settings.heading_alignment }}">
-      <h1 class="drogo-contact-page__title">{{ contact_heading | escape }}</h1>
-      <span class="drogo-contact-page__title-rule" aria-hidden="true"></span>
-    </header>
+    {%- if contact_heading != blank -%}
+      <header class="drogo-contact-page__header drogo-contact-page__header--{{ section.settings.heading_alignment }}">
+        <h1 class="drogo-contact-page__title">{{ contact_heading | escape }}</h1>
+        <span class="drogo-contact-page__title-rule" aria-hidden="true"></span>
+      </header>
+    {%- endif -%}
 
     {%- if section.blocks.size > 0 -%}
       <div class="drogo-contact-page__actions" role="list">
@@ -57,7 +59,9 @@
       </div>
     {%- endif -%}
 
-    <div class="drogo-contact-page__location">
+    {%- if section.settings.show_map or section.settings.show_address -%}
+    <div class="drogo-contact-page__location{% unless section.settings.show_map %} drogo-contact-page__location--map-hidden{% endunless %}">
+      {%- if section.settings.show_map -%}
       <div class="drogo-contact-page__map-wrap">
         {%- if section.settings.map_embed_url != blank -%}
           <iframe
@@ -83,9 +87,10 @@
           </a>
         {%- endif -%}
       </div>
+      {%- endif -%}
 
       <div class="drogo-contact-page__info">
-        {%- if section.settings.address_heading != blank -%}
+        {%- if section.settings.show_address and section.settings.address_heading != blank -%}
           <section class="drogo-contact-info">
             <h2>{{ section.settings.address_heading | escape }}</h2>
             {%- if section.settings.address != blank -%}<p>{{ section.settings.address | escape | newline_to_br }}</p>{%- endif -%}
@@ -120,6 +125,7 @@
         {%- endif -%}
       </div>
     </div>
+    {%- endif -%}
   </div>
 </section>
 
@@ -129,7 +135,7 @@
   "tag": "section",
   "class": "drogo-contact-page-section",
   "settings": [
-    { "type": "text", "id": "heading", "label": "Page heading", "default": "Contact Us" },
+    { "type": "text", "id": "heading", "label": "Page heading" },
     { "type": "select", "id": "heading_alignment", "label": "Page heading alignment", "default": "left", "options": [
       { "value": "left", "label": "Left" },
       { "value": "center", "label": "Center" },
@@ -146,15 +152,17 @@
       { "value": "right", "label": "Right" }
     ] },
     { "type": "header", "content": "Store location" },
+    { "type": "checkbox", "id": "show_map", "label": "Show map", "default": true },
+    { "type": "checkbox", "id": "show_address", "label": "Show address and store details", "default": true },
     { "type": "text", "id": "map_title", "label": "Map accessible title", "default": "Drogo store location" },
-    { "type": "textarea", "id": "map_embed_url", "label": "Google Maps embed URL", "default": "https://www.google.com/maps?q=RMM+Palmgrove,+No.+23,+5,+Alagappa+Road,+Purasawalkkam,+Chennai,+Tamil+Nadu+600084&output=embed", "info": "Paste the embed URL from Google Maps. Leave blank to use the map image or placeholder." },
+    { "type": "textarea", "id": "map_embed_url", "label": "Google Maps embed URL", "default": "https://www.google.com/maps?q=Chennai,+Tamil+Nadu+600084&output=embed", "info": "Paste the embed URL from Google Maps. Leave blank to use the map image or placeholder." },
     { "type": "image_picker", "id": "map_image", "label": "Fallback map image" },
     { "type": "text", "id": "map_placeholder", "label": "Map placeholder text", "default": "Store map will appear here" },
     { "type": "url", "id": "map_link", "label": "Open in Maps URL" },
     { "type": "text", "id": "map_link_label", "label": "Map link label", "default": "Open in Maps" },
     { "type": "header", "content": "Address and store contact" },
     { "type": "text", "id": "address_heading", "label": "Address heading", "default": "Address" },
-    { "type": "textarea", "id": "address", "label": "Store address", "default": "No. 23, 5, Alagappa Road, Purasawalkkam, Chennai, Tamil Nadu 600084" },
+    { "type": "textarea", "id": "address", "label": "Store address", "default": "Chennai, Tamil Nadu 600084" },
     { "type": "text", "id": "phone_label", "label": "Phone label", "default": "Phone" },
     { "type": "text", "id": "store_phone", "label": "Store phone", "default": "+91 73581 12078" },
     { "type": "text", "id": "email_label", "label": "Email label", "default": "Email" },
