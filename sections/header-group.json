@@ -143,6 +143,7 @@
           "type": "nav_item",
           "settings": {
             "label": "All Categories",
+            "nav_link": "shopify://collections",
             "show_badge": false,
             "badge_text": "NEW",
             "badge_bg": "#ff4d5e",
@@ -281,6 +282,7 @@
           "type": "nav_item",
           "settings": {
             "label": "Combos",
+            "nav_link": "",
             "show_badge": false,
             "badge_text": "NEW",
             "badge_bg": "#ff4d5e",
@@ -389,6 +391,7 @@
           "type": "nav_item",
           "settings": {
             "label": "Bestsellers",
+            "nav_link": "shopify://collections/best-seller",
             "show_badge": true,
             "badge_text": "NEW",
             "badge_bg": "#ff4d5e",
@@ -407,9 +410,10 @@
           "type": "nav_item",
           "settings": {
             "label": "Offers",
+            "nav_link": "",
             "show_badge": false,
             "badge_text": "NEW",
-            "badge_bg": "#F24A2F",
+            "badge_bg": "#f24a2f",
             "badge_text_color": "#ffffff",
             "menu": "",
             "product_collection": "",
@@ -556,6 +560,7 @@
           "type": "nav_item",
           "settings": {
             "label": "New Launches",
+            "nav_link": "",
             "show_badge": false,
             "badge_text": "NEW",
             "badge_bg": "#ff4d5e",
@@ -574,6 +579,7 @@
           "type": "nav_item",
           "settings": {
             "label": "Shop By Chair",
+            "nav_link": "",
             "show_badge": false,
             "badge_text": "NEW",
             "badge_bg": "#ff4d5e",
@@ -592,6 +598,7 @@
           "type": "nav_item",
           "settings": {
             "label": "More",
+            "nav_link": "",
             "show_badge": false,
             "badge_text": "NEW",
             "badge_bg": "#ff4d5e",

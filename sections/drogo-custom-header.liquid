@@ -20,7 +20,7 @@
         {% for block in nav_blocks %}
           {%- assign nav_menu = block.settings.menu -%}
           <div class="dch-nav-item" data-menu-id="{{ block.id }}" {{ block.shopify_attributes }}>
-            <button class="dch-nav-trigger" type="button" aria-expanded="false" aria-controls="DCHMega-{{ section.id }}-{{ block.id }}">
+            <button class="dch-nav-trigger" type="button" aria-expanded="false" aria-controls="DCHMega-{{ section.id }}-{{ block.id }}" onclick="window.location.href='{{block.settings.nav_link | default: routes.root_url}}'">
               {% if block.settings.show_badge %}
                 <span class="dch-nav-badge" style="--dch-nav-badge-bg: {{ block.settings.badge_bg }}; --dch-nav-badge-fg: {{ block.settings.badge_text_color }};">{{ block.settings.badge_text | default: 'NEW' | escape }}</span>
               {% endif %}
@@ -1252,6 +1252,11 @@
           "id": "label",
           "label": "Menu label",
           "default": "All Categories"
+        },
+        {
+          "type": "url",
+          "id": "nav_link",
+          "label": "Navigation link"
         },
         {
           "type": "checkbox",
