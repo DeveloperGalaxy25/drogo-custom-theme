@@ -95,6 +95,22 @@
       aria-label="{{- product.title -}}"
     >
       {% liquid
+        assign search_card_image = blank
+        if request.page_type == 'search'
+          assign search_card_image_field = product.metafields.custom.transparent_image
+          if search_card_image_field != blank
+            assign search_card_image_value = search_card_image_field.value
+            if search_card_image_value.preview_image != blank
+              assign search_card_image = search_card_image_value.preview_image
+            elsif search_card_image_value.width != blank
+              assign search_card_image = search_card_image_value
+            endif
+          endif
+          if search_card_image == blank
+            assign search_card_image = product.images.first | default: product.featured_media.preview_image | default: product.featured_image
+          endif
+          assign search_card_image_alt = search_card_image.alt | default: product.title
+        endif
         assign featured_media = product.featured_media
 
         assign featured_media_loading = 'lazy'
@@ -114,7 +130,22 @@
 
         assign featured_media_class = media_class | replace: '[media_type]', featured_media.media_type | append: media_class_suffix
       %}
-      {%- if product.media.size == 1 -%}
+      {%- if request.page_type == 'search' and search_card_image != blank -%}
+        <div
+          class="product-media-container media-fit product-media-container--image drogo-search-card-media"
+          style="--product-media-fit: contain;"
+        >
+          {{ search_card_image
+            | image_url: width: 900
+            | image_tag:
+              class: 'product-media__image drogo-search-card-image',
+              loading: featured_media_loading,
+              widths: '240,360,480,600,750,900',
+              sizes: featured_media_sizes,
+              alt: search_card_image_alt
+          }}
+        </div>
+      {%- elsif product.media.size == 1 -%}
         <div
           class="{{ featured_media_class }}"
           style="--product-media-fit: {{ media_fit | default: 'cover' }};"

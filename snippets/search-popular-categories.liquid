@@ -1,0 +1,28 @@
+{%- liquid
+  assign popular_search_menu = linklists['all-categories']
+-%}
+{%- if popular_search_menu != blank and popular_search_menu.links.size > 0 -%}
+  <section class="search-popular" aria-labelledby="SearchPopularHeading">
+    <h3 id="SearchPopularHeading" class="search-popular__heading">Popular Searches</h3>
+    <div class="search-popular__grid">
+      {%- assign shown_categories = 0 -%}
+      {%- for popular_link in popular_search_menu.links -%}
+        {%- if popular_link.type == 'collection_link' and popular_link.object != blank and shown_categories < 6 -%}
+          {%- assign popular_collection = popular_link.object -%}
+          {%- assign popular_image = popular_collection.image | default: popular_collection.products.first.featured_image -%}
+          <a class="search-popular__card" href="{{ popular_link.url }}">
+            <span class="search-popular__image">
+              {%- if popular_image != blank -%}
+                {{ popular_image | image_url: width: 420 | image_tag: loading: 'lazy', widths: '140,210,280,420', alt: popular_link.title }}
+              {%- else -%}
+                <span class="search-popular__image-placeholder" aria-hidden="true">{{ popular_link.title | slice: 0, 1 | upcase }}</span>
+              {%- endif -%}
+            </span>
+            <span class="search-popular__label">{{ popular_link.title | escape }}</span>
+          </a>
+          {%- assign shown_categories = shown_categories | plus: 1 -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </section>
+{%- endif -%}

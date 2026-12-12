@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "main": {
+      "type": "drogo-policy-page",
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
