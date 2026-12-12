@@ -1,0 +1,102 @@
+{{ 'drogo-search-experience.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'drogo-search-experience.js' | asset_url }}" defer></script>
+
+<section
+  id="DrogoSearchExperience"
+  class="drogo-search{% if request.page_type == 'search' %} drogo-search--results-page is-open{% endif %}"
+  data-drogo-search
+  {% unless request.page_type == 'search' %}hidden{% endunless %}
+  {% if request.page_type == 'search' %}data-search-page="true"{% endif %}
+  data-search-url="{{ routes.search_url }}"
+  data-suggest-url="{{ routes.predictive_search_url }}"
+>
+  {% if request.page_type == 'search' and section.settings.show_results_heading %}
+    <div class="drogo-search__results-heading-wrap">
+      <h1 class="drogo-search__results-heading">{{ section.settings.results_heading | default: 'Search Results' | escape }}</h1>
+    </div>
+  {% endif %}
+
+  <div class="drogo-search__bar-wrap">
+    <div class="drogo-search__bar-inner">
+    <form class="drogo-search__form" action="{{ routes.search_url }}" method="get" role="search" autocomplete="off">
+      <svg class="drogo-search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.2 16.2 4.3 4.3"/></svg>
+      <label class="visually-hidden" for="DrogoSearchInput-{{ section.id }}">Search products</label>
+      <input id="DrogoSearchInput-{{ section.id }}" class="drogo-search__input" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ section.settings.placeholder | escape }}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="DrogoSearchSuggestions-{{ section.id }}" data-search-input>
+      <input type="hidden" name="options[prefix]" value="last">
+      <button class="drogo-search__clear" type="button" data-search-clear aria-label="Clear search" {% if search.terms == blank %}hidden{% endif %}>×</button>
+      <button class="drogo-search__submit" type="submit" aria-label="Submit search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.2 16.2 4.3 4.3"/></svg></button>
+    </form>
+    {% unless request.page_type == 'search' %}
+      <button class="drogo-search__close" type="button" data-search-close aria-label="Close search">×</button>
+    {% endunless %}
+    </div>
+  </div>
+
+  <div class="drogo-search__body">
+    <div class="drogo-search__popular" data-search-popular {% if search.terms != blank %}hidden{% endif %}>
+      <h2>{{ section.settings.popular_title | escape }}</h2>
+      <div class="drogo-search__popular-carousel" data-search-carousel>
+        <div class="drogo-search__popular-grid" role="list" aria-label="Popular product categories" data-search-carousel-track>
+          {% for block in section.blocks %}
+            {% assign category_title = block.settings.title | default: block.settings.search_term | default: 'Category' %}
+            {% assign category_url = block.settings.link %}
+            {% assign category_query = block.settings.search_term | default: category_title %}
+            <a class="drogo-search__popular-tile" href="{% if category_url != blank %}{{ category_url }}{% else %}{{ routes.search_url }}?q={{ category_query | url_encode }}{% endif %}" role="listitem" {{ block.shopify_attributes }}>
+              <span class="drogo-search__popular-media">
+                {% if block.settings.image != blank %}
+                  {{ block.settings.image | image_url: width: 720 | image_tag: loading: 'lazy', widths: '240,360,480,600,720', sizes: '(min-width: 1200px) 200px, (min-width: 750px) 190px, 42vw', alt: category_title }}
+                {% else %}
+                  <span class="drogo-search__tile-placeholder" aria-hidden="true">{{ category_title | slice: 0, 1 | upcase }}</span>
+                {% endif %}
+              </span>
+              <span class="drogo-search__popular-label">{{ category_title | escape }}</span>
+            </a>
+          {% endfor %}
+        </div>
+        <div class="drogo-search__carousel-controls" aria-label="Popular categories navigation">
+          <button class="drogo-search__carousel-button" type="button" data-carousel-prev aria-label="Previous categories" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button class="drogo-search__carousel-button" type="button" data-carousel-next aria-label="Next categories">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+      {% if section.blocks.size == 0 and request.design_mode %}
+        <p class="drogo-search__empty-state">Add Popular category blocks and choose an image for each category.</p>
+      {% endif %}
+    </div>
+
+    <div class="drogo-search__suggestions" id="DrogoSearchSuggestions-{{ section.id }}" data-search-suggestions hidden>
+      <div class="drogo-search__suggestion-list" data-search-suggestion-list></div>
+      <a class="drogo-search__view-all" data-search-view-all href="{{ routes.search_url }}">View Results</a>
+      <p class="drogo-search__no-results" data-search-no-results hidden>No matching products found. Try another search.</p>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Drogo search experience",
+  "settings": [
+    { "type": "text", "id": "placeholder", "label": "Search placeholder", "default": "Search for products" },
+    { "type": "text", "id": "popular_title", "label": "Popular searches heading", "default": "Popular Searches" },
+    { "type": "checkbox", "id": "show_results_heading", "label": "Show heading on search results page", "default": true },
+    { "type": "text", "id": "results_heading", "label": "Search results heading", "default": "Search Results" }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Popular category",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Category title", "default": "Office Chairs" },
+        { "type": "image_picker", "id": "image", "label": "Square category image" },
+        { "type": "url", "id": "link", "label": "Category link", "info": "Link to a collection or search page." },
+        { "type": "text", "id": "search_term", "label": "Search term fallback", "info": "Used when no category link is selected." }
+      ]
+    }
+  ],
+  "max_blocks": 20,
+  "presets": [{ "name": "Drogo search experience", "blocks": [{ "type": "category" }, { "type": "category" }, { "type": "category" }] }]
+}
+{% endschema %}

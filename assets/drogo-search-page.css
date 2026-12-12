@@ -91,7 +91,8 @@
 }
 
 .template-search .facets--horizontal .products-count-wrapper {
-  margin-inline-end: auto;
+  margin-inline-start: 0 !important;
+  margin-inline-end: auto !important;
   color: rgba(17, 17, 17, .68);
   font-size: .9rem;
 }

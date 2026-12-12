@@ -322,9 +322,14 @@
 #DrogoMainCollection-{{ section.id }} .dmc-result-count {
   font-size: 14px;
   letter-spacing: .01em;
+
+  margin-right: auto;
+  text-align: left;
+  flex: 0 0 auto;
 }
 #DrogoMainCollection-{{ section.id }} .dmc-toolbar-actions {
   gap: 12px;
+  margin-left: auto;
 }
 #DrogoMainCollection-{{ section.id }} .dmc-sort {
   min-height: 44px;
@@ -539,13 +544,16 @@
     row-gap: 10px;
   }
   #DrogoMainCollection-{{ section.id }} .dmc-result-count {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     min-width: 0;
+    margin-right: auto;
+    text-align: left;
   }
   #DrogoMainCollection-{{ section.id }} .dmc-toolbar-actions {
     display: flex;
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     min-width: 0;
+    margin-left: auto;
     flex-wrap: nowrap;
     align-items: center;
     gap: 8px;
@@ -1452,6 +1460,39 @@
   }, { once: true });
 })();
 </script>
+
+<style>
+/* Collection toolbar alignment: keep the result count anchored to the left. */
+#DrogoMainCollection-{{ section.id }} .dmc-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-content: initial;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-result-count {
+  justify-self: start;
+  margin: 0;
+  text-align: left;
+  min-width: 0;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-toolbar-actions {
+  justify-self: end;
+  margin: 0;
+}
+@media (max-width: 749px) {
+  #DrogoMainCollection-{{ section.id }} .dmc-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-result-count {
+    justify-self: start;
+    margin: 0;
+  }
+  #DrogoMainCollection-{{ section.id }} .dmc-toolbar-actions {
+    justify-self: end;
+    margin: 0;
+  }
+}
+</style>
 
 {% schema %}
 {

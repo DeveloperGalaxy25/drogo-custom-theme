@@ -235,3 +235,35 @@
     box-sizing: border-box;
   }
 }
+/* Mobile drawer search launcher now opens the inline search section. */
+.dch-drawer-search{width:calc(100% - 40px);align-items:center;justify-content:space-between;padding:0 16px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.dch-drawer-search span{color:#777}
+.dch-drawer-search>svg{width:22px;height:22px;flex:none}
+
+/* Keep the search launcher visible in both desktop and mobile Drogo headers. */
+.drogo-header .dch-desktop .dch-actions [data-drogo-search-toggle],
+.drogo-header .dch-mobile-bar .dch-actions [data-drogo-search-toggle] {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+  color: var(--dch-fg, #111);
+}
+
+.drogo-header .dch-actions [data-drogo-search-toggle] svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+  flex: 0 0 21px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.drogo-header .dch-actions [data-drogo-search-toggle]:hover {
+  color: var(--dch-accent, #F25A2F);
+}
+

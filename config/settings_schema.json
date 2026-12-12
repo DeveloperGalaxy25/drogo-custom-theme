@@ -2133,5 +2133,17 @@
         "default": "equal-width-buttons"
       }
     ]
+  },
+  {
+    "name": "Search suggestions",
+    "settings": [
+      {
+        "type": "textarea",
+        "id": "search_suggestion_tags",
+        "label": "Popular search tags",
+        "info": "Enter comma-separated search terms shown when there are no recently viewed products.",
+        "default": "Office Chairs, Ergonomic Chairs, Gaming Chairs, Laptop Tables, Standing Desks, Chair Accessories"
+      }
+    ]
   }
 ]

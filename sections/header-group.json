@@ -778,10 +778,132 @@
         "menu_gap": 22,
         "mega_padding": 32
       }
+    },
+    "drogo_search_experience": {
+      "type": "drogo-search-experience",
+      "blocks": {
+        "popular_office_chairs": {
+          "type": "category",
+          "settings": {
+            "title": "Office Chairs",
+            "image": "",
+            "link": "",
+            "search_term": "office chairs"
+          }
+        },
+        "popular_gaming_chairs": {
+          "type": "category",
+          "settings": {
+            "title": "Gaming Chairs",
+            "image": "",
+            "link": "",
+            "search_term": "gaming chairs"
+          }
+        },
+        "popular_posture_series": {
+          "type": "category",
+          "settings": {
+            "title": "Posture Series",
+            "image": "",
+            "link": "",
+            "search_term": "posture series chairs"
+          }
+        },
+        "popular_cross_legged": {
+          "type": "category",
+          "settings": {
+            "title": "Cross Legged Chairs",
+            "image": "",
+            "link": "",
+            "search_term": "cross legged chairs"
+          }
+        },
+        "popular_recliners": {
+          "type": "category",
+          "settings": {
+            "title": "Recliners",
+            "image": "",
+            "link": "",
+            "search_term": "recliner chairs"
+          }
+        },
+        "popular_sofa_beds": {
+          "type": "category",
+          "settings": {
+            "title": "Sofa Cum Bed",
+            "image": "",
+            "link": "",
+            "search_term": "sofa cum bed"
+          }
+        },
+        "popular_standing_desks": {
+          "type": "category",
+          "settings": {
+            "title": "Standing Desks",
+            "image": "",
+            "link": "",
+            "search_term": "standing desks"
+          }
+        },
+        "popular_portable_tables": {
+          "type": "category",
+          "settings": {
+            "title": "Portable Tables & Chairs",
+            "image": "",
+            "link": "",
+            "search_term": "portable tables chairs"
+          }
+        },
+        "popular_accessories": {
+          "type": "category",
+          "settings": {
+            "title": "Accessories",
+            "image": "",
+            "link": "",
+            "search_term": "chair accessories"
+          }
+        },
+        "popular_bulk_orders": {
+          "type": "category",
+          "settings": {
+            "title": "Bulk Orders",
+            "image": "",
+            "link": "",
+            "search_term": "bulk orders"
+          }
+        },
+        "popular_pre_orders": {
+          "type": "category",
+          "settings": {
+            "title": "Pre Orders",
+            "image": "",
+            "link": "",
+            "search_term": "pre order chairs"
+          }
+        }
+      },
+      "block_order": [
+        "popular_office_chairs",
+        "popular_gaming_chairs",
+        "popular_posture_series",
+        "popular_cross_legged",
+        "popular_recliners",
+        "popular_sofa_beds",
+        "popular_standing_desks",
+        "popular_portable_tables",
+        "popular_accessories",
+        "popular_bulk_orders",
+        "popular_pre_orders"
+      ],
+      "settings": {
+        "placeholder": "Search for products",
+        "popular_title": "Popular Searches"
+      }
     }
   },
   "order": [
     "header_announcements_aBDnet",
-    "drogo_custom_header"
+    "drogo_custom_header",
+    "drogo_search_experience"
   ]
 }

@@ -104,7 +104,7 @@
     let activeMenuItem = null;
     let menuSwitchTimer = null;
     const motionReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const closeMenus = () => {
+    const closeMenus = (immediate = false) => {
       if (menuSwitchTimer) { window.clearTimeout(menuSwitchTimer); menuSwitchTimer = null; }
       activeMenuItem = null;
       navItems.forEach((item) => {
@@ -116,6 +116,12 @@
         const previousTimer = menuCloseTimers.get(panel);
         if (previousTimer) window.clearTimeout(previousTimer);
         if (panel.hidden) return;
+        if (immediate) {
+          panel.hidden = true;
+          panel.classList.remove('is-closing');
+          menuCloseTimers.delete(panel);
+          return;
+        }
         panel.classList.add('is-closing');
         const delay = motionReduced() ? 0 : 180;
         menuCloseTimers.set(panel, window.setTimeout(() => {
@@ -125,6 +131,16 @@
         }, delay));
       });
     };
+    // The inline search lives beside the header in the header group. When it is
+    // opened, explicitly close every mega menu and the mobile drawer first.
+    document.addEventListener('drogo:search:opening', () => {
+      // Search is an inline panel below the header, so close mega menus
+      // synchronously before revealing it. This prevents a one-frame overlap
+      // and avoids the outgoing menu's transition sitting above the search.
+      closeMenus(true);
+      closeDrawer();
+    });
+
     const openMenu = (item, hover = false) => {
       const button = item.querySelector('.dch-nav-trigger');
       const panel = item.querySelector('.dch-mega');
@@ -207,11 +223,6 @@
     backdrop?.addEventListener('click', closeDrawer);
     drawer?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
       if (link.getAttribute('href') && link.getAttribute('href') !== '#') closeDrawer();
-    }));
-    root.querySelectorAll('[data-dch-search]').forEach((button) => button.addEventListener('click', () => {
-      const search = document.querySelector('predictive-search, [data-search-drawer], #SearchDrawer');
-      if (search) { search.open?.(); search.classList.add('is-open'); }
-      else window.location.href = `${window.Shopify?.routes?.root || '/'}search`;
     }));
     document.addEventListener('shopify:section:unload', (event) => {
       if (event.detail?.sectionId === root.dataset.sectionId) {
