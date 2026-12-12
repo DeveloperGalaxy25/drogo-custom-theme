@@ -49,7 +49,9 @@
       {% if section.settings.show_contents %}
         <aside class="drogo-policy__toc">
           <span class="drogo-policy__toc-label">{{ section.settings.contents_label | escape }}</span>
-          <a href="#policy-content">{{ section.settings.policy_link_label | escape }}</a>
+          <nav class="drogo-policy__toc-links" aria-label="{{ section.settings.contents_label | escape }}">
+            <p class="drogo-policy__toc-empty">Policy sections will appear here.</p>
+          </nav>
           {% if section.settings.contact_link != blank %}
             <a href="{{ section.settings.contact_link }}">{{ section.settings.contact_link_label | escape }}</a>
           {% endif %}
@@ -101,6 +103,14 @@
   #DrogoPolicy-{{ section.id }} .drogo-policy__toc-label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dp-muted)}
   #DrogoPolicy-{{ section.id }} .drogo-policy__toc a{color:var(--dp-text);font-size:13px;text-decoration:none}
   #DrogoPolicy-{{ section.id }} .drogo-policy__toc a:hover{color:var(--dp-accent)}
+  #DrogoPolicy-{{ section.id }} .drogo-policy__toc-links{display:grid;gap:12px}
+  #DrogoPolicy-{{ section.id }} .drogo-policy__toc-links a{display:block;color:var(--dp-text);font-size:13px;line-height:1.45;text-decoration:none;padding:2px 0;transition:color .2s ease,transform .2s ease}
+  #DrogoPolicy-{{ section.id }} .drogo-policy__toc-links a:hover,
+  #DrogoPolicy-{{ section.id }} .drogo-policy__toc-links a.is-active{color:var(--dp-accent)}
+  #DrogoPolicy-{{ section.id }} .drogo-policy__toc-links a:hover{transform:translateX(3px)}
+  #DrogoPolicy-{{ section.id }} .drogo-policy__toc-links a.is-subsection{padding-left:12px;font-size:12px;color:var(--dp-muted)}
+  #DrogoPolicy-{{ section.id }} .drogo-policy__toc-empty{margin:0;color:var(--dp-muted);font-size:12px}
+  #DrogoPolicy-{{ section.id }} .drogo-policy__content [id]{scroll-margin-top:120px}
   #DrogoPolicy-{{ section.id }} .drogo-policy__content{min-width:0;font-size:15px;line-height:1.8;color:var(--dp-text);overflow-wrap:anywhere}
   #DrogoPolicy-{{ section.id }} .drogo-policy__content h1,#DrogoPolicy-{{ section.id }} .drogo-policy__content h2{font-size:clamp(20px,2.2vw,26px);line-height:1.25;letter-spacing:-.025em;margin:2em 0 .7em;font-weight:650}
   #DrogoPolicy-{{ section.id }} .drogo-policy__content h3,#DrogoPolicy-{{ section.id }} .drogo-policy__content h4{font-size:17px;line-height:1.4;margin:1.7em 0 .5em;font-weight:650}
@@ -131,12 +141,77 @@
   }
 </style>
 
+
+<script>
+(() => {
+  const root = document.getElementById('DrogoPolicy-{{ section.id }}');
+  if (!root || root.dataset.tocReady === 'true') return;
+  root.dataset.tocReady = 'true';
+
+  const content = root.querySelector('.drogo-policy__content');
+  const nav = root.querySelector('.drogo-policy__toc-links');
+  if (!content || !nav) return;
+
+  const headings = Array.from(content.querySelectorAll('h2, h3'))
+    .filter((heading) => heading.textContent.trim().length);
+  const slugify = (value) => value.toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'policy-section';
+  const used = new Set();
+  nav.innerHTML = '';
+
+  headings.forEach((heading) => {
+    const base = heading.id || slugify(heading.textContent);
+    let id = base;
+    let suffix = 2;
+    while (used.has(id) || (document.getElementById(id) && document.getElementById(id) !== heading)) {
+      id = `${base}-${suffix++}`;
+    }
+    used.add(id);
+    heading.id = id;
+
+    const link = document.createElement('a');
+    link.href = `#${id}`;
+    link.textContent = heading.textContent.trim();
+    if (heading.tagName === 'H3') link.classList.add('is-subsection');
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      history.replaceState(null, '', `#${id}`);
+      heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    nav.appendChild(link);
+  });
+
+  if (!headings.length) {
+    nav.innerHTML = '<p class="drogo-policy__toc-empty">No section headings found in this policy.</p>';
+    return;
+  }
+
+  const links = Array.from(nav.querySelectorAll('a'));
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        links.forEach((link) => link.classList.toggle('is-active', link.hash === `#${entry.target.id}`));
+      });
+    }, { rootMargin: '-18% 0px -70% 0px', threshold: 0 });
+    headings.forEach((heading) => observer.observe(heading));
+  }
+
+  if (window.location.hash) {
+    const targetId = decodeURIComponent(window.location.hash.slice(1));
+    const target = headings.find((heading) => heading.id === targetId);
+    if (target) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+  }
+})();
+</script>
+
 {% schema %}
 {
   "name": "Drogo policy page",
   "settings": [
     {"type":"text","id":"eyebrow","label":"Eyebrow","default":"DROGO CUSTOMER CARE"},
-    {"type":"text","id":"heading","label":"Refund policy heading","default":"Refund policy"},
+    {"type":"text","id":"heading","label":"Policy page heading","default":"Replacement & Warranty"},
     {"type":"text","id":"privacy_heading","label":"Privacy policy heading","default":"Privacy policy"},
     {"type":"text","id":"terms_heading","label":"Terms heading","default":"Terms of service"},
     {"type":"text","id":"shipping_heading","label":"Shipping heading","default":"Shipping policy"},
