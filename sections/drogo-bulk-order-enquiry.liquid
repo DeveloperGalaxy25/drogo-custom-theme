@@ -1,0 +1,2004 @@
+{% liquid
+  assign current_product = product
+
+  if current_product
+    assign selected_variant = current_product.selected_or_first_available_variant
+  endif
+%}
+
+<section
+  id="BulkOrderEnquiry-{{ section.id }}"
+  class="bulk-order-enquiry"
+  data-section-id="{{ section.id }}"
+  data-worker-url="https://bulk-order-api.developer-dad.workers.dev/api/bulk-enquiry"
+>
+
+  <div class="bulk-order-enquiry__container">
+
+    {% if section.settings.show_badge %}
+      <div class="bulk-order-enquiry__badge">
+        {{ section.settings.badge_text }}
+      </div>
+    {% endif %}
+
+    <div class="bulk-order-enquiry__header">
+
+      {% if section.settings.heading != blank %}
+        <h2 class="global-section-heading">
+          {{ section.settings.heading }}
+        </h2>
+      {% endif %}
+
+      {% if section.settings.description != blank %}
+        <div class="bulk-order-enquiry__description">
+          {{ section.settings.description }}
+        </div>
+      {% endif %}
+
+    </div>
+
+
+    {% if current_product %}
+
+      <div class="bulk-order-enquiry__product">
+
+        <div class="bulk-order-enquiry__product-image">
+
+          {% if current_product.featured_image %}
+
+            {{
+              current_product.featured_image
+              | image_url: width: 240
+              | image_tag:
+                loading: 'lazy',
+                widths: '120,180,240',
+                sizes: '120px',
+                alt: current_product.title
+            }}
+
+          {% endif %}
+
+        </div>
+
+
+        <div class="bulk-order-enquiry__product-info">
+
+          <div class="bulk-order-enquiry__product-label">
+            PRODUCT
+          </div>
+
+          <div class="bulk-order-enquiry__product-title">
+            {{ current_product.title }}
+          </div>
+
+          <div
+            class="bulk-order-enquiry__product-variant"
+            data-product-variant
+          >
+            {{ selected_variant.title }}
+          </div>
+
+          <div
+            class="bulk-order-enquiry__product-sku"
+            data-product-sku
+          >
+            {% if selected_variant.sku != blank %}
+              SKU: {{ selected_variant.sku }}
+            {% endif %}
+          </div>
+
+        </div>
+
+      </div>
+
+    {% endif %}
+
+
+    <form
+      class="bulk-order-enquiry__form"
+      data-bulk-enquiry-form
+      novalidate
+    >
+
+      <!-- Honeypot -->
+
+      <div
+        class="bulk-order-enquiry__honeypot"
+        aria-hidden="true"
+      >
+        <label>
+          Website
+        </label>
+
+        <input
+          type="text"
+          name="website"
+          tabindex="-1"
+          autocomplete="off"
+        >
+      </div>
+
+
+      <!-- Customer Information -->
+
+      <div class="bulk-order-enquiry__section">
+
+        <div class="bulk-order-enquiry__section-heading">
+          Customer Information
+        </div>
+
+
+        <div class="bulk-order-enquiry__grid">
+
+          <div class="bulk-order-enquiry__field">
+
+            <label for="BulkOrderName-{{ section.id }}">
+              Full Name <span>*</span>
+            </label>
+
+            <input
+              id="BulkOrderName-{{ section.id }}"
+              type="text"
+              name="name"
+              autocomplete="name"
+              placeholder="Enter your full name"
+              maxlength="150"
+              required
+            >
+
+            <div
+              class="bulk-order-enquiry__error"
+              data-error-for="name"
+            ></div>
+
+          </div>
+
+
+          <div class="bulk-order-enquiry__field">
+
+            <label for="BulkOrderBusiness-{{ section.id }}">
+              Business / Company
+            </label>
+
+            <input
+              id="BulkOrderBusiness-{{ section.id }}"
+              type="text"
+              name="business"
+              autocomplete="organization"
+              placeholder="Business name"
+              maxlength="200"
+            >
+
+          </div>
+
+
+          <div class="bulk-order-enquiry__field">
+
+            <label for="BulkOrderPhone-{{ section.id }}">
+              Phone / WhatsApp <span>*</span>
+            </label>
+
+            <input
+              id="BulkOrderPhone-{{ section.id }}"
+              type="tel"
+              name="phone"
+              autocomplete="tel"
+              inputmode="tel"
+              placeholder="Enter phone number"
+              maxlength="40"
+              required
+            >
+
+            <div
+              class="bulk-order-enquiry__error"
+              data-error-for="phone"
+            ></div>
+
+          </div>
+
+
+          <div class="bulk-order-enquiry__field">
+
+            <label for="BulkOrderEmail-{{ section.id }}">
+              Email Address <span>*</span>
+            </label>
+
+            <input
+              id="BulkOrderEmail-{{ section.id }}"
+              type="email"
+              name="email"
+              autocomplete="email"
+              placeholder="you@example.com"
+              maxlength="200"
+              required
+            >
+
+            <div
+              class="bulk-order-enquiry__error"
+              data-error-for="email"
+            ></div>
+
+          </div>
+
+
+          <div class="bulk-order-enquiry__field">
+
+            <label for="BulkOrderGST-{{ section.id }}">
+              GST Number
+            </label>
+
+            <input
+              id="BulkOrderGST-{{ section.id }}"
+              type="text"
+              name="gst"
+              placeholder="Optional"
+              maxlength="50"
+              autocapitalize="characters"
+            >
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- Bulk Requirement -->
+
+      <div class="bulk-order-enquiry__section">
+
+        <div class="bulk-order-enquiry__section-heading">
+          Bulk Requirement
+        </div>
+
+
+        <div class="bulk-order-enquiry__grid">
+
+          {% unless current_product %}
+
+            <div class="bulk-order-enquiry__field">
+
+              <label for="BulkOrderProduct-{{ section.id }}">
+                Product
+              </label>
+
+              <input
+                id="BulkOrderProduct-{{ section.id }}"
+                type="text"
+                name="product"
+                placeholder="Product you're interested in"
+                maxlength="300"
+              >
+
+            </div>
+
+          {% endunless %}
+
+
+          <div class="bulk-order-enquiry__field">
+
+            <label for="BulkOrderQuantity-{{ section.id }}">
+              Required Quantity <span>*</span>
+            </label>
+
+            <input
+              id="BulkOrderQuantity-{{ section.id }}"
+              type="number"
+              name="quantity"
+              min="1"
+              max="10000000"
+              step="1"
+              inputmode="numeric"
+              placeholder="e.g. 100"
+              required
+            >
+
+            <div
+              class="bulk-order-enquiry__error"
+              data-error-for="quantity"
+            ></div>
+
+          </div>
+
+
+          <div class="bulk-order-enquiry__field">
+
+            <label for="BulkOrderCity-{{ section.id }}">
+              City
+            </label>
+
+            <input
+              id="BulkOrderCity-{{ section.id }}"
+              type="text"
+              name="city"
+              autocomplete="address-level2"
+              placeholder="City"
+              maxlength="150"
+            >
+
+          </div>
+
+
+          <div class="bulk-order-enquiry__field">
+
+            <label for="BulkOrderState-{{ section.id }}">
+              State
+            </label>
+
+            <input
+              id="BulkOrderState-{{ section.id }}"
+              type="text"
+              name="state"
+              autocomplete="address-level1"
+              placeholder="State"
+              maxlength="150"
+            >
+
+          </div>
+
+
+          <div class="bulk-order-enquiry__field">
+
+            <label for="BulkOrderCountry-{{ section.id }}">
+              Country
+            </label>
+
+            <input
+              id="BulkOrderCountry-{{ section.id }}"
+              type="text"
+              name="country"
+              autocomplete="country-name"
+              value="India"
+              maxlength="100"
+            >
+
+          </div>
+
+
+          <div class="bulk-order-enquiry__field bulk-order-enquiry__field--full">
+
+            <label for="BulkOrderMessage-{{ section.id }}">
+              Additional Requirements
+            </label>
+
+            <textarea
+              id="BulkOrderMessage-{{ section.id }}"
+              name="message"
+              rows="5"
+              maxlength="3000"
+              placeholder="Tell us about your requirement..."
+            ></textarea>
+
+            <div class="bulk-order-enquiry__counter">
+              <span data-character-count>0</span>/3000
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- Product data -->
+
+      {% if current_product %}
+
+        <input
+          type="hidden"
+          name="product"
+          value="{{ current_product.title | escape }}"
+        >
+
+        <input
+          type="hidden"
+          name="product_id"
+          value="{{ current_product.id }}"
+        >
+
+        <input
+          type="hidden"
+          name="product_url"
+          value="{{ shop.url }}{{ current_product.url }}"
+        >
+
+        <input
+          type="hidden"
+          name="variant"
+          value="{{ selected_variant.title | escape }}"
+          data-variant-input
+        >
+
+        <input
+          type="hidden"
+          name="sku"
+          value="{{ selected_variant.sku | escape }}"
+          data-sku-input
+        >
+
+      {% else %}
+
+        <input
+          type="hidden"
+          name="product_id"
+          value=""
+        >
+
+        <input
+          type="hidden"
+          name="product_url"
+          value=""
+        >
+
+        <input
+          type="hidden"
+          name="variant"
+          value=""
+        >
+
+        <input
+          type="hidden"
+          name="sku"
+          value=""
+        >
+
+      {% endif %}
+
+
+      <input
+        type="hidden"
+        name="source"
+        value="Shopify Bulk Enquiry"
+      >
+
+
+      <!-- Submit -->
+
+      <div class="bulk-order-enquiry__actions">
+
+        <button
+          type="submit"
+          class="bulk-order-enquiry__submit"
+          data-submit-button
+        >
+
+          <span data-submit-text>
+            {{ section.settings.button_text }}
+          </span>
+
+          <span
+            class="bulk-order-enquiry__spinner"
+            data-spinner
+            aria-hidden="true"
+          ></span>
+
+        </button>
+
+
+        <p class="bulk-order-enquiry__privacy">
+          {{ section.settings.privacy_text }}
+        </p>
+
+      </div>
+
+
+      <!-- Backend Error -->
+
+      <div
+        class="bulk-order-enquiry__message bulk-order-enquiry__message--error"
+        data-form-error
+        role="alert"
+        aria-live="polite"
+        hidden
+      ></div>
+
+
+      <!-- SUCCESS -->
+
+      <div
+        class="bulk-order-enquiry__success"
+        data-form-success
+        role="status"
+        aria-live="polite"
+        hidden
+      >
+
+        <div class="bulk-order-enquiry__success-icon">
+          ✓
+        </div>
+
+        <div class="bulk-order-enquiry__success-content">
+
+          <h3>
+            {{ section.settings.success_heading }}
+          </h3>
+
+          <p>
+            {{ section.settings.success_message }}
+          </p>
+
+          <div
+            class="bulk-order-enquiry__reference"
+            data-enquiry-id
+          ></div>
+
+        </div>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</section>
+
+
+<style>
+  #BulkOrderEnquiry-{{ section.id }} {
+    --boe-background: {{ section.settings.background_color }};
+    --boe-card: {{ section.settings.card_color }};
+    --boe-text: {{ section.settings.text_color }};
+    --boe-muted: {{ section.settings.muted_color }};
+    --boe-border: {{ section.settings.border_color }};
+    --boe-accent: {{ section.settings.accent_color }};
+    --boe-accent-text: {{ section.settings.accent_text_color }};
+    --boe-radius: {{ section.settings.border_radius }}px;
+    width: 100%;
+    background: var(--boe-background);
+    color: var(--boe-text);
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} *,
+  #BulkOrderEnquiry-{{ section.id }} *::before,
+  #BulkOrderEnquiry-{{ section.id }} *::after { box-sizing: border-box; }
+
+  #BulkOrderEnquiry-{{ section.id }} [hidden] { display: none !important; }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__container {
+    width: min(calc(100% - 48px), {{ section.settings.max_width }}px);
+    margin: 0 auto;
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__header {
+    text-align: {{ section.settings.text_alignment }};
+    max-width: 760px;
+    margin: 0 auto 30px;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 0 13px;
+    padding: 7px 12px;
+    border: 1px solid color-mix(in srgb, var(--boe-accent) 24%, white);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--boe-accent) 7%, white);
+    color: var(--boe-accent);
+    font-size: 10px;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .global-section-heading,
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__heading {
+    margin: 0;
+    color: var(--boe-text);
+    font-size: clamp(27px, 3.2vw, 38px);
+    line-height: 1.14;
+    letter-spacing: -.035em;
+    font-weight: 700;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__description {
+    max-width: 650px;
+    margin: 11px auto 0;
+    color: var(--boe-muted);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__description p { margin: 0; }
+
+  /* Selected product summary */
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__product {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    margin: 0 0 18px;
+    padding: 15px 18px;
+    background: var(--boe-card);
+    border: 1px solid var(--boe-border);
+    border-radius: 12px;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__product-image {
+    flex: 0 0 68px;
+    width: 68px;
+    height: 68px;
+    overflow: hidden;
+    border: 1px solid var(--boe-border);
+    border-radius: 9px;
+    background: #f7f7f7;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__product-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__product-info { min-width: 0; }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__product-label {
+    margin-bottom: 5px;
+    color: var(--boe-muted);
+    font-size: 10px;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: .1em;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__product-title {
+    color: var(--boe-text);
+    font-size: 15px;
+    line-height: 1.4;
+    font-weight: 650;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__product-variant,
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__product-sku {
+    margin-top: 4px;
+    color: var(--boe-muted);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  /* Form surface and section hierarchy */
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__form {
+    position: relative;
+    width: 100%;
+    padding: clamp(20px, 3.2vw, 34px);
+    background: var(--boe-card);
+    border: 1px solid var(--boe-border);
+    border-radius: var(--boe-radius);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, .035);
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__section + .bulk-order-enquiry__section {
+    margin-top: 28px;
+    padding-top: 26px;
+    border-top: 1px solid var(--boe-border);
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__section-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 17px;
+    color: var(--boe-text);
+    font-size: 15px;
+    line-height: 1.35;
+    font-weight: 700;
+    letter-spacing: -.01em;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__section-heading::before {
+    content: "";
+    display: block;
+    flex: 0 0 3px;
+    width: 3px;
+    height: 17px;
+    border-radius: 3px;
+    background: var(--boe-accent);
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
+    row-gap: 17px;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__field { min-width: 0; }
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__field--full { grid-column: 1 / -1; }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__field label {
+    display: block;
+    margin: 0 0 7px;
+    color: var(--boe-text);
+    font-size: 12px;
+    line-height: 1.4;
+    font-weight: 650;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__field label span {
+    color: var(--boe-accent);
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__field input,
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__field textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    margin: 0;
+    padding: 11px 13px;
+    border: 1px solid var(--boe-border);
+    border-radius: 8px;
+    outline: none;
+    box-shadow: none;
+    appearance: none;
+    background: #fff;
+    color: var(--boe-text);
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.45;
+    transition: border-color .18s ease, box-shadow .18s ease;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__field input::placeholder,
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__field textarea::placeholder {
+    color: #999;
+    opacity: 1;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__field textarea {
+    min-height: 112px;
+    resize: vertical;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__field input:focus,
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__field textarea:focus {
+    border-color: var(--boe-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--boe-accent) 12%, transparent);
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__field input.is-invalid {
+    border-color: #c62828;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__error {
+    margin-top: 5px;
+    color: #c62828;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__counter {
+    margin-top: 5px;
+    color: var(--boe-muted);
+    font-size: 11px;
+    text-align: right;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 28px;
+    padding-top: 23px;
+    border-top: 1px solid var(--boe-border);
+    text-align: center;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: min(100%, 280px);
+    min-height: 50px;
+    margin: 0;
+    padding: 13px 22px;
+    border: 1px solid var(--boe-accent);
+    border-radius: 8px;
+    background: var(--boe-accent);
+    color: var(--boe-accent-text);
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.2;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__submit:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px color-mix(in srgb, var(--boe-accent) 22%, transparent);
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__submit:disabled {
+    cursor: not-allowed;
+    opacity: .65;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__spinner {
+    display: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: bulk-order-spin 700ms linear infinite;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__submit.is-loading .bulk-order-enquiry__spinner {
+    display: inline-block;
+  }
+
+  @keyframes bulk-order-spin { to { transform: rotate(360deg); } }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__privacy {
+    max-width: 540px;
+    margin: 10px auto 0;
+    color: var(--boe-muted);
+    font-size: 11px;
+    line-height: 1.55;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__message--error {
+    margin-top: 18px;
+    padding: 13px 15px;
+    border: 1px solid #f0caca;
+    border-radius: 8px;
+    background: #fff5f5;
+    color: #982626;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: left;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__success {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    margin-top: 20px;
+    padding: 17px;
+    border: 1px solid color-mix(in srgb, var(--boe-accent) 22%, var(--boe-border));
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--boe-accent) 5%, white);
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__success-icon {
+    display: grid;
+    flex: 0 0 30px;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--boe-accent);
+    color: var(--boe-accent-text);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__success-content { min-width: 0; }
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__success h3 {
+    margin: 0;
+    color: var(--boe-text);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__success p {
+    margin: 5px 0 0;
+    color: var(--boe-muted);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__reference {
+    margin-top: 9px;
+    color: var(--boe-text);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  @media screen and (max-width: 749px) {
+    #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__container {
+      width: min(calc(100% - 32px), {{ section.settings.max_width }}px);
+      padding-block: {{ section.settings.mobile_padding_top }}px {{ section.settings.mobile_padding_bottom }}px;
+    }
+
+    #BulkOrderEnquiry-{{ section.id }} .global-section-heading,
+    #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__heading {
+      font-size: clamp(25px, 7vw, 31px);
+    }
+
+    #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__header { margin-bottom: 23px; }
+    #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__product { gap: 12px; padding: 12px; }
+    #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__product-image {
+      flex-basis: 58px;
+      width: 58px;
+      height: 58px;
+    }
+    #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__form { padding: 20px 16px; }
+    #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__section + .bulk-order-enquiry__section {
+      margin-top: 23px;
+      padding-top: 21px;
+    }
+    #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__grid {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 15px;
+    }
+    #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__field--full { grid-column: auto; }
+    #BulkOrderEnquiry-{{ section.id }} .bulk-order-enquiry__submit { width: 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #BulkOrderEnquiry-{{ section.id }} *,
+    #BulkOrderEnquiry-{{ section.id }} *::before,
+    #BulkOrderEnquiry-{{ section.id }} *::after {
+      scroll-behavior: auto !important;
+      animation-duration: .01ms !important;
+      transition-duration: .01ms !important;
+    }
+  }
+</style>
+
+
+<script>
+
+(() => {
+
+  const sectionId =
+    "{{ section.id }}";
+
+  const root =
+    document.getElementById(
+      "BulkOrderEnquiry-" + sectionId
+    );
+
+
+  if (!root) {
+    return;
+  }
+
+
+  if (
+    root.dataset.initialized === "true"
+  ) {
+    return;
+  }
+
+
+  root.dataset.initialized =
+    "true";
+
+
+  const form =
+    root.querySelector(
+      "[data-bulk-enquiry-form]"
+    );
+
+
+  if (!form) {
+    return;
+  }
+
+
+  const submitButton =
+    form.querySelector(
+      "[data-submit-button]"
+    );
+
+
+  const submitText =
+    form.querySelector(
+      "[data-submit-text]"
+    );
+
+
+  const spinner =
+    form.querySelector(
+      "[data-spinner]"
+    );
+
+
+  const errorBox =
+    form.querySelector(
+      "[data-form-error]"
+    );
+
+
+  const successBox =
+    form.querySelector(
+      "[data-form-success]"
+    );
+
+
+  const enquiryIdBox =
+    form.querySelector(
+      "[data-enquiry-id]"
+    );
+
+
+  const workerUrl =
+    root.dataset.workerUrl;
+
+
+  /*
+   * SUCCESS MUST BE HIDDEN
+   * when the section initially loads.
+   */
+
+  successBox.hidden =
+    true;
+
+
+  errorBox.hidden =
+    true;
+
+
+  /*
+   * Character counter.
+   */
+
+  const messageField =
+    form.querySelector(
+      '[name="message"]'
+    );
+
+
+  const characterCount =
+    form.querySelector(
+      "[data-character-count]"
+    );
+
+
+  if (
+    messageField &&
+    characterCount
+  ) {
+
+    const updateCounter =
+      () => {
+
+        characterCount.textContent =
+          messageField.value.length;
+
+      };
+
+
+    messageField.addEventListener(
+      "input",
+      updateCounter
+    );
+
+
+    updateCounter();
+
+  }
+
+
+  /*
+   * Clear field error.
+   */
+
+  function clearFieldError(
+    field
+  ) {
+
+    if (!field) {
+      return;
+    }
+
+
+    field.classList.remove(
+      "is-invalid"
+    );
+
+
+    const error =
+      form.querySelector(
+        `[data-error-for="${field.name}"]`
+      );
+
+
+    if (error) {
+      error.textContent = "";
+    }
+
+  }
+
+
+  /*
+   * Set field error.
+   */
+
+  function setFieldError(
+    field,
+    message
+  ) {
+
+    if (!field) {
+      return;
+    }
+
+
+    field.classList.add(
+      "is-invalid"
+    );
+
+
+    const error =
+      form.querySelector(
+        `[data-error-for="${field.name}"]`
+      );
+
+
+    if (error) {
+      error.textContent =
+        message;
+    }
+
+  }
+
+
+  /*
+   * Validate form.
+   */
+
+  function validateForm() {
+
+    let valid = true;
+
+
+    const requiredFields = [
+
+      {
+        name: "name",
+        message:
+          "Please enter your name."
+      },
+
+      {
+        name: "phone",
+        message:
+          "Please enter your phone number."
+      },
+
+      {
+        name: "email",
+        message:
+          "Please enter your email address."
+      },
+
+      {
+        name: "quantity",
+        message:
+          "Please enter the required quantity."
+      }
+
+    ];
+
+
+    requiredFields.forEach(
+      item => {
+
+        const field =
+          form.elements[item.name];
+
+
+        clearFieldError(
+          field
+        );
+
+
+        if (
+          !field ||
+          !field.value.trim()
+        ) {
+
+          setFieldError(
+            field,
+            item.message
+          );
+
+
+          valid = false;
+
+        }
+
+      }
+    );
+
+
+    const email =
+      form.elements.email;
+
+
+    if (
+      email &&
+      email.value.trim()
+    ) {
+
+      const pattern =
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+
+      if (
+        !pattern.test(
+          email.value.trim()
+        )
+      ) {
+
+        setFieldError(
+          email,
+          "Please enter a valid email address."
+        );
+
+
+        valid = false;
+
+      }
+
+    }
+
+
+    const quantity =
+      form.elements.quantity;
+
+
+    if (
+      quantity &&
+      quantity.value
+    ) {
+
+      const value =
+        Number(
+          quantity.value
+        );
+
+
+      if (
+        !Number.isInteger(value) ||
+        value <= 0
+      ) {
+
+        setFieldError(
+          quantity,
+          "Please enter a valid quantity."
+        );
+
+
+        valid = false;
+
+      }
+
+    }
+
+
+    return valid;
+
+  }
+
+
+  /*
+   * Collect request body.
+   */
+
+  function getFormData() {
+
+    const formData =
+      new FormData(form);
+
+
+    return {
+
+      name:
+        String(
+          formData.get("name") || ""
+        ).trim(),
+
+      business:
+        String(
+          formData.get("business") || ""
+        ).trim(),
+
+      phone:
+        String(
+          formData.get("phone") || ""
+        ).trim(),
+
+      email:
+        String(
+          formData.get("email") || ""
+        ).trim(),
+
+      gst:
+        String(
+          formData.get("gst") || ""
+        ).trim(),
+
+      product:
+        String(
+          formData.get("product") || ""
+        ).trim(),
+
+      product_id:
+        String(
+          formData.get("product_id") || ""
+        ).trim(),
+
+      variant:
+        String(
+          formData.get("variant") || ""
+        ).trim(),
+
+      sku:
+        String(
+          formData.get("sku") || ""
+        ).trim(),
+
+      product_url:
+        String(
+          formData.get("product_url") || ""
+        ).trim(),
+
+      quantity:
+        Number(
+          formData.get("quantity")
+        ),
+
+      city:
+        String(
+          formData.get("city") || ""
+        ).trim(),
+
+      state:
+        String(
+          formData.get("state") || ""
+        ).trim(),
+
+      country:
+        String(
+          formData.get("country") ||
+          "India"
+        ).trim(),
+
+      message:
+        String(
+          formData.get("message") || ""
+        ).trim(),
+
+      source:
+        String(
+          formData.get("source") ||
+          "Shopify Bulk Enquiry"
+        ).trim()
+
+    };
+
+  }
+
+
+  /*
+   * Loading state.
+   */
+
+  function setLoading(
+    loading
+  ) {
+
+    submitButton.disabled =
+      loading;
+
+
+    submitButton.classList.toggle(
+      "is-loading",
+      loading
+    );
+
+
+    if (submitText) {
+
+      submitText.textContent =
+        loading
+          ? "Submitting..."
+          : "{{ section.settings.button_text | escape }}";
+
+    }
+
+  }
+
+
+  /*
+   * Show backend error.
+   */
+
+  function showError(
+    message
+  ) {
+
+    /*
+     * VERY IMPORTANT:
+     * Never show success when an error occurs.
+     */
+
+    successBox.hidden =
+      true;
+
+
+    errorBox.textContent =
+      message;
+
+
+    errorBox.hidden =
+      false;
+
+
+    errorBox.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+
+  }
+
+
+  /*
+   * SUCCESS
+   *
+   * This function is called ONLY after:
+   *
+   * response.ok === true
+   * AND
+   * result.success === true
+   */
+
+  function showSuccess(
+    enquiryId
+  ) {
+
+    /*
+     * Hide any previous error.
+     */
+
+    errorBox.hidden =
+      true;
+
+
+    errorBox.textContent =
+      "";
+
+
+    /*
+     * Set enquiry ID.
+     */
+
+    if (
+      enquiryIdBox &&
+      enquiryId
+    ) {
+
+      enquiryIdBox.textContent =
+        "Enquiry ID: " +
+        enquiryId;
+
+    }
+
+
+    /*
+     * Show success.
+     */
+
+    successBox.hidden =
+      false;
+
+
+    /*
+     * Disable the form AFTER
+     * successful submission.
+     */
+
+    form.querySelectorAll(
+      "input, textarea, button"
+    ).forEach(
+      element => {
+
+        element.disabled =
+          true;
+
+      }
+    );
+
+
+    successBox.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+
+  }
+
+
+  /*
+   * Submit.
+   */
+
+  form.addEventListener(
+    "submit",
+    async event => {
+
+      event.preventDefault();
+
+
+      /*
+       * Always start with success hidden.
+       */
+
+      successBox.hidden =
+        true;
+
+
+      errorBox.hidden =
+        true;
+
+
+      /*
+       * Honeypot.
+       */
+
+      const honeypot =
+        form.elements.website;
+
+
+      if (
+        honeypot &&
+        honeypot.value.trim()
+      ) {
+
+        return;
+
+      }
+
+
+      /*
+       * Frontend validation.
+       */
+
+      if (
+        !validateForm()
+      ) {
+
+        const firstInvalid =
+          form.querySelector(
+            ".is-invalid"
+          );
+
+
+        if (firstInvalid) {
+          firstInvalid.focus();
+        }
+
+
+        return;
+
+      }
+
+
+      /*
+       * Prevent duplicate submission.
+       */
+
+      if (
+        submitButton.disabled
+      ) {
+
+        return;
+
+      }
+
+
+      const data =
+        getFormData();
+
+
+      setLoading(
+        true
+      );
+
+
+      try {
+
+        /*
+         * Send request to Cloudflare Worker.
+         */
+
+        const response =
+          await fetch(
+            workerUrl,
+            {
+
+              method:
+                "POST",
+
+              headers: {
+
+                "Content-Type":
+                  "application/json"
+
+              },
+
+              body:
+                JSON.stringify(
+                  data
+                ),
+
+              credentials:
+                "omit",
+
+              cache:
+                "no-store"
+
+            }
+          );
+
+
+        /*
+         * Parse response.
+         */
+
+        let result;
+
+
+        try {
+
+          result =
+            await response.json();
+
+        } catch (
+          parseError
+        ) {
+
+          throw new Error(
+            "The server returned an invalid response."
+          );
+
+        }
+
+
+        /*
+         * IMPORTANT:
+         *
+         * HTTP 200/201 alone is NOT enough.
+         *
+         * The backend must explicitly return:
+         *
+         * {
+         *   success: true
+         * }
+         */
+
+        if (
+          !response.ok ||
+          !result ||
+          result.success !== true
+        ) {
+
+          throw new Error(
+            result?.message ||
+            "Unable to submit your enquiry. Please try again."
+          );
+
+        }
+
+
+        /*
+         * At this point:
+         *
+         * Backend responded successfully.
+         *
+         * ONLY NOW show success.
+         */
+
+        setLoading(
+          false
+        );
+
+
+        showSuccess(
+          result.enquiry_id
+        );
+
+
+      } catch (
+        error
+      ) {
+
+        console.error(
+          "Bulk enquiry submission failed:",
+          error
+        );
+
+
+        setLoading(
+          false
+        );
+
+
+        /*
+         * Backend/network error.
+         *
+         * Success remains hidden.
+         */
+
+        showError(
+          error.message ||
+          "Something went wrong. Please try again."
+        );
+
+      }
+
+    }
+  );
+
+
+  /*
+   * Clear validation error
+   * while typing.
+   */
+
+  form.querySelectorAll(
+    "input, textarea"
+  ).forEach(
+    field => {
+
+      field.addEventListener(
+        "input",
+        () => {
+
+          clearFieldError(
+            field
+          );
+
+        }
+      );
+
+    }
+  );
+
+})();
+
+</script>
+
+
+{% schema %}
+
+{
+  "name": "Bulk order enquiry",
+
+  "tag": "section",
+
+  "class": "section-bulk-order-enquiry",
+
+  "settings": [
+
+    {
+      "type": "header",
+      "content": "Content"
+    },
+
+    {
+      "type": "checkbox",
+      "id": "show_badge",
+      "label": "Show badge",
+      "default": true
+    },
+
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Badge text",
+      "default": "Bulk & Wholesale"
+    },
+
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Looking to buy in bulk?"
+    },
+
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Tell us what you need and our sales team will get back to you with wholesale pricing and availability.</p>"
+    },
+
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Request Bulk Pricing"
+    },
+
+    {
+      "type": "text",
+      "id": "success_heading",
+      "label": "Success heading",
+      "default": "Enquiry received!"
+    },
+
+    {
+      "type": "textarea",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "Thank you for your interest. Our sales team will review your requirement and contact you shortly."
+    },
+
+    {
+      "type": "text",
+      "id": "privacy_text",
+      "label": "Privacy text",
+      "default": "Your information will only be used by our sales team to process your bulk enquiry."
+    },
+
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Maximum width",
+      "min": 600,
+      "max": 1400,
+      "step": 20,
+      "unit": "px",
+      "default": 900
+    },
+
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ],
+      "default": "center"
+    },
+
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Desktop top spacing",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Desktop bottom spacing",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top spacing",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 36
+    },
+
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom spacing",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 36
+    },
+
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section background",
+      "default": "#FFFFFF"
+    },
+
+    {
+      "type": "color",
+      "id": "card_color",
+      "label": "Form background",
+      "default": "#FFFFFF"
+    },
+
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#111111"
+    },
+
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Secondary text",
+      "default": "#666666"
+    },
+
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Borders",
+      "default": "#E5E5E5"
+    },
+
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#F25A2F"
+    },
+
+    {
+      "type": "color",
+      "id": "accent_text_color",
+      "label": "Accent text",
+      "default": "#FFFFFF"
+    }
+
+  ],
+
+  "presets": [
+    {
+      "name": "Bulk order enquiry"
+    }
+  ]
+
+}
+
+{% endschema %}
