@@ -133,10 +133,24 @@
                     {% for option in product.options_with_values %}
                       <fieldset class="drogo-pdp__option" data-option-index="{{ forloop.index0 }}">
                         <legend>{{ option.name | escape }}{% if block.settings.show_selected %}: <span data-dp-selected-option>{{ option.selected_value | escape }}</span>{% endif %}</legend>
+                        {% assign dp_option_index = forloop.index0 %}
                         <div class="drogo-pdp__option-values">
                           {% for value in option.values %}
-                            <label class="drogo-pdp__option-value">
-                              <input type="radio" name="options[{{ option.name | escape }}]" value="{{ value | escape }}" {% if option.selected_value == value %}checked{% endif %}>
+                            {% assign dp_value_available = false %}
+                            {% for candidate_variant in product.variants %}
+                              {% if candidate_variant.options[dp_option_index] == value and candidate_variant.available %}
+                                {% assign dp_value_available = true %}
+                                {% break %}
+                              {% endif %}
+                            {% endfor %}
+                            <label class="drogo-pdp__option-value{% unless dp_value_available %} is-unavailable{% endunless %}">
+                              <input
+                                type="radio"
+                                name="options[{{ option.name | escape }}]"
+                                value="{{ value | escape }}"
+                                {% if option.selected_value == value %}checked{% endif %}
+                                {% unless dp_value_available %}disabled aria-disabled="true"{% endunless %}
+                              >
                               <span>{{ value | escape }}</span>
                             </label>
                           {% endfor %}
@@ -508,6 +522,10 @@
 #DrogoPDP-{{ section.id }} .drogo-pdp__option-value input{position:absolute;opacity:0;pointer-events:none}
 #DrogoPDP-{{ section.id }} .drogo-pdp__option-value span{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:10px 12px;border:1px solid #ddd;border-radius:{{ section.settings.variant_radius }}px;text-align:center;overflow-wrap:anywhere}
 #DrogoPDP-{{ section.id }} .drogo-pdp__option-value input:checked+span{border-color:var(--dp-orange);background:color-mix(in srgb,var(--dp-orange) 7%,white)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__option-value.is-unavailable{cursor:not-allowed}
+#DrogoPDP-{{ section.id }} .drogo-pdp__option-value.is-unavailable span{color:#999;background:#f7f7f7;border-color:#e3e3e3;opacity:.72;cursor:not-allowed;text-decoration:none}
+#DrogoPDP-{{ section.id }} .drogo-pdp__option-value.is-unavailable input:checked+span{border-color:#d6d6d6;background:#f2f2f2;color:#888}
+#DrogoPDP-{{ section.id }} .drogo-pdp__option-value input:disabled{cursor:not-allowed}
 #DrogoPDP-{{ section.id }} .drogo-pdp__purchase{display:grid;grid-template-columns:minmax(112px,0.42fr) minmax(0,1fr);grid-template-areas:"quantity cart" "buy buy";gap:8px 10px;align-items:stretch}
 #DrogoPDP-{{ section.id }} .drogo-pdp__quantity{grid-area:quantity;display:flex;align-items:center;justify-content:space-between;min-width:0;min-height:{{ section.settings.purchase_button_height }}px;height:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:999px;overflow:hidden}
 #DrogoPDP-{{ section.id }} .drogo-pdp__purchase-actions{display:contents}
