@@ -27,6 +27,7 @@
             "letter_spacing": "normal",
             "case": "none",
             "wrap": "pretty",
+            "text_color": "",
             "background": false,
             "background_color": "#00000026",
             "corner_radius": 0,
@@ -39,7 +40,9 @@
         },
         "page-content": {
           "type": "page-content",
-          "settings": {},
+          "settings": {
+            "text_color": ""
+          },
           "blocks": {}
         }
       },
@@ -47,15 +50,99 @@
         "heading",
         "page-content"
       ],
+      "disabled": true,
       "settings": {
         "content_direction": "column",
         "gap": 32,
+        "background_color": "",
         "padding-block-start": 40,
         "padding-block-end": 80
+      }
+    },
+    "drogo_delhivery_tracking_EdwV9V": {
+      "type": "drogo-delhivery-tracking",
+      "blocks": {
+        "header_7TBymQ": {
+          "type": "header",
+          "settings": {
+            "eyebrow": "Order Tracking",
+            "heading": "Track your shipment",
+            "text": "<p>Enter your tracking number to see the latest shipment information.</p>"
+          }
+        },
+        "tracking_search_j88NFN": {
+          "type": "tracking_search",
+          "settings": {
+            "input_label": "Tracking Number",
+            "input_placeholder": "Enter your AWB number",
+            "help_text": "Enter the Delhivery AWB number from your shipping confirmation.",
+            "button_text": "Track Shipment"
+          }
+        },
+        "summary_3PtH7d": {
+          "type": "summary",
+          "settings": {
+            "label": "Current Status",
+            "show_awb": true,
+            "show_location": true,
+            "show_destination": true
+          }
+        },
+        "delivery_info_Eej7Xz": {
+          "type": "delivery_info",
+          "settings": {
+            "show_edd": true,
+            "edd_label": "Estimated Delivery",
+            "show_location": true,
+            "show_latest_update": true
+          }
+        },
+        "special_status_KRYe8W": {
+          "type": "special_status",
+          "settings": {}
+        },
+        "timeline_paqJ9H": {
+          "type": "timeline",
+          "settings": {
+            "eyebrow": "Shipment Progress",
+            "heading": "Tracking Timeline"
+          }
+        }
+      },
+      "block_order": [
+        "header_7TBymQ",
+        "tracking_search_j88NFN",
+        "summary_3PtH7d",
+        "delivery_info_Eej7Xz",
+        "special_status_KRYe8W",
+        "timeline_paqJ9H"
+      ],
+      "name": "Drogo Order Tracking",
+      "settings": {
+        "aria_label": "Order tracking",
+        "initial_title": "Enter your tracking number",
+        "initial_text": "Track your shipment to see its current status, location, estimated delivery and progress.",
+        "max_width": 1400,
+        "border_radius": 16,
+        "padding_top": 60,
+        "padding_bottom": 60,
+        "mobile_padding_top": 40,
+        "mobile_padding_bottom": 40,
+        "background_color": "#FFFFFF",
+        "card_background": "#ffffff",
+        "text_color": "#191919",
+        "muted_color": "#777772",
+        "border_color": "#e6e5e1",
+        "accent_color": "#F25A2F",
+        "accent_text_color": "#ffffff",
+        "success_color": "#27845b",
+        "warning_color": "#b7791f",
+        "danger_color": "#c44336"
       }
     }
   },
   "order": [
-    "main"
+    "main",
+    "drogo_delhivery_tracking_EdwV9V"
   ]
 }

@@ -1,0 +1,4635 @@
+{% comment %}
+  ============================================================================
+  DROGO ORDER TRACKING
+  Customer-facing Delhivery shipment tracking section
+  ============================================================================
+
+  IMPORTANT:
+  - Cloudflare Worker URL is configured through the section settings.
+  - Delivered is NEVER displayed until the actual shipment status is Delivered.
+  - Internal Delhivery statuses such as Manifested are converted into
+    customer-friendly statuses.
+  - Timeline only displays customer-relevant milestones.
+
+  BLOCKS:
+  - Header
+  - Tracking Search
+  - Shipment Summary
+  - Delivery Information
+  - Special Status
+  - Tracking Timeline
+  - Support
+{% endcomment %}
+
+{%- liquid
+  assign section_id = 'drogo-delhivery-tracking-' | append: section.id
+  assign worker_url = section.settings.worker_url | default: 'https://delhivery-order-tracking.developer-dad.workers.dev/' | strip
+-%}
+
+<section
+  id="{{ section_id }}"
+  class="dt-section"
+  data-section-id="{{ section.id }}"
+  data-worker-url="{{ worker_url | escape }}"
+  aria-label="{{ section.settings.aria_label | escape }}"
+>
+
+  <div class="dt-container">
+
+    {% for block in section.blocks %}
+
+      {% case block.type %}
+
+        {% when 'header' %}
+
+          <div
+            class="dt-block dt-header-block"
+            {{ block.shopify_attributes }}
+          >
+
+            {% if block.settings.eyebrow != blank %}
+              <div class="dt-eyebrow">
+                {{ block.settings.eyebrow | escape }}
+              </div>
+            {% endif %}
+
+            {% if block.settings.heading != blank %}
+              <h2 class="dt-heading">
+                {{ block.settings.heading | escape }}
+              </h2>
+            {% endif %}
+
+            {% if block.settings.text != blank %}
+              <div class="dt-subheading">
+                {{ block.settings.text }}
+              </div>
+            {% endif %}
+
+          </div>
+
+
+        {% when 'tracking_search' %}
+
+          <div
+            class="dt-block dt-search-card"
+            {{ block.shopify_attributes }}
+          >
+
+            <form
+              class="dt-search-form"
+              data-tracking-form
+              novalidate
+            >
+
+              <div class="dt-input-wrapper">
+
+                {% if block.settings.input_label != blank %}
+                  <label
+                    class="dt-input-label"
+                    for="dt-awb-{{ section.id }}"
+                  >
+                    {{ block.settings.input_label | escape }}
+                  </label>
+                {% endif %}
+
+                <div class="dt-input-shell">
+
+                  <span
+                    class="dt-input-icon"
+                    aria-hidden="true"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M3 7.5L12 3L21 7.5V16.5L12 21L3 16.5V7.5Z"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M3.5 7.5L12 12L20.5 7.5"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M12 12V20.5"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </span>
+
+                  <input
+                    id="dt-awb-{{ section.id }}"
+                    class="dt-input"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    autocapitalize="characters"
+                    spellcheck="false"
+                    maxlength="50"
+                    placeholder="{{ block.settings.input_placeholder | escape }}"
+                    data-awb-input
+                    aria-invalid="false"
+                  >
+
+                  <button
+                    type="button"
+                    class="dt-clear-button"
+                    data-clear-button
+                    aria-label="Clear tracking number"
+                    hidden
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M6 6L18 18M18 6L6 18"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </button>
+
+                </div>
+
+                {% if block.settings.help_text != blank %}
+                  <div class="dt-input-help">
+                    {{ block.settings.help_text | escape }}
+                  </div>
+                {% endif %}
+
+              </div>
+
+              <button
+                type="submit"
+                class="dt-track-button"
+                data-track-button
+              >
+
+                <span
+                  class="dt-button-label"
+                  data-button-label
+                >
+                  {{ block.settings.button_text | escape }}
+                </span>
+
+                <span
+                  class="dt-button-loader"
+                  data-button-loader
+                  hidden
+                  aria-hidden="true"
+                >
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </span>
+
+                <svg
+                  class="dt-button-arrow"
+                  data-button-arrow
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M5 12H19"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M13 6L19 12L13 18"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+
+              </button>
+
+            </form>
+
+            <div
+              class="dt-error"
+              data-error
+              role="alert"
+              aria-live="assertive"
+              hidden
+            >
+
+              <div class="dt-error-icon">
+
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="9"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  />
+                  <path
+                    d="M12 7.5V12.5"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  />
+                  <circle
+                    cx="12"
+                    cy="16"
+                    r="1"
+                    fill="currentColor"
+                  />
+                </svg>
+
+              </div>
+
+              <div class="dt-error-content">
+
+                <strong data-error-title>
+                  Unable to track shipment
+                </strong>
+
+                <span data-error-message>
+                  Please check the tracking number and try again.
+                </span>
+
+              </div>
+
+              <button
+                type="button"
+                class="dt-error-close"
+                data-error-close
+                aria-label="Close error"
+              >
+
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M6 6L18 18M18 6L6 18"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  />
+                </svg>
+
+              </button>
+
+            </div>
+
+          </div>
+
+
+        {% when 'summary' %}
+
+          <div
+            class="dt-block dt-summary-card"
+            data-results-block="summary"
+            {{ block.shopify_attributes }}
+            hidden
+          >
+
+            <div class="dt-summary-main">
+
+              <div
+                class="dt-status-icon"
+                data-status-icon
+                aria-hidden="true"
+              >
+
+                <svg
+                  data-status-svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M5 12H19M13 6L19 12L13 18"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+
+              </div>
+
+              <div class="dt-summary-copy">
+
+                {% if block.settings.label != blank %}
+                  <div class="dt-summary-label">
+                    {{ block.settings.label | escape }}
+                  </div>
+                {% endif %}
+
+                <div
+                  class="dt-summary-status"
+                  data-status
+                >
+                  —
+                </div>
+
+                <div
+                  class="dt-summary-remark"
+                  data-latest-remark
+                >
+                  —
+                </div>
+
+              </div>
+
+            </div>
+
+            <div class="dt-summary-meta">
+
+              {% if block.settings.show_awb %}
+
+                <div class="dt-summary-meta-item">
+
+                  <span>
+                    Tracking Number
+                  </span>
+
+                  <strong
+                    data-summary-awb
+                  >
+                    —
+                  </strong>
+
+                </div>
+
+              {% endif %}
+
+
+              {% if block.settings.show_location %}
+
+                <div class="dt-summary-meta-item">
+
+                  <span>
+                    Current Location
+                  </span>
+
+                  <strong
+                    data-current-location
+                  >
+                    —
+                  </strong>
+
+                </div>
+
+              {% endif %}
+
+
+              {% if block.settings.show_destination %}
+
+                <div class="dt-summary-meta-item">
+
+                  <span>
+                    Destination
+                  </span>
+
+                  <strong
+                    data-destination
+                  >
+                    —
+                  </strong>
+
+                </div>
+
+              {% endif %}
+
+            </div>
+
+          </div>
+
+
+        {% when 'delivery_info' %}
+
+          <div
+            class="dt-block dt-highlight-grid"
+            data-results-block="delivery"
+            {{ block.shopify_attributes }}
+            hidden
+          >
+
+            {% if block.settings.show_edd %}
+
+              <div class="dt-highlight-card dt-edd-card">
+
+                <div class="dt-highlight-icon">
+
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <rect
+                      x="3"
+                      y="5"
+                      width="18"
+                      height="16"
+                      rx="2"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                    />
+
+                    <path
+                      d="M8 3V7M16 3V7M3 10H21"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                    />
+
+                    <path
+                      d="M8 14H8.01M12 14H12.01M16 14H16.01"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+
+                </div>
+
+                <div class="dt-highlight-copy">
+
+                  <span>
+                    {{ block.settings.edd_label | escape }}
+                  </span>
+
+                  <strong
+                    class="dt-edd-value"
+                    data-edd-date
+                  >
+                    To be updated
+                  </strong>
+
+                  <small
+                    class="dt-edd-time"
+                    data-edd-time
+                  ></small>
+
+                </div>
+
+              </div>
+
+            {% endif %}
+
+
+            {% if block.settings.show_location %}
+
+              <div class="dt-highlight-card">
+
+                <div class="dt-highlight-icon">
+
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M12 21C16.5 16.7 19 13.5 19 9.5C19 5.91 15.87 3 12 3C8.13 3 5 5.91 5 9.5C5 13.5 7.5 16.7 12 21Z"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linejoin="round"
+                    />
+
+                    <circle
+                      cx="12"
+                      cy="9.5"
+                      r="2.5"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                    />
+                  </svg>
+
+                </div>
+
+                <div class="dt-highlight-copy">
+
+                  <span>
+                    Latest Location
+                  </span>
+
+                  <strong
+                    data-latest-location
+                  >
+                    —
+                  </strong>
+
+                </div>
+
+              </div>
+
+            {% endif %}
+
+
+            {% if block.settings.show_latest_update %}
+
+              <div class="dt-highlight-card">
+
+                <div class="dt-highlight-icon">
+
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="9"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                    />
+
+                    <path
+                      d="M12 7V12L15.5 14"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+
+                </div>
+
+                <div class="dt-highlight-copy">
+
+                  <span>
+                    Latest Update
+                  </span>
+
+                  <strong
+                    data-latest-update
+                  >
+                    —
+                  </strong>
+
+                  <small
+                    data-latest-update-datetime
+                  ></small>
+
+                </div>
+
+              </div>
+
+            {% endif %}
+
+          </div>
+
+
+        {% when 'special_status' %}
+
+          <div
+            class="dt-block dt-special-notice"
+            data-special-notice
+            {{ block.shopify_attributes }}
+            hidden
+          >
+
+            <div
+              class="dt-special-icon"
+              aria-hidden="true"
+            >
+
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="9"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                />
+
+                <path
+                  d="M12 7V13"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+
+                <circle
+                  cx="12"
+                  cy="17"
+                  r="1"
+                  fill="currentColor"
+                />
+              </svg>
+
+            </div>
+
+            <div>
+
+              <strong data-special-title></strong>
+
+              <span data-special-message></span>
+
+            </div>
+
+          </div>
+
+
+        {% when 'timeline' %}
+
+          <div
+            class="dt-block dt-timeline-section"
+            data-results-block="timeline"
+            {{ block.shopify_attributes }}
+            hidden
+          >
+
+            <div class="dt-section-title-row">
+
+              <div>
+
+                {% if block.settings.eyebrow != blank %}
+
+                  <div class="dt-section-eyebrow">
+                    {{ block.settings.eyebrow | escape }}
+                  </div>
+
+                {% endif %}
+
+                {% if block.settings.heading != blank %}
+
+                  <h3 class="dt-section-title">
+                    {{ block.settings.heading | escape }}
+                  </h3>
+
+                {% endif %}
+
+              </div>
+
+              <div
+                class="dt-last-refresh"
+                data-last-refresh
+              ></div>
+
+            </div>
+
+            <div
+              class="dt-timeline"
+              data-timeline
+            ></div>
+
+            <div
+              class="dt-empty-timeline"
+              data-empty-timeline
+              hidden
+            >
+
+              <div class="dt-empty-icon">
+
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="9"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                  />
+
+                  <path
+                    d="M12 8V12L15 14"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                  />
+                </svg>
+
+              </div>
+
+              <strong>
+                Tracking updates are not available yet.
+              </strong>
+
+              <span>
+                Please check again shortly.
+              </span>
+
+            </div>
+
+          </div>
+
+
+        {% when 'support' %}
+
+          <div
+            class="dt-block dt-support"
+            data-results-block="support"
+            {{ block.shopify_attributes }}
+            hidden
+          >
+
+            {% if block.settings.icon != blank %}
+
+              <div class="dt-support-icon">
+                {{ block.settings.icon }}
+              </div>
+
+            {% endif %}
+
+            <div class="dt-support-content">
+
+              {% if block.settings.heading != blank %}
+
+                <strong>
+                  {{ block.settings.heading | escape }}
+                </strong>
+
+              {% endif %}
+
+              {% if block.settings.text != blank %}
+
+                <span>
+                  {{ block.settings.text }}
+                </span>
+
+              {% endif %}
+
+            </div>
+
+            {% if block.settings.button_text != blank and block.settings.button_link != blank %}
+
+              <a
+                class="dt-support-button"
+                href="{{ block.settings.button_link }}"
+              >
+                {{ block.settings.button_text | escape }}
+              </a>
+
+            {% endif %}
+
+          </div>
+
+      {% endcase %}
+
+    {% endfor %}
+
+
+    <!-- ================================================================
+         LOADING
+         ================================================================ -->
+
+    <div
+      class="dt-loading"
+      data-loading
+      hidden
+      aria-hidden="true"
+    >
+
+      <div class="dt-loading-summary">
+
+        <div class="dt-skeleton dt-skeleton-status"></div>
+
+        <div class="dt-loading-content">
+
+          <div class="dt-skeleton dt-skeleton-line large"></div>
+
+          <div class="dt-skeleton dt-skeleton-line medium"></div>
+
+        </div>
+
+      </div>
+
+      <div class="dt-loading-grid">
+
+        <div class="dt-skeleton-card">
+
+          <div class="dt-skeleton dt-skeleton-small"></div>
+
+          <div class="dt-skeleton dt-skeleton-line"></div>
+
+          <div class="dt-skeleton dt-skeleton-line short"></div>
+
+        </div>
+
+        <div class="dt-skeleton-card">
+
+          <div class="dt-skeleton dt-skeleton-small"></div>
+
+          <div class="dt-skeleton dt-skeleton-line"></div>
+
+          <div class="dt-skeleton dt-skeleton-line short"></div>
+
+        </div>
+
+        <div class="dt-skeleton-card">
+
+          <div class="dt-skeleton dt-skeleton-small"></div>
+
+          <div class="dt-skeleton dt-skeleton-line"></div>
+
+          <div class="dt-skeleton dt-skeleton-line short"></div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ================================================================
+         INITIAL
+         ================================================================ -->
+
+    <div
+      class="dt-initial-state"
+      data-initial-state
+    >
+
+      <div class="dt-initial-icon">
+
+        <svg
+          viewBox="0 0 64 64"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <rect
+            x="8"
+            y="18"
+            width="48"
+            height="34"
+            rx="5"
+            stroke="currentColor"
+            stroke-width="2"
+          />
+
+          <path
+            d="M8 27H56"
+            stroke="currentColor"
+            stroke-width="2"
+          />
+
+          <path
+            d="M18 12V22M46 12V22"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+
+          <path
+            d="M20 36H44M20 43H37"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+
+      </div>
+
+      <h3>
+        {{ section.settings.initial_title | escape }}
+      </h3>
+
+      <p>
+        {{ section.settings.initial_text | escape }}
+      </p>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<style>
+/* DROGO ORDER TRACKING — editorial, restrained, responsive */
+#{{ section_id }} {
+  --dt-bg: {{ section.settings.background_color }};
+  --dt-card: {{ section.settings.card_background }};
+  --dt-text: {{ section.settings.text_color }};
+  --dt-muted: {{ section.settings.muted_color }};
+  --dt-border: {{ section.settings.border_color }};
+  --dt-accent: {{ section.settings.accent_color }};
+  --dt-accent-text: {{ section.settings.accent_text_color }};
+  --dt-success: {{ section.settings.success_color }};
+  --dt-warning: {{ section.settings.warning_color }};
+  --dt-danger: {{ section.settings.danger_color }};
+  --dt-radius: {{ section.settings.border_radius }}px;
+  width: 100%;
+  display: block;
+  padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px;
+  background: var(--dt-bg);
+  color: var(--dt-text);
+  font-family: var(--font-body-family, inherit);
+}
+#{{ section_id }}, #{{ section_id }} *, #{{ section_id }} *::before, #{{ section_id }} *::after { box-sizing: border-box; }
+#{{ section_id }} button, #{{ section_id }} input { font: inherit; }
+#{{ section_id }} [hidden] { display: none !important; }
+#{{ section_id }} .dt-container { width: min(calc(100% - 48px), {{ section.settings.max_width }}px); margin: 0 auto; }
+
+/* Intro */
+#{{ section_id }} .dt-header-block { max-width: 760px; margin: 0 auto 34px; text-align: center; }
+#{{ section_id }} .dt-eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 0; color: var(--dt-accent); background: transparent; font-size: 11px; line-height: 1.2; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+#{{ section_id }} .dt-eyebrow::before { content: ""; width: 22px; height: 2px; background: currentColor; }
+#{{ section_id }} .dt-heading { margin: 0; color: var(--dt-text); font-size: clamp(30px, 4vw, 46px); line-height: 1.04; font-weight: 650; letter-spacing: -.045em; }
+#{{ section_id }} .dt-subheading { max-width: 570px; margin: 14px auto 0; color: var(--dt-muted); font-size: 15px; line-height: 1.65; }
+#{{ section_id }} .dt-subheading p { margin: 0; }
+
+/* Search surface */
+#{{ section_id }} .dt-search-card { position: relative; max-width: 900px; margin: 0 auto; padding: clamp(20px, 3vw, 30px); border: 1px solid var(--dt-border); border-radius: var(--dt-radius); background: var(--dt-card); box-shadow: 0 12px 34px rgba(22, 22, 22, .045); }
+#{{ section_id }} .dt-search-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 194px;
+  align-items: start;
+  column-gap: 16px;
+  row-gap: 14px;
+}
+#{{ section_id }} .dt-input-wrapper { min-width: 0; width: 100%; }
+#{{ section_id }} .dt-input-label {
+  display: block;
+  margin: 0 0 9px;
+  color: var(--dt-text);
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 650;
+}
+#{{ section_id }} .dt-input-shell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 56px;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 1px solid #D9D9D6;
+  border-radius: 9px;
+  background: #fff;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+#{{ section_id }} .dt-input-shell:focus-within {
+  border-color: var(--dt-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dt-accent) 13%, transparent);
+}
+#{{ section_id }} .dt-input-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  color: #777;
+}
+#{{ section_id }} .dt-input-icon svg { display: block; width: 100%; height: 100%; }
+#{{ section_id }} .dt-input-shell .dt-input {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 54px;
+  max-height: 54px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  box-shadow: none;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  color: var(--dt-text);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 500;
+}
+#{{ section_id }} .dt-input-shell .dt-input:focus {
+  outline: 0;
+  border: 0;
+  box-shadow: none;
+}
+#{{ section_id }} .dt-input-shell .dt-input::placeholder { color: #9A9A96; opacity: 1; }
+#{{ section_id }} .dt-clear-button { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 28px; padding: 6px; border: 0; border-radius: 50%; background: #F3F3F1; color: #666; cursor: pointer; }
+#{{ section_id }} .dt-clear-button svg { width: 100%; height: 100%; }
+#{{ section_id }} .dt-input-help { margin-top: 8px; color: var(--dt-muted); font-size: 11px; line-height: 1.45; }
+#{{ section_id }} .dt-track-button {
+  display: inline-flex;
+  align-self: start;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 194px;
+  min-width: 194px;
+  height: 56px;
+  min-height: 56px;
+  margin: 26px 0 0;
+  padding: 0 18px;
+  border: 1px solid var(--dt-accent);
+  border-radius: 9px;
+  background: var(--dt-accent);
+  color: var(--dt-accent-text);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 650;
+  white-space: nowrap;
+  box-sizing: border-box;
+  transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+#{{ section_id }} .dt-track-button:hover { transform: translateY(-1px); box-shadow: 0 7px 18px color-mix(in srgb, var(--dt-accent) 20%, transparent); background: color-mix(in srgb, var(--dt-accent) 90%, #000); }
+#{{ section_id }} .dt-track-button:focus-visible, #{{ section_id }} .dt-clear-button:focus-visible, #{{ section_id }} .dt-error-close:focus-visible, #{{ section_id }} .dt-support-button:focus-visible { outline: 2px solid var(--dt-accent); outline-offset: 3px; }
+#{{ section_id }} .dt-track-button:disabled { opacity: .65; cursor: wait; transform: none; box-shadow: none; }
+#{{ section_id }} .dt-button-arrow { width: 17px; height: 17px; flex: 0 0 17px; }
+#{{ section_id }} .dt-button-loader { display: inline-flex; gap: 4px; }
+#{{ section_id }} .dt-button-loader span { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: dt-loader 850ms infinite ease-in-out; }
+#{{ section_id }} .dt-button-loader span:nth-child(2) { animation-delay: .12s; }
+#{{ section_id }} .dt-button-loader span:nth-child(3) { animation-delay: .24s; }
+@keyframes dt-loader { 0%,60%,100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-3px); opacity: 1; } }
+
+/* Error */
+#{{ section_id }} .dt-error { display: flex; align-items: flex-start; gap: 11px; margin-top: 16px; padding: 13px 15px; border: 1px solid color-mix(in srgb, var(--dt-danger) 26%, white); border-radius: 9px; background: color-mix(in srgb, var(--dt-danger) 5%, white); }
+#{{ section_id }} .dt-error-icon { width: 20px; height: 20px; flex: 0 0 20px; color: var(--dt-danger); }
+#{{ section_id }} .dt-error-icon svg, #{{ section_id }} .dt-error-close svg { width: 100%; height: 100%; }
+#{{ section_id }} .dt-error-content { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
+#{{ section_id }} .dt-error-content strong { color: var(--dt-text); font-size: 12px; font-weight: 650; }
+#{{ section_id }} .dt-error-content span { color: var(--dt-muted); font-size: 12px; line-height: 1.5; }
+#{{ section_id }} .dt-error-close { display: grid; place-items: center; width: 26px; height: 26px; flex: 0 0 26px; padding: 6px; border: 0; border-radius: 50%; background: transparent; color: var(--dt-muted); cursor: pointer; }
+
+/* Result summary */
+#{{ section_id }} .dt-summary-card { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 30px; margin-top: 26px; padding: clamp(22px, 3vw, 32px); border: 1px solid var(--dt-border); border-radius: var(--dt-radius); background: var(--dt-card); box-shadow: 0 8px 26px rgba(22,22,22,.035); }
+#{{ section_id }} .dt-summary-main { display: flex; align-items: center; gap: 17px; min-width: 0; }
+#{{ section_id }} .dt-status-icon { display: grid; place-items: center; width: 54px; height: 54px; flex: 0 0 54px; border-radius: 14px; background: color-mix(in srgb, var(--dt-accent) 10%, white); color: var(--dt-accent); }
+#{{ section_id }} .dt-status-icon svg { width: 25px; height: 25px; }
+#{{ section_id }} .dt-status-icon.status-delivered { background: color-mix(in srgb, var(--dt-success) 11%, white); color: var(--dt-success); }
+#{{ section_id }} .dt-status-icon.status-warning { background: color-mix(in srgb, var(--dt-warning) 11%, white); color: var(--dt-warning); }
+#{{ section_id }} .dt-status-icon.status-danger { background: color-mix(in srgb, var(--dt-danger) 9%, white); color: var(--dt-danger); }
+#{{ section_id }} .dt-summary-copy { flex: 1; min-width: 0; }
+#{{ section_id }} .dt-summary-label { margin-bottom: 6px; color: var(--dt-muted); font-size: 10px; line-height: 1.3; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+#{{ section_id }} .dt-summary-status { color: var(--dt-text); font-size: clamp(20px, 2.2vw, 27px); line-height: 1.15; font-weight: 650; letter-spacing: -.03em; overflow-wrap: anywhere; }
+#{{ section_id }} .dt-summary-remark { margin-top: 7px; color: var(--dt-muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+#{{ section_id }} .dt-summary-meta { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; min-width: 0; padding-left: 28px; border-left: 1px solid var(--dt-border); }
+#{{ section_id }} .dt-summary-meta-item { min-width: 0; }
+#{{ section_id }} .dt-summary-meta-item span { display: block; margin-bottom: 7px; color: var(--dt-muted); font-size: 10px; line-height: 1.3; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+#{{ section_id }} .dt-summary-meta-item strong { display: block; color: var(--dt-text); font-size: 12px; line-height: 1.45; font-weight: 600; overflow-wrap: anywhere; }
+
+/* Delivery detail cards */
+#{{ section_id }} .dt-highlight-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 12px; }
+#{{ section_id }} .dt-highlight-card { display: flex; align-items: flex-start; gap: 13px; min-width: 0; min-height: 100px; padding: 19px; border: 1px solid var(--dt-border); border-radius: 11px; background: var(--dt-card); }
+#{{ section_id }} .dt-highlight-icon { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 38px; border-radius: 10px; background: #F5F4F1; color: #4B4A46; }
+#{{ section_id }} .dt-highlight-icon svg { width: 19px; height: 19px; }
+#{{ section_id }} .dt-highlight-copy { min-width: 0; }
+#{{ section_id }} .dt-highlight-copy span { display: block; margin-bottom: 6px; color: var(--dt-muted); font-size: 10px; line-height: 1.3; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+#{{ section_id }} .dt-highlight-copy strong { display: block; color: var(--dt-text); font-size: 13px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
+#{{ section_id }} .dt-edd-value { font-size: 16px !important; line-height: 1.25 !important; font-weight: 650 !important; letter-spacing: -.02em; }
+#{{ section_id }} .dt-edd-time { display: block; margin-top: 5px; color: var(--dt-muted); font-size: 10px; line-height: 1.4; }
+
+/* Exception notice */
+#{{ section_id }} .dt-special-notice { display: flex; align-items: flex-start; gap: 12px; margin-top: 12px; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--dt-warning) 28%, white); border-radius: 10px; background: color-mix(in srgb, var(--dt-warning) 6%, white); }
+#{{ section_id }} .dt-special-icon { width: 21px; height: 21px; flex: 0 0 21px; color: var(--dt-warning); }
+#{{ section_id }} .dt-special-icon svg { width: 100%; height: 100%; }
+#{{ section_id }} .dt-special-notice strong { display: block; color: var(--dt-text); font-size: 13px; font-weight: 650; }
+#{{ section_id }} .dt-special-notice span { display: block; margin-top: 4px; color: var(--dt-muted); font-size: 12px; line-height: 1.5; }
+
+/* Timeline panel */
+#{{ section_id }} .dt-timeline-section { margin-top: 28px; padding: clamp(22px, 3vw, 32px); border: 1px solid var(--dt-border); border-radius: var(--dt-radius); background: var(--dt-card); }
+#{{ section_id }} .dt-section-title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 26px; }
+#{{ section_id }} .dt-section-eyebrow { margin-bottom: 7px; color: var(--dt-accent); font-size: 10px; line-height: 1.2; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+#{{ section_id }} .dt-section-title { margin: 0; color: var(--dt-text); font-size: 23px; line-height: 1.2; font-weight: 650; letter-spacing: -.025em; }
+#{{ section_id }} .dt-last-refresh { color: var(--dt-muted); font-size: 10px; line-height: 1.4; text-align: right; }
+#{{ section_id }} .dt-timeline { position: relative; display: grid; gap: 0; }
+#{{ section_id }} .dt-timeline::before { content: ""; position: absolute; top: 17px; bottom: 18px; left: 16px; width: 1px; background: var(--dt-border); }
+#{{ section_id }} .dt-timeline-item { position: relative; display: grid; grid-template-columns: 34px minmax(0,1fr); gap: 14px; min-height: 82px; padding-bottom: 19px; }
+#{{ section_id }} .dt-timeline-item:last-child { min-height: 0; padding-bottom: 0; }
+#{{ section_id }} .dt-timeline-marker { position: relative; z-index: 1; display: grid; place-items: center; width: 33px; height: 33px; border: 1px solid var(--dt-border); border-radius: 50%; background: var(--dt-card); color: #9A9A96; }
+#{{ section_id }} .dt-timeline-marker svg { width: 15px; height: 15px; }
+#{{ section_id }} .dt-timeline-item.completed .dt-timeline-marker, #{{ section_id }} .dt-timeline-item.current .dt-timeline-marker { border-color: var(--dt-accent); background: var(--dt-accent); color: #fff; }
+#{{ section_id }} .dt-timeline-item.rto .dt-timeline-marker, #{{ section_id }} .dt-timeline-item.lost .dt-timeline-marker { border-color: var(--dt-danger); background: color-mix(in srgb, var(--dt-danger) 7%, white); color: var(--dt-danger); }
+#{{ section_id }} .dt-timeline-content { min-width: 0; padding: 4px 0 0; }
+#{{ section_id }} .dt-timeline-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+#{{ section_id }} .dt-timeline-label { color: var(--dt-text); font-size: 13px; line-height: 1.4; font-weight: 650; }
+#{{ section_id }} .dt-timeline-item.upcoming .dt-timeline-label { color: var(--dt-muted); font-weight: 500; }
+#{{ section_id }} .dt-timeline-subtext, #{{ section_id }} .dt-timeline-remark, #{{ section_id }} .dt-timeline-location { margin-top: 5px; color: var(--dt-muted); font-size: 11px; line-height: 1.5; }
+#{{ section_id }} .dt-timeline-location { display: flex; align-items: center; gap: 5px; min-width: 0; }
+#{{ section_id }} .dt-timeline-location svg { display: block; flex: 0 0 12px; width: 12px !important; min-width: 12px; max-width: 12px; height: 12px !important; min-height: 12px; max-height: 12px; }
+#{{ section_id }} .dt-timeline-date { flex: 0 0 auto; color: var(--dt-muted); font-size: 10px; line-height: 1.4; text-align: right; }
+#{{ section_id }} .dt-timeline-badge { display: inline-flex; align-items: center; margin-top: 7px; padding: 4px 8px; border-radius: 999px; background: color-mix(in srgb, var(--dt-accent) 9%, white); color: var(--dt-accent); font-size: 9px; line-height: 1; font-weight: 650; }
+
+/* Empty and loading states */
+#{{ section_id }} .dt-empty-timeline, #{{ section_id }} .dt-initial-state { display: grid; justify-items: center; padding: 38px 22px; border: 1px dashed var(--dt-border); border-radius: 11px; background: #FAFAF8; text-align: center; }
+#{{ section_id }} .dt-empty-icon, #{{ section_id }} .dt-initial-icon { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 14px; border-radius: 14px; background: color-mix(in srgb, var(--dt-accent) 9%, white); color: var(--dt-accent); }
+#{{ section_id }} .dt-empty-icon svg { width: 24px; height: 24px; }
+#{{ section_id }} .dt-initial-icon svg { width: 38px; height: 38px; }
+#{{ section_id }} .dt-initial-state { margin-top: 18px; }
+#{{ section_id }} .dt-initial-state h3 { margin: 0; color: var(--dt-text); font-size: 17px; line-height: 1.35; font-weight: 650; }
+#{{ section_id }} .dt-initial-state p { max-width: 460px; margin: 8px 0 0; color: var(--dt-muted); font-size: 13px; line-height: 1.6; }
+#{{ section_id }} .dt-loading { margin-top: 18px; padding: 22px; border: 1px solid var(--dt-border); border-radius: var(--dt-radius); background: var(--dt-card); }
+#{{ section_id }} .dt-loading-summary { display: flex; align-items: center; gap: 14px; }
+#{{ section_id }} .dt-skeleton { background: linear-gradient(90deg,#EEEDE9 25%,#F7F6F3 50%,#EEEDE9 75%); background-size: 200% 100%; animation: dtShimmer 1.3s linear infinite; border-radius: 5px; }
+#{{ section_id }} .dt-skeleton-status { width: 48px; height: 48px; flex: 0 0 48px; border-radius: 12px; }
+#{{ section_id }} .dt-loading-content { display: grid; flex: 1; gap: 9px; }
+#{{ section_id }} .dt-skeleton-line { width: 70%; height: 11px; }
+#{{ section_id }} .dt-skeleton-line.large { width: 42%; height: 16px; }
+#{{ section_id }} .dt-skeleton-line.medium { width: 58%; }
+#{{ section_id }} .dt-skeleton-line.short { width: 48%; }
+#{{ section_id }} .dt-loading-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 20px; }
+#{{ section_id }} .dt-skeleton-card { display: grid; gap: 12px; padding: 17px; border: 1px solid var(--dt-border); border-radius: 10px; }
+#{{ section_id }} .dt-skeleton-small { width: 34px; height: 34px; border-radius: 9px; }
+#{{ section_id }} .dt-support { display: flex; align-items: center; gap: 15px; margin-top: 18px; padding: 19px 21px; border: 1px solid var(--dt-border); border-radius: 11px; background: var(--dt-card); }
+#{{ section_id }} .dt-support-icon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 10px; background: #F4F3F0; color: var(--dt-text); font-size: 10px; font-weight: 700; }
+#{{ section_id }} .dt-support-content { display: grid; flex: 1; gap: 4px; min-width: 0; }
+#{{ section_id }} .dt-support-content strong { color: var(--dt-text); font-size: 13px; line-height: 1.35; font-weight: 650; }
+#{{ section_id }} .dt-support-content span { color: var(--dt-muted); font-size: 11px; line-height: 1.5; }
+#{{ section_id }} .dt-support-button { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 16px; border: 1px solid var(--dt-text); border-radius: 8px; background: transparent; color: var(--dt-text); font-size: 11px; line-height: 1; font-weight: 650; text-decoration: none; transition: .2s ease; }
+#{{ section_id }} .dt-support-button:hover { border-color: var(--dt-accent); background: var(--dt-accent); color: #fff; }
+#{{ section_id }} .dt-loading[hidden], #{{ section_id }} .dt-initial-state[hidden], #{{ section_id }} [hidden] { display: none !important; }
+@keyframes dtShimmer { to { background-position: -200% 0; } }
+
+@media (max-width: 900px) {
+  #{{ section_id }} .dt-summary-card { grid-template-columns: 1fr; gap: 22px; }
+  #{{ section_id }} .dt-summary-meta { padding: 20px 0 0; border-top: 1px solid var(--dt-border); border-left: 0; }
+}
+@media (max-width: 749px) {
+  #{{ section_id }} { padding-top: {{ section.settings.mobile_padding_top }}px; padding-bottom: {{ section.settings.mobile_padding_bottom }}px; }
+  #{{ section_id }} .dt-container { width: min(calc(100% - 32px), {{ section.settings.max_width }}px); }
+  #{{ section_id }} .dt-header-block { margin-bottom: 25px; text-align: left; }
+  #{{ section_id }} .dt-heading { font-size: clamp(29px, 8vw, 36px); }
+  #{{ section_id }} .dt-subheading { margin-top: 10px; font-size: 13px; }
+  #{{ section_id }} .dt-search-card { padding: 17px; }
+  #{{ section_id }} .dt-search-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+  #{{ section_id }} .dt-track-button {
+    align-self: stretch;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+  #{{ section_id }} .dt-summary-card { margin-top: 18px; padding: 19px; }
+  #{{ section_id }} .dt-summary-meta { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 17px 12px; }
+  #{{ section_id }} .dt-highlight-grid { grid-template-columns: 1fr; gap: 9px; }
+  #{{ section_id }} .dt-highlight-card { min-height: 0; padding: 15px; }
+  #{{ section_id }} .dt-timeline-section { margin-top: 18px; padding: 19px; }
+  #{{ section_id }} .dt-section-title-row { align-items: flex-start; flex-direction: column; gap: 8px; margin-bottom: 21px; }
+  #{{ section_id }} .dt-last-refresh { text-align: left; }
+  #{{ section_id }} .dt-timeline-head { align-items: flex-start; flex-direction: column; gap: 4px; }
+  #{{ section_id }} .dt-timeline-date { text-align: left; }
+  #{{ section_id }} .dt-loading-grid { grid-template-columns: 1fr; }
+  #{{ section_id }} .dt-skeleton-card:nth-child(n+2) { display: none; }
+  #{{ section_id }} .dt-support { align-items: flex-start; flex-wrap: wrap; padding: 17px; }
+  #{{ section_id }} .dt-support-content { flex-basis: calc(100% - 60px); }
+  #{{ section_id }} .dt-support-button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #{{ section_id }} .dt-skeleton, #{{ section_id }} .dt-button-loader span { animation: none; }
+  #{{ section_id }} .dt-track-button, #{{ section_id }} .dt-support-button { transition: none; }
+}
+</style>
+
+
+<script>
+(function () {
+
+  'use strict';
+
+  var SECTION_SELECTOR =
+    '#{{ section_id }}';
+
+  var REQUEST_TIMEOUT =
+    15000;
+
+
+  function initTracking() {
+
+    var root =
+      document.querySelector(
+        SECTION_SELECTOR
+      );
+
+    if (!root) {
+      return;
+    }
+
+
+    if (
+      root.dataset.initialized === 'true'
+    ) {
+      return;
+    }
+
+
+    root.dataset.initialized =
+      'true';
+
+
+    var form =
+      root.querySelector(
+        '[data-tracking-form]'
+      );
+
+    var input =
+      root.querySelector(
+        '[data-awb-input]'
+      );
+
+    var button =
+      root.querySelector(
+        '[data-track-button]'
+      );
+
+    var buttonLabel =
+      root.querySelector(
+        '[data-button-label]'
+      );
+
+    var buttonLoader =
+      root.querySelector(
+        '[data-button-loader]'
+      );
+
+    var buttonArrow =
+      root.querySelector(
+        '[data-button-arrow]'
+      );
+
+    var clearButton =
+      root.querySelector(
+        '[data-clear-button]'
+      );
+
+    var errorBox =
+      root.querySelector(
+        '[data-error]'
+      );
+
+    var errorTitle =
+      root.querySelector(
+        '[data-error-title]'
+      );
+
+    var errorMessage =
+      root.querySelector(
+        '[data-error-message]'
+      );
+
+    var errorClose =
+      root.querySelector(
+        '[data-error-close]'
+      );
+
+    var loading =
+      root.querySelector(
+        '[data-loading]'
+      );
+
+    var initialState =
+      root.querySelector(
+        '[data-initial-state]'
+      );
+
+    var workerUrl =
+      root.getAttribute(
+        'data-worker-url'
+      ) || '';
+
+
+    var controller =
+      null;
+
+    var requestId =
+      0;
+
+
+    /* ================================================================
+       HELPERS
+       ================================================================ */
+
+    function text(value) {
+
+      if (
+        value === null ||
+        value === undefined
+      ) {
+
+        return '';
+
+      }
+
+      return String(value).trim();
+
+    }
+
+
+    function first() {
+
+      for (
+        var i = 0;
+        i < arguments.length;
+        i++
+      ) {
+
+        if (
+          text(arguments[i])
+        ) {
+
+          return arguments[i];
+
+        }
+
+      }
+
+      return '';
+
+    }
+
+
+    function normalizeAwb(value) {
+
+      return text(value)
+        .replace(/\s+/g, '')
+        .replace(
+          /[^a-zA-Z0-9_-]/g,
+          ''
+        );
+
+    }
+
+
+    function normalize(value) {
+
+      return text(value)
+        .toLowerCase()
+        .replace(
+          /[^a-z0-9]+/g,
+          '_'
+        )
+        .replace(
+          /^_+|_+$/g,
+          ''
+        );
+
+    }
+
+
+    function date(value) {
+
+      if (!value) {
+        return null;
+      }
+
+      var d =
+        new Date(value);
+
+      if (
+        Number.isNaN(
+          d.getTime()
+        )
+      ) {
+
+        return null;
+
+      }
+
+      return d;
+
+    }
+
+
+    function formatDate(value) {
+
+      var d =
+        date(value);
+
+      if (!d) {
+        return '';
+      }
+
+      return new Intl.DateTimeFormat(
+        undefined,
+        {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        }
+      ).format(d);
+
+    }
+
+
+    function formatTime(value) {
+
+      var d =
+        date(value);
+
+      if (!d) {
+        return '';
+      }
+
+      return new Intl.DateTimeFormat(
+        undefined,
+        {
+          hour: '2-digit',
+          minute: '2-digit'
+        }
+      ).format(d);
+
+    }
+
+
+    function formatDateTime(value) {
+
+      var d =
+        date(value);
+
+      if (!d) {
+        return '';
+      }
+
+      return (
+        formatDate(value) +
+        ' • ' +
+        formatTime(value)
+      );
+
+    }
+
+
+    function escapeHtml(value) {
+
+      return text(value)
+        .replace(
+          /&/g,
+          '&amp;'
+        )
+        .replace(
+          /</g,
+          '&lt;'
+        )
+        .replace(
+          />/g,
+          '&gt;'
+        )
+        .replace(
+          /"/g,
+          '&quot;'
+        )
+        .replace(
+          /'/g,
+          '&#039;'
+        );
+
+    }
+
+
+    function show(element) {
+
+      if (element) {
+        element.hidden = false;
+      }
+
+    }
+
+
+    function hide(element) {
+
+      if (element) {
+        element.hidden = true;
+      }
+
+    }
+
+
+    /* ================================================================
+       LOADING
+       ================================================================ */
+
+    function setLoading(state) {
+
+      if (state) {
+
+        hide(errorBox);
+
+        hide(initialState);
+
+        show(loading);
+
+        button.disabled = true;
+
+
+        if (buttonLabel) {
+          buttonLabel.hidden = true;
+        }
+
+
+        if (buttonArrow) {
+          buttonArrow.hidden = true;
+        }
+
+
+        if (buttonLoader) {
+          buttonLoader.hidden = false;
+        }
+
+      } else {
+
+        hide(loading);
+
+        button.disabled = false;
+
+
+        if (buttonLabel) {
+          buttonLabel.hidden = false;
+        }
+
+
+        if (buttonArrow) {
+          buttonArrow.hidden = false;
+        }
+
+
+        if (buttonLoader) {
+          buttonLoader.hidden = true;
+        }
+
+      }
+
+    }
+
+
+    /* ================================================================
+       ERROR
+       ================================================================ */
+
+    function clearError() {
+
+      hide(errorBox);
+
+    }
+
+
+    function showError(
+      title,
+      message
+    ) {
+
+      setLoading(false);
+
+
+      if (errorTitle) {
+
+        errorTitle.textContent =
+          title ||
+          'Unable to track shipment';
+
+      }
+
+
+      if (errorMessage) {
+
+        errorMessage.textContent =
+          message ||
+          'Please check the tracking number and try again.';
+
+      }
+
+
+      show(errorBox);
+
+    }
+
+
+    /* ================================================================
+       ACTUAL SHIPMENT STATUS
+       ================================================================
+
+       This is intentionally stricter than the previous version.
+
+       Manifested / Pickup Scheduled
+       -> pickup_scheduled
+
+       Picked Up / In Transit
+       -> in_transit
+
+       Out for Delivery
+       -> out_for_delivery
+
+       Delivered
+       -> delivered
+
+       RTO
+       -> rto
+
+       Lost
+       -> lost
+       ================================================================ */
+
+    function getStatus(
+      shipment
+    ) {
+
+      var status =
+        shipment &&
+        shipment.status
+          ? shipment.status
+          : {};
+
+
+      var code =
+        normalize(
+          first(
+            status.code,
+            status.status_code,
+            status.StatusCode
+          )
+        );
+
+
+      var label =
+        text(
+          first(
+            status.label,
+            status.status,
+            status.name,
+            status.Status
+          )
+        );
+
+
+      var labelNormalized =
+        normalize(label);
+
+
+      var combined =
+        normalize(
+          code +
+          '_' +
+          label
+        );
+
+
+      /*
+       * RTO FIRST
+       */
+
+      if (
+        code.indexOf('rto') !== -1 ||
+        code.indexOf('return') !== -1 ||
+        labelNormalized.indexOf('rto') !== -1 ||
+        labelNormalized.indexOf('return') !== -1 ||
+        combined.indexOf('rto') !== -1
+      ) {
+
+        return {
+
+          key: 'rto',
+
+          label:
+            'Return to Origin'
+
+        };
+
+      }
+
+
+      /*
+       * LOST
+       */
+
+      if (
+        code.indexOf('lost') !== -1 ||
+        labelNormalized.indexOf('lost') !== -1
+      ) {
+
+        return {
+
+          key: 'lost',
+
+          label:
+            'Shipment Lost'
+
+        };
+
+      }
+
+
+      /*
+       * DELIVERED
+       *
+       * This must be checked before OFD.
+       */
+
+      if (
+        code.indexOf('delivered') !== -1 ||
+        labelNormalized === 'delivered' ||
+        labelNormalized.indexOf('delivered') !== -1
+      ) {
+
+        return {
+
+          key: 'delivered',
+
+          label:
+            'Delivered'
+
+        };
+
+      }
+
+
+      /*
+       * OUT FOR DELIVERY
+       */
+
+      if (
+        code.indexOf('out_for_delivery') !== -1 ||
+        code.indexOf('outfordelivery') !== -1 ||
+        labelNormalized.indexOf('out_for_delivery') !== -1 ||
+        labelNormalized.indexOf('outfordelivery') !== -1 ||
+        code === 'ofd'
+      ) {
+
+        return {
+
+          key: 'out_for_delivery',
+
+          label:
+            'Out for Delivery'
+
+        };
+
+      }
+
+
+      /*
+       * PICKED UP
+       */
+
+      if (
+        code.indexOf('picked') !== -1 ||
+        code.indexOf('pickup') !== -1 ||
+        labelNormalized.indexOf('picked_up') !== -1 ||
+        labelNormalized.indexOf('pickedup') !== -1 ||
+        labelNormalized === 'picked'
+      ) {
+
+        return {
+
+          key: 'picked_up',
+
+          label:
+            'Picked Up'
+
+        };
+
+      }
+
+
+      /*
+       * IN TRANSIT
+       */
+
+      if (
+        code.indexOf('in_transit') !== -1 ||
+        code.indexOf('intransit') !== -1 ||
+        labelNormalized.indexOf('in_transit') !== -1 ||
+        labelNormalized.indexOf('intransit') !== -1
+      ) {
+
+        return {
+
+          key: 'in_transit',
+
+          label:
+            'In Transit'
+
+        };
+
+      }
+
+
+      /*
+       * MANIFESTED / PICKUP SCHEDULED
+       *
+       * Delhivery's internal "Manifested" status isn't
+       * useful to customers.
+       *
+       * If pickup has been scheduled, display that instead.
+       */
+
+      if (
+        code.indexOf('manifest') !== -1 ||
+        labelNormalized.indexOf('manifest') !== -1 ||
+        code.indexOf('pur') !== -1 ||
+        labelNormalized.indexOf('pickup_scheduled') !== -1 ||
+        labelNormalized.indexOf('pickup') !== -1
+      ) {
+
+        return {
+
+          key: 'pickup_scheduled',
+
+          label:
+            'Pickup Scheduled'
+
+        };
+
+      }
+
+
+      /*
+       * UNKNOWN STATUS
+       */
+
+      return {
+
+        key: 'unknown',
+
+        label:
+          label ||
+          'Shipment Status'
+
+      };
+
+    }
+
+
+    /* ================================================================
+       STATUS ICON
+       ================================================================ */
+
+    function updateStatusIcon(
+      key
+    ) {
+
+      var icon =
+        root.querySelector(
+          '[data-status-icon]'
+        );
+
+      var svg =
+        root.querySelector(
+          '[data-status-svg]'
+        );
+
+
+      if (
+        !icon ||
+        !svg
+      ) {
+
+        return;
+
+      }
+
+
+      icon.classList.remove(
+        'status-delivered',
+        'status-warning',
+        'status-danger'
+      );
+
+
+      if (
+        key === 'delivered'
+      ) {
+
+        icon.classList.add(
+          'status-delivered'
+        );
+
+
+        svg.innerHTML =
+          '<path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>';
+
+      }
+
+      else if (
+        key === 'rto'
+      ) {
+
+        icon.classList.add(
+          'status-warning'
+        );
+
+
+        svg.innerHTML =
+          '<path d="M7 7H17M17 7V17M17 7L7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>';
+
+      }
+
+      else if (
+        key === 'lost'
+      ) {
+
+        icon.classList.add(
+          'status-danger'
+        );
+
+
+        svg.innerHTML =
+          '<path d="M12 7V13" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><circle cx="12" cy="17" r="1.2" fill="currentColor"></circle>';
+
+      }
+
+      else if (
+        key === 'pickup_scheduled'
+      ) {
+
+        svg.innerHTML =
+          '<rect x="5" y="5" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.8"></rect><path d="M8 3V7M16 3V7M5 10H19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>';
+
+      }
+
+      else {
+
+        svg.innerHTML =
+          '<path d="M5 12H19M13 6L19 12L13 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>';
+
+      }
+
+    }
+
+
+    /* ================================================================
+       EDD
+       ================================================================ */
+
+    function getEdd(
+      shipment,
+      timelineItems
+    ) {
+
+      var edd =
+        shipment &&
+        shipment.edd;
+
+
+      if (
+        edd &&
+        typeof edd === 'object'
+      ) {
+
+        return {
+
+          date:
+            first(
+              edd.date,
+              edd.formatted_date
+            ),
+
+          datetime:
+            first(
+              edd.datetime,
+              edd.date_time,
+              edd.timestamp
+            )
+
+        };
+
+      }
+
+
+      if (
+        text(edd)
+      ) {
+
+        return {
+
+          date: edd,
+
+          datetime: ''
+
+        };
+
+      }
+
+
+      if (
+        Array.isArray(
+          timelineItems
+        )
+      ) {
+
+        for (
+          var i = 0;
+          i < timelineItems.length;
+          i++
+        ) {
+
+          var item =
+            timelineItems[i];
+
+
+          if (
+            normalize(
+              item.key
+            ) ===
+            'estimated_delivery'
+          ) {
+
+            return {
+
+              date:
+                first(
+                  item.date,
+                  item.formatted_date
+                ),
+
+              datetime:
+                first(
+                  item.datetime,
+                  item.date_time,
+                  item.timestamp
+                )
+
+            };
+
+          }
+
+        }
+
+      }
+
+
+      return {
+
+        date: '',
+
+        datetime: ''
+
+      };
+
+    }
+
+
+    function renderEdd(
+      shipment,
+      timelineItems
+    ) {
+
+      var edd =
+        getEdd(
+          shipment,
+          timelineItems
+        );
+
+
+      var displayDate = '';
+
+      var displayTime = '';
+
+
+      if (
+        edd.datetime
+      ) {
+
+        displayDate =
+          formatDate(
+            edd.datetime
+          );
+
+        displayTime =
+          formatTime(
+            edd.datetime
+          );
+
+      }
+
+
+      if (
+        !displayDate &&
+        edd.date
+      ) {
+
+        var parsed =
+          date(
+            edd.date
+          );
+
+
+        if (parsed) {
+
+          displayDate =
+            formatDate(
+              parsed
+            );
+
+          displayTime =
+            formatTime(
+              parsed
+            );
+
+        }
+
+        else {
+
+          displayDate =
+            text(
+              edd.date
+            );
+
+        }
+
+      }
+
+
+      root
+        .querySelectorAll(
+          '[data-edd-date]'
+        )
+        .forEach(
+          function (element) {
+
+            element.textContent =
+              displayDate ||
+              'To be updated';
+
+          }
+        );
+
+
+      root
+        .querySelectorAll(
+          '[data-edd-time]'
+        )
+        .forEach(
+          function (element) {
+
+            element.textContent =
+              displayTime
+                ? 'By ' + displayTime
+                : '';
+
+          }
+        );
+
+    }
+
+
+    /* ================================================================
+       TIMELINE ICON
+       ================================================================ */
+
+    function timelineIcon(
+      key
+    ) {
+
+      key =
+        normalize(key);
+
+
+      if (
+        key === 'pickup_scheduled'
+      ) {
+
+        return '<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.7"></rect><path d="M8 3V7M16 3V7M4 10H20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg>';
+
+      }
+
+
+      if (
+        key === 'picked_up'
+      ) {
+
+        return '<svg viewBox="0 0 24 24" fill="none"><path d="M3 7H15V17H3V7Z" stroke="currentColor" stroke-width="1.7"></path><path d="M15 10H18L21 13V17H15V10Z" stroke="currentColor" stroke-width="1.7"></path><circle cx="7" cy="18" r="2" stroke="currentColor" stroke-width="1.7"></circle><circle cx="17" cy="18" r="2" stroke="currentColor" stroke-width="1.7"></circle></svg>';
+
+      }
+
+
+      if (
+        key === 'in_transit'
+      ) {
+
+        return '<svg viewBox="0 0 24 24" fill="none"><path d="M4 7H15V17H4V7Z" stroke="currentColor" stroke-width="1.7"></path><path d="M15 10H18L21 13V17H15V10Z" stroke="currentColor" stroke-width="1.7"></path></svg>';
+
+      }
+
+
+      if (
+        key === 'estimated_delivery'
+      ) {
+
+        return '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.7"></rect><path d="M8 3V7M16 3V7M3 10H21" stroke="currentColor" stroke-width="1.7"></path><path d="M12 13V16L14 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg>';
+
+      }
+
+
+      if (
+        key === 'out_for_delivery'
+      ) {
+
+        return '<svg viewBox="0 0 24 24" fill="none"><path d="M3 7H15V17H3V7Z" stroke="currentColor" stroke-width="1.7"></path><path d="M15 10H18L21 13V17H15V10Z" stroke="currentColor" stroke-width="1.7"></path><circle cx="7" cy="18" r="2" stroke="currentColor" stroke-width="1.7"></circle><circle cx="17" cy="18" r="2" stroke="currentColor" stroke-width="1.7"></circle></svg>';
+
+      }
+
+
+      if (
+        key === 'delivery' ||
+        key === 'delivered'
+      ) {
+
+        return '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+
+      }
+
+
+      if (
+        key === 'rto' ||
+        key === 'return_to_origin'
+      ) {
+
+        return '<svg viewBox="0 0 24 24" fill="none"><path d="M7 7H17M17 7V17M17 7L7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>';
+
+      }
+
+
+      return '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"></circle><path d="M12 8V12L15 14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg>';
+
+    }
+
+
+    /* ================================================================
+       CUSTOMER MILESTONES
+       ================================================================ */
+
+    var allowedKeys = {
+
+      pickup_scheduled: true,
+
+      picked_up: true,
+
+      in_transit: true,
+
+      estimated_delivery: true,
+
+      out_for_delivery: true,
+
+      delivery: true,
+
+      delivered: true,
+
+      return_to_origin: true,
+
+      rto: true,
+
+      cancelled: true,
+
+      lost: true
+
+    };
+
+
+    /* ================================================================
+       STRICT TIMELINE FILTER
+       ================================================================ */
+
+    function shouldShowTimelineItem(
+      item,
+      actualStatus
+    ) {
+
+      var key =
+        normalize(
+          first(
+            item.key,
+            item.type,
+            item.status_key
+          )
+        );
+
+
+      if (
+        !allowedKeys[key]
+      ) {
+
+        return false;
+
+      }
+
+
+      /*
+       * ================================================================
+       * HARD RULE:
+       * DELIVERED CAN ONLY EXIST WHEN ACTUAL STATUS IS DELIVERED.
+       * ================================================================
+       */
+
+      if (
+        key === 'delivered' ||
+        key === 'delivery'
+      ) {
+
+        return (
+          actualStatus.key ===
+          'delivered'
+        );
+
+      }
+
+
+      /*
+       * OFD only when shipment actually reached OFD
+       * or has already been delivered.
+       */
+
+      if (
+        key === 'out_for_delivery'
+      ) {
+
+        return (
+          actualStatus.key ===
+            'out_for_delivery' ||
+
+          actualStatus.key ===
+            'delivered'
+        );
+
+      }
+
+
+      /*
+       * In Transit only after actual shipment movement.
+       */
+
+      if (
+        key === 'in_transit'
+      ) {
+
+        return (
+          actualStatus.key ===
+            'in_transit' ||
+
+          actualStatus.key ===
+            'out_for_delivery' ||
+
+          actualStatus.key ===
+            'delivered'
+        );
+
+      }
+
+
+      /*
+       * EDD is informational.
+       */
+
+      if (
+        key === 'estimated_delivery'
+      ) {
+
+        return true;
+
+      }
+
+
+      /*
+       * Pickup Scheduled.
+       */
+
+      if (
+        key === 'pickup_scheduled'
+      ) {
+
+        return (
+          actualStatus.key ===
+            'pickup_scheduled' ||
+
+          actualStatus.key ===
+            'picked_up' ||
+
+          actualStatus.key ===
+            'in_transit' ||
+
+          actualStatus.key ===
+            'out_for_delivery' ||
+
+          actualStatus.key ===
+            'delivered'
+        );
+
+      }
+
+
+      /*
+       * Picked Up.
+       */
+
+      if (
+        key === 'picked_up'
+      ) {
+
+        return (
+          actualStatus.key ===
+            'picked_up' ||
+
+          actualStatus.key ===
+            'in_transit' ||
+
+          actualStatus.key ===
+            'out_for_delivery' ||
+
+          actualStatus.key ===
+            'delivered'
+        );
+
+      }
+
+
+      /*
+       * RTO.
+       */
+
+      if (
+        key === 'rto' ||
+        key === 'return_to_origin'
+      ) {
+
+        return (
+          actualStatus.key ===
+          'rto'
+        );
+
+      }
+
+
+      /*
+       * Lost/cancelled.
+       */
+
+      if (
+        key === 'lost' ||
+        key === 'cancelled'
+      ) {
+
+        return (
+          actualStatus.key ===
+          key
+        );
+
+      }
+
+
+      return false;
+
+    }
+
+
+    /* ================================================================
+       TIMELINE
+       ================================================================ */
+
+    function renderTimeline(
+      timelineItems,
+      actualStatus
+    ) {
+
+      var timeline =
+        root.querySelector(
+          '[data-timeline]'
+        );
+
+      var empty =
+        root.querySelector(
+          '[data-empty-timeline]'
+        );
+
+
+      if (!timeline) {
+        return;
+      }
+
+
+      /*
+       * ALWAYS completely clear the previous
+       * shipment before rendering a new AWB.
+       */
+
+      timeline.innerHTML = '';
+
+
+      var sourceItems =
+        Array.isArray(
+          timelineItems
+        )
+          ? timelineItems
+          : [];
+
+
+      var items = [];
+
+
+      sourceItems.forEach(
+        function (item) {
+
+          if (
+            !item ||
+            typeof item !==
+              'object'
+          ) {
+
+            return;
+
+          }
+
+
+          var key =
+            normalize(
+              first(
+                item.key,
+                item.type,
+                item.status_key
+              )
+            );
+
+
+          if (
+            !shouldShowTimelineItem(
+              item,
+              actualStatus
+            )
+          ) {
+
+            return;
+
+          }
+
+
+          /*
+           * SECOND HARD SAFETY CHECK:
+           *
+           * Even if a Worker item says:
+           * key = delivered
+           * state = completed
+           *
+           * it still cannot be rendered unless the
+           * actual shipment status is delivered.
+           */
+
+          if (
+            (
+              key === 'delivered' ||
+              key === 'delivery'
+            ) &&
+            actualStatus.key !==
+              'delivered'
+          ) {
+
+            return;
+
+          }
+
+
+          var normalizedItem = {
+
+            key: key,
+
+            label:
+              text(
+                first(
+                  item.label,
+                  key.replace(
+                    /_/g,
+                    ' '
+                  )
+                )
+              ),
+
+            state:
+              normalize(
+                first(
+                  item.state,
+                  'upcoming'
+                )
+              ),
+
+            date:
+              text(
+                item.date
+              ),
+
+            time:
+              text(
+                item.time
+              ),
+
+            datetime:
+              text(
+                first(
+                  item.datetime,
+                  item.date_time,
+                  item.timestamp
+                )
+              ),
+
+            location:
+              text(
+                first(
+                  item.location,
+                  item.scanned_location,
+                  item.status_location
+                )
+              ),
+
+            remark:
+              text(
+                first(
+                  item.remark,
+                  item.instructions,
+                  item.description
+                )
+              )
+
+          };
+
+
+          /*
+           * Customer-friendly labels.
+           */
+
+          if (
+            key ===
+            'pickup_scheduled'
+          ) {
+
+            normalizedItem.label =
+              'Pickup Scheduled';
+
+          }
+
+
+          if (
+            key ===
+            'picked_up'
+          ) {
+
+            normalizedItem.label =
+              'Picked Up';
+
+          }
+
+
+          if (
+            key ===
+            'in_transit'
+          ) {
+
+            normalizedItem.label =
+              'In Transit';
+
+          }
+
+
+          if (
+            key ===
+            'estimated_delivery'
+          ) {
+
+            normalizedItem.label =
+              'Estimated Delivery';
+
+          }
+
+
+          if (
+            key ===
+            'out_for_delivery'
+          ) {
+
+            normalizedItem.label =
+              'Out for Delivery';
+
+          }
+
+
+          if (
+            key ===
+              'delivered' ||
+            key ===
+              'delivery'
+          ) {
+
+            normalizedItem.key =
+              'delivered';
+
+            normalizedItem.label =
+              'Delivered';
+
+          }
+
+
+          if (
+            key === 'rto' ||
+            key ===
+              'return_to_origin'
+          ) {
+
+            normalizedItem.key =
+              'rto';
+
+            normalizedItem.label =
+              'Return to Origin';
+
+          }
+
+
+          items.push(
+            normalizedItem
+          );
+
+        }
+      );
+
+
+      /*
+       * ================================================================
+       * DEDUPLICATE
+       * ================================================================
+       */
+
+      var unique = [];
+
+      var seen = {};
+
+
+      items.forEach(
+        function (item) {
+
+          if (
+            !seen[item.key]
+          ) {
+
+            seen[item.key] =
+              true;
+
+            unique.push(item);
+
+          }
+
+        }
+      );
+
+
+      items = unique;
+
+
+      /*
+       * ================================================================
+       * ADD MISSING CURRENT MILESTONE
+       * ================================================================
+       *
+       * This prevents the UI from looking incomplete when the Worker
+       * returns only an earlier scan.
+       *
+       * BUT Delivered is never synthesized unless the actual status
+       * is delivered.
+       */
+
+      if (
+        actualStatus.key ===
+        'pickup_scheduled'
+      ) {
+
+        if (
+          !seen.pickup_scheduled
+        ) {
+
+          items.unshift({
+
+            key:
+              'pickup_scheduled',
+
+            label:
+              'Pickup Scheduled',
+
+            state:
+              'current',
+
+            date: '',
+
+            time: '',
+
+            datetime: '',
+
+            location:
+              first(
+                actualStatus.location
+              ),
+
+            remark:
+              ''
+
+          });
+
+        }
+
+      }
+
+
+      if (
+        actualStatus.key ===
+        'picked_up'
+      ) {
+
+        if (
+          !seen.picked_up
+        ) {
+
+          items.push({
+
+            key:
+              'picked_up',
+
+            label:
+              'Picked Up',
+
+            state:
+              'current',
+
+            date: '',
+
+            time: '',
+
+            datetime: '',
+
+            location: '',
+
+            remark: ''
+
+          });
+
+        }
+
+      }
+
+
+      if (
+        actualStatus.key ===
+        'in_transit'
+      ) {
+
+        if (
+          !seen.in_transit
+        ) {
+
+          items.push({
+
+            key:
+              'in_transit',
+
+            label:
+              'In Transit',
+
+            state:
+              'current',
+
+            date: '',
+
+            time: '',
+
+            datetime: '',
+
+            location: '',
+
+            remark: ''
+
+          });
+
+        }
+
+      }
+
+
+      if (
+        actualStatus.key ===
+        'out_for_delivery'
+      ) {
+
+        if (
+          !seen.out_for_delivery
+        ) {
+
+          items.push({
+
+            key:
+              'out_for_delivery',
+
+            label:
+              'Out for Delivery',
+
+            state:
+              'current',
+
+            date: '',
+
+            time: '',
+
+            datetime: '',
+
+            location: '',
+
+            remark: ''
+
+          });
+
+        }
+
+      }
+
+
+      /*
+       * ================================================================
+       * DELIVERED SAFETY
+       * ================================================================
+       */
+
+      if (
+        actualStatus.key !==
+        'delivered'
+      ) {
+
+        items =
+          items.filter(
+            function (item) {
+
+              return (
+                item.key !==
+                  'delivered' &&
+                item.key !==
+                  'delivery'
+              );
+
+            }
+          );
+
+      }
+
+
+      /*
+       * Mark actual status as CURRENT.
+       */
+
+      items.forEach(
+        function (item) {
+
+          if (
+            item.key ===
+            actualStatus.key
+          ) {
+
+            item.state =
+              'current';
+
+          }
+
+
+          /*
+           * EDD should never be styled as completed
+           * merely because it exists.
+           */
+
+          if (
+            item.key ===
+            'estimated_delivery'
+          ) {
+
+            item.state =
+              'upcoming';
+
+          }
+
+        }
+      );
+
+
+      /*
+       * ================================================================
+       * NO ITEMS
+       * ================================================================
+       */
+
+      if (
+        !items.length
+      ) {
+
+        hide(timeline);
+
+        if (empty) {
+          show(empty);
+        }
+
+        return;
+
+      }
+
+
+      hide(empty);
+
+      show(timeline);
+
+
+      /*
+       * ================================================================
+       * RENDER
+       * ================================================================
+       */
+
+      items.forEach(
+        function (item) {
+
+          var element =
+            document.createElement(
+              'div'
+            );
+
+
+          var classes = [
+
+            'dt-timeline-item',
+
+            item.state ||
+              'upcoming'
+
+          ];
+
+
+          if (
+            item.key ===
+              'rto'
+          ) {
+
+            classes.push(
+              'rto'
+            );
+
+          }
+
+
+          if (
+            item.key ===
+              'lost'
+          ) {
+
+            classes.push(
+              'lost'
+            );
+
+          }
+
+
+          element.className =
+            classes.join(' ');
+
+
+          element.setAttribute(
+            'data-timeline-key',
+            item.key
+          );
+
+
+          var dateText = '';
+
+
+          if (
+            item.datetime
+          ) {
+
+            dateText =
+              formatDateTime(
+                item.datetime
+              );
+
+          }
+
+
+          if (
+            !dateText &&
+            item.date &&
+            item.time
+          ) {
+
+            dateText =
+              escapeHtml(
+                item.date
+              ) +
+              ' • ' +
+              escapeHtml(
+                item.time
+              );
+
+          }
+
+
+          if (
+            !dateText &&
+            item.date
+          ) {
+
+            dateText =
+              escapeHtml(
+                item.date
+              );
+
+          }
+
+
+          var badge =
+            item.state ===
+            'current'
+
+              ? '<span class="dt-timeline-badge">Current</span>'
+
+              : '';
+
+
+          /*
+           * Estimated Delivery gets a second customer-friendly line
+           * directly underneath the title. The right side continues
+           * to show the complete EDD date/time.
+           */
+          var timelineSubtext = '';
+
+          if (
+            item.key ===
+            'estimated_delivery'
+          ) {
+
+            var eddSubDate = '';
+
+            if (item.datetime) {
+
+              eddSubDate =
+                formatDate(
+                  item.datetime
+                );
+
+            }
+
+            if (
+              !eddSubDate &&
+              item.date
+            ) {
+
+              var parsedEddDate =
+                date(
+                  item.date
+                );
+
+              if (parsedEddDate) {
+
+                eddSubDate =
+                  formatDate(
+                    parsedEddDate
+                  );
+
+              }
+
+              else {
+
+                eddSubDate =
+                  text(
+                    item.date
+                  );
+
+              }
+
+            }
+
+            if (eddSubDate) {
+
+              timelineSubtext =
+                '<div class="dt-timeline-subtext">' +
+                  'Expected delivery by ' +
+                  escapeHtml(
+                    eddSubDate
+                  ) +
+                '</div>';
+
+            }
+
+          }
+
+
+          var remark =
+            item.remark
+
+              ? '<div class="dt-timeline-remark">' +
+                  escapeHtml(
+                    item.remark
+                  ) +
+                '</div>'
+
+              : '';
+
+
+          var location =
+            item.location
+
+              ? '<div class="dt-timeline-location">' +
+
+                  '<svg viewBox="0 0 24 24" fill="none">' +
+
+                    '<path d="M12 21C16.5 16.7 19 13.5 19 9.5C19 5.91 15.87 3 12 3C8.13 3 5 5.91 5 9.5C5 13.5 7.5 16.7 12 21Z" stroke="currentColor" stroke-width="1.7"></path>' +
+
+                    '<circle cx="12" cy="9.5" r="2.5" stroke="currentColor" stroke-width="1.7"></circle>' +
+
+                  '</svg>' +
+
+                  '<span>' +
+
+                    escapeHtml(
+                      item.location
+                    ) +
+
+                  '</span>' +
+
+                '</div>'
+
+              : '';
+
+
+          element.innerHTML =
+
+            '<div class="dt-timeline-marker">' +
+
+              timelineIcon(
+                item.key
+              ) +
+
+            '</div>' +
+
+            '<div class="dt-timeline-content">' +
+
+              '<div class="dt-timeline-head">' +
+
+                '<div class="dt-timeline-label">' +
+
+                  escapeHtml(
+                    item.label
+                  ) +
+
+                  badge +
+
+                  timelineSubtext +
+
+                '</div>' +
+
+                (
+                  dateText
+
+                    ? '<div class="dt-timeline-date">' +
+                        dateText +
+                      '</div>'
+
+                    : ''
+                ) +
+
+              '</div>' +
+
+              remark +
+
+              location +
+
+            '</div>';
+
+
+          timeline.appendChild(
+            element
+          );
+
+        }
+      );
+
+    }
+
+
+    /* ================================================================
+       SPECIAL STATUS
+       ================================================================ */
+
+    function renderSpecialStatus(
+      shipment,
+      status
+    ) {
+
+      var box =
+        root.querySelector(
+          '[data-special-notice]'
+        );
+
+
+      if (!box) {
+        return;
+      }
+
+
+      hide(box);
+
+
+      if (
+        status.key ===
+        'rto'
+      ) {
+
+        show(box);
+
+
+        var rtoTitle =
+          root.querySelector(
+            '[data-special-title]'
+          );
+
+
+        var rtoMessage =
+          root.querySelector(
+            '[data-special-message]'
+          );
+
+
+        if (rtoTitle) {
+
+          rtoTitle.textContent =
+            'Shipment is being returned';
+
+        }
+
+
+        if (rtoMessage) {
+
+          rtoMessage.textContent =
+            'This shipment is currently marked as Return to Origin.';
+
+        }
+
+
+        return;
+
+      }
+
+
+      if (
+        status.key ===
+        'lost'
+      ) {
+
+        show(box);
+
+
+        var lostTitle =
+          root.querySelector(
+            '[data-special-title]'
+          );
+
+
+        var lostMessage =
+          root.querySelector(
+            '[data-special-message]'
+          );
+
+
+        if (lostTitle) {
+
+          lostTitle.textContent =
+            'Shipment requires attention';
+
+        }
+
+
+        if (lostMessage) {
+
+          lostMessage.textContent =
+            'The shipment is currently marked as lost.';
+
+        }
+
+
+      }
+
+    }
+
+
+    /* ================================================================
+       RENDER RESPONSE
+       ================================================================ */
+
+    function renderResponse(
+      payload
+    ) {
+
+      if (
+        !payload ||
+        payload.success !== true
+      ) {
+
+        throw new Error(
+          first(
+            payload &&
+              payload.message,
+
+            payload &&
+              payload.error,
+
+            'Shipment could not be tracked.'
+          )
+        );
+
+      }
+
+
+      var shipment =
+        payload.shipment;
+
+
+      if (
+        !shipment ||
+        typeof shipment !==
+          'object'
+      ) {
+
+        throw new Error(
+          'No shipment information was returned.'
+        );
+
+      }
+
+
+      var status =
+        getStatus(
+          shipment
+        );
+
+
+      var timelineItems =
+        Array.isArray(
+          payload.timeline
+        )
+          ? payload.timeline
+          : [];
+
+
+      /* ================================================================
+         SUMMARY
+         ================================================================ */
+
+      var statusElement =
+        root.querySelector(
+          '[data-status]'
+        );
+
+
+      if (statusElement) {
+
+        statusElement.textContent =
+          status.label;
+
+      }
+
+
+      updateStatusIcon(
+        status.key
+      );
+
+
+      var awbElement =
+        root.querySelector(
+          '[data-summary-awb]'
+        );
+
+
+      if (awbElement) {
+
+        awbElement.textContent =
+          first(
+            shipment.awb,
+            shipment.waybill,
+            input.value
+          ) ||
+          '—';
+
+      }
+
+
+      var locationElement =
+        root.querySelector(
+          '[data-current-location]'
+        );
+
+
+      if (locationElement) {
+
+        locationElement.textContent =
+          first(
+            shipment.current_location,
+            shipment.status_location,
+            shipment.location
+          ) ||
+          'Updating';
+
+      }
+
+
+      var destinationElement =
+        root.querySelector(
+          '[data-destination]'
+        );
+
+
+      if (destinationElement) {
+
+        destinationElement.textContent =
+          first(
+            shipment.destination,
+            shipment.dest_city,
+            shipment.city
+          ) ||
+          '—';
+
+      }
+
+
+      var latest =
+        shipment.latest_update ||
+        {};
+
+
+      var remarkElement =
+        root.querySelector(
+          '[data-latest-remark]'
+        );
+
+
+      if (remarkElement) {
+
+        remarkElement.textContent =
+          first(
+            shipment.latest_remark,
+
+            latest.remark,
+
+            status.key ===
+              'pickup_scheduled'
+              ? 'Pickup scheduled'
+              : ''
+          ) ||
+          'Tracking information updated';
+
+      }
+
+
+      var latestLocationElement =
+        root.querySelector(
+          '[data-latest-location]'
+        );
+
+
+      if (latestLocationElement) {
+
+        latestLocationElement.textContent =
+          first(
+            latest.location,
+            shipment.current_location,
+            shipment.status_location
+          ) ||
+          'Updating';
+
+      }
+
+
+      var latestUpdateElement =
+        root.querySelector(
+          '[data-latest-update]'
+        );
+
+
+      if (latestUpdateElement) {
+
+        latestUpdateElement.textContent =
+          first(
+            latest.remark,
+            shipment.latest_remark
+          ) ||
+          status.label;
+
+      }
+
+
+      var latestDateElement =
+        root.querySelector(
+          '[data-latest-update-datetime]'
+        );
+
+
+      if (
+        latestDateElement
+      ) {
+
+        if (
+          latest.datetime
+        ) {
+
+          latestDateElement.textContent =
+            formatDateTime(
+              latest.datetime
+            );
+
+        }
+
+        else if (
+          latest.date &&
+          latest.time
+        ) {
+
+          latestDateElement.textContent =
+            latest.date +
+            ' • ' +
+            latest.time;
+
+        }
+
+        else {
+
+          latestDateElement.textContent =
+            '';
+
+        }
+
+      }
+
+
+      /* ================================================================
+         EDD
+         ================================================================ */
+
+      renderEdd(
+        shipment,
+        timelineItems
+      );
+
+
+      /* ================================================================
+         TIMELINE
+         ================================================================ */
+
+      renderTimeline(
+        timelineItems,
+        status
+      );
+
+
+      /* ================================================================
+         SPECIAL
+         ================================================================ */
+
+      renderSpecialStatus(
+        shipment,
+        status
+      );
+
+
+      /* ================================================================
+         REFRESH
+         ================================================================ */
+
+      var refresh =
+        root.querySelector(
+          '[data-last-refresh]'
+        );
+
+
+      if (refresh) {
+
+        var fetched =
+          payload.meta &&
+          payload.meta.fetched_at;
+
+
+        refresh.textContent =
+          fetched
+
+            ? 'Updated ' +
+              formatDateTime(
+                fetched
+              )
+
+            : 'Updated just now';
+
+      }
+
+
+      /* ================================================================
+         SHOW RESULTS
+         ================================================================ */
+
+      root
+        .querySelectorAll(
+          '[data-results-block]'
+        )
+        .forEach(
+          function (element) {
+
+            show(element);
+
+          }
+        );
+
+
+      hide(initialState);
+
+      setLoading(false);
+
+    }
+
+
+    /* ================================================================
+       API
+       ================================================================ */
+
+    async function fetchTracking(
+      awb
+    ) {
+
+      if (!workerUrl) {
+
+        throw new Error(
+          'Tracking service is not configured. Please contact the store.'
+        );
+
+      }
+
+
+      var base =
+        workerUrl
+          .trim()
+          .replace(
+            /\/+$/,
+            ''
+          );
+
+
+      var url;
+
+
+      try {
+
+        url =
+          new URL(base);
+
+
+        if (
+          !/\/track$/i.test(
+            url.pathname
+          )
+        ) {
+
+          url.pathname =
+            url.pathname
+              .replace(
+                /\/+$/,
+                ''
+              ) +
+            '/track';
+
+        }
+
+
+        url.searchParams.set(
+          'awb',
+          awb
+        );
+
+      }
+
+      catch (e) {
+
+        throw new Error(
+          'The tracking service URL is invalid.'
+        );
+
+      }
+
+
+      if (controller) {
+
+        try {
+          controller.abort();
+        } catch (e) {}
+
+      }
+
+
+      controller =
+        typeof AbortController !==
+        'undefined'
+
+          ? new AbortController()
+
+          : null;
+
+
+      var currentRequest =
+        ++requestId;
+
+
+      var timeout =
+        null;
+
+
+      if (controller) {
+
+        timeout =
+          setTimeout(
+            function () {
+
+              try {
+                controller.abort();
+              } catch (e) {}
+
+            },
+            REQUEST_TIMEOUT
+          );
+
+      }
+
+
+      var response;
+
+
+      try {
+
+        response =
+          await fetch(
+            url.toString(),
+            {
+
+              method: 'GET',
+
+              headers: {
+                'Accept':
+                  'application/json'
+              },
+
+              credentials: 'omit',
+
+              cache: 'no-store',
+
+              signal:
+                controller
+                  ? controller.signal
+                  : undefined
+
+            }
+          );
+
+      }
+
+      catch (error) {
+
+        if (
+          error &&
+          error.name ===
+            'AbortError'
+        ) {
+
+          throw error;
+
+        }
+
+
+        throw new Error(
+          'Unable to connect to the tracking service. Please check your connection and try again.'
+        );
+
+      }
+
+      finally {
+
+        if (timeout) {
+          clearTimeout(timeout);
+        }
+
+      }
+
+
+      if (
+        currentRequest !==
+        requestId
+      ) {
+
+        throw new DOMException(
+          'Request superseded.',
+          'AbortError'
+        );
+
+      }
+
+
+      var raw =
+        await response.text();
+
+
+      var data;
+
+
+      try {
+
+        data =
+          JSON.parse(
+            raw
+          );
+
+      }
+
+      catch (e) {
+
+        throw new Error(
+          'The tracking service returned an invalid response.'
+        );
+
+      }
+
+
+      if (
+        !response.ok
+      ) {
+
+        if (
+          response.status ===
+          404
+        ) {
+
+          throw new Error(
+            first(
+              data.message,
+              data.error,
+              'Shipment not found. Please check the tracking number.'
+            )
+          );
+
+        }
+
+
+        if (
+          response.status ===
+          429
+        ) {
+
+          throw new Error(
+            'Too many tracking requests. Please wait a moment and try again.'
+          );
+
+        }
+
+
+        if (
+          response.status >=
+          500
+        ) {
+
+          throw new Error(
+            'The tracking service is temporarily unavailable. Please try again shortly.'
+          );
+
+        }
+
+
+        throw new Error(
+          first(
+            data.message,
+            data.error,
+            'Unable to retrieve shipment tracking.'
+          )
+        );
+
+      }
+
+
+      return data;
+
+    }
+
+
+    /* ================================================================
+       SUBMIT
+       ================================================================ */
+
+    async function submit() {
+
+      var awb =
+        normalizeAwb(
+          input.value
+        );
+
+
+      if (!awb) {
+
+        showError(
+          'Tracking number required',
+          'Please enter your tracking number.'
+        );
+
+        input.focus();
+
+        return;
+
+      }
+
+
+      if (
+        awb.length <
+        6
+      ) {
+
+        showError(
+          'Invalid tracking number',
+          'Please enter a valid tracking number.'
+        );
+
+        input.focus();
+
+        return;
+
+      }
+
+
+      input.value =
+        awb;
+
+
+      clearError();
+
+      setLoading(true);
+
+
+      try {
+
+        var data =
+          await fetchTracking(
+            awb
+          );
+
+
+        renderResponse(
+          data
+        );
+
+      }
+
+      catch (error) {
+
+        if (
+          error &&
+          error.name ===
+            'AbortError'
+        ) {
+
+          return;
+
+        }
+
+
+        console.error(
+          '[Delhivery Tracking]',
+          error
+        );
+
+
+        showError(
+          'Unable to track shipment',
+          error.message ||
+            'Something went wrong. Please try again.'
+        );
+
+      }
+
+    }
+
+
+    /* ================================================================
+       EVENTS
+       ================================================================ */
+
+    if (form) {
+
+      form.addEventListener(
+        'submit',
+        function (event) {
+
+          event.preventDefault();
+
+          submit();
+
+        }
+      );
+
+    }
+
+
+    if (input) {
+
+      input.addEventListener(
+        'input',
+        function () {
+
+          clearError();
+
+
+          input.setAttribute(
+            'aria-invalid',
+            'false'
+          );
+
+
+          if (clearButton) {
+
+            clearButton.hidden =
+              !text(
+                input.value
+              );
+
+          }
+
+        }
+      );
+
+
+      input.addEventListener(
+        'keydown',
+        function (event) {
+
+          if (
+            event.key ===
+            'Enter'
+          ) {
+
+            event.preventDefault();
+
+            submit();
+
+          }
+
+
+          if (
+            event.key ===
+            'Escape'
+          ) {
+
+            input.value = '';
+
+            clearError();
+
+
+            if (clearButton) {
+
+              clearButton.hidden =
+                true;
+
+            }
+
+          }
+
+        }
+      );
+
+    }
+
+
+    if (clearButton) {
+
+      clearButton.addEventListener(
+        'click',
+        function () {
+
+          input.value = '';
+
+          clearError();
+
+          clearButton.hidden =
+            true;
+
+          input.focus();
+
+        }
+      );
+
+    }
+
+
+    if (errorClose) {
+
+      errorClose.addEventListener(
+        'click',
+        clearError
+      );
+
+    }
+
+  }
+
+
+  if (
+    document.readyState ===
+    'loading'
+  ) {
+
+    document.addEventListener(
+      'DOMContentLoaded',
+      initTracking,
+      { once: true }
+    );
+
+  }
+
+  else {
+
+    initTracking();
+
+  }
+
+})();
+</script>
+
+
+{% schema %}
+{
+  "name": "Drogo Order Tracking",
+  "tag": "section",
+  "class": "section-drogo-order-tracking",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Tracking service"
+    },
+    {
+      "type": "text",
+      "id": "aria_label",
+      "label": "Accessibility label",
+      "default": "Order tracking"
+    },
+    {
+      "type": "header",
+      "content": "Initial state"
+    },
+    {
+      "type": "text",
+      "id": "initial_title",
+      "label": "Title",
+      "default": "Enter your tracking number"
+    },
+    {
+      "type": "textarea",
+      "id": "initial_text",
+      "label": "Description",
+      "default": "Track your shipment to see its current status, location, estimated delivery and progress."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Maximum width",
+      "min": 700,
+      "max": 1400,
+      "step": 20,
+      "unit": "px",
+      "default": 1100
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Card radius",
+      "min": 8,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Desktop top spacing",
+      "min": 20,
+      "max": 140,
+      "step": 5,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Desktop bottom spacing",
+      "min": 20,
+      "max": 140,
+      "step": 5,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top spacing",
+      "min": 15,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom spacing",
+      "min": 15,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section background",
+      "default": "#F7F7F5"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Card background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#191919"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Muted text",
+      "default": "#777772"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Borders",
+      "default": "#E6E5E1"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#F15A2A"
+    },
+    {
+      "type": "color",
+      "id": "accent_text_color",
+      "label": "Accent text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "success_color",
+      "label": "Success",
+      "default": "#27845B"
+    },
+    {
+      "type": "color",
+      "id": "warning_color",
+      "label": "Warning",
+      "default": "#B7791F"
+    },
+    {
+      "type": "color",
+      "id": "danger_color",
+      "label": "Danger",
+      "default": "#C44336"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "header",
+      "name": "Header",
+      "settings": [
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow",
+          "default": "Order Tracking"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Track your shipment"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Description",
+          "default": "<p>Enter your tracking number to see the latest shipment information.</p>"
+        }
+      ]
+    },
+    {
+      "type": "tracking_search",
+      "name": "Tracking Search",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "input_label",
+          "label": "Input label",
+          "default": "Tracking Number"
+        },
+        {
+          "type": "text",
+          "id": "input_placeholder",
+          "label": "Placeholder",
+          "default": "Enter your AWB number"
+        },
+        {
+          "type": "text",
+          "id": "help_text",
+          "label": "Help text",
+          "default": "Enter the Delhivery AWB number from your shipping confirmation."
+        },
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "Button text",
+          "default": "Track Shipment"
+        }
+      ]
+    },
+    {
+      "type": "summary",
+      "name": "Shipment Summary",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Status label",
+          "default": "Current Status"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_awb",
+          "label": "Show tracking number",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_location",
+          "label": "Show current location",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_destination",
+          "label": "Show destination",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "delivery_info",
+      "name": "Delivery Information",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_edd",
+          "label": "Show estimated delivery",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "edd_label",
+          "label": "EDD label",
+          "default": "Estimated Delivery"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_location",
+          "label": "Show latest location",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_latest_update",
+          "label": "Show latest update",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "special_status",
+      "name": "Special Status",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "timeline",
+      "name": "Tracking Timeline",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow",
+          "default": "Shipment Progress"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Tracking Timeline"
+        }
+      ]
+    },
+    {
+      "type": "support",
+      "name": "Support",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "icon",
+          "label": "Icon SVG",
+          "default": "ICO"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Need help with your shipment?"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Description",
+          "default": "Contact our support team if you need help with your delivery."
+        },
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "Button text",
+          "default": "Contact Support"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Drogo Order Tracking",
+      "blocks": [
+        {
+          "type": "header"
+        },
+        {
+          "type": "tracking_search"
+        },
+        {
+          "type": "summary"
+        },
+        {
+          "type": "delivery_info"
+        },
+        {
+          "type": "special_status"
+        },
+        {
+          "type": "timeline"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
