@@ -85,6 +85,7 @@
         },
         "pdp_upi_offer": {
           "type": "upi_offer",
+          "disabled": true,
           "settings": {
             "show_icon": true,
             "icon": "shopify://shop_images/free-upi-logo-icon-svg-download-png-1747946.webp",

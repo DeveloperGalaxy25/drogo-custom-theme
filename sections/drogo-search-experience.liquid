@@ -22,9 +22,7 @@
       <svg class="drogo-search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.2 16.2 4.3 4.3"/></svg>
       <label class="visually-hidden" for="DrogoSearchInput-{{ section.id }}">Search products</label>
       <input id="DrogoSearchInput-{{ section.id }}" class="drogo-search__input" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ section.settings.placeholder | escape }}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="DrogoSearchSuggestions-{{ section.id }}" data-search-input>
-      <input type="hidden" name="options[prefix]" value="last">
-      <button class="drogo-search__clear" type="button" data-search-clear aria-label="Clear search" {% if search.terms == blank %}hidden{% endif %}>×</button>
-      <button class="drogo-search__submit" type="submit" aria-label="Submit search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.2 16.2 4.3 4.3"/></svg></button>
+      <input type="hidden" name="options[prefix]" value="last">
     </form>
     {% unless request.page_type == 'search' %}
       <button class="drogo-search__close" type="button" data-search-close aria-label="Close search">×</button>

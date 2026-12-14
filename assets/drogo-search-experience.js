@@ -3,7 +3,6 @@
   if (!root || root.dataset.initialized === 'true') return;
   root.dataset.initialized = 'true';
   const input = root.querySelector('[data-search-input]');
-  const clear = root.querySelector('[data-search-clear]');
   const popular = root.querySelector('[data-search-popular]');
   const suggestions = root.querySelector('[data-search-suggestions]');
   const list = root.querySelector('[data-search-suggestion-list]');
@@ -55,7 +54,6 @@
     popular.hidden = hasTerm;
     suggestions.hidden = !hasTerm;
     input.setAttribute('aria-expanded', String(hasTerm));
-    clear.hidden = !hasTerm;
     if (!hasTerm) {
       list.innerHTML = '';
       noResults.hidden = true;
@@ -101,7 +99,6 @@
     debounceTimer = setTimeout(() => fetchSuggestions(term), 180);
   };
   input.addEventListener('input', onInput);
-  clear.addEventListener('click', () => { input.value = ''; setState(''); input.focus(); });
   input.addEventListener('keydown', (event) => {
     const options = [...list.querySelectorAll('[data-suggestion-index]')];
     if (event.key === 'ArrowDown' && options.length) { event.preventDefault(); activeIndex = Math.min(activeIndex + 1, options.length - 1); options.forEach((item, i) => { item.setAttribute('aria-selected', String(i === activeIndex)); }); }
@@ -112,23 +109,39 @@
   const toggles = [...document.querySelectorAll('[data-drogo-search-toggle]')];
   const closeButton = root.querySelector('[data-search-close]');
   const isSearchResultsPage = root.dataset.searchPage === 'true';
+  const header = document.querySelector('.drogo-header');
+  const updateOverlayPosition = () => {
+    if (isSearchResultsPage || root.hidden) return;
+    // Anchor the fixed panel immediately below the visible header. The panel
+    // itself is fixed, so its height never participates in page layout.
+    const headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+    root.style.setProperty('--drogo-search-top', `${Math.round(headerBottom)}px`);
+  };
+
   const setOpen = (open) => {
     // The search bar is persistent on the search results page; header toggles
     // must not hide it when the customer is already viewing search results.
     if (isSearchResultsPage) open = true;
     root.hidden = !open;
     root.classList.toggle('is-open', open);
+    if (!isSearchResultsPage) document.body.classList.toggle('drogo-search-overlay-open', open);
     toggles.forEach((button) => {
       button.setAttribute('aria-expanded', String(open));
       button.setAttribute('aria-label', open ? 'Close search' : 'Open search');
     });
     if (open) {
+      updateOverlayPosition();
       window.requestAnimationFrame(() => {
+        updateOverlayPosition();
         input.focus({ preventScroll: true });
-        root.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
+    } else {
+      root.style.removeProperty('--drogo-search-top');
     }
   };
+
+  window.addEventListener('resize', updateOverlayPosition, { passive: true });
+  window.addEventListener('orientationchange', updateOverlayPosition, { passive: true });
   toggles.forEach((button) => button.addEventListener('click', () => {
     if (isSearchResultsPage) {
       input.focus({ preventScroll: true });
@@ -145,6 +158,13 @@
   closeButton?.addEventListener('click', () => setOpen(false));
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !root.hidden && !isSearchResultsPage) setOpen(false);
+  });
+  document.addEventListener('shopify:section:unload', (event) => {
+    if (event.target === root || event.target.contains?.(root)) {
+      document.body.classList.remove('drogo-search-overlay-open');
+      window.removeEventListener('resize', updateOverlayPosition);
+      window.removeEventListener('orientationchange', updateOverlayPosition);
+    }
   });
 
   const initial = input.value.trim();

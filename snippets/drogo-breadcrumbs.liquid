@@ -1,0 +1,337 @@
+{%- comment -%}
+  Drogo — Breadcrumbs (Visible Navigation + Schema.org BreadcrumbList JSON-LD)
+  Supports SEO, Google Merchant Center, and accessible storefront navigation.
+
+  Optional parameters:
+  - render_html {boolean}: Render visible <nav> breadcrumb trail (default: false)
+  - include_schema {boolean}: Render JSON-LD BreadcrumbList script (default: true)
+  - breadcrumb_class {string}: Extra CSS class(es) for the <nav> element
+  - home_label {string}: Override label for the root breadcrumb (default: "Home")
+  - current_label {string}: Override label for the final breadcrumb item
+  - current_url {string}: Override URL for the final breadcrumb item
+  - parent_label {string}: Optional parent label (used on pages when provided)
+  - parent_url {string}: Optional parent URL (used on pages when provided)
+{%- endcomment -%}
+{%- liquid
+  assign base_url = shop.url
+  assign crumb_home_label = home_label | default: 'Home' | strip_html | strip
+  assign home_rel = routes.root_url | default: '/'
+  assign home_href = home_rel
+  unless home_href contains 'http'
+    assign home_href = base_url | append: home_href
+  endunless
+
+  assign crumb_names = ''
+  assign crumb_urls = ''
+  assign crumb_rel_urls = ''
+  assign sep = '|||'
+
+  assign crumb_names = crumb_names | append: crumb_home_label
+  assign crumb_urls = crumb_urls | append: home_href
+  assign crumb_rel_urls = crumb_rel_urls | append: home_rel
+
+  assign has_trail = false
+
+  case request.page_type
+    when 'product'
+      if product != blank
+        assign has_trail = true
+        assign crumb_collection = blank
+
+        if collection != blank and collection.handle != 'all' and collection.handle != 'frontpage'
+          assign crumb_collection = collection
+        else
+          for col in product.collections
+            if col.handle != 'all' and col.handle != 'frontpage'
+              assign crumb_collection = col
+              break
+            endif
+          endfor
+          if crumb_collection == blank
+            assign crumb_collection = collection | default: product.collections.first
+          endif
+        endif
+
+        if crumb_collection != blank
+          if crumb_collection.handle != 'all'
+            assign all_cat_rel = routes.collections_url | default: '/collections'
+            assign all_cat_url = all_cat_rel
+            unless all_cat_url contains 'http'
+              assign all_cat_url = base_url | append: all_cat_url
+            endunless
+            assign crumb_names = crumb_names | append: sep | append: 'All Categories'
+            assign crumb_urls = crumb_urls | append: sep | append: all_cat_url
+            assign crumb_rel_urls = crumb_rel_urls | append: sep | append: all_cat_rel
+          endif
+
+          assign col_label = crumb_collection.title | strip_html | strip
+          assign col_rel = crumb_collection.url
+          assign col_href = col_rel
+          unless col_href contains 'http'
+            assign col_href = base_url | append: col_href
+          endunless
+          assign crumb_names = crumb_names | append: sep | append: col_label
+          assign crumb_urls = crumb_urls | append: sep | append: col_href
+          assign crumb_rel_urls = crumb_rel_urls | append: sep | append: col_rel
+        endif
+
+        assign prod_label = current_label | default: product.title | strip_html | strip
+        assign prod_rel = current_url | default: product.url
+        assign prod_href = prod_rel
+        unless prod_href contains 'http'
+          assign prod_href = base_url | append: prod_href
+        endunless
+        assign crumb_names = crumb_names | append: sep | append: prod_label
+        assign crumb_urls = crumb_urls | append: sep | append: prod_href
+        assign crumb_rel_urls = crumb_rel_urls | append: sep | append: prod_rel
+      endif
+
+    when 'collection'
+      if collection != blank
+        assign has_trail = true
+        if collection.handle != 'all'
+          assign all_cat_rel = routes.collections_url | default: '/collections'
+          assign all_cat_url = all_cat_rel
+          unless all_cat_url contains 'http'
+            assign all_cat_url = base_url | append: all_cat_url
+          endunless
+          assign crumb_names = crumb_names | append: sep | append: 'All Categories'
+          assign crumb_urls = crumb_urls | append: sep | append: all_cat_url
+          assign crumb_rel_urls = crumb_rel_urls | append: sep | append: all_cat_rel
+        endif
+
+        assign col_label = current_label | default: collection.title | strip_html | strip
+        assign col_rel = current_url | default: collection.url
+        assign col_href = col_rel
+        unless col_href contains 'http'
+          assign col_href = base_url | append: col_href
+        endunless
+        assign crumb_names = crumb_names | append: sep | append: col_label
+        assign crumb_urls = crumb_urls | append: sep | append: col_href
+        assign crumb_rel_urls = crumb_rel_urls | append: sep | append: col_rel
+
+        if current_tags != blank
+          assign tags_label = current_tags | join: ', ' | strip_html | strip
+          assign tags_href = canonical_url | default: col_href
+          assign crumb_names = crumb_names | append: sep | append: tags_label
+          assign crumb_urls = crumb_urls | append: sep | append: tags_href
+          assign crumb_rel_urls = crumb_rel_urls | append: sep | append: tags_href
+        endif
+      endif
+
+    when 'list-collections'
+      assign has_trail = true
+      assign list_label = current_label | default: 'All Categories' | strip_html | strip
+      assign list_rel = current_url | default: routes.collections_url | default: '/collections'
+      assign list_href = list_rel
+      unless list_href contains 'http'
+        assign list_href = base_url | append: list_href
+      endunless
+      assign crumb_names = crumb_names | append: sep | append: list_label
+      assign crumb_urls = crumb_urls | append: sep | append: list_href
+      assign crumb_rel_urls = crumb_rel_urls | append: sep | append: list_rel
+
+    when 'blog'
+      if blog != blank
+        assign has_trail = true
+        assign blog_label = current_label | default: blog.title | strip_html | strip
+        assign blog_rel = current_url | default: blog.url
+        assign blog_href = blog_rel
+        unless blog_href contains 'http'
+          assign blog_href = base_url | append: blog_href
+        endunless
+        assign crumb_names = crumb_names | append: sep | append: blog_label
+        assign crumb_urls = crumb_urls | append: sep | append: blog_href
+        assign crumb_rel_urls = crumb_rel_urls | append: sep | append: blog_rel
+
+        if current_tags != blank
+          assign tags_label = current_tags | join: ', ' | strip_html | strip
+          assign tags_href = canonical_url | default: blog_href
+          assign crumb_names = crumb_names | append: sep | append: tags_label
+          assign crumb_urls = crumb_urls | append: sep | append: tags_href
+          assign crumb_rel_urls = crumb_rel_urls | append: sep | append: tags_href
+        endif
+      endif
+
+    when 'article'
+      if article != blank
+        assign has_trail = true
+        if blog != blank
+          assign blog_label = blog.title | strip_html | strip
+          assign blog_rel = blog.url
+          assign blog_href = blog_rel
+          unless blog_href contains 'http'
+            assign blog_href = base_url | append: blog_href
+          endunless
+          assign crumb_names = crumb_names | append: sep | append: blog_label
+          assign crumb_urls = crumb_urls | append: sep | append: blog_href
+          assign crumb_rel_urls = crumb_rel_urls | append: sep | append: blog_rel
+        endif
+
+        assign art_label = current_label | default: article.title | strip_html | strip
+        assign art_rel = current_url | default: article.url
+        assign art_href = art_rel
+        unless art_href contains 'http'
+          assign art_href = base_url | append: art_href
+        endunless
+        assign crumb_names = crumb_names | append: sep | append: art_label
+        assign crumb_urls = crumb_urls | append: sep | append: art_href
+        assign crumb_rel_urls = crumb_rel_urls | append: sep | append: art_rel
+      endif
+
+    when 'page'
+      if page != blank or current_label != blank
+        assign has_trail = true
+        if parent_label != blank and parent_url != blank
+          assign p_label = parent_label | strip_html | strip
+          assign p_rel = parent_url
+          assign p_href = p_rel
+          unless p_href contains 'http'
+            assign p_href = base_url | append: p_href
+          endunless
+          assign crumb_names = crumb_names | append: sep | append: p_label
+          assign crumb_urls = crumb_urls | append: sep | append: p_href
+          assign crumb_rel_urls = crumb_rel_urls | append: sep | append: p_rel
+        endif
+
+        assign page_label = current_label | default: page.title | strip_html | strip
+        assign page_rel = current_url | default: page.url | default: request.path
+        assign page_href = page_rel
+        unless page_href contains 'http'
+          assign page_href = base_url | append: page_href
+        endunless
+        assign crumb_names = crumb_names | append: sep | append: page_label
+        assign crumb_urls = crumb_urls | append: sep | append: page_href
+        assign crumb_rel_urls = crumb_rel_urls | append: sep | append: page_rel
+      endif
+
+    when 'policy'
+      if policy != blank
+        assign has_trail = true
+        assign pol_label = current_label | default: policy.title | strip_html | strip
+        assign pol_rel = current_url | default: policy.url | default: request.path
+        assign pol_href = pol_rel
+        unless pol_href contains 'http'
+          assign pol_href = base_url | append: pol_href
+        endunless
+        assign crumb_names = crumb_names | append: sep | append: pol_label
+        assign crumb_urls = crumb_urls | append: sep | append: pol_href
+        assign crumb_rel_urls = crumb_rel_urls | append: sep | append: pol_rel
+      endif
+
+    when 'search'
+      assign has_trail = true
+      assign search_label = 'Search'
+      assign search_rel = routes.search_url | default: '/search'
+      assign search_href = search_rel
+      unless search_href contains 'http'
+        assign search_href = base_url | append: search_href
+      endunless
+      assign crumb_names = crumb_names | append: sep | append: search_label
+      assign crumb_urls = crumb_urls | append: sep | append: search_href
+      assign crumb_rel_urls = crumb_rel_urls | append: sep | append: search_rel
+
+      if search.performed and search.terms != blank
+        assign term_label = search.terms | strip_html | strip
+        assign term_href = canonical_url | default: search_href
+        assign crumb_names = crumb_names | append: sep | append: term_label
+        assign crumb_urls = crumb_urls | append: sep | append: term_href
+        assign crumb_rel_urls = crumb_rel_urls | append: sep | append: term_href
+      endif
+  endcase
+
+  assign raw_names_array = crumb_names | split: sep
+  assign urls_array = crumb_urls | split: sep
+  assign rel_urls_array = crumb_rel_urls | split: sep
+
+  assign formatted_names_str = ''
+  for raw_name in raw_names_array
+    assign item_up = raw_name | upcase
+    assign item_down = raw_name | downcase
+    assign is_all_caps_phrase = false
+    if raw_name == item_up and raw_name != item_down
+      assign is_all_caps_phrase = true
+    endif
+
+    assign words = raw_name | split: ' '
+    assign formatted_words = ''
+    for w in words
+      if w != blank
+        assign w_up = w | upcase
+        assign w_down = w | downcase
+        assign first_char = w | slice: 0, 1
+        assign rest_chars = w | slice: 1, w.size
+        assign has_digit = false
+        if w contains '0' or w contains '1' or w contains '2' or w contains '3' or w contains '4' or w contains '5' or w contains '6' or w contains '7' or w contains '8' or w contains '9'
+          assign has_digit = true
+        endif
+
+        if has_digit
+          assign formatted_w = w
+        elsif is_all_caps_phrase
+          assign formatted_w = w_down | capitalize
+        elsif w == w_up and w != w_down and w.size > 3
+          assign formatted_w = w_down | capitalize
+        else
+          assign first_up = first_char | upcase
+          assign formatted_w = first_up | append: rest_chars
+        endif
+
+        if formatted_words == blank
+          assign formatted_words = formatted_w
+        else
+          assign formatted_words = formatted_words | append: ' ' | append: formatted_w
+        endif
+      endif
+    endfor
+
+    if formatted_words == blank
+      assign formatted_words = raw_name
+    endif
+
+    if formatted_names_str == blank
+      assign formatted_names_str = formatted_words
+    else
+      assign formatted_names_str = formatted_names_str | append: sep | append: formatted_words
+    endif
+  endfor
+  assign names_array = formatted_names_str | split: sep
+-%}
+{%- if has_trail and names_array.size > 1 -%}
+  {%- unless include_schema == false -%}
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {%- for item_name in names_array -%}
+          {
+            "@type": "ListItem",
+            "position": {{ forloop.index }},
+            "name": {{ item_name | json }},
+            "item": {{ urls_array[forloop.index0] | json }}
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+    </script>
+  {%- endunless -%}
+  {%- if render_html -%}
+    <nav class="drogo-breadcrumbs{% if breadcrumb_class != blank %} {{ breadcrumb_class }}{% endif %}" aria-label="Breadcrumb">
+      <ol class="drogo-breadcrumbs__list">
+        {%- for item_name in names_array -%}
+          <li class="drogo-breadcrumbs__item">
+            {%- unless forloop.first -%}
+              <span class="drogo-breadcrumbs__sep" aria-hidden="true">›</span>
+            {%- endunless -%}
+            {%- if forloop.last -%}
+              <span class="drogo-breadcrumbs__current" aria-current="page">{{ item_name | escape }}</span>
+            {%- else -%}
+              <a class="drogo-breadcrumbs__link" href="{{ rel_urls_array[forloop.index0] }}">{{ item_name | escape }}</a>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ol>
+    </nav>
+  {%- endif -%}
+{%- endif -%}
