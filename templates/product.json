@@ -243,7 +243,24 @@
             "item_4": "",
             "item_5": "",
             "background": "#ffffff",
-            "color": "#777777"
+            "color": "#777777",
+            "item_icon_1": "shopify://shop_images/5_0edb3d4b-b615-40d9-8cf9-13575cb2ff7b.png",
+            "item_symbol_1": "",
+            "item_icon_2": "shopify://shop_images/ada_case_white_975f8e30-402c-44cf-9363-110dc9772838.png",
+            "item_symbol_2": "",
+            "item_icon_3": "shopify://shop_images/8_f3351248-07f3-4058-974f-4d33a1414e57.png",
+            "item_symbol_3": "",
+            "item_symbol_4": "",
+            "item_symbol_5": "",
+            "marquee_speed": 28,
+            "item_gap": 28,
+            "text_size": 12,
+            "icon_size": 18,
+            "vertical_padding": 12,
+            "pause_on_hover": true,
+            "show_snowflakes": true,
+            "snowflake_symbol": "✳",
+            "direction": "left"
           }
         },
         "pdp_description": {

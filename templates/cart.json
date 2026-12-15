@@ -1,116 +1,9 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
+
 {
   "sections": {
-    "cart-section": {
+    "main": {
       "type": "main-cart",
-      "blocks": {
-        "cart-page-title": {
-          "type": "_cart-title",
-          "static": true,
-          "settings": {
-            "title": "Cart",
-            "show_count": true,
-            "type_preset": "h4",
-            "alignment": "left",
-            "text_color": "",
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {}
-        },
-        "cart-page-items": {
-          "type": "_cart-products",
-          "static": true,
-          "settings": {
-            "gap": 24,
-            "image_ratio": "portrait",
-            "dividers": true,
-            "vendor": false,
-            "input_style": "default",
-            "input_background_color": "{{ settings.color_palette.background }}",
-            "input_text_color": "{{ settings.color_palette.foreground }}",
-            "input_border_color": "{{ settings.color_palette.foreground }}",
-            "border_width": 1,
-            "border_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0,
-            "card_padding_x": 30,
-            "card_padding_y": 30,
-            "column_gap": 24,
-            "line_spacing": 14,
-            "card_background": "#ffffff",
-            "card_border_color": "#e8e8e8",
-            "card_border_width": 1,
-            "card_radius": 16,
-            "image_size": 132,
-            "image_radius": 10,
-            "title_size": 17,
-            "title_weight": 700,
-            "title_color": "#171717",
-            "title_line_height": 1.4,
-            "variant_size": 14,
-            "variant_color": "#555555",
-            "details_gap": 6,
-            "quantity_margin_top": 14,
-            "quantity_color": "#f4512a",
-            "price_size": 15,
-            "price_weight": 700,
-            "price_color": "#171717",
-            "compare_size": 12,
-            "compare_color": "#777777"
-          },
-          "blocks": {}
-        },
-        "cart-page-summary": {
-          "type": "_cart-summary",
-          "static": true,
-          "settings": {
-            "extend_summary": false,
-            "background_color": "",
-            "text_color": "",
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_color": "",
-            "border_radius": 0
-          },
-          "blocks": {}
-        }
-      },
-      "settings": {
-        "section_width": "page-width",
-        "content_max_width": 1440,
-        "column_gap": 36,
-        "card_gap": 24,
-        "summary_width": 400,
-        "card_radius": 16,
-        "accent_color": "#f4512a",
-        "card_background": "#ffffff",
-        "card_border_color": "#e8e8e8",
-        "show_continue_shopping": true,
-        "continue_shopping_label": "Continue shopping",
-        "continue_shopping_link": "",
-        "show_delivery_note": true,
-        "delivery_note": "Your order is securely packed. Shipping options are calculated at checkout.",
-        "show_secure_note": true,
-        "secure_note": "Secure checkout · Your payment information is protected",
-        "background_color": "",
-        "text_color": "",
-        "padding-block-start": 24,
-        "padding-block-end": 40
-      }
+      "settings": {}
     },
     "drogo_recommended_products_a9HrHU": {
       "type": "drogo-recommended-products",
@@ -164,7 +57,7 @@
     }
   },
   "order": [
-    "cart-section",
+    "main",
     "drogo_recommended_products_a9HrHU"
   ]
 }

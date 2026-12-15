@@ -72,7 +72,14 @@
       "
     >
       <div class="drogo-cart__heading">
-        {%- content_for 'block', id: 'cart-page-title', type: '_cart-title' %}
+        <h1 class="drogo-cart__title">
+          {%- if cart.empty? -%}
+            {{ 'content.your_cart_is_empty' | t }}
+          {%- else -%}
+            Cart
+            {% render 'cart-bubble' %}
+          {%- endif -%}
+        </h1>
         {% if section.settings.show_continue_shopping %}
           <a class="drogo-cart__continue" href="{{ section.settings.continue_shopping_link | default: routes.all_products_collection_url }}">
             <span aria-hidden="true">←</span> {{ section.settings.continue_shopping_label | escape }}
@@ -91,12 +98,16 @@
 
       <div class="drogo-cart__layout">
         <div class="drogo-cart__items">
-          {%- content_for 'block', id: 'cart-page-items', type: '_cart-products' %}
+          {%- render 'cart-products', block: section, context: 'page' -%}
         </div>
 
         {%- unless cart.empty? -%}
           <aside class="drogo-cart__summary" aria-label="{{ 'content.cart_estimated_total' | t }}">
-            {%- content_for 'block', id: 'cart-page-summary', type: '_cart-summary' -%}
+            <div class="cart-summary border-style">
+              <div class="cart-summary__inner">
+                {%- render 'cart-summary', accelerated_checkout_buttons_layout: 'vertical', section_id: section.id -%}
+              </div>
+            </div>
             {% if section.settings.show_secure_note %}
               <div class="drogo-cart__secure">
                 <span aria-hidden="true">▣</span>
@@ -134,6 +145,7 @@
     font-weight: var(--drogo-heading-weight);
   }
   .drogo-cart__heading .cart-title { margin: 0; }
+  .drogo-cart__title { margin: 0; font: inherit; color: inherit; }
   .drogo-cart__continue {
     display: inline-flex;
     align-items: center;
@@ -973,7 +985,7 @@
       "max": 32,
       "step": 2,
       "unit": "px",
-      "default": 13
+      "default": 14
     },
     {
       "type": "range",
@@ -1052,6 +1064,11 @@
       "step": 1,
       "unit": "px",
       "default": 40
+    }
+  ],
+  "presets": [
+    {
+      "name": "Drogo cart"
     }
   ]
 }

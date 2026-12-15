@@ -112,40 +112,90 @@
   const toggles = [...document.querySelectorAll('[data-drogo-search-toggle]')];
   const closeButton = root.querySelector('[data-search-close]');
   const isSearchResultsPage = root.dataset.searchPage === 'true';
-  const setOpen = (open) => {
-    // The search bar is persistent on the search results page; header toggles
-    // must not hide it when the customer is already viewing search results.
-    if (isSearchResultsPage) open = true;
+  const header = document.querySelector('.drogo-header');
+
+  const updateOverlayTop = () => {
+    const headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+    root.style.setProperty('--drogo-search-overlay-top', `${Math.round(headerBottom)}px`);
+  };
+
+  const setOpen = (open, fromHeader = false) => {
+    // The search results page keeps its normal in-page search bar until the
+    // customer explicitly opens search from the global header.
+    const overlay = Boolean(open && fromHeader);
     root.hidden = !open;
     root.classList.toggle('is-open', open);
+    root.classList.toggle('is-overlay', overlay);
+
+    if (overlay) {
+      updateOverlayTop();
+      document.documentElement.classList.add('drogo-search-overlay-open');
+      document.body.classList.add('drogo-search-overlay-open');
+    } else {
+      document.documentElement.classList.remove('drogo-search-overlay-open');
+      document.body.classList.remove('drogo-search-overlay-open');
+    }
+
     toggles.forEach((button) => {
-      button.setAttribute('aria-expanded', String(open));
-      button.setAttribute('aria-label', open ? 'Close search' : 'Open search');
+      button.setAttribute('aria-expanded', String(overlay));
+      button.setAttribute('aria-label', overlay ? 'Close search' : 'Open search');
     });
+
     if (open) {
       window.requestAnimationFrame(() => {
+        if (overlay) updateOverlayTop();
         input.focus({ preventScroll: true });
-        root.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
     }
   };
+
   toggles.forEach((button) => button.addEventListener('click', () => {
-    if (isSearchResultsPage) {
-      input.focus({ preventScroll: true });
+    const currentlyOverlayed = root.classList.contains('is-overlay');
+    if (currentlyOverlayed) {
+      setOpen(false);
       return;
     }
-    const opening = root.hidden;
-    if (opening) {
-      // Close desktop mega menus and the mobile navigation drawer before the
-      // search section is revealed, preventing overlapping header panels.
-      document.dispatchEvent(new CustomEvent('drogo:search:opening', { bubbles: false }));
-    }
-    setOpen(opening);
+
+    // Close desktop mega menus and the mobile navigation drawer before
+    // revealing the global search overlay.
+    document.dispatchEvent(new CustomEvent('drogo:search:opening', { bubbles: false }));
+    setOpen(true, true);
   }));
-  closeButton?.addEventListener('click', () => setOpen(false));
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !root.hidden && !isSearchResultsPage) setOpen(false);
+
+  closeButton?.addEventListener('click', () => {
+    if (isSearchResultsPage) {
+      root.classList.remove('is-overlay');
+      root.classList.add('is-open');
+      document.documentElement.classList.remove('drogo-search-overlay-open');
+      document.body.classList.remove('drogo-search-overlay-open');
+      toggles.forEach((button) => {
+        button.setAttribute('aria-expanded', 'false');
+        button.setAttribute('aria-label', 'Open search');
+      });
+      return;
+    }
+    setOpen(false);
   });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && root.classList.contains('is-overlay')) {
+      if (isSearchResultsPage) {
+        root.classList.remove('is-overlay');
+        document.documentElement.classList.remove('drogo-search-overlay-open');
+        document.body.classList.remove('drogo-search-overlay-open');
+        toggles.forEach((button) => button.setAttribute('aria-expanded', 'false'));
+      } else {
+        setOpen(false);
+      }
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (root.classList.contains('is-overlay')) updateOverlayTop();
+  }, { passive: true });
+  window.addEventListener('scroll', () => {
+    if (root.classList.contains('is-overlay')) updateOverlayTop();
+  }, { passive: true });
 
   const initial = input.value.trim();
   setState(initial);
