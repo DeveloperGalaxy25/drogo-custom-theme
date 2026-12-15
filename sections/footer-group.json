@@ -459,8 +459,8 @@
         "heading": "Why Choose Drogo?",
         "description": "From smarter design to hassle-free delivery, we’ve got your back every step of the way.",
         "heading_alignment": "center",
-        "heading_size_desktop": 38,
-        "heading_size_mobile": 26,
+        "heading_size_desktop": 32,
+        "heading_size_mobile": 24,
         "heading_weight": "700",
         "heading_line_height": 110,
         "subheading_size_desktop": 16,
@@ -468,7 +468,7 @@
         "subheading_weight": "400",
         "subheading_line_height": 150,
         "subheading_margin_top": 12,
-        "max_width": 1100,
+        "max_width": 1400,
         "columns_desktop": "4",
         "card_gap": 14,
         "card_gap_mobile": 12,
@@ -496,14 +496,14 @@
         "arrow_background": "#ffffff",
         "arrow_color": "#f6532c",
         "enable_hover": true,
-        "padding_top": 40,
+        "padding_top": 20,
         "padding_bottom": 40,
         "padding_top_tablet": 30,
         "padding_bottom_tablet": 30,
         "padding_top_mobile": 30,
         "padding_bottom_mobile": 30,
-        "heading_spacing": 25,
-        "heading_spacing_mobile": 20
+        "heading_spacing": 10,
+        "heading_spacing_mobile": 10
       }
     },
     "drogo_journal_blog_k7V3TH": {
