@@ -135,8 +135,15 @@
                         <legend>{{ option.name | escape }}{% if block.settings.show_selected %}: <span data-dp-selected-option>{{ option.selected_value | escape }}</span>{% endif %}</legend>
                         <div class="drogo-pdp__option-values">
                           {% for value in option.values %}
-                            <label class="drogo-pdp__option-value">
-                              <input type="radio" name="options[{{ option.name | escape }}]" value="{{ value | escape }}" {% if option.selected_value == value %}checked{% endif %}>
+                            <label class="drogo-pdp__option-value{% unless value.available %} is-unavailable{% endunless %}"{% unless value.available %} aria-disabled="true"{% endunless %}>
+                              <input
+                                type="radio"
+                                name="options[{{ option.name | escape }}]"
+                                value="{{ value | escape }}"
+                                data-option-value-available="{{ value.available }}"
+                                {% if option.selected_value == value %}checked{% endif %}
+                                {% unless value.available %}disabled{% endunless %}
+                              >
                               <span>{{ value | escape }}</span>
                             </label>
                           {% endfor %}
@@ -354,6 +361,8 @@
                     </div>
                   </details>
                 {% endif %}
+              {% comment %} {% when 'bulk_order_enquiry' %}
+                {% render 'drogo-bulk-order-enquiry-block', block: block, product: product %} {% endcomment %}
               {% when 'combo_offer' %}
                 {% comment %}Products are sourced from product metafield custom.combo_products (List of products).{% endcomment %}
                 {% assign combo_products = product.metafields.custom.combo_products.value %}
@@ -541,6 +550,11 @@
 #DrogoPDP-{{ section.id }} .drogo-pdp__option-value input{position:absolute;opacity:0;pointer-events:none}
 #DrogoPDP-{{ section.id }} .drogo-pdp__option-value span{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:10px 12px;border:1px solid #ddd;border-radius:{{ section.settings.variant_radius }}px;text-align:center;overflow-wrap:anywhere}
 #DrogoPDP-{{ section.id }} .drogo-pdp__option-value input:checked+span{border-color:var(--dp-orange);background:color-mix(in srgb,var(--dp-orange) 7%,white)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__option-value.is-unavailable{cursor:not-allowed;opacity:.55}
+#DrogoPDP-{{ section.id }} .drogo-pdp__option-value.is-unavailable span{position:relative;color:#888;background:#f7f7f7}
+#DrogoPDP-{{ section.id }} .drogo-pdp__option-value.is-unavailable span::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:1px;background:currentColor;transform:rotate(-12deg);transform-origin:center}
+#DrogoPDP-{{ section.id }} .drogo-pdp__option-value.is-unavailable input{cursor:not-allowed}
+#DrogoPDP-{{ section.id }} .drogo-pdp__option-value.is-unavailable input:checked+span{border-color:#ddd;background:#f7f7f7}
 #DrogoPDP-{{ section.id }} .drogo-pdp__purchase{display:grid;grid-template-columns:minmax(112px,0.42fr) minmax(0,1fr);grid-template-areas:"quantity cart" "buy buy";gap:8px 10px;align-items:stretch}
 #DrogoPDP-{{ section.id }} .drogo-pdp__quantity{grid-area:quantity;display:flex;align-items:center;justify-content:space-between;min-width:0;min-height:{{ section.settings.purchase_button_height }}px;height:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:999px;overflow:hidden}
 #DrogoPDP-{{ section.id }} .drogo-pdp__purchase-actions{display:contents}
@@ -935,6 +949,51 @@
       throw new Error(reason);
     }
 
+    // Notify Horizon immediately. Its cart icon and drawer components reconcile
+    // against Shopify's cart.js response after this event is dispatched.
+    const cartUpdateEvent = new Event('shopify:cart:lines-update');
+    Object.assign(cartUpdateEvent, {
+      action: 'add',
+      context: 'product',
+      lines: items.map((item) => ({ merchandiseId: String(item.id), quantity: item.quantity })),
+      promise: Promise.resolve({
+        cart: { totalQuantity: null },
+        detail: { source: 'drogo-sticky-add-to-cart', didError: false }
+      })
+    });
+    document.dispatchEvent(cartUpdateEvent);
+
+    // Do not make the add-to-cart button wait for a second network request.
+    // The cart icon listener performs the authoritative refresh independently.
+    const refreshCartBadge = async () => {
+      try {
+        const cartResponse = await fetch((window.Shopify?.routes?.root || '/') + 'cart.js', {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        if (!cartResponse.ok) return;
+        const cart = await cartResponse.json();
+        const itemCount = Number(cart?.item_count);
+        if (!Number.isInteger(itemCount) || itemCount < 0) return;
+
+        document.querySelectorAll('cart-icon').forEach((cartIcon) => {
+          const count = cartIcon.querySelector('[data-testid="cart-bubble"]');
+          const bubble = cartIcon.querySelector('.cart-bubble');
+          if (count) {
+            count.textContent = itemCount < 100 ? String(itemCount) : '';
+            count.classList.toggle('hidden', itemCount === 0);
+          }
+          if (bubble) bubble.classList.toggle('visually-hidden', itemCount === 0);
+          cartIcon.classList.toggle('header-actions__cart-icon--has-cart', itemCount > 0);
+        });
+      } catch (error) {
+        console.warn('[drogo-cart] Cart badge refresh failed:', error);
+      }
+    };
+    refreshCartBadge();
+
     return payload;
   };
 
@@ -1007,6 +1066,62 @@
       alert(error.message || 'Unable to add the selected items. Please try again.');
     }
   };
+
+  // Sticky add-to-cart uses the same bundle-aware Cart API request as the main PDP buttons.
+  // This keeps combo selections, selected variant, and quantity consistent.
+  // Listen on the PDP section itself so the independent sticky section can
+  // invoke the bundle-aware cart request without submitting or scrolling the form.
+  root.addEventListener('drogo:sticky-add-to-cart', async (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const detail = event.detail || {};
+    const requestedVariant = variants.find((variant) => String(variant.id) === String(detail.variantId));
+
+    try {
+      if (!requestedVariant || !requestedVariant.available) {
+        throw new Error('Please select an available product variant.');
+      }
+
+      // Synchronize the main PDP option controls and variant ID without running
+      // updateVariant(). That routine also switches gallery media and calls
+      // scrollIntoView(), which moves the page when the sticky button is clicked.
+      optionInputs.forEach((input) => {
+        const optionIndex = Number(input.closest('[data-option-index]')?.dataset.optionIndex);
+        input.checked = requestedVariant.options?.[optionIndex] === input.value;
+      });
+      if (idInput) idInput.value = String(requestedVariant.id);
+
+      const mainQuantity = root.querySelector('[data-dp-quantity]');
+      if (mainQuantity) {
+        mainQuantity.value = Math.max(1, parseInt(detail.quantity, 10) || 1);
+      }
+
+      const items = getSelectedBundleItems();
+      const cartResult = await addItemsToCart(items);
+      detail.resolve?.(cartResult);
+
+      // Restore the existing green PDP success feedback without navigating away.
+      let success = root.querySelector('[data-dp-cart-success]');
+      if (!success) {
+        success = document.createElement('p');
+        success.dataset.dpCartSuccess = '';
+        success.setAttribute('role', 'status');
+        success.setAttribute('aria-live', 'polite');
+        success.style.cssText = 'margin:12px 0 0;color:#237A45;font-weight:600;';
+        cartButton?.insertAdjacentElement('afterend', success);
+      }
+      success.textContent = 'Added to cart successfully';
+      success.hidden = false;
+
+      window.setTimeout(() => {
+        if (success?.isConnected) success.hidden = true;
+      }, 5000);
+
+    } catch (error) {
+      detail.reject?.(error);
+    }
+  });
 
   // Prevent the theme's native product-form submit from racing the custom bundle request.
   form?.addEventListener('submit', (event) => {
@@ -3149,6 +3264,190 @@
           "step": 1,
           "unit": "px",
           "default": 17
+        }
+      ]
+    },
+    {
+      "type": "bulk_order_enquiry",
+      "name": "Bulk order enquiry",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_badge",
+          "label": "Show badge",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "badge_text",
+          "label": "Badge text",
+          "default": "Bulk & Wholesale"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Looking to buy in bulk?"
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Description",
+          "default": "<p>Tell us what you need and our sales team will get back to you with wholesale pricing and availability.</p>"
+        },
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "Button text",
+          "default": "Request Bulk Pricing"
+        },
+        {
+          "type": "text",
+          "id": "success_heading",
+          "label": "Success heading",
+          "default": "Enquiry received!"
+        },
+        {
+          "type": "textarea",
+          "id": "success_message",
+          "label": "Success message",
+          "default": "Thank you for your interest. Our sales team will review your requirement and contact you shortly."
+        },
+        {
+          "type": "text",
+          "id": "privacy_text",
+          "label": "Privacy text",
+          "default": "Your information will only be used by our sales team to process your bulk enquiry."
+        },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "range",
+          "id": "max_width",
+          "label": "Maximum width",
+          "min": 600,
+          "max": 1400,
+          "step": 20,
+          "unit": "px",
+          "default": 900
+        },
+        {
+          "type": "select",
+          "id": "text_alignment",
+          "label": "Text alignment",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "label": "Desktop top spacing",
+          "min": 0,
+          "max": 120,
+          "step": 4,
+          "unit": "px",
+          "default": 60
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "label": "Desktop bottom spacing",
+          "min": 0,
+          "max": 120,
+          "step": 4,
+          "unit": "px",
+          "default": 60
+        },
+        {
+          "type": "range",
+          "id": "mobile_padding_top",
+          "label": "Mobile top spacing",
+          "min": 0,
+          "max": 80,
+          "step": 4,
+          "unit": "px",
+          "default": 36
+        },
+        {
+          "type": "range",
+          "id": "mobile_padding_bottom",
+          "label": "Mobile bottom spacing",
+          "min": 0,
+          "max": 80,
+          "step": 4,
+          "unit": "px",
+          "default": 36
+        },
+        {
+          "type": "range",
+          "id": "border_radius",
+          "label": "Border radius",
+          "min": 0,
+          "max": 30,
+          "step": 1,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "header",
+          "content": "Colors"
+        },
+        {
+          "type": "color",
+          "id": "background_color",
+          "label": "Section background",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "color",
+          "id": "card_color",
+          "label": "Form background",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text",
+          "default": "#111111"
+        },
+        {
+          "type": "color",
+          "id": "muted_color",
+          "label": "Secondary text",
+          "default": "#666666"
+        },
+        {
+          "type": "color",
+          "id": "border_color",
+          "label": "Borders",
+          "default": "#E5E5E5"
+        },
+        {
+          "type": "color",
+          "id": "accent_color",
+          "label": "Accent",
+          "default": "#F25A2F"
+        },
+        {
+          "type": "color",
+          "id": "accent_text_color",
+          "label": "Accent text",
+          "default": "#FFFFFF"
         }
       ]
     }

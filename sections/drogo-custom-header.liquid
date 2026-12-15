@@ -1,4 +1,5 @@
 {% comment %}Drogo custom header: block-driven desktop mega menus and mobile drawer.{% endcomment %}
+<script src="{{ 'drogo-cart-badge-sync.js' | asset_url }}" defer></script>
 {%- liquid
   assign nav_blocks = section.blocks | where: 'type', 'nav_item'
   assign category_blocks = section.blocks | where: 'type', 'category_tile'

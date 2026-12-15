@@ -215,6 +215,33 @@
             "support_layout_mobile": "stack"
           }
         },
+        "pdp_bulk_enquiry": {
+          "type": "bulk_order_enquiry",
+          "settings": {
+            "show_badge": true,
+            "badge_text": "Bulk & Wholesale",
+            "heading": "Looking to buy in bulk?",
+            "description": "<p>Tell us what you need and our sales team will get back to you with wholesale pricing and availability.</p>",
+            "button_text": "Request Bulk Pricing",
+            "success_heading": "Enquiry received!",
+            "success_message": "Thank you for your interest. Our sales team will review your requirement and contact you shortly.",
+            "privacy_text": "Your information will only be used by our sales team to process your bulk enquiry.",
+            "max_width": 900,
+            "text_alignment": "center",
+            "padding_top": 60,
+            "padding_bottom": 60,
+            "mobile_padding_top": 36,
+            "mobile_padding_bottom": 36,
+            "border_radius": 12,
+            "background_color": "#ffffff",
+            "card_color": "#ffffff",
+            "text_color": "#111111",
+            "muted_color": "#666666",
+            "border_color": "#e5e5e5",
+            "accent_color": "#f25a2f",
+            "accent_text_color": "#ffffff"
+          }
+        },
         "trust_benefits_fwipA9": {
           "type": "trust_benefits",
           "settings": {
@@ -309,6 +336,7 @@
         "combo_offer_qCrmBV",
         "pdp_purchase",
         "pdp_support",
+        "pdp_bulk_enquiry",
         "trust_benefits_fwipA9",
         "pdp_highlights",
         "pdp_description",
@@ -362,6 +390,7 @@
         "error_text": "Reels could not be loaded right now.",
         "brand_name": "drogoindia",
         "brand_text_size": 12,
+        "brand_logo": "shopify://shop_images/Drogo_New_Logo_black.png",
         "brand_logo_size": 26,
         "brand_chevron_size": 18,
         "brand_row_padding": 7,
@@ -398,12 +427,12 @@
         "overlay_radius": 10,
         "overlay_max_width": 100,
         "play_button_size": 56,
-        "section_background": "#FFFFFF",
+        "section_background": "#ffffff",
         "heading_color": "#111111",
         "eyebrow_color": "#777777",
-        "overlay_background": "#FFFFFF",
+        "overlay_background": "#ffffff",
         "overlay_text": "#171717",
-        "accent_color": "#F4512A"
+        "accent_color": "#f4512a"
       }
     },
     "drogo_aplus_single_image_hWTHAn": {
@@ -423,8 +452,8 @@
         "padding_bottom": 0,
         "corner_radius": 0,
         "image_fit": "contain",
-        "background": "#FFFFFF",
-        "image_background": "#FFFFFF",
+        "background": "#ffffff",
+        "image_background": "#ffffff",
         "image_loading": "lazy",
         "show_empty_state": true
       }
@@ -446,8 +475,8 @@
         "padding_bottom": 0,
         "corner_radius": 0,
         "image_fit": "contain",
-        "background": "#FFFFFF",
-        "image_background": "#FFFFFF",
+        "background": "#ffffff",
+        "image_background": "#ffffff",
         "image_loading": "lazy",
         "show_empty_state": true
       }
@@ -469,8 +498,8 @@
         "padding_bottom": 0,
         "corner_radius": 0,
         "image_fit": "contain",
-        "background": "#FFFFFF",
-        "image_background": "#FFFFFF",
+        "background": "#ffffff",
+        "image_background": "#ffffff",
         "image_loading": "lazy",
         "show_empty_state": true
       }
@@ -492,8 +521,8 @@
         "padding_bottom": 0,
         "corner_radius": 0,
         "image_fit": "contain",
-        "background": "#FFFFFF",
-        "image_background": "#FFFFFF",
+        "background": "#ffffff",
+        "image_background": "#ffffff",
         "image_loading": "lazy",
         "show_empty_state": true
       }
@@ -515,8 +544,8 @@
         "padding_bottom": 0,
         "corner_radius": 0,
         "image_fit": "contain",
-        "background": "#FFFFFF",
-        "image_background": "#FFFFFF",
+        "background": "#ffffff",
+        "image_background": "#ffffff",
         "image_loading": "lazy",
         "show_empty_state": true
       }
@@ -538,8 +567,8 @@
         "padding_bottom": 0,
         "corner_radius": 0,
         "image_fit": "contain",
-        "background": "#FFFFFF",
-        "image_background": "#FFFFFF",
+        "background": "#ffffff",
+        "image_background": "#ffffff",
         "image_loading": "lazy",
         "show_empty_state": true
       }
@@ -685,6 +714,50 @@
         "padding_top": 28,
         "padding_bottom": 28
       }
+    },
+    "drogo_sticky_add_to_cart": {
+      "type": "drogo-sticky-add-to-cart",
+      "settings": {
+        "show_desktop": true,
+        "show_mobile": true,
+        "visibility_trigger": "product_form",
+        "scroll_threshold": 400,
+        "desktop_position": "bottom",
+        "desktop_alignment": "center",
+        "desktop_width": "container",
+        "custom_width": 1200,
+        "desktop_offset": 16,
+        "mobile_position": "bottom",
+        "mobile_width": "floating",
+        "mobile_offset": 12,
+        "mobile_nav_clearance": 88,
+        "mobile_show_variant": false,
+        "mobile_show_quantity": false,
+        "mobile_vertical_padding": 10,
+        "mobile_horizontal_padding": 10,
+        "show_product_image": true,
+        "show_title": true,
+        "show_vendor": false,
+        "show_price": true,
+        "show_quantity": true,
+        "default_quantity": 1,
+        "button_label": "Add to Cart",
+        "sold_out_label": "Sold Out",
+        "loading_label": "Adding...",
+        "added_label": "Added to Cart",
+        "error_message": "Unable to add this product. Please try again.",
+        "background_color": "#ffffff",
+        "text_color": "#171717",
+        "muted_text_color": "#777777",
+        "border_color": "#e5e5e5",
+        "button_background": "#f4512a",
+        "button_text": "#ffffff",
+        "button_hover_background": "#d9401d",
+        "border_radius": 12,
+        "z_index": 50,
+        "vertical_padding": 12,
+        "horizontal_padding": 20
+      }
     }
   },
   "order": [
@@ -698,6 +771,7 @@
     "drogo_aplus_single_image_YhJVLk",
     "drogo_product_aplus_yRwbDy",
     "drogo_product_aplus_abDYDG",
-    "drogo_recommended_products_wxDcJh"
+    "drogo_recommended_products_wxDcJh",
+    "drogo_sticky_add_to_cart"
   ]
 }
