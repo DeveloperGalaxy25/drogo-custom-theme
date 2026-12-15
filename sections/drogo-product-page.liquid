@@ -444,8 +444,9 @@
                               data-available="{{ combo_variant.available }}"
                               data-variant-id="{{ combo_variant.id }}"
                               data-product-id="{{ combo_product.id }}"
+                              {% unless combo_variant.available %}disabled{% endunless %}
                               {% if block.settings.preselect_products and combo_variant.available %}checked{% endif %}
-                              aria-label="{% if combo_variant.available %}Add {{ combo_product.title | escape }} to bundle{% else %}{{ combo_product.title | escape }} is currently unavailable{% endif %}"
+                              aria-label="{% if combo_variant.available %}Add {{ combo_product.title | escape }} to bundle{% else %}{{ combo_product.title | escape }} is currently unavailable and cannot be added to the bundle{% endif %}"
                             >
                             {% if combo_display_image %}
                               {{ combo_display_image | image_url: width: 360 | image_tag: loading: 'lazy', alt: combo_product.title, class: 'drogo-pdp__combo-image' }}
@@ -461,6 +462,9 @@
                                 {% endif %}
                                 <b>{{ combo_variant.price | money }}</b>
                               </span>
+                              {% unless combo_variant.available %}
+                                <span class="drogo-pdp__combo-availability" role="status">Currently unavailable — this item can't be added to your bundle.</span>
+                              {% endunless %}
                             </span>
                             {% if block.settings.show_savings_badge and combo_discount > 0 %}
                               <span class="drogo-pdp__combo-save">Save {{ combo_discount }}%</span>
@@ -623,9 +627,10 @@
 #DrogoPDP-{{ section.id }} .drogo-pdp__combo-pricing s{font-size:min(var(--dp-combo-compare-size,11px),12px);line-height:1.2;color:#aaa}
 #DrogoPDP-{{ section.id }} .drogo-pdp__combo-pricing b{font-size:min(var(--dp-combo-price-size,16px),18px);line-height:1.2;color:var(--dp-combo-card-text,var(--dp-text))}
 #DrogoPDP-{{ section.id }} .drogo-pdp__combo-save{display:inline-flex;align-items:center;justify-content:center;justify-self:end;padding:4px 8px;border-radius:999px;background:var(--dp-combo-save-bg);color:var(--dp-combo-save-color);font-size:min(var(--dp-combo-badge-size,11px),12px);line-height:1.2;font-weight:700;white-space:nowrap}
-#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card.is-unavailable{opacity:1;cursor:pointer;background:color-mix(in srgb,var(--dp-combo-accent) 8%,#fff);border-color:var(--dp-combo-accent);color:var(--dp-text)}
-#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card.is-unavailable>input{cursor:pointer}
-#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card.is-unavailable .drogo-pdp__combo-info strong{color:var(--dp-text)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card.is-unavailable{opacity:.78;cursor:not-allowed;background:#f7f7f7;border-color:#dedede;color:#777}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card.is-unavailable>input{cursor:not-allowed}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card.is-unavailable .drogo-pdp__combo-info strong{color:#777}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-availability{grid-column:1/-1;display:block;margin-top:1px;color:#b42318;font-size:12px;line-height:1.35;font-weight:600}
 #DrogoPDP-{{ section.id }} .drogo-pdp__combo-disclosure{width:100%;min-width:0}
 #DrogoPDP-{{ section.id }} .drogo-pdp__combo-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px;margin:0 0 9px;cursor:pointer;list-style:none}
 #DrogoPDP-{{ section.id }} .drogo-pdp__combo-summary::-webkit-details-marker{display:none}
@@ -904,46 +909,33 @@
   const cartUrl = (window.Shopify?.routes?.root || '/') + 'cart';
   const checkoutUrl = (window.Shopify?.routes?.root || '/') + 'checkout';
   const mainProductId = {{ product.id | json }};
-  // Add each product with its own Shopify Cart API request.
-  // Requests are deliberately sequential to prevent cart-update race conditions.
+  // Add the main product and selected combo products in one Cart API request.
+  // Shopify receives the complete bundle together, avoiding sequential cart updates.
   const addItemsToCart = async (items) => {
-    const addedItems = [];
+    const response = await fetch(cartAddUrl, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: JSON.stringify({
+        items: items.map((item) => ({
+          id: item.id,
+          quantity: item.quantity
+        }))
+      })
+    });
 
-    for (let index = 0; index < items.length; index += 1) {
-      const item = items[index];
+    const payload = await response.json().catch(() => ({}));
 
-      const response = await fetch(cartAddUrl, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'X-Requested-With': 'XMLHttpRequest'
-        },
-        body: JSON.stringify({
-          items: [{
-            id: item.id,
-            quantity: item.quantity
-          }]
-        })
-      });
-
-      const payload = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        const reason = payload?.description || payload?.message || 'Shopify could not add this product.';
-        const error = new Error(
-          `Product ${index + 1} of ${items.length} could not be added. ${reason}`
-        );
-        error.addedItems = addedItems;
-        error.failedItem = item;
-        throw error;
-      }
-
-      addedItems.push(payload);
+    if (!response.ok) {
+      const reason = payload?.description || payload?.message || 'Shopify could not add the selected products.';
+      throw new Error(reason);
     }
 
-    return addedItems;
+    return payload;
   };
 
   let purchaseInProgress = false;
@@ -1012,11 +1004,7 @@
       clickedButton.removeAttribute('aria-busy');
       if (otherButton) otherButton.disabled = originalOtherDisabled;
 
-      const partialMessage = error.addedItems?.length
-        ? ` ${error.addedItems.length} product(s) were already added to your cart. Please check your cart before trying again.`
-        : '';
-
-      alert((error.message || 'Unable to add the selected items. Please try again.') + partialMessage);
+      alert(error.message || 'Unable to add the selected items. Please try again.');
     }
   };
 

@@ -80,11 +80,25 @@
             {% render 'cart-bubble' %}
           {%- endif -%}
         </h1>
-        {% if section.settings.show_continue_shopping %}
-          <a class="drogo-cart__continue" href="{{ section.settings.continue_shopping_link | default: routes.all_products_collection_url }}">
-            <span aria-hidden="true">←</span> {{ section.settings.continue_shopping_label | escape }}
-          </a>
-        {% endif %}
+        <div class="drogo-cart__heading-actions">
+          {% unless cart.empty? %}
+            <form class="drogo-cart__clear-form" action="{{ routes.cart_url }}/clear" method="post">
+              <button
+                class="drogo-cart__clear"
+                type="submit"
+                aria-label="Clear all items from cart"
+                onclick="return window.confirm('Are you sure you want to remove all items from your cart?');"
+              >
+                Clear cart
+              </button>
+            </form>
+          {% endunless %}
+          {% if section.settings.show_continue_shopping %}
+            <a class="drogo-cart__continue" href="{{ section.settings.continue_shopping_link | default: routes.all_products_collection_url }}">
+              <span aria-hidden="true">←</span> {{ section.settings.continue_shopping_label | escape }}
+            </a>
+          {% endif %}
+        </div>
       </div>
 
       {% unless cart.empty? %}
@@ -145,19 +159,49 @@
     font-weight: var(--drogo-heading-weight);
   }
   .drogo-cart__heading .cart-title { margin: 0; }
+  @media (max-width: 749px) {
+    .drogo-cart__heading { align-items: flex-start; }
+    .drogo-cart__heading-actions { gap: 10px; }
+  }
   .drogo-cart__title { margin: 0; font: inherit; color: inherit; }
+  .drogo-cart__heading-actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .drogo-cart__clear-form { margin: 0; }
+  .drogo-cart__clear,
   .drogo-cart__continue {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
     color: inherit;
+    font: inherit;
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
     opacity: .78;
-    transition: opacity .2s ease;
+    transition: opacity .2s ease, color .2s ease;
   }
+  .drogo-cart__clear {
+    appearance: none;
+    border: 0;
+    padding: 6px 0;
+    background: transparent;
+    color: #B42318;
+    cursor: pointer;
+  }
+  .drogo-cart__clear:hover,
   .drogo-cart__continue:hover { opacity: 1; }
+  .drogo-cart__clear:focus-visible,
+  .drogo-cart__continue:focus-visible {
+    outline: 2px solid var(--drogo-cart-accent);
+    outline-offset: 4px;
+    border-radius: 3px;
+  }
   .drogo-cart__delivery {
     display: flex;
     align-items: center;
@@ -202,10 +246,10 @@
   .drogo-cart__items .cart-items__wrapper { width: 100%; }
   .drogo-cart__items .cart-items__table { width: 100%; }
   .drogo-cart__items .cart-items__wrapper {
-    background: var(--drogo-cart-card-bg, #FFFFFF);
-    border: var(--drogo-cart-card-border-width, 1px) solid var(--drogo-cart-card-border, #E8E8E8);
-    border-radius: var(--drogo-cart-card-radius, 16px);
-    padding: var(--drogo-items-padding-y, 30px) var(--drogo-items-padding-x, 30px);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
   }
   .drogo-cart__items .cart-items__table-row {
     display: grid;
