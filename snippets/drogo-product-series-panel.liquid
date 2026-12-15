@@ -1,6 +1,9 @@
 {% liquid
   assign collection = series_block.settings.collection
   assign product_limit = series_block.settings.product_limit | default: 8
+  assign in_stock_products = collection.products | where: 'available', true
+  assign in_stock_product_count = in_stock_products.size
+  assign visible_product_count = in_stock_product_count | at_most: product_limit
 %}
 <div
   class="dps-series-panel{% if is_first %} is-active{% endif %}"
@@ -16,10 +19,10 @@
     <h3 class="dps-series-heading">{{ series_block.settings.label | default: collection.title | default: 'Product series' | escape }}</h3>
   {% endunless %}
 
-  {% if collection != blank and collection.products_count > 0 %}
+  {% if collection != blank and in_stock_product_count > 0 %}
     <div class="dps-carousel">
-      <div class="dps-track" data-dps-track tabindex="0" aria-label="{{ collection.title | escape }} products">
-        {% for product in collection.products limit: product_limit %}
+      <div class="dps-track{% if visible_product_count < 5 %} dps-track--centered{% endif %}" data-dps-track tabindex="0" aria-label="{{ collection.title | escape }} products">
+        {% for product in in_stock_products limit: product_limit %}
           {% render 'drogo-product-series-card',
             product: product,
             section: section,
@@ -34,13 +37,13 @@
       {% if collection == blank %}
         Choose a collection in the “{{ series_block.settings.label | escape }}” series block.
       {% else %}
-        This collection has no products to display.
+        This collection has no in-stock products to display.
       {% endif %}
     {% endcapture %}
     {% render 'drogo-product-series-empty', message: panel_message %}
   {% endif %}
 
-  {% if section.settings.show_navigation and collection != blank and collection.products_count > 0 %}
+  {% if section.settings.show_navigation and collection != blank and in_stock_product_count > 0 %}
     {% render 'drogo-product-series-navigation', section: section, series_block: series_block %}
   {% endif %}
 </div>

@@ -15,17 +15,9 @@
     endif
   endfor
   assign grid_columns = section.settings.desktop_columns | default: 4
-  assign available_products_count = collection.products_count
-  for collection_filter in collection.filters
-    if collection_filter.param_name contains 'availability' or collection_filter.label == 'Availability'
-      for availability_value in collection_filter.values
-        if availability_value.value == '1'
-          assign available_products_count = availability_value.count
-        endif
-      endfor
-    endif
-  endfor
-%}
+  assign available_collection_products = collection.products | where: 'available', true
+  assign available_products_count = available_collection_products.size
+
 
 <section
   id="DrogoMainCollection-{{ section.id }}"
@@ -176,7 +168,7 @@
           </div>
         {% endif %}
 
-        {% paginate collection.products by section.settings.products_per_page %}
+        {% paginate available_collection_products by section.settings.products_per_page %}
           {% if available_products_count == 0 %}
             <div class="dmc-empty">
               <h2>{{ section.settings.empty_heading | escape }}</h2>
@@ -184,11 +176,9 @@
               <a href="{{ collection.url }}" class="dmc-apply">{{ section.settings.clear_label | escape }}</a>
             </div>
           {% else %}
-            <div class="dmc-grid" data-dmc-product-grid style="--dmc-columns: {{ grid_columns }}; --dmc-columns-tablet: {{ section.settings.tablet_columns }}; --dmc-columns-mobile: {{ section.settings.mobile_columns }};">
-              {% for product in collection.products %}
-                {% if product.available %}
+            <div class="dmc-grid{% if paginate.items.size < grid_columns %} dmc-grid--centered{% endif %}" data-dmc-product-grid style="--dmc-columns: {{ grid_columns }}; --dmc-columns-tablet: {{ section.settings.tablet_columns }}; --dmc-columns-mobile: {{ section.settings.mobile_columns }};">
+              {% for product in paginate.items %}
                   <div class="dmc-grid-item" style="--dmc-item-index: {{ forloop.index0 }}">{% render 'drogo-product-series-card', product: product %}</div>
-                {% endif %}
               {% endfor %}
             </div>
           {% endif %}
@@ -1490,6 +1480,27 @@
   #DrogoMainCollection-{{ section.id }} .dmc-toolbar-actions {
     justify-self: end;
     margin: 0;
+  }
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid--centered {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#DrogoMainCollection-{{ section.id }} .dmc-grid--centered > .dmc-grid-item {
+  flex: 0 0 calc((100% - (var(--dmc-columns) - 1) * clamp(14px, 1.4vw, var(--dps-gap))) / var(--dmc-columns));
+  max-width: calc((100% - (var(--dmc-columns) - 1) * clamp(14px, 1.4vw, var(--dps-gap))) / var(--dmc-columns));
+}
+@media (max-width: 989px) {
+  #DrogoMainCollection-{{ section.id }} .dmc-grid--centered > .dmc-grid-item {
+    flex-basis: calc((100% - (var(--dmc-columns-tablet) - 1) * clamp(14px, 1.4vw, var(--dps-gap))) / var(--dmc-columns-tablet));
+    max-width: calc((100% - (var(--dmc-columns-tablet) - 1) * clamp(14px, 1.4vw, var(--dps-gap))) / var(--dmc-columns-tablet));
+  }
+}
+@media (max-width: 749px) {
+  #DrogoMainCollection-{{ section.id }} .dmc-grid--centered > .dmc-grid-item {
+    flex-basis: calc((100% - 12px) / 2);
+    max-width: calc((100% - 12px) / 2);
   }
 }
 </style>

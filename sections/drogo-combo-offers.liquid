@@ -6,9 +6,15 @@
 {% liquid
   assign combo_collection = section.settings.collection
   assign product_limit = section.settings.products_to_show
+  assign in_stock_combo_products = blank
+  if combo_collection != blank
+    assign in_stock_combo_products = combo_collection.products | where: 'available', true
+  endif
+  assign in_stock_combo_count = in_stock_combo_products.size
+  assign visible_combo_count = in_stock_combo_count | at_most: product_limit
 %}
 
-{% if combo_collection != blank and combo_collection.products_count > 0 %}
+{% if combo_collection != blank and in_stock_combo_count > 0 %}
 <section
   id="DrogoComboOffers-{{ section.id }}"
   class="drogo-combo-offers"
@@ -37,8 +43,8 @@
       </div>
     {% endif %}
 
-    <div class="drogo-combo-offers__grid">
-      {% for product in combo_collection.products limit: product_limit %}
+    <div class="drogo-combo-offers__grid{% if visible_combo_count < 4 %} drogo-combo-offers__grid--centered{% endif %}">
+      {% for product in in_stock_combo_products limit: product_limit %}
         {% liquid
           assign offer_badge = section.settings.badge_text
           if section.settings.use_product_type_badge and product.type != blank
@@ -147,6 +153,11 @@
     box-sizing: border-box;
   }
   #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__grid::-webkit-scrollbar { display: none; }
+  #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__grid--centered { justify-content: center; }
+  @media (max-width: 749px) {
+    #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__grid--centered { justify-content: flex-start; }
+    #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__grid--centered:has(> .drogo-combo-offers__card:nth-child(-n+2):last-child) { justify-content: center; }
+  }
 
   #DrogoComboOffers-{{ section.id }} .drogo-combo-offers__card {
     position: relative;

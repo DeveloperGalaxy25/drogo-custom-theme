@@ -551,3 +551,10 @@
 [data-drogo-product-series] .dps-card-media .dps-card-image {
   will-change: opacity;
 }
+
+/* Center short in-stock product rows; longer carousels retain their normal start alignment. */
+.dps-track--centered { justify-content: center; }
+@media (max-width: 749px) {
+  .dps-track--centered { justify-content: flex-start; }
+  .dps-track--centered:has(> .dps-card:nth-child(-n+2):last-child) { justify-content: center; }
+}
