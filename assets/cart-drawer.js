@@ -153,10 +153,9 @@ class CartDrawerComponent extends Component {
       return;
     }
 
-    const drawerHeight = dialog.getBoundingClientRect().height;
-    const summaryHeight = summary.getBoundingClientRect().height;
-    const ratio = summaryHeight / drawerHeight;
-    dialog.setAttribute('cart-summary-sticky', ratio > this.#summaryThreshold ? 'false' : 'true');
+    // Keep the order summary pinned. The merchandising/content region owns
+    // scrolling, so optional cart blocks never push checkout out of view.
+    dialog.setAttribute('cart-summary-sticky', 'true');
   }
 }
 

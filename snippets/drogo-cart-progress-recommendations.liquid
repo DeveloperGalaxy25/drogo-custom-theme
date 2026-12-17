@@ -1,0 +1,362 @@
+{% comment %}
+  Drogo cart drawer: reward milestones and collection-driven recommendations.
+  Uses the theme's native product-form component for AJAX add-to-cart behaviour.
+{% endcomment %}
+
+{%- liquid
+  assign show_progress = settings.drogo_cart_progress_enabled
+  assign show_recommendations = settings.drogo_cart_recommendations_enabled
+
+  assign goal_one_amount = settings.drogo_cart_goal_one | default: 4999 | times: 100
+  assign goal_two_amount = settings.drogo_cart_goal_two | default: 9999 | times: 100
+  assign goal_three_amount = settings.drogo_cart_goal_three | default: 14999 | times: 100
+
+  assign progress_percent = cart.total_price | times: 100 | divided_by: goal_three_amount
+  if progress_percent > 100
+    assign progress_percent = 100
+  endif
+
+  assign next_goal_amount = goal_three_amount
+  assign next_goal_label = settings.drogo_cart_goal_three_label | default: 'Free Gift Coupon ₹1,000'
+  if cart.total_price < goal_one_amount
+    assign next_goal_amount = goal_one_amount
+    assign next_goal_label = settings.drogo_cart_goal_one_label | default: 'Free Shipping'
+  elsif cart.total_price < goal_two_amount
+    assign next_goal_amount = goal_two_amount
+    assign next_goal_label = settings.drogo_cart_goal_two_label | default: 'Free Gift Coupon ₹500'
+  elsif cart.total_price < goal_three_amount
+    assign next_goal_amount = goal_three_amount
+    assign next_goal_label = settings.drogo_cart_goal_three_label | default: 'Free Gift Coupon ₹1,000'
+  endif
+  assign amount_remaining = next_goal_amount | minus: cart.total_price
+  assign max_goal_position_one = goal_one_amount | times: 100.0 | divided_by: goal_three_amount
+  assign max_goal_position_two = goal_two_amount | times: 100.0 | divided_by: goal_three_amount
+
+  assign recommendation_collection = settings.drogo_cart_recommendations_collection
+  assign recommendation_count = 0
+-%}
+
+{%- if cart.item_count > 0 -%}
+  {%- if show_progress or show_recommendations -%}
+  <section
+    class="drogo-cart-rewards"
+    data-drogo-cart-rewards
+    style="
+      --drogo-rewards-bg: {{ settings.drogo_cart_rewards_bg | default: '#FFFFFF' }};
+      --drogo-rewards-text: {{ settings.drogo_cart_rewards_text | default: '#171717' }};
+      --drogo-rewards-muted: {{ settings.drogo_cart_rewards_muted | default: '#777777' }};
+      --drogo-rewards-accent: {{ settings.drogo_cart_rewards_accent | default: '#F4512A' }};
+      --drogo-rewards-track: {{ settings.drogo_cart_rewards_track | default: '#EAEAEA' }};
+      --drogo-rewards-card-bg: {{ settings.drogo_cart_rewards_card_bg | default: '#F7F7F7' }};
+      --drogo-rewards-radius: {{ settings.drogo_cart_rewards_radius | default: 16 }}px;
+      --drogo-rewards-padding: {{ settings.drogo_cart_rewards_padding | default: 16 }}px;
+    "
+  >
+    {%- if show_progress -%}
+      <div class="drogo-cart-rewards__progress-block">
+        <div class="drogo-cart-rewards__heading">
+          <span class="drogo-cart-rewards__gift-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15M12 6H7.8a2.3 2.3 0 1 1 2.1-3.2L12 6Zm0 0h4.2a2.3 2.3 0 1 0-2.1-3.2L12 6Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span>
+            {%- if cart.total_price >= goal_three_amount -%}
+              {{ settings.drogo_cart_goal_complete_text | default: 'You unlocked all available rewards!' | escape }}
+            {%- else -%}
+              {{ settings.drogo_cart_progress_prefix | default: 'Shop for' | escape }}
+              <strong>{{ amount_remaining | money }}</strong>
+              {{ settings.drogo_cart_progress_middle | default: 'to unlock' | escape }}
+              <strong>{{ next_goal_label | escape }}</strong>
+            {%- endif -%}
+          </span>
+        </div>
+
+        <div class="drogo-cart-rewards__track-wrap" role="group" aria-label="{{ settings.drogo_cart_progress_aria | default: 'Cart rewards progress' | escape }}">
+          <div class="drogo-cart-rewards__track" aria-hidden="true">
+            <span class="drogo-cart-rewards__fill" style="width: {{ progress_percent }}%"></span>
+            <span class="drogo-cart-rewards__marker{% if cart.total_price >= goal_one_amount %} is-unlocked{% endif %}" style="left: {{ max_goal_position_one }}%">
+              <span class="drogo-cart-rewards__marker-icon">{% if cart.total_price >= goal_one_amount %}✓{% else %}1{% endif %}</span>
+            </span>
+            <span class="drogo-cart-rewards__marker{% if cart.total_price >= goal_two_amount %} is-unlocked{% endif %}" style="left: {{ max_goal_position_two }}%">
+              <span class="drogo-cart-rewards__marker-icon">{% if cart.total_price >= goal_two_amount %}✓{% else %}2{% endif %}</span>
+            </span>
+            <span class="drogo-cart-rewards__marker{% if cart.total_price >= goal_three_amount %} is-unlocked{% endif %}" style="left: 100%">
+              <span class="drogo-cart-rewards__marker-icon">{% if cart.total_price >= goal_three_amount %}✓{% else %}3{% endif %}</span>
+            </span>
+          </div>
+          <div class="drogo-cart-rewards__milestones">
+            <div class="drogo-cart-rewards__milestone{% if cart.total_price >= goal_one_amount %} is-unlocked{% endif %}">
+              <span>{{ settings.drogo_cart_goal_one_label | default: 'Free Shipping' | escape }}</span>
+              <small>{{ goal_one_amount | money }}</small>
+              {%- if settings.drogo_cart_coupon_reveal_enabled and cart.total_price >= goal_one_amount and settings.drogo_cart_coupon_goal_one_code != blank -%}
+                <span class="drogo-cart-rewards__coupon">
+                  <small>{{ settings.drogo_cart_coupon_reveal_label | default: 'Your coupon code' | escape }}</small>
+                  <code>{{ settings.drogo_cart_coupon_goal_one_code | escape }}</code>
+                </span>
+              {%- endif -%}
+            </div>
+            <div class="drogo-cart-rewards__milestone{% if cart.total_price >= goal_two_amount %} is-unlocked{% endif %}">
+              <span>{{ settings.drogo_cart_goal_two_label | default: 'Free Gift Coupon ₹500' | escape }}</span>
+              <small>{{ goal_two_amount | money }}</small>
+              {%- if settings.drogo_cart_coupon_reveal_enabled and cart.total_price >= goal_two_amount and settings.drogo_cart_coupon_goal_two_code != blank -%}
+                <span class="drogo-cart-rewards__coupon">
+                  <small>{{ settings.drogo_cart_coupon_reveal_label | default: 'Your coupon code' | escape }}</small>
+                  <code>{{ settings.drogo_cart_coupon_goal_two_code | escape }}</code>
+                </span>
+              {%- endif -%}
+            </div>
+            <div class="drogo-cart-rewards__milestone{% if cart.total_price >= goal_three_amount %} is-unlocked{% endif %}">
+              <span>{{ settings.drogo_cart_goal_three_label | default: 'Free Gift Coupon ₹1,000' | escape }}</span>
+              <small>{{ goal_three_amount | money }}</small>
+              {%- if settings.drogo_cart_coupon_reveal_enabled and cart.total_price >= goal_three_amount and settings.drogo_cart_coupon_goal_three_code != blank -%}
+                <span class="drogo-cart-rewards__coupon">
+                  <small>{{ settings.drogo_cart_coupon_reveal_label | default: 'Your coupon code' | escape }}</small>
+                  <code>{{ settings.drogo_cart_coupon_goal_three_code | escape }}</code>
+                </span>
+              {%- endif -%}
+            </div>
+          </div>
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- if show_recommendations and recommendation_collection != blank -%}
+      {%- assign cart_product_ids = cart.items | map: 'product_id' -%}
+      {%- capture recommendation_cards -%}
+        {%- for recommendation_product in recommendation_collection.products limit: 12 -%}
+          {%- assign recommendation_variant = recommendation_product.selected_or_first_available_variant -%}
+          {%- unless cart_product_ids contains recommendation_product.id -%}
+            {%- if recommendation_product.available and recommendation_variant.available and recommendation_count < 3 -%}
+              {%- assign recommendation_count = recommendation_count | plus: 1 -%}
+              <article class="drogo-cart-recommendation" data-product-id="{{ recommendation_product.id }}">
+                <a class="drogo-cart-recommendation__image-link" href="{{ recommendation_product.url }}" tabindex="-1" aria-hidden="true">
+                  {%- if recommendation_product.featured_image != blank -%}
+                    {{ recommendation_product.featured_image | image_url: width: 360 | image_tag: loading: 'lazy', widths: '120, 180, 240, 360', sizes: '(max-width: 420px) 34vw, 150px', class: 'drogo-cart-recommendation__image', alt: recommendation_product.featured_image.alt | default: recommendation_product.title | escape }}
+                  {%- else -%}
+                    {{ 'product-1' | placeholder_svg_tag: 'drogo-cart-recommendation__placeholder' }}
+                  {%- endif -%}
+                </a>
+                <a class="drogo-cart-recommendation__title" href="{{ recommendation_product.url }}">{{ recommendation_product.title | escape }}</a>
+                <div class="drogo-cart-recommendation__price">
+                  <span>{{ recommendation_variant.price | money }}</span>
+                  {%- if recommendation_variant.compare_at_price > recommendation_variant.price -%}
+                    <s>{{ recommendation_variant.compare_at_price | money }}</s>
+                  {%- endif -%}
+                </div>
+                {%- if recommendation_variant.compare_at_price > recommendation_variant.price -%}
+                  {%- assign recommendation_discount = recommendation_variant.compare_at_price | minus: recommendation_variant.price | times: 100.0 | divided_by: recommendation_variant.compare_at_price -%}
+                  <span class="drogo-cart-recommendation__discount">{{ recommendation_discount | round }}% OFF</span>
+                {%- endif -%}
+                <product-form-component
+                  class="drogo-cart-recommendation__form"
+                  data-section-id="cart-drawer-section"
+                  data-product-id="{{ recommendation_product.id }}"
+                  data-product-url="{{ recommendation_product.url }}"
+                  on:submit="/handleSubmit"
+                  data-quantity-default="1"
+                  data-quantity-error-max="{{ 'products.product.quantity_error_max' | t }}"
+                >
+                  <div class="visually-hidden" aria-live="assertive" role="status" aria-atomic="true" ref="liveRegion"></div>
+                  {%- assign recommendation_form_id = 'DrogoCartRecommendation-' | append: recommendation_product.id -%}
+                  {%- form 'product', recommendation_product, id: recommendation_form_id, class: 'drogo-cart-recommendation__product-form', data-type: 'add-to-cart-form' -%}
+                    <input type="hidden" name="id" ref="variantId" value="{{ recommendation_variant.id }}">
+                    <input type="hidden" name="quantity" value="1">
+                    {%- assign can_add_recommendation = recommendation_variant.available -%}
+                    {%- assign recommendation_add_text = settings.drogo_cart_recommendation_button | default: 'ADD TO CART' -%}
+                    {% render 'add-to-cart-button', product: recommendation_product, can_add_to_cart: can_add_recommendation, add_to_cart_text: recommendation_add_text, class: 'drogo-cart-recommendation__button', show_icon: false %}
+                  {%- endform -%}
+                </product-form-component>
+              </article>
+            {%- endif -%}
+          {%- endunless -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+
+      {%- if recommendation_count > 0 -%}
+        <div class="drogo-cart-rewards__recommendations">
+          <div class="drogo-cart-rewards__recommendations-heading">
+            <h3>{{ settings.drogo_cart_recommendations_title | default: 'You may also like' | escape }}</h3>
+            {%- if settings.drogo_cart_recommendations_subtitle != blank -%}
+              <p>{{ settings.drogo_cart_recommendations_subtitle | escape }}</p>
+            {%- endif -%}
+          </div>
+          <div class="drogo-cart-rewards__carousel" aria-label="{{ settings.drogo_cart_recommendations_title | default: 'Recommended products' | escape }}">
+            {{ recommendation_cards }}
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+  </section>
+  {%- endif -%}
+{%- endif -%}
+
+{% stylesheet %}
+  #cart-drawer .drogo-cart-rewards__coupon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .15rem;
+    margin-top: .25rem;
+  }
+  #cart-drawer .drogo-cart-rewards__coupon code {
+    display: inline-block;
+    max-width: 100%;
+    padding: .2rem .4rem;
+    border: 1px dashed var(--drogo-rewards-accent, #f4512a);
+    border-radius: .3rem;
+    color: var(--drogo-rewards-text, #171717);
+    background: var(--drogo-rewards-card-bg, #f7f7f7);
+    font-size: .68rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  #cart-drawer .drogo-cart-rewards {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0.9rem var(--cart-drawer-padding, 1rem) 1rem;
+    padding: var(--drogo-rewards-padding, 1rem);
+    color: var(--drogo-rewards-text, #171717);
+    background: var(--drogo-rewards-bg, #fff);
+    border: 1px solid rgb(0 0 0 / 0.07);
+    border-radius: var(--drogo-rewards-radius, 16px);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.07);
+  }
+
+  #cart-drawer .drogo-cart-rewards__progress-block { min-width: 0; }
+  #cart-drawer .drogo-cart-rewards__heading {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin: 0 0 1.15rem;
+    font-size: 0.98rem;
+    line-height: 1.4;
+  }
+  #cart-drawer .drogo-cart-rewards__heading strong { color: var(--drogo-rewards-accent); font-weight: 750; }
+  #cart-drawer .drogo-cart-rewards__gift-icon { display: inline-flex; flex: 0 0 auto; width: 1.5rem; height: 1.5rem; }
+  #cart-drawer .drogo-cart-rewards__gift-icon svg { width: 100%; height: 100%; }
+  #cart-drawer .drogo-cart-rewards__track-wrap { padding: 0 0.25rem; }
+  #cart-drawer .drogo-cart-rewards__track {
+    position: relative;
+    height: 0.42rem;
+    margin: 0.2rem 0 0;
+    border-radius: 999px;
+    background: var(--drogo-rewards-track, #eaeaea);
+  }
+  #cart-drawer .drogo-cart-rewards__fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    max-width: 100%;
+    border-radius: inherit;
+    background: var(--drogo-rewards-accent, #f4512a);
+    transition: width 220ms ease;
+  }
+  #cart-drawer .drogo-cart-rewards__marker {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    border: 2px solid var(--drogo-rewards-bg, #fff);
+    border-radius: 50%;
+    color: #777;
+    background: #e8e8e8;
+    transform: translate(-50%, -50%);
+  }
+  #cart-drawer .drogo-cart-rewards__marker.is-unlocked { color: #fff; background: var(--drogo-rewards-accent, #f4512a); }
+  #cart-drawer .drogo-cart-rewards__marker-icon { font-size: 0.65rem; font-weight: 800; }
+  #cart-drawer .drogo-cart-rewards__milestones {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+    margin-top: 0.85rem;
+  }
+  #cart-drawer .drogo-cart-rewards__milestone {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    color: var(--drogo-rewards-muted, #777);
+    font-size: 0.72rem;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  #cart-drawer .drogo-cart-rewards__milestone small { font-size: 0.66rem; opacity: 0.85; }
+  #cart-drawer .drogo-cart-rewards__milestone.is-unlocked { color: var(--drogo-rewards-text, #171717); font-weight: 700; }
+  #cart-drawer .drogo-cart-rewards__recommendations { min-width: 0; }
+  #cart-drawer .drogo-cart-rewards__recommendations-heading { margin: 0 0 0.65rem; }
+  #cart-drawer .drogo-cart-rewards__recommendations-heading h3 { margin: 0; color: inherit; font-size: 0.95rem; font-weight: 750; line-height: 1.3; }
+  #cart-drawer .drogo-cart-rewards__recommendations-heading p { margin: 0.2rem 0 0; color: var(--drogo-rewards-muted); font-size: 0.75rem; line-height: 1.35; }
+  #cart-drawer .drogo-cart-rewards__carousel {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+    min-width: 0;
+  }
+  #cart-drawer .drogo-cart-recommendation {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.32rem;
+    padding: 0.4rem;
+    border: 1px solid rgb(0 0 0 / 0.08);
+    border-radius: 0.75rem;
+    background: var(--drogo-rewards-card-bg, #f7f7f7);
+  }
+  #cart-drawer .drogo-cart-recommendation__image-link { display: block; overflow: hidden; border-radius: 0.5rem; background: #fff; }
+  #cart-drawer .drogo-cart-recommendation__image,
+  #cart-drawer .drogo-cart-recommendation__placeholder { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: contain; }
+  #cart-drawer .drogo-cart-recommendation__title {
+    display: -webkit-box;
+    min-height: 2.55em;
+    overflow: hidden;
+    color: var(--drogo-rewards-text);
+    font-size: 0.72rem;
+    font-weight: 650;
+    line-height: 1.28;
+    text-decoration: none;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  #cart-drawer .drogo-cart-recommendation__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem; font-size: 0.78rem; font-weight: 750; line-height: 1.2; }
+  #cart-drawer .drogo-cart-recommendation__price s { color: var(--drogo-rewards-muted); font-size: 0.65rem; font-weight: 400; }
+  #cart-drawer .drogo-cart-recommendation__discount { align-self: flex-start; padding: 0.1rem 0.32rem; border-radius: 999px; color: #fff; background: #168b35; font-size: 0.58rem; font-weight: 750; line-height: 1.3; }
+  #cart-drawer .drogo-cart-recommendation__form { display: block; margin-top: auto; }
+  #cart-drawer .drogo-cart-recommendation__product-form { margin: 0; }
+  #cart-drawer .drogo-cart-recommendation__button {
+    display: flex;
+    width: 100%;
+    min-height: 2rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.35rem 0.25rem;
+    border: 0;
+    border-radius: 0.45rem;
+    color: #fff;
+    background: var(--drogo-rewards-accent, #f4512a);
+    font-size: 0.65rem;
+    font-weight: 750;
+    line-height: 1.1;
+    text-align: center;
+    cursor: pointer;
+  }
+  #cart-drawer .drogo-cart-recommendation__button:disabled { opacity: 0.55; cursor: not-allowed; }
+  @media screen and (max-width: 420px) {
+    #cart-drawer .drogo-cart-rewards { margin-inline: 0.65rem; padding: 0.75rem; gap: 0.8rem; }
+    #cart-drawer .drogo-cart-rewards__heading { align-items: flex-start; font-size: 0.88rem; }
+    #cart-drawer .drogo-cart-rewards__milestone { font-size: 0.64rem; }
+    #cart-drawer .drogo-cart-rewards__milestone small { font-size: 0.6rem; }
+    #cart-drawer .drogo-cart-recommendation { padding: 0.32rem; }
+    #cart-drawer .drogo-cart-recommendation__title { font-size: 0.66rem; }
+    #cart-drawer .drogo-cart-recommendation__button { font-size: 0.58rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #cart-drawer .drogo-cart-rewards__fill { transition: none; }
+  }
+{% endstylesheet %}

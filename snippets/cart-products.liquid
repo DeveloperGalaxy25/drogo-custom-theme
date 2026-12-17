@@ -71,8 +71,8 @@
     --drogo-compare-color: {{ block_settings.compare_color | default: '#777777' }};
     --drogo-item-gap: {{ block_settings.column_gap | default: 24 }}px;
     --drogo-item-padding-bottom: {{ block_settings.line_spacing | default: 14 }}px;
-    --drogo-items-padding-x: {{ block_settings.card_padding_x | default: 30 }}px;
-    --drogo-items-padding-y: {{ block_settings.card_padding_y | default: 30 }}px;
+    --drogo-items-padding-x: {% if context == 'drawer' %}{{ settings.drogo_cart_item_padding_x | default: 12 }}{% else %}{{ block_settings.card_padding_x | default: 30 }}{% endif %}px;
+    --drogo-items-padding-y: {% if context == 'drawer' %}{{ settings.drogo_cart_item_padding_y | default: 12 }}{% else %}{{ block_settings.card_padding_y | default: 30 }}{% endif %}px;
     --drogo-cart-card-bg: {{ block_settings.card_background | default: '#FFFFFF' }};
     --drogo-cart-card-border: {{ block_settings.card_border_color | default: '#E8E8E8' }};
     --drogo-cart-card-border-width: {{ block_settings.card_border_width | default: 1 }}px;
@@ -184,20 +184,26 @@
                   headers="productImage"
                 >
                   {% liquid
-                    assign cart_display_image = item.image
+                    comment
+                      Prefer the product's transparent/translucent cutout image in the cart.
+                      Fall back to the product's primary image, then the line-item image.
+                    endcomment
+                    assign cart_display_image = item.product.featured_image | default: item.image
                     assign transparent_image_field = item.product.metafields.custom.transparent_image
                     assign transparent_image_value = transparent_image_field.value
 
-                    if context != 'drawer' and transparent_image_value != blank
-                      if transparent_image_field.type == 'file_reference'
-                        if transparent_image_value.media_type == 'image'
-                          assign cart_display_image = transparent_image_value
-                        elsif transparent_image_value.preview_image != blank
-                          assign cart_display_image = transparent_image_value.preview_image
-                        endif
-                      elsif transparent_image_value contains '://'
+                    if transparent_image_value == blank
+                      assign transparent_image_field = item.product.metafields.custom.translucent_image
+                      assign transparent_image_value = transparent_image_field.value
+                    endif
+
+                    if transparent_image_value != blank
+                      assign transparent_image_preview = transparent_image_value.preview_image
+                      if transparent_image_preview != blank
+                        assign cart_display_image = transparent_image_preview
+                      elsif transparent_image_field.type == 'file_reference' and transparent_image_value.media_type == 'image'
                         assign cart_display_image = transparent_image_value
-                      else
+                      elsif transparent_image_field.type == 'url' or transparent_image_field.type == 'single_line_text_field'
                         assign cart_display_image = transparent_image_value
                       endif
                     endif
@@ -216,6 +222,7 @@
                       if settings.cart_thumbnail_border_radius > 0
                         assign border_override = border_override | append: ' overflow: hidden;'
                       endif
+                      assign cart_image_style = border_override | append: '; object-fit: contain; background: transparent;'
                       if block_settings.image_ratio == 'portrait'
                         assign ratio = 0.8
                       elsif block_settings.image_ratio == 'adapt'
@@ -238,7 +245,7 @@
                           width="700"
                         >
                       {%- else -%}
-                        {{- cart_display_image | image_url: width: 900 | image_tag: class: 'cart-items__media-image border-style', style: border_override, loading: 'lazy', decoding: 'async', alt: item.product.title -}}
+                        {{- cart_display_image | image_url: width: 900 | image_tag: class: 'cart-items__media-image border-style', style: cart_image_style, loading: 'lazy', decoding: 'async', alt: item.product.title -}}
                       {%- endif -%}
                     </a>
                   {%- endif %}
@@ -507,7 +514,19 @@
   {%- endif -%}
 </div>
 
+
 {% stylesheet %}
+  /* Drawer-only product card inset, controlled by Theme settings. */
+  #cart-drawer .cart-drawer__items .cart-items__table-row {
+    box-sizing: border-box;
+    padding-inline: var(--drogo-items-padding-x, 12px);
+    padding-block: var(--drogo-items-padding-y, 12px);
+  }
+
+  #cart-drawer .cart-drawer__items .cart-items__table-row:last-child {
+    padding-block-end: var(--drogo-items-padding-y, 12px);
+  }
+
   .cart-items {
     --cart-item-media-width-min: 2.5rem;
     --cart-item-media-width-max: 7.5rem;

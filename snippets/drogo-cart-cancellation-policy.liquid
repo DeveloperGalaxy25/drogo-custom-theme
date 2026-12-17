@@ -1,0 +1,58 @@
+{%- comment -%}
+  Drogo cart drawer cancellation policy block.
+  Content is configured from Theme settings > Drogo cart drawer — lower blocks.
+{%- endcomment -%}
+{%- if settings.drogo_cart_policy_enabled -%}
+  <section class="drogo-cart-policy" aria-labelledby="drogo-cart-policy-title">
+    <h3 class="drogo-cart-policy__title" id="drogo-cart-policy-title">
+      <span class="drogo-cart-policy__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M6 3.75h8.5L19 8.3v11.95H6a2 2 0 0 1-2-2V5.75a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.5"/><path d="M14 3.75V9h5M8 12h7M8 15h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="17.5" cy="17.5" r="3.25" fill="white" stroke="currentColor" stroke-width="1.4"/><path d="M17.5 15.8v1.9l1.2.7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      </span>
+      {{ settings.drogo_cart_policy_title | default: 'Cancellation Policy' | escape }}
+    </h3>
+    {%- assign policy_content = settings.drogo_cart_policy_content | default: '*Orders can be cancelled before they are shipped.\n\n*Once dispatched, cancellations are not allowed.\n\n*You will receive a confirmation email or SMS once your cancellation request is processed.\n\n*If your payment was made online, a refund will be processed within 7 working days.' -%}
+    <div class="drogo-cart-policy__body rte">
+      {{ policy_content | escape | replace: '\n', '<br>' | newline_to_br }}
+    </div>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  #cart-drawer .drogo-cart-policy {
+    flex: 0 0 auto;
+    margin: .75rem var(--cart-drawer-padding, 1rem);
+    overflow: hidden;
+    color: var(--drogo-cart-policy-text, #222);
+    background: var(--drogo-cart-policy-bg, #fff);
+    border: 1px solid rgb(0 0 0 / .10);
+    border-radius: var(--drogo-cart-policy-radius, 14px);
+  }
+  #cart-drawer .drogo-cart-policy__title {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    margin: 0;
+    padding: .8rem .9rem;
+    border-bottom: 1px solid rgb(0 0 0 / .09);
+    color: inherit;
+    font-size: .95rem;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+  #cart-drawer .drogo-cart-policy__icon { display: inline-flex; width: 1.35rem; height: 1.35rem; flex: 0 0 auto; }
+  #cart-drawer .drogo-cart-policy__icon svg { display: block; width: 100%; height: 100%; }
+  #cart-drawer .drogo-cart-policy__body {
+    padding: .8rem .9rem .9rem;
+    color: var(--drogo-cart-policy-muted, #888);
+    font-size: .78rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  #cart-drawer .drogo-cart-policy__body p { margin: 0 0 .45rem; }
+  #cart-drawer .drogo-cart-policy__body p:last-child { margin-bottom: 0; }
+  @media (max-width: 420px) {
+    #cart-drawer .drogo-cart-policy { margin-inline: .75rem; }
+    #cart-drawer .drogo-cart-policy__title { padding: .7rem .75rem; }
+    #cart-drawer .drogo-cart-policy__body { padding: .7rem .75rem .8rem; }
+  }
+{% endstylesheet %}

@@ -35,6 +35,7 @@
       {%- render 'theme-editor' -%}
     {% endif %}
 
+    {{ 'drogo-breadcrumbs.css' | asset_url | stylesheet_tag }}
     {{ content_for_header }}
   </head>
 
@@ -149,6 +150,12 @@
         data-product-transition="{{ settings.transition_to_main_product }}"
         data-template="{{ template }}"
       >
+        {% if request.page_type == 'list-collections' %}
+          {%- comment -%}The All Categories section renders its own visible breadcrumb.{%- endcomment -%}
+          {% render 'drogo-breadcrumbs', render_html: false, include_schema: true %}
+        {% else %}
+          {% render 'drogo-breadcrumbs', render_html: true, include_schema: true %}
+        {% endif %}
         {{ content_for_layout }}
       </main>
 

@@ -1,0 +1,96 @@
+{%- comment -%} Drogo cart drawer promotional deals. CSS-only offer tabs; native Shopify product forms. {%- endcomment -%}
+{%- if settings.drogo_cart_promo_enabled and cart.item_count > 0 -%}
+  {%- assign promo_active_index = 0 -%}
+  {%- assign promo_cart_product_ids = cart.items | map: 'product_id' -%}
+  {%- for promo_index in (1..3) -%}
+    {%- assign promo_product_key = 'drogo_cart_promo_product_' | append: promo_index -%}
+    {%- assign promo_candidate = settings[promo_product_key] -%}
+    {%- if promo_active_index == 0 and promo_candidate != blank and promo_candidate.available -%}
+      {%- unless promo_cart_product_ids contains promo_candidate.id -%}
+        {%- assign promo_active_index = promo_index -%}
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if promo_active_index > 0 -%}
+    <section class="drogo-cart-promo" aria-label="{{ settings.drogo_cart_promo_title | default: 'Steal Deals For You!!' | escape }}"
+      style="--drogo-promo-bg:{{ settings.drogo_cart_promo_background | default: '#F4512A' }};--drogo-promo-accent:{{ settings.drogo_cart_promo_accent | default: '#D94A0B' }};--drogo-promo-text:{{ settings.drogo_cart_promo_text | default: '#FFFFFF' }};--drogo-promo-radius:{{ settings.drogo_cart_promo_radius | default: 16 }}px;--drogo-promo-padding:{{ settings.drogo_cart_promo_padding | default: 14 }}px;"
+      data-drogo-cart-promo>
+      <div class="drogo-cart-promo__heading">
+        {%- if settings.drogo_cart_promo_brand != blank -%}<span class="drogo-cart-promo__brand">{{ settings.drogo_cart_promo_brand | escape }}</span>{%- endif -%}
+        <h3>{{ settings.drogo_cart_promo_title | default: 'Steal Deals For You!!' | escape }}</h3>
+      </div>
+
+      <div class="drogo-cart-promo__offers" role="tablist" aria-label="Promotional offers">
+        {%- for promo_index in (1..3) -%}
+          {%- assign promo_product_key = 'drogo_cart_promo_product_' | append: promo_index -%}
+          {%- assign promo_product = settings[promo_product_key] -%}
+          {%- assign promo_discount_key = 'drogo_cart_promo_discount_' | append: promo_index -%}
+          {%- assign promo_discount = settings[promo_discount_key] -%}
+          {%- if promo_product != blank and promo_product.available -%}
+            {%- unless promo_cart_product_ids contains promo_product.id -%}
+              {%- assign promo_variant = promo_product.selected_or_first_available_variant -%}
+              {%- assign promo_image_media = promo_product.metafields.custom.transparent_image.value -%}
+              {%- if promo_image_media == blank -%}{%- assign promo_image_media = promo_product.metafields.custom.translucent_image.value -%}{%- endif -%}
+              {%- assign promo_image = promo_image_media.preview_image | default: promo_image_media | default: promo_product.featured_image -%}
+              {%- assign promo_image_is_url = false -%}
+              {%- if promo_image contains '://' -%}{%- assign promo_image_is_url = true -%}{%- endif -%}
+              <div class="drogo-cart-promo__offer">
+                <input class="drogo-cart-promo__radio" type="radio" name="drogo-cart-promo-tab" id="drogo-cart-promo-tab-{{ promo_index }}" {% if promo_index == promo_active_index %}checked{% endif %}>
+                <label class="drogo-cart-promo__tab" for="drogo-cart-promo-tab-{{ promo_index }}"><strong>{{ promo_discount | default: 'DEAL' | escape }}</strong><span>OFF</span></label>
+                <article class="drogo-cart-promo__panel" role="tabpanel" aria-labelledby="drogo-cart-promo-tab-{{ promo_index }}">
+                  <a class="drogo-cart-promo__image" href="{{ promo_product.url }}" tabindex="-1" aria-hidden="true">
+                    {%- if promo_image != blank -%}
+                      {%- if promo_image_is_url -%}
+                        <img src="{{ promo_image | escape }}" alt="{{ promo_product.title | escape }}" loading="lazy" decoding="async">
+                      {%- else -%}
+                        {{ promo_image | image_url: width: 480 | image_tag: loading: 'lazy', widths: '160, 240, 360, 480', sizes: '(max-width: 480px) 42vw, 180px', alt: promo_product.title, class: 'drogo-cart-promo__product-image' }}
+                      {%- endif -%}
+                    {%- else -%}{{ 'product-1' | placeholder_svg_tag: 'drogo-cart-promo__placeholder' }}{%- endif -%}
+                  </a>
+                  <div class="drogo-cart-promo__details">
+                    <a class="drogo-cart-promo__product-title" href="{{ promo_product.url }}">{{ promo_product.title | escape }}</a>
+                    <div class="drogo-cart-promo__price"><strong>{{ promo_variant.price | money }}</strong>{%- if promo_variant.compare_at_price > promo_variant.price -%}<s>{{ promo_variant.compare_at_price | money }}</s>{%- endif -%}</div>
+                    <product-form-component class="drogo-cart-promo__form" data-section-id="cart-drawer-section" data-product-id="{{ promo_product.id }}" data-product-url="{{ promo_product.url }}" on:submit="/handleSubmit" data-quantity-default="1" data-quantity-error-max="{{ 'products.product.quantity_error_max' | t }}">
+                      <div class="visually-hidden" aria-live="assertive" role="status" aria-atomic="true" ref="liveRegion"></div>
+                      {%- assign promo_form_id = 'DrogoCartPromoProduct-' | append: promo_index -%}
+                      {%- form 'product', promo_product, id: promo_form_id, class: 'drogo-cart-promo__product-form', data-type: 'add-to-cart-form' -%}
+                        <input type="hidden" name="id" ref="variantId" value="{{ promo_variant.id }}"><input type="hidden" name="quantity" value="1">
+                        {%- assign promo_add_to_cart_text = settings.drogo_cart_promo_button | default: 'ADD PRODUCTS' -%}
+                        {% render 'add-to-cart-button', product: promo_product, can_add_to_cart: promo_variant.available, add_to_cart_text: promo_add_to_cart_text, class: 'drogo-cart-promo__button', show_icon: false %}
+                      {%- endform -%}
+                    </product-form-component>
+                  </div>
+                </article>
+              </div>
+            {%- endunless -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </section>
+  {%- endif -%}
+{%- endif -%}
+
+{% stylesheet %}
+  #cart-drawer .drogo-cart-promo{display:flex;flex:0 0 auto;flex-direction:column;gap:.65rem;margin:.25rem var(--cart-drawer-padding,1rem) 1rem;padding:var(--drogo-promo-padding,14px);overflow:hidden;color:var(--drogo-promo-text,#fff);background:var(--drogo-promo-bg,#f4512a);border-radius:var(--drogo-promo-radius,16px)}
+  #cart-drawer .drogo-cart-promo__heading{display:flex;align-items:center;justify-content:space-between;gap:.65rem}
+  #cart-drawer .drogo-cart-promo__heading h3{margin:0;color:inherit;font-size:clamp(1rem,3.2vw,1.35rem);font-weight:750;line-height:1.15}
+  #cart-drawer .drogo-cart-promo__brand{flex:0 0 auto;font-size:1.05rem;font-style:italic;font-weight:900;letter-spacing:-.06em}
+  #cart-drawer .drogo-cart-promo__offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;align-items:start}
+  #cart-drawer .drogo-cart-promo__offer{display:contents}
+  #cart-drawer .drogo-cart-promo__radio{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  #cart-drawer .drogo-cart-promo__tab{grid-row:1;display:flex;align-items:center;justify-content:center;gap:.25rem;min-height:2.25rem;padding:.35rem .25rem;color:#222;background:#fff;border-radius:.55rem .55rem 0 0;font-size:.78rem;line-height:1.1;cursor:pointer}
+  #cart-drawer .drogo-cart-promo__tab strong{padding:.18rem .3rem;color:#fff;background:var(--drogo-promo-accent,#d94a0b);border-radius:.25rem}
+  #cart-drawer .drogo-cart-promo__radio:checked+.drogo-cart-promo__tab{background:#fff;box-shadow:0 -2px 0 rgb(255 255 255 / .4)}
+  #cart-drawer .drogo-cart-promo__radio:focus-visible+.drogo-cart-promo__tab{outline:2px solid currentColor;outline-offset:2px}
+  #cart-drawer .drogo-cart-promo__panel{display:none;grid-column:1/-1;grid-row:2;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:.75rem;min-width:0;padding:.6rem;color:#171717;background:#fff;border-radius:.75rem}
+  #cart-drawer .drogo-cart-promo__radio:checked~.drogo-cart-promo__panel{display:grid}
+  #cart-drawer .drogo-cart-promo__image{display:grid;place-items:center;min-width:0;aspect-ratio:1/.86;overflow:hidden;background:#f7f7f7;border-radius:.6rem}
+  #cart-drawer .drogo-cart-promo__image img,#cart-drawer .drogo-cart-promo__product-image,#cart-drawer .drogo-cart-promo__placeholder{display:block;width:100%;height:100%;object-fit:contain;padding:.35rem}
+  #cart-drawer .drogo-cart-promo__details{display:flex;flex-direction:column;align-items:flex-start;gap:.4rem;min-width:0}
+  #cart-drawer .drogo-cart-promo__product-title{display:-webkit-box;overflow:hidden;color:#171717;font-size:.9rem;font-weight:650;line-height:1.25;text-decoration:none;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  #cart-drawer .drogo-cart-promo__price{display:flex;align-items:baseline;flex-wrap:wrap;gap:.4rem;font-size:.92rem}
+  #cart-drawer .drogo-cart-promo__price s{color:#888;font-size:.78rem}
+  #cart-drawer .drogo-cart-promo__form,#cart-drawer .drogo-cart-promo__product-form{width:100%}
+  #cart-drawer .drogo-cart-promo__button{width:100%;min-height:2.5rem;padding:.55rem .75rem;color:#fff;background:var(--drogo-promo-bg,#f4512a);border-radius:.55rem;font-size:.78rem;font-weight:750;text-align:center}
+  @media(max-width:420px){#cart-drawer .drogo-cart-promo{margin-inline:.75rem;padding:.7rem}#cart-drawer .drogo-cart-promo__panel{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:.55rem}#cart-drawer .drogo-cart-promo__product-title{font-size:.82rem}#cart-drawer .drogo-cart-promo__button{font-size:.72rem}}
+{% endstylesheet %}

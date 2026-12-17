@@ -1,5 +1,7 @@
 .drogo-breadcrumbs {
-  margin: 0 0 12px;
+  width: min(calc(100% - 48px), var(--dch-content-width, 1440px));
+  max-width: var(--dch-content-width, 1440px);
+  margin: 0 auto 12px;
   color: #777777;
   font-size: 13px;
   line-height: 1.4;
@@ -53,7 +55,8 @@
 }
 
 .drogo-breadcrumbs--pdp {
-  width: min(calc(100% - 40px), var(--drogo-pdp-max-width, 1440px), 1440px);
+  width: min(calc(100% - 48px), var(--dch-content-width, 1440px));
+  max-width: var(--dch-content-width, 1440px);
   margin: 0 auto 14px;
 }
 

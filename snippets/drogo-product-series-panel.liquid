@@ -9,13 +9,13 @@
   class="dps-series-panel{% if is_first %} is-active{% endif %}"
   id="DPS-Panel-{{ section.id }}-{{ series_block.id }}"
   role="tabpanel"
-  {% if section.settings.show_series_tabs %}aria-labelledby="DPS-Tab-{{ section.id }}-{{ series_block.id }}"{% endif %}
-  {% if section.settings.show_series_tabs and is_first == false %}hidden{% endif %}
+  {% if section.settings.display_mode == 'tabbed' %}aria-labelledby="DPS-Tab-{{ section.id }}-{{ series_block.id }}"{% endif %}
+  {% if section.settings.display_mode == 'tabbed' and is_first == false %}hidden{% endif %}
   data-dps-panel
   data-series-block="{{ series_block.id }}"
   {{ series_block.shopify_attributes }}
 >
-  {% unless section.settings.show_series_tabs %}
+  {% unless section.settings.display_mode == 'tabbed' %}
     <h3 class="dps-series-heading">{{ series_block.settings.label | default: collection.title | default: 'Product series' | escape }}</h3>
   {% endunless %}
 
