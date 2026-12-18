@@ -758,6 +758,41 @@
         "vertical_padding": 12,
         "horizontal_padding": 20
       }
+    },
+    "drogo_product_comparision_HFmyhP": {
+      "type": "drogo-product-comparision",
+      "name": "Drogo product comparison",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Find the right product for you",
+        "description": "",
+        "current_label": "This one",
+        "attribute_heading": "Specifications",
+        "table_aria_label": "Product specifications comparison",
+        "view_product_label": "View product",
+        "bottom_link_label": "Explore this product",
+        "scroll_hint": "Swipe to compare products",
+        "show_product_images": true,
+        "show_prices": true,
+        "show_product_link": true,
+        "show_categories": true,
+        "show_notes": false,
+        "highlight_differences": true,
+        "layout_style": "products_first_column",
+        "products_heading": "Products",
+        "heading_alignment": "center",
+        "max_width": 1200,
+        "border_radius": 14,
+        "padding_top": 56,
+        "padding_bottom": 56,
+        "background": "#ffffff",
+        "card_background": "#ffffff",
+        "text_color": "#171717",
+        "muted_color": "#777777",
+        "border_color": "#e8e8e8",
+        "accent_color": "#f4512a",
+        "accent_text_color": "#ffffff"
+      }
     }
   },
   "order": [
@@ -772,6 +807,7 @@
     "drogo_product_aplus_yRwbDy",
     "drogo_product_aplus_abDYDG",
     "drogo_recommended_products_wxDcJh",
-    "drogo_sticky_add_to_cart"
+    "drogo_sticky_add_to_cart",
+    "drogo_product_comparision_HFmyhP"
   ]
 }

@@ -4,7 +4,7 @@
  *
  * This file may be updated by the Shopify admin theme editor
  * or related systems. Please exercise caution as any changes
- * made may be overwritten.
+ * made to this file may be overwritten.
  * ------------------------------------------------------------
  */
 {
@@ -82,16 +82,7 @@
       "color1": "#333333",
       "color2": "#EEF1EA",
       "color3": "#DFDFDF"
-    },
-    "drogo_cart_progress_enabled": true,
-    "drogo_cart_recommendations_enabled": true,
-    "drogo_cart_promo_enabled": true,
-    "drogo_cart_coupon_reveal_enabled": true,
-    "drogo_cart_policy_enabled": true,
-    "drogo_cart_benefits_enabled": true,
-    "drogo_cart_benefit_cod_enabled": true,
-    "drogo_cart_benefit_delivery_enabled": true,
-    "drogo_cart_benefit_payment_enabled": true
+    }
   },
   "presets": {
     "Default": {

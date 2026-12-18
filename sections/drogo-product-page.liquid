@@ -302,31 +302,29 @@
                   {% endif %}
                 </div>
               {% when 'highlights' %}
-                {%- assign product_features = product.metafields.custom.product_features.value -%}
-                {%- assign highlight_has_items = false -%}
-                {%- if product_features != blank -%}
-                  {%- for feature in product_features limit: 6 -%}
-                    {%- if feature.label.value != blank -%}
-                      {%- assign highlight_has_items = true -%}
-                      {%- break -%}
-                    {%- endif -%}
-                  {%- endfor -%}
-                {%- endif -%}
+                {% assign highlight_has_items = false %}
+                {% for i in (1..5) %}
+                  {% capture highlight_text_key %}item_{{ i }}{% endcapture %}
+                  {% if block.settings[highlight_text_key] != blank %}{% assign highlight_has_items = true %}{% endif %}
+                {% endfor %}
                 {% if highlight_has_items %}
                   <div class="drogo-pdp__highlights" data-direction="{{ block.settings.direction | default: 'left' }}" style="--dp-highlight-bg:{{ block.settings.background }};--dp-highlight-color:{{ block.settings.color }};--dp-highlight-speed:{{ block.settings.marquee_speed | default: 28 }}s;--dp-highlight-gap:{{ block.settings.item_gap | default: 28 }}px;--dp-highlight-size:{{ block.settings.text_size | default: 12 }}px;--dp-highlight-icon-size:{{ block.settings.icon_size | default: 18 }}px;--dp-highlight-padding:{{ block.settings.vertical_padding | default: 12 }}px;--dp-highlight-fade-width:{{ block.settings.fade_width | default: 36 }}px">
                     <div class="drogo-pdp__highlights-window">
                       <div class="drogo-pdp__highlights-track"{% if block.settings.pause_on_hover %} data-pause-hover="true"{% endif %}>
                         {% for pass in (1..2) %}
                           <div class="drogo-pdp__highlights-group"{% if pass == 2 %} aria-hidden="true"{% endif %}>
-                            {% for feature in product_features limit: 6 %}
-                              {%- assign feature_label = feature.label.value -%}
-                              {%- assign feature_icon = feature.icon.value -%}
-                              {% if feature_label != blank %}
+                            {% for i in (1..5) %}
+                              {% capture highlight_text_key %}item_{{ i }}{% endcapture %}
+                              {% capture highlight_icon_key %}item_icon_{{ i }}{% endcapture %}
+                              {% capture highlight_symbol_key %}item_symbol_{{ i }}{% endcapture %}
+                              {% if block.settings[highlight_text_key] != blank %}
                                 <span class="drogo-pdp__highlight-item">
-                                  {% if feature_icon != blank %}
-                                    <span class="drogo-pdp__highlight-icon" aria-hidden="true">{{ feature_icon | image_url: width: 96 | image_tag: loading: 'lazy', alt: '' }}</span>
+                                  {% if block.settings[highlight_icon_key] != blank %}
+                                    <span class="drogo-pdp__highlight-icon" aria-hidden="true">{{ block.settings[highlight_icon_key] | image_url: width: 96 | image_tag: loading: 'lazy', alt: '' }}</span>
+                                  {% elsif block.settings[highlight_symbol_key] != blank %}
+                                    <span class="drogo-pdp__highlight-icon drogo-pdp__highlight-icon--symbol" aria-hidden="true">{{ block.settings[highlight_symbol_key] | escape }}</span>
                                   {% endif %}
-                                  <span>{{ feature_label | escape }}</span>
+                                  <span>{{ block.settings[highlight_text_key] | escape }}</span>
                                 </span>
                               {% endif %}
                             {% endfor %}
@@ -2625,6 +2623,34 @@
       "name": "Product highlights",
       "settings": [
         {
+          "type": "text",
+          "id": "item_1",
+          "label": "Highlight 1",
+          "default": "Pressure-relieving memory foam"
+        },
+        {
+          "type": "text",
+          "id": "item_2",
+          "label": "Highlight 2",
+          "default": "Breathable mesh"
+        },
+        {
+          "type": "text",
+          "id": "item_3",
+          "label": "Highlight 3",
+          "default": "Ergonomic support"
+        },
+        {
+          "type": "text",
+          "id": "item_4",
+          "label": "Highlight 4"
+        },
+        {
+          "type": "text",
+          "id": "item_5",
+          "label": "Highlight 5"
+        },
+        {
           "type": "color",
           "id": "background",
           "label": "Background",
@@ -2635,6 +2661,56 @@
           "id": "color",
           "label": "Text",
           "default": "#777777"
+        },
+        {
+          "type": "image_picker",
+          "id": "item_icon_1",
+          "label": "Highlight 1 icon image"
+        },
+        {
+          "type": "text",
+          "id": "item_symbol_1",
+          "label": "Highlight 1 symbol (used if no image)"
+        },
+        {
+          "type": "image_picker",
+          "id": "item_icon_2",
+          "label": "Highlight 2 icon image"
+        },
+        {
+          "type": "text",
+          "id": "item_symbol_2",
+          "label": "Highlight 2 symbol (used if no image)"
+        },
+        {
+          "type": "image_picker",
+          "id": "item_icon_3",
+          "label": "Highlight 3 icon image"
+        },
+        {
+          "type": "text",
+          "id": "item_symbol_3",
+          "label": "Highlight 3 symbol (used if no image)"
+        },
+        {
+          "type": "image_picker",
+          "id": "item_icon_4",
+          "label": "Highlight 4 icon image"
+        },
+        {
+          "type": "text",
+          "id": "item_symbol_4",
+          "label": "Highlight 4 symbol (used if no image)"
+        },
+        {
+          "type": "image_picker",
+          "id": "item_icon_5",
+          "label": "Highlight 5 icon image"
+        },
+        {
+          "type": "text",
+          "id": "item_symbol_5",
+          "label": "Highlight 5 symbol (used if no image)"
         },
         {
           "type": "header",

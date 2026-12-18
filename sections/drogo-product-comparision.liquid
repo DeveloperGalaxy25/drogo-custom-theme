@@ -1,0 +1,1072 @@
+{%- liquid
+  comment
+    Drogo Product Comparison
+    Data source:
+      Product metafield: custom.comparision_specification
+      Product metafield: custom.comparison_products
+    Product image metafield: custom.transparent_image (file_reference; falls back to featured image)
+    Product Comparison Specifications metaobject fields:
+      attribute_key, attribute_name, category, value, unit, note
+  endcomment
+
+  comment
+    IMPORTANT: Shopify definition confirmed by the merchant:
+    custom.comparision_specification (intentional spelling in the key).
+    This is a list of Product Comparison Specifications metaobject references.
+  endcomment
+  assign current_specs = product.metafields.custom.comparision_specification.value
+
+  comment
+    Comparison Products is a separate product-reference list metafield.
+  endcomment
+  assign comparison_products = product.metafields.custom.comparison_products.value
+
+  comment
+    Render when either the current product has specification entries or
+    comparison products are assigned. Do not require both metafields to be
+    populated before Shopify can render the section.
+  endcomment
+  assign has_comparison_data = false
+  if current_specs != blank or comparison_products != blank
+    assign has_comparison_data = true
+  endif
+
+  assign product_column_count = 1
+  assign seen_product_ids = '|' | append: product.id | append: '|'
+
+  if comparison_products != blank
+    for comparison_product in comparison_products
+      if comparison_product != blank
+        assign comparison_id_token = comparison_product.id | append: '|'
+        unless seen_product_ids contains comparison_id_token
+          assign seen_product_ids = seen_product_ids | append: comparison_id_token
+          assign product_column_count = product_column_count | plus: 1
+        endunless
+      endif
+    endfor
+  endif
+-%}
+
+{%- if product != blank and has_comparison_data -%}
+<section
+  id="DrogoProductComparison-{{ section.id }}"
+  class="drogo-comparison"
+  style="
+    --dc-bg: {{ section.settings.background }};
+    --dc-card-bg: {{ section.settings.card_background }};
+    --dc-text: {{ section.settings.text_color }};
+    --dc-muted: {{ section.settings.muted_color }};
+    --dc-border: {{ section.settings.border_color }};
+    --dc-accent: {{ section.settings.accent_color }};
+    --dc-accent-text: {{ section.settings.accent_text_color }};
+    --dc-radius: {{ section.settings.border_radius }}px;
+    --dc-max-width: {{ section.settings.max_width }}px;
+    --dc-pad-top: {{ section.settings.padding_top }}px;
+    --dc-pad-bottom: {{ section.settings.padding_bottom }}px;
+    --dc-product-count: {{ product_column_count }};
+  "
+>
+  <div class="drogo-comparison__inner">
+    <header class="drogo-comparison__heading">
+      {% if section.settings.eyebrow != blank %}
+        <p class="drogo-comparison__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {% endif %}
+      {% if section.settings.heading != blank %}
+        <h2>{{ section.settings.heading | escape }}</h2>
+      {% endif %}
+      {% if section.settings.description != blank %}
+        <div class="drogo-comparison__description">{{ section.settings.description }}</div>
+      {% endif %}
+    </header>
+
+    {% if section.settings.layout_style == 'products_first_column' %}
+      <div class="drogo-comparison__table-shell drogo-comparison__table-shell--products-first">
+        <div class="drogo-comparison__table-wrap" role="region" aria-label="{{ section.settings.table_aria_label | escape }}" tabindex="0">
+          <table class="drogo-comparison__table drogo-comparison__table--products-first">
+            <thead>
+              <tr>
+                <th class="drogo-comparison__attribute-heading" scope="col">{{ section.settings.products_heading | escape }}</th>
+                {% for spec in current_specs limit: 80 %}
+                  {% assign attribute_key = spec.attribute_key.value | default: spec.attribute_key | strip %}
+                  {% assign attribute_name = spec.attribute_name.value | default: spec.attribute_name | strip %}
+                  {% assign category = spec.category.value | default: spec.category | strip %}
+                  {% if attribute_key != blank and attribute_name != blank %}
+                    <th scope="col">
+                      {% if section.settings.show_categories and category != blank %}<span class="drogo-comparison__column-category">{{ category | escape }}</span>{% endif %}
+                      <span>{{ attribute_name | escape }}</span>
+                    </th>
+                  {% endif %}
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {%- comment -%}Always render the current product first.{%- endcomment -%}
+              {% assign row_product = product %}
+              {% assign row_specs = current_specs %}
+              {% assign row_image = row_product.metafields.custom.transparent_image.value | default: row_product.featured_image %}
+              <tr class="drogo-comparison__product-row is-current-product">
+                <th scope="row" class="drogo-comparison__product-cell">
+                  <div class="drogo-comparison__row-product">
+                    {% if section.settings.show_product_images and row_image != blank %}
+                      <a class="drogo-comparison__row-product-image" href="{{ row_product.url }}" tabindex="-1" aria-hidden="true">
+                        {{ row_image | image_url: width: 360 | image_tag: loading: 'lazy', widths: '96, 144, 200, 280, 360', sizes: '96px', alt: row_product.title }}
+                      </a>
+                    {% endif %}
+                    <div class="drogo-comparison__row-product-info">
+                      <span class="drogo-comparison__current-label">{{ section.settings.current_label | escape }}</span>
+                      <a class="drogo-comparison__row-product-title" href="{{ row_product.url }}">{{ row_product.title | escape }}</a>
+                      {% if section.settings.show_prices %}<span class="drogo-comparison__price">{{ row_product.selected_or_first_available_variant.price | money }}</span>{% endif %}
+                    </div>
+                  </div>
+                </th>
+                {% for spec in current_specs limit: 80 %}
+                  {% assign attribute_key = spec.attribute_key.value | default: spec.attribute_key | strip %}
+                  {% assign attribute_name = spec.attribute_name.value | default: spec.attribute_name | strip %}
+                  {% if attribute_key != blank and attribute_name != blank %}
+                    {% assign cell_value = spec.value.value | default: spec.value %}
+                    {% assign cell_unit = spec.unit.value | default: spec.unit %}
+                    {% assign cell_display = cell_value %}
+                    {% if cell_value != blank and cell_unit != blank %}{% assign cell_display = cell_value | append: ' ' | append: cell_unit %}{% endif %}
+                    <td>{{ cell_display | default: '—' | escape }}</td>
+                  {% endif %}
+                {% endfor %}
+              </tr>
+
+              {%- comment -%}Render every assigned comparison product; do not rely on array indexes.{%- endcomment -%}
+              {% assign seen_product_ids = '|' | append: product.id | append: '|' %}
+              {% for row_product in comparison_products %}
+                {% if row_product != blank %}
+                  {% assign row_token = '|' | append: row_product.id | append: '|' %}
+                  {% unless seen_product_ids contains row_token %}
+                    {% assign seen_product_ids = seen_product_ids | append: row_product.id | append: '|' %}
+                    {% assign row_image = row_product.metafields.custom.transparent_image.value | default: row_product.featured_image %}
+                    {% assign row_specs = row_product.metafields.custom.comparision_specification.value %}
+                    <tr class="drogo-comparison__product-row">
+                      <th scope="row" class="drogo-comparison__product-cell">
+                        <div class="drogo-comparison__row-product">
+                          {% if section.settings.show_product_images and row_image != blank %}
+                            <a class="drogo-comparison__row-product-image" href="{{ row_product.url }}" tabindex="-1" aria-hidden="true">
+                              {{ row_image | image_url: width: 360 | image_tag: loading: 'lazy', widths: '96, 144, 200, 280, 360', sizes: '96px', alt: row_product.title }}
+                            </a>
+                          {% endif %}
+                          <div class="drogo-comparison__row-product-info">
+                            <a class="drogo-comparison__row-product-title" href="{{ row_product.url }}">{{ row_product.title | escape }}</a>
+                            {% if section.settings.show_prices %}<span class="drogo-comparison__price">{{ row_product.selected_or_first_available_variant.price | money }}</span>{% endif %}
+                            {% if section.settings.show_product_link %}<a class="drogo-comparison__product-link" href="{{ row_product.url }}">{{ section.settings.view_product_label | escape }}</a>{% endif %}
+                          </div>
+                        </div>
+                      </th>
+                      {% for spec in current_specs limit: 80 %}
+                        {% assign attribute_key = spec.attribute_key.value | default: spec.attribute_key | strip %}
+                        {% assign attribute_name = spec.attribute_name.value | default: spec.attribute_name | strip %}
+                        {% if attribute_key != blank and attribute_name != blank %}
+                          {% assign cell_value = blank %}
+                          {% assign cell_unit = blank %}
+                          {% for row_spec in row_specs %}
+                            {% assign row_key = row_spec.attribute_key.value | default: row_spec.attribute_key | strip %}
+                            {% if row_key == attribute_key %}
+                              {% assign cell_value = row_spec.value.value | default: row_spec.value %}
+                              {% assign cell_unit = row_spec.unit.value | default: row_spec.unit %}
+                              {% break %}
+                            {% endif %}
+                          {% endfor %}
+                          {% assign cell_display = cell_value %}
+                          {% if cell_value != blank and cell_unit != blank %}{% assign cell_display = cell_value | append: ' ' | append: cell_unit %}{% endif %}
+                          <td>{{ cell_display | default: '—' | escape }}</td>
+                        {% endif %}
+                      {% endfor %}
+                    </tr>
+                  {% endunless %}
+                {% endif %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% else %}
+    <div class="drogo-comparison__product-scroller" aria-label="Products being compared">
+      <div class="drogo-comparison__products">
+        {%- assign current_comparison_image = product.metafields.custom.transparent_image.value | default: product.featured_image -%}
+        <article class="drogo-comparison__product drogo-comparison__product--current">
+          {% if section.settings.show_product_images and current_comparison_image != blank %}
+            <a class="drogo-comparison__image" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+              {{ current_comparison_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '240, 360, 480, 600, 720, 900', sizes: '(max-width: 749px) 34vw, 12vw', alt: product.title }}
+            </a>
+          {% endif %}
+          <div class="drogo-comparison__product-info">
+            <span class="drogo-comparison__current-label">{{ section.settings.current_label | escape }}</span>
+            <h3><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+            {% if section.settings.show_prices %}
+              <p class="drogo-comparison__price">{{ product.selected_or_first_available_variant.price | money }}</p>
+            {% endif %}
+          </div>
+        </article>
+
+        {%- assign seen_product_ids = '|' | append: product.id | append: '|' -%}
+        {% for comparison_product in comparison_products %}
+          {% if comparison_product != blank %}
+            {% assign comparison_id_token = comparison_product.id | append: '|' %}
+            {% unless seen_product_ids contains comparison_id_token %}
+              {% assign seen_product_ids = seen_product_ids | append: comparison_id_token %}
+              {%- assign comparison_card_image = comparison_product.metafields.custom.transparent_image.value | default: comparison_product.featured_image -%}
+              <article class="drogo-comparison__product">
+                {% if section.settings.show_product_images and comparison_card_image != blank %}
+                  <a class="drogo-comparison__image" href="{{ comparison_product.url }}" tabindex="-1" aria-hidden="true">
+                    {{ comparison_card_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '240, 360, 480, 600, 720, 900', sizes: '(max-width: 749px) 34vw, 12vw', alt: comparison_product.title }}
+                  </a>
+                {% endif %}
+                <div class="drogo-comparison__product-info">
+                  <span class="drogo-comparison__current-label drogo-comparison__current-label--placeholder" aria-hidden="true">{{ section.settings.current_label | escape }}</span>
+                  <h3><a href="{{ comparison_product.url }}">{{ comparison_product.title | escape }}</a></h3>
+                  {% if section.settings.show_prices %}
+                    <p class="drogo-comparison__price">{{ comparison_product.selected_or_first_available_variant.price | money }}</p>
+                  {% endif %}
+                  {% if section.settings.show_product_link %}
+                    <a class="drogo-comparison__product-link" href="{{ comparison_product.url }}">{{ section.settings.view_product_label | escape }}</a>
+                  {% endif %}
+                </div>
+              </article>
+            {% endunless %}
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if product_column_count > 1 %}
+      <div class="drogo-comparison__scroll-hint" aria-hidden="true">
+        <span>{{ section.settings.scroll_hint | escape }}</span>
+        <span class="drogo-comparison__scroll-arrows">← →</span>
+      </div>
+    {% endif %}
+
+    <div class="drogo-comparison__table-shell">
+      <div class="drogo-comparison__table-wrap" role="region" aria-label="{{ section.settings.table_aria_label | escape }}" tabindex="0">
+        <table class="drogo-comparison__table">
+          <thead>
+            <tr>
+              <th class="drogo-comparison__attribute-heading" scope="col">{{ section.settings.attribute_heading | escape }}</th>
+              <th scope="col">{{ product.title | escape }}</th>
+              {%- assign seen_product_ids = '|' | append: product.id | append: '|' -%}
+              {% for comparison_product in comparison_products %}
+                {% if comparison_product != blank %}
+                  {% assign comparison_id_token = comparison_product.id | append: '|' %}
+                  {% unless seen_product_ids contains comparison_id_token %}
+                    {% assign seen_product_ids = seen_product_ids | append: comparison_id_token %}
+                    <th scope="col">{{ comparison_product.title | escape }}</th>
+                  {% endunless %}
+                {% endif %}
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {%- assign previous_category = '' -%}
+            {% for spec in current_specs limit: 80 %}
+              {%- assign attribute_key = spec.attribute_key.value | default: spec.attribute_key | strip -%}
+              {%- assign attribute_name = spec.attribute_name.value | default: spec.attribute_name | strip -%}
+              {%- assign category = spec.category.value | default: spec.category | strip -%}
+              {%- assign current_value = spec.value.value | default: spec.value -%}
+              {%- assign current_unit = spec.unit.value | default: spec.unit -%}
+              {%- assign note = spec.note.value | default: spec.note -%}
+              {%- assign current_display = current_value -%}
+              {% if current_value != blank and current_unit != blank %}
+                {% assign current_display = current_value | append: ' ' | append: current_unit %}
+              {% endif %}
+
+              {% if attribute_key != blank and attribute_name != blank %}
+                {% if section.settings.show_categories and category != blank and category != previous_category %}
+                  <tr class="drogo-comparison__category">
+                    <th colspan="{{ product_column_count | plus: 1 }}" scope="colgroup">{{ category | escape }}</th>
+                  </tr>
+                {% endif %}
+                {% assign previous_category = category %}
+
+                {%- assign current_has_difference = false -%}
+                {%- assign seen_product_ids = '|' | append: product.id | append: '|' -%}
+                {% for comparison_product in comparison_products %}
+                  {% if comparison_product != blank %}
+                    {% assign comparison_id_token = comparison_product.id | append: '|' %}
+                    {% unless seen_product_ids contains comparison_id_token %}
+                      {% assign seen_product_ids = seen_product_ids | append: comparison_id_token %}
+                      {% assign comparison_specs = comparison_product.metafields.custom.comparision_specification.value %}
+                      {% assign matched_value = blank %}
+                      {% for candidate in comparison_specs %}
+                        {% assign candidate_key = candidate.attribute_key.value | default: candidate.attribute_key | strip %}
+                        {% if candidate_key == attribute_key %}
+                          {% assign matched_value = candidate.value.value | default: candidate.value %}
+                          {% break %}
+                        {% endif %}
+                      {% endfor %}
+                      {% if current_value != blank and matched_value != blank and current_value != matched_value %}
+                        {% assign current_has_difference = true %}
+                      {% endif %}
+                    {% endunless %}
+                  {% endif %}
+                {% endfor %}
+
+                <tr class="drogo-comparison__spec-row">
+                  <th scope="row">
+                    <span>{{ attribute_name | escape }}</span>
+                    {% if section.settings.show_notes and note != blank %}
+                      <small>{{ note | escape }}</small>
+                    {% endif %}
+                  </th>
+                  <td>
+                    {{ current_display | default: '—' | escape }}
+                  </td>
+                  {%- assign seen_product_ids = '|' | append: product.id | append: '|' -%}
+                  {% for comparison_product in comparison_products %}
+                    {% if comparison_product != blank %}
+                      {% assign comparison_id_token = comparison_product.id | append: '|' %}
+                      {% unless seen_product_ids contains comparison_id_token %}
+                        {% assign seen_product_ids = seen_product_ids | append: comparison_id_token %}
+                        {% assign comparison_specs = comparison_product.metafields.custom.comparision_specification.value %}
+                        {% assign matched_value = blank %}
+                        {% assign matched_unit = blank %}
+                        {% for candidate in comparison_specs %}
+                          {% assign candidate_key = candidate.attribute_key.value | default: candidate.attribute_key | strip %}
+                          {% if candidate_key == attribute_key %}
+                            {% assign matched_value = candidate.value.value | default: candidate.value %}
+                            {% assign matched_unit = candidate.unit.value | default: candidate.unit %}
+                            {% break %}
+                          {% endif %}
+                        {% endfor %}
+                        {% assign matched_display = matched_value %}
+                        {% if matched_value != blank and matched_unit != blank %}
+                          {% assign matched_display = matched_value | append: ' ' | append: matched_unit %}
+                        {% endif %}
+                        <td>
+                          {{ matched_display | default: '—' | escape }}
+                        </td>
+                      {% endunless %}
+                    {% endif %}
+                  {% endfor %}
+                </tr>
+              {% endif %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% endif %}
+
+  </div>
+</section>
+
+<style>
+  #DrogoProductComparison-{{ section.id }} {
+    background: var(--dc-bg);
+    color: var(--dc-text);
+    padding: var(--dc-pad-top) clamp(14px, 3vw, 32px) var(--dc-pad-bottom);
+    overflow: hidden;
+  }
+
+  #DrogoProductComparison-{{ section.id }} *,
+  #DrogoProductComparison-{{ section.id }} *::before,
+  #DrogoProductComparison-{{ section.id }} *::after { box-sizing: border-box; }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__inner {
+    width: 100%;
+    max-width: var(--dc-max-width);
+    margin-inline: auto;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__heading {
+    text-align: {{ section.settings.heading_alignment }};
+    margin: 0 0 clamp(20px, 3vw, 32px);
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__eyebrow {
+    color: var(--dc-accent);
+    font-size: 11px;
+    line-height: 1.3;
+    font-weight: 750;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin: 0 0 9px;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__heading h2 {
+    color: var(--dc-text);
+    font-size: clamp(25px, 3.2vw, 38px);
+    line-height: 1.12;
+    letter-spacing: -.035em;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__description {
+    color: var(--dc-muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 11px auto 0;
+    max-width: 680px;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__product-scroller {
+    width: 100%;
+    margin-bottom: 16px;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__products {
+    display: grid;
+    grid-template-columns: repeat(var(--dc-product-count), minmax(0, 1fr));
+    gap: clamp(10px, 1.4vw, 18px);
+    align-items: stretch;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__product {
+    min-width: 0;
+    min-height: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(10px, 1.2vw, 18px);
+    padding: clamp(12px, 1.5vw, 18px);
+    background: var(--dc-card-bg);
+    border: 1px solid var(--dc-border);
+    border-radius: var(--dc-radius);
+    text-align: left;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__product--current {
+    border-color: var(--dc-accent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--dc-accent) 10%, transparent);
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 38%;
+    width: 38%;
+    max-width: 150px;
+    aspect-ratio: 1 / 1;
+    margin: 0;
+    overflow: hidden;
+    background: transparent;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    background: transparent;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__product-info {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    text-align: left;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__current-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 24px;
+    max-width: 100%;
+    padding: 5px 11px;
+    margin: 0 0 9px;
+    border-radius: 999px;
+    background: var(--dc-accent);
+    color: var(--dc-accent-text);
+    font-size: 10px;
+    line-height: 1.2;
+    font-weight: 750;
+    letter-spacing: .035em;
+    white-space: nowrap;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__current-label--placeholder { visibility: hidden; }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__product h3 {
+    color: var(--dc-text);
+    font-size: clamp(13px, 1.15vw, 16px);
+    line-height: 1.35;
+    font-weight: 650;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__product h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__price {
+    color: var(--dc-text);
+    font-size: clamp(13px, 1.1vw, 16px);
+    line-height: 1.35;
+    font-weight: 750;
+    margin: 9px 0 0;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__product-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    margin-top: 7px;
+    color: var(--dc-accent);
+    font-size: 12px;
+    line-height: 1.3;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__scroll-hint { display: none; }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table-shell {
+    width: 100%;
+    border: 1px solid var(--dc-border);
+    border-radius: var(--dc-radius);
+    overflow: hidden;
+    background: var(--dc-card-bg);
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--dc-border) transparent;
+    overscroll-behavior-inline: contain;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    text-align: left;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table th,
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table td {
+    min-width: 170px;
+    padding: 15px 17px;
+    border-bottom: 1px solid var(--dc-border);
+    color: var(--dc-muted);
+    font-size: 14px;
+    line-height: 1.45;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table th:first-child,
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table td:first-child {
+    width: 190px;
+    min-width: 150px;
+    max-width: 220px;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table thead th {
+    background: #f7f7f7;
+    color: var(--dc-text);
+    font-size: 13px;
+    line-height: 1.35;
+    font-weight: 750;
+    vertical-align: top;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table thead th:first-child,
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table tbody tr:not(.drogo-comparison__category) th[scope="row"] {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--dc-card-bg);
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table thead th:first-child {
+    z-index: 4;
+    background: #f7f7f7;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table tbody th[scope="row"] {
+    color: var(--dc-text);
+    font-weight: 650;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table tbody th small {
+    display: block;
+    margin-top: 4px;
+    color: var(--dc-muted);
+    font-size: 11px;
+    line-height: 1.4;
+    font-weight: 400;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table .drogo-comparison__category th {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    background: #f7f7f7;
+    color: var(--dc-accent);
+    font-size: 11px;
+    line-height: 1.3;
+    font-weight: 800;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    position: static;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table tr:last-child th,
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table tr:last-child td { border-bottom: 0; }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first {
+    min-width: max-content;
+    table-layout: auto;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first th:first-child,
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first td:first-child {
+    width: 280px;
+    min-width: 250px;
+    max-width: 320px;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first thead th:not(:first-child),
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first td {
+    min-width: 150px;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first .drogo-comparison__product-cell {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--dc-card-bg);
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 5;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__row-product {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__row-product-image {
+    display: flex;
+    flex: 0 0 82px;
+    width: 82px;
+    aspect-ratio: 1;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__row-product-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: transparent;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__row-product-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__row-product-title {
+    color: var(--dc-text);
+    font-size: 13px;
+    line-height: 1.4;
+    font-weight: 700;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__row-product-info .drogo-comparison__price {
+    font-size: 12px;
+    margin-top: 5px;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__column-category {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--dc-accent);
+    font-size: 9px;
+    line-height: 1.25;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first .is-current-product .drogo-comparison__product-cell {
+    box-shadow: inset 3px 0 0 var(--dc-accent);
+  }
+  @media (max-width: 749px) {
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first th:first-child,
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first td:first-child {
+      width: 220px;
+      min-width: 220px;
+      max-width: 220px;
+    }
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__row-product { gap: 9px; }
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__row-product-image {
+      flex-basis: 64px;
+      width: 64px;
+    }
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__row-product-title { font-size: 11px; }
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first th:not(:first-child),
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first td { min-width: 135px; }
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__footer {
+    margin-top: 22px;
+    text-align: center;
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__footer a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 8px 14px;
+    color: var(--dc-accent);
+    font-size: 16px;
+    line-height: 1.3;
+    font-weight: 750;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  @media (max-width: 989px) {
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__products { gap: 10px; }
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__product { padding: 12px; gap: 10px; }
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__image { flex-basis: 36%; width: 36%; max-width: 120px; }
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table { min-width: 700px; }
+  }
+
+  @media (max-width: 749px) {
+    #DrogoProductComparison-{{ section.id }} {
+      padding: var(--dc-mobile-pad-top, 34px) 0 var(--dc-mobile-pad-bottom, 36px);
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__inner { width: 100%; }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__heading {
+      padding-inline: 18px;
+      margin-bottom: 20px;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__heading h2 {
+      font-size: clamp(23px, 7vw, 30px);
+      line-height: 1.12;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__description {
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__product-scroller {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0 18px 8px;
+      margin-bottom: 8px;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 18px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      overscroll-behavior-inline: contain;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__product-scroller::-webkit-scrollbar { display: none; }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__products {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 78%);
+      grid-template-columns: none;
+      gap: 11px;
+      width: max-content;
+      min-width: 100%;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__product {
+      width: 100%;
+      min-height: 100%;
+      padding: 12px;
+      gap: 11px;
+      border-radius: min(var(--dc-radius), 16px);
+      scroll-snap-align: start;
+      align-items: center;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__image {
+      flex: 0 0 36%;
+      width: 36%;
+      max-width: 116px;
+      aspect-ratio: 1 / 1;
+      margin: 0;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__product-info { align-items: flex-start; text-align: left; }
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__current-label { white-space: normal; text-align: left; }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__current-label {
+      min-height: 22px;
+      padding: 4px 9px;
+      margin-bottom: 8px;
+      font-size: 9px;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__product h3 {
+      max-width: 100%;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__price {
+      font-size: 14px;
+      margin-top: 7px;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__product-link {
+      min-height: 32px;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__scroll-hint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 20px 12px;
+      color: var(--dc-muted);
+      font-size: 10px;
+      line-height: 1.3;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__scroll-arrows {
+      color: var(--dc-accent);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .15em;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table-shell {
+      border-left: 0;
+      border-right: 0;
+      border-radius: 0;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table-wrap {
+      width: 100%;
+      scrollbar-width: thin;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table {
+      width: max-content;
+      min-width: 100%;
+      table-layout: auto;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table th,
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table td {
+      min-width: 158px;
+      max-width: 210px;
+      padding: 13px 12px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table th:first-child,
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table td:first-child {
+      width: 124px;
+      min-width: 124px;
+      max-width: 124px;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table thead th {
+      font-size: 11px;
+      line-height: 1.35;
+      padding-top: 13px;
+      padding-bottom: 13px;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table tbody th[scope="row"] {
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table tbody th small { font-size: 10px; }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table .drogo-comparison__category th {
+      font-size: 10px;
+      padding: 9px 12px;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first {
+    min-width: max-content;
+    table-layout: auto;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first th:first-child,
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first td:first-child {
+    width: 280px;
+    min-width: 250px;
+    max-width: 320px;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first thead th:not(:first-child),
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first td {
+    min-width: 150px;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first .drogo-comparison__product-cell {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--dc-card-bg);
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 5;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__row-product {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__row-product-image {
+    display: flex;
+    flex: 0 0 82px;
+    width: 82px;
+    aspect-ratio: 1;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__row-product-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: transparent;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__row-product-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__row-product-title {
+    color: var(--dc-text);
+    font-size: 13px;
+    line-height: 1.4;
+    font-weight: 700;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__row-product-info .drogo-comparison__price {
+    font-size: 12px;
+    margin-top: 5px;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__column-category {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--dc-accent);
+    font-size: 9px;
+    line-height: 1.25;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first .is-current-product .drogo-comparison__product-cell {
+    box-shadow: inset 3px 0 0 var(--dc-accent);
+  }
+  @media (max-width: 749px) {
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first th:first-child,
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first td:first-child {
+      width: 220px;
+      min-width: 220px;
+      max-width: 220px;
+    }
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__row-product { gap: 9px; }
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__row-product-image {
+      flex-basis: 64px;
+      width: 64px;
+    }
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__row-product-title { font-size: 11px; }
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first th:not(:first-child),
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table--products-first td { min-width: 135px; }
+  }
+
+  #DrogoProductComparison-{{ section.id }} .drogo-comparison__footer {
+      margin-top: 14px;
+      padding-inline: 18px;
+    }
+
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__footer a {
+      min-height: 40px;
+      font-size: 14px;
+    }
+  }
+
+  @media (max-width: 380px) {
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__products { grid-auto-columns: 84%; }
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table th,
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table td { min-width: 145px; }
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table th:first-child,
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__table td:first-child { min-width: 112px; max-width: 112px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #DrogoProductComparison-{{ section.id }} .drogo-comparison__product { transition: none; }
+  }
+</style>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Drogo product comparison",
+  "tag": "section",
+  "class": "section-drogo-product-comparison",
+  "settings": [
+    { "type": "paragraph", "content": "Comparison products and specifications are managed through each product's metafields. The current product is always displayed first." },
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "COMPARE OUR PRODUCTS" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Find the right product for you" },
+    { "type": "richtext", "id": "description", "label": "Description", "default": "<p>Compare features and specifications to find the right fit.</p>" },
+    { "type": "text", "id": "current_label", "label": "Current product label", "default": "CURRENT PRODUCT" },
+    { "type": "text", "id": "attribute_heading", "label": "Attribute column heading", "default": "Specifications" },
+    { "type": "text", "id": "table_aria_label", "label": "Table accessibility label", "default": "Product specifications comparison" },
+    { "type": "text", "id": "view_product_label", "label": "View product link", "default": "View product" },
+    { "type": "text", "id": "scroll_hint", "label": "Mobile scroll hint", "default": "Swipe to compare products" },
+    { "type": "header", "content": "Display options" },
+    { "type": "checkbox", "id": "show_product_images", "label": "Show product images", "default": true },
+    { "type": "checkbox", "id": "show_prices", "label": "Show product prices", "default": true },
+    { "type": "checkbox", "id": "show_product_link", "label": "Show product links", "default": true },
+    { "type": "checkbox", "id": "show_categories", "label": "Group specifications by category", "default": true },
+    { "type": "checkbox", "id": "show_notes", "label": "Show specification notes", "default": false },
+    { "type": "header", "content": "Layout" },
+    { "type": "select", "id": "layout_style", "label": "Comparison layout", "options": [
+      { "value": "cards_above", "label": "Products above specifications" },
+      { "value": "products_first_column", "label": "Products in first column" }
+    ], "default": "cards_above", "info": "Switch between product cards above the comparison table or products listed vertically in the first column." },
+    { "type": "text", "id": "products_heading", "label": "Products column heading", "default": "Products" },
+    { "type": "select", "id": "heading_alignment", "label": "Heading alignment", "options": [{ "value": "left", "label": "Left" }, { "value": "center", "label": "Center" }], "default": "center" },
+    { "type": "range", "id": "max_width", "label": "Maximum content width", "min": 800, "max": 1600, "step": 50, "unit": "px", "default": 1200 },
+    { "type": "range", "id": "border_radius", "label": "Card corner radius", "min": 0, "max": 30, "step": 2, "unit": "px", "default": 14 },
+    { "type": "range", "id": "padding_top", "label": "Top spacing", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom spacing", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56 },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background", "label": "Section background", "default": "#FFFFFF" },
+    { "type": "color", "id": "card_background", "label": "Product card background", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#171717" },
+    { "type": "color", "id": "muted_color", "label": "Secondary text color", "default": "#777777" },
+    { "type": "color", "id": "border_color", "label": "Border color", "default": "#E8E8E8" },
+    { "type": "color", "id": "accent_color", "label": "Accent color", "default": "#F4512A" },
+    { "type": "color", "id": "accent_text_color", "label": "Accent text color", "default": "#FFFFFF" }
+  ],
+  "presets": [{ "name": "Drogo product comparison" }]
+}
+{% endschema %}

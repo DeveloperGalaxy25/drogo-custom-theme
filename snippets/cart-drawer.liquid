@@ -92,16 +92,10 @@
                     {% render 'cart-products', context: 'drawer' %}
                   </div>
 
-                  {%- comment -%}
-                    Keep the policy and trust information directly after the cart items.
-                    Reward and promotional content remains available further down the
-                    scrollable area so it cannot push essential reassurance content out
-                    of the initial drawer viewport.
-                  {%- endcomment -%}
-                  {% render 'drogo-cart-cancellation-policy' %}
-                  {% render 'drogo-cart-trust-benefits' %}
                   {% render 'drogo-cart-progress-recommendations' %}
                   {% render 'drogo-cart-promotional-deals' %}
+                  {% render 'drogo-cart-cancellation-policy' %}
+                  {% render 'drogo-cart-trust-benefits' %}
                 </scroll-hint>
 
                 <div class="cart-drawer__summary">
@@ -431,36 +425,24 @@
     }
   }
 \n
-  /* Drogo cart drawer layout: fixed header/footer, independently scrollable body. */
+  /* Drogo: keep merchandising blocks scrollable and the order summary visible. */
   #cart-drawer .theme-drawer__dialog {
-    display: flex;
-    flex-direction: column;
-    width: min(100vw, 36rem);
-    max-width: 100%;
-    height: 100dvh;
+    height: auto;
     max-height: 100dvh;
     min-height: 0;
-    padding: 0;
-    overflow: hidden;
   }
 
   #cart-drawer .cart-drawer__inner {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    width: 100%;
-    height: 100%;
-    max-height: 100%;
+    height: auto;
+    max-height: 100dvh;
     min-height: 0;
-    overflow: hidden;
   }
 
   #cart-drawer .cart-items-component {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    width: 100%;
-    height: 100%;
+    height: auto;
     min-height: 0;
     overflow: hidden;
   }
@@ -469,250 +451,42 @@
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    width: 100%;
-    height: 100%;
+    height: auto;
     min-height: 0;
     overflow: hidden;
   }
 
   #cart-drawer .cart-drawer__scroll-area {
-    display: flex;
-    flex: 1 1 0%;
-    flex-direction: column;
-    width: 100%;
-    height: 0;
+    display: block;
+    flex: 1 1 auto;
     min-height: 0;
-    max-height: none;
+    max-height: 100%;
     overflow-x: hidden;
     overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     overscroll-behavior: contain;
-    scrollbar-width: thin;
-    -webkit-overflow-scrolling: touch;
   }
 
-  #cart-drawer .cart-drawer__items,
-  #cart-drawer .drogo-cart-policy,
-  #cart-drawer .drogo-cart-benefits,
-  #cart-drawer .drogo-cart-rewards,
-  #cart-drawer .drogo-cart-promo {
-    flex: 0 0 auto;
+  #cart-drawer .cart-drawer__scroll-area::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
   }
 
-  #cart-drawer .cart-drawer__items {
-    padding-inline: var(--cart-drawer-padding);
-  }
-
-  /* Essential policy and trust blocks stay immediately after the products. */
-  #cart-drawer .drogo-cart-policy {
-    margin-block: .65rem .35rem;
-  }
-
-  #cart-drawer .drogo-cart-benefits {
-    margin-block: .55rem .85rem;
-  }
-
-  /* Compact checkout bar matching the supplied reference: total beside CTA. */
   #cart-drawer .cart-drawer__summary {
     position: relative;
-    z-index: 4;
-    display: grid;
-    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
-    grid-template-rows: auto auto;
-    align-items: center;
-    column-gap: .75rem;
-    row-gap: .25rem;
     flex: 0 0 auto;
-    width: 100%;
-    padding: .7rem clamp(14px, 3.5vw, 22px) max(.75rem, env(safe-area-inset-bottom));
-    margin: 0;
-    border-top: 1px solid rgb(0 0 0 / .10);
-    background: #fff;
-    box-shadow: 0 -4px 16px rgb(0 0 0 / .035);
-  }
-
-  #cart-drawer .cart-drawer__summary .cart-totals {
-    display: contents;
-  }
-
-  #cart-drawer .cart-drawer__summary .cart-totals__original-container {
-    display: none;
-  }
-
-  #cart-drawer .cart-drawer__summary .cart-totals__container {
-    grid-column: 1;
-    grid-row: 1;
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: .12rem;
-  }
-
-  #cart-drawer .cart-drawer__summary .cart-totals__total {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    align-items: center;
-    justify-content: start;
-    column-gap: .35rem;
-    row-gap: .1rem;
-    width: 100%;
-    font-weight: 700;
-  }
-
-  #cart-drawer .cart-drawer__summary .cart-totals__total-label {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    color: #777;
-    font-size: .74rem;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-
-  #cart-drawer .cart-drawer__summary .cart-totals__total-label::after {
-    content: "⌃";
-    display: inline-block;
-    margin-inline-start: .3rem;
-    color: #ef542f;
-    font-size: .9rem;
-    font-weight: 700;
-  }
-
-  #cart-drawer .cart-drawer__summary .cart-totals__total-value {
-    grid-column: 1;
-    grid-row: 2;
-    font-size: clamp(.88rem, 3.5vw, 1.05rem);
-    line-height: 1.2;
-    font-weight: 750;
-    white-space: nowrap;
-  }
-
-  #cart-drawer .cart-drawer__summary .drogo-cart-applied-savings {
-    grid-column: 2;
-    grid-row: 2;
-    justify-self: start;
-    align-self: center;
-    padding: .16rem .35rem;
-    color: #198b45;
-    background: #e4f6e9;
-    border-radius: 999px;
-    font-size: .62rem;
-    line-height: 1.2;
-    white-space: nowrap;
-  }
-
-  #cart-drawer .cart-drawer__summary .cart-totals__tax-note,
-  #cart-drawer .cart-drawer__summary .cart-totals__installments {
-    display: none;
-  }
-
-  #cart-drawer .cart-drawer__summary .cart-actions {
-    grid-column: 1;
-    grid-row: 2;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  #cart-drawer .cart-drawer__summary .cart-actions:empty {
-    display: none;
-  }
-
-  #cart-drawer .cart-drawer__summary .cart-discount__summary {
-    min-height: 1.65rem;
-    font-size: .72rem;
-  }
-
-  #cart-drawer .cart-drawer__summary .cart-discount__summary .cart-totals__icon {
-    width: .75rem;
-    height: .75rem;
-  }
-
-  #cart-drawer .cart-drawer__summary .cart__ctas {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-width: 0;
-    margin: 0;
-  }
-
-  #cart-drawer .cart-drawer__summary .cart__checkout-button {
-    width: 100%;
-    min-height: 2.9rem;
-    height: auto;
-    padding: .7rem .75rem;
-    border: 0;
-    border-radius: .45rem;
-    color: #fff;
-    background: #f4512a;
-    font-size: .9rem;
-    font-weight: 700;
-    text-transform: none;
-  }
-
-  #cart-drawer .cart-drawer__summary .cart__checkout-button .button-text {
-    font-size: inherit;
+    margin-top: 0;
+    z-index: 4;
   }
 
   #cart-drawer .theme-drawer__dialog[cart-summary-sticky='false'] .cart-drawer__content {
     overflow: hidden;
   }
 
-  @media (max-width: 420px) {
-    #cart-drawer .cart-drawer__summary {
-      column-gap: .5rem;
-      padding-inline: .8rem;
-    }
-
-    #cart-drawer .cart-drawer__summary .cart__checkout-button {
-      min-height: 2.75rem;
-      font-size: .86rem;
-    }
-  }
-
-  /* Drogo cart footer polish: remove the decorative total arrow and align
-     the discount accordion label and plus icon on one horizontal axis. */
-  #cart-drawer .cart-drawer__summary .cart-totals__total-label::after {
-    content: none !important;
-    display: none !important;
-  }
-
-  #cart-drawer .cart-drawer__summary .cart-discount__summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: .75rem;
-    width: 100%;
-    box-sizing: border-box;
-    line-height: 1.25;
-  }
-
-  #cart-drawer .cart-drawer__summary .cart-discount__summary .cart-discount__label {
-    display: inline-flex;
-    align-items: center;
-    min-width: 0;
-    line-height: 1.25;
-  }
-
-  #cart-drawer .cart-drawer__summary .cart-discount__summary .cart-totals__icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 .9rem;
-    width: .9rem;
-    height: .9rem;
-    margin: 0;
-    line-height: 0;
-  }
-
-  #cart-drawer .cart-drawer__summary .cart-discount__summary .cart-totals__icon svg {
-    display: block;
-    width: 100%;
-    height: 100%;
+  #cart-drawer .theme-drawer__dialog[cart-summary-sticky='false'] .cart-drawer__summary {
+    position: relative;
   }
 
 {% endstylesheet %}

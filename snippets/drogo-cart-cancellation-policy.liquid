@@ -10,9 +10,8 @@
       </span>
       {{ settings.drogo_cart_policy_title | default: 'Cancellation Policy' | escape }}
     </h3>
-    {%- assign policy_content = settings.drogo_cart_policy_content | default: '*Orders can be cancelled before they are shipped.\n\n*Once dispatched, cancellations are not allowed.\n\n*You will receive a confirmation email or SMS once your cancellation request is processed.\n\n*If your payment was made online, a refund will be processed within 7 working days.' -%}
     <div class="drogo-cart-policy__body rte">
-      {{ policy_content | escape | replace: '\n', '<br>' | newline_to_br }}
+      {{ settings.drogo_cart_policy_content | default: '*Orders can be cancelled before they are shipped.\n\n*Once dispatched, cancellations are not allowed.\n\n*You will receive a confirmation email or SMS once your cancellation request is processed.\n\n*If your payment was made online, a refund will be processed within 7 working days.' | newline_to_br }}
     </div>
   </section>
 {%- endif -%}
