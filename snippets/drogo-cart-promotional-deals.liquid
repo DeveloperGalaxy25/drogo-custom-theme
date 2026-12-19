@@ -41,7 +41,7 @@
                   <a class="drogo-cart-promo__image" href="{{ promo_product.url }}" tabindex="-1" aria-hidden="true">
                     {%- if promo_image != blank -%}
                       {%- if promo_image_is_url -%}
-                        <img src="{{ promo_image | escape }}" alt="{{ promo_product.title | escape }}" loading="lazy" decoding="async">
+                        <img src="{{ promo_image | escape }}" alt="{{ promo_product.title | escape }}" width="480" height="480" loading="lazy" decoding="async">
                       {%- else -%}
                         {{ promo_image | image_url: width: 480 | image_tag: loading: 'lazy', widths: '160, 240, 360, 480', sizes: '(max-width: 480px) 42vw, 180px', alt: promo_product.title, class: 'drogo-cart-promo__product-image' }}
                       {%- endif -%}

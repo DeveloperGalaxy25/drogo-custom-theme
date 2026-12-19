@@ -17,6 +17,11 @@
   assign grid_columns = section.settings.desktop_columns | default: 4
   assign available_collection_products = collection.products | where: 'available', true
   assign available_products_count = available_collection_products.size
+  assign dmc_infinite_enabled = false
+  if section.settings.collection_layout == 'infinite'
+    assign dmc_infinite_enabled = true
+  endif
+%}
 
 
 <section
@@ -29,7 +34,7 @@
   data-dps-hover-delay="750"
   data-dps-hover-interval="1500"
   data-dmc-layout-mode="{{ section.settings.collection_layout }}"
-  data-dmc-infinite-enabled="{% if section.settings.collection_layout == 'infinite' %}true{% else %}false{% endif %}"
+  data-dmc-infinite-enabled="{{ dmc_infinite_enabled }}"
   style="
     --dps-bg: {{ section.settings.background }};
     --dps-card-bg: {{ section.settings.card_background }};

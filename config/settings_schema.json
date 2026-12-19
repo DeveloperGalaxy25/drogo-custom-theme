@@ -1145,6 +1145,149 @@
     ]
   },
   {
+    "name": "Drogo social media",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Manage social profile URLs once here. The footer and other theme sections can reuse these global links."
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_facebook_url",
+        "label": "Facebook URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_instagram_url",
+        "label": "Instagram URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_youtube_url",
+        "label": "YouTube URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_tiktok_url",
+        "label": "TikTok URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_twitter_url",
+        "label": "X / Twitter URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_threads_url",
+        "label": "Threads URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_linkedin_url",
+        "label": "LinkedIn URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_pinterest_url",
+        "label": "Pinterest URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_bluesky_url",
+        "label": "Bluesky URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_snapchat_url",
+        "label": "Snapchat URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_tumblr_url",
+        "label": "Tumblr URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_vimeo_url",
+        "label": "Vimeo URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_custom_url",
+        "label": "Custom website URL"
+      },
+      {
+        "type": "paragraph",
+        "content": "Upload optional custom icons for each platform. If no custom icon is uploaded, the theme's built-in SVG icon is used."
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_facebook_icon",
+        "label": "Facebook icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_instagram_icon",
+        "label": "Instagram icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_youtube_icon",
+        "label": "YouTube icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_tiktok_icon",
+        "label": "TikTok icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_twitter_icon",
+        "label": "X / Twitter icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_threads_icon",
+        "label": "Threads icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_linkedin_icon",
+        "label": "LinkedIn icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_pinterest_icon",
+        "label": "Pinterest icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_bluesky_icon",
+        "label": "Bluesky icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_snapchat_icon",
+        "label": "Snapchat icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_tumblr_icon",
+        "label": "Tumblr icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_vimeo_icon",
+        "label": "Vimeo icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_custom_icon",
+        "label": "Custom website icon"
+      }
+    ]
+  },
+  {
     "name": "t:names.animations",
     "settings": [
       {
@@ -2694,7 +2837,7 @@
         "type": "checkbox",
         "id": "drogo_cart_promo_enabled",
         "label": "Show promotional deals banner",
-        "default": true
+        "default": false
       },
       {
         "type": "text",
@@ -2784,146 +2927,6 @@
         "step": 2,
         "unit": "px",
         "default": 14
-      }
-    ]
-  },
-  {
-    "name": "Drogo Cart Coupon Reveal",
-    "settings": [
-      {
-        "type": "checkbox",
-        "id": "drogo_cart_coupon_reveal_enabled",
-        "label": "Reveal coupon codes when cart rewards unlock",
-        "default": true
-      },
-      {
-        "type": "text",
-        "id": "drogo_cart_coupon_goal_one_code",
-        "label": "Coupon code for first milestone",
-        "default": ""
-      },
-      {
-        "type": "text",
-        "id": "drogo_cart_coupon_goal_two_code",
-        "label": "Coupon code for second milestone",
-        "default": ""
-      },
-      {
-        "type": "text",
-        "id": "drogo_cart_coupon_goal_three_code",
-        "label": "Coupon code for third milestone",
-        "default": ""
-      },
-      {
-        "type": "text",
-        "id": "drogo_cart_coupon_reveal_label",
-        "label": "Coupon code label",
-        "default": "Your coupon code"
-      }
-    ]
-  },
-  {
-    "name": "Drogo cart drawer — policy & benefits",
-    "settings": [
-      {
-        "type": "checkbox",
-        "id": "drogo_cart_policy_enabled",
-        "label": "Show cancellation policy",
-        "default": true
-      },
-      {
-        "type": "text",
-        "id": "drogo_cart_policy_title",
-        "label": "Policy heading",
-        "default": "Cancellation Policy"
-      },
-      {
-        "type": "textarea",
-        "id": "drogo_cart_policy_content",
-        "label": "Policy content",
-        "default": "*Orders can be cancelled before they are shipped.\n*Once dispatched, cancellations are not allowed.\n*You will receive a confirmation email or SMS once your cancellation request is processed.\n*If your payment was made online, a refund will be processed within 7 working days."
-      },
-      {
-        "type": "color",
-        "id": "drogo_cart_policy_bg",
-        "label": "Policy background",
-        "default": "#FFFFFF"
-      },
-      {
-        "type": "color",
-        "id": "drogo_cart_policy_text",
-        "label": "Policy text",
-        "default": "#222222"
-      },
-      {
-        "type": "color",
-        "id": "drogo_cart_policy_muted",
-        "label": "Policy body text",
-        "default": "#888888"
-      },
-      {
-        "type": "range",
-        "id": "drogo_cart_policy_radius",
-        "label": "Policy corner radius",
-        "min": 0,
-        "max": 28,
-        "step": 1,
-        "unit": "px",
-        "default": 14
-      },
-      {
-        "type": "checkbox",
-        "id": "drogo_cart_benefits_enabled",
-        "label": "Show service benefits",
-        "default": true
-      },
-      {
-        "type": "text",
-        "id": "drogo_cart_benefits_aria",
-        "label": "Benefits accessibility label",
-        "default": "Shopping benefits"
-      },
-      {
-        "type": "checkbox",
-        "id": "drogo_cart_benefit_cod_enabled",
-        "label": "Show partial COD benefit",
-        "default": true
-      },
-      {
-        "type": "text",
-        "id": "drogo_cart_benefit_cod_label",
-        "label": "Partial COD label",
-        "default": "Partial COD Available"
-      },
-      {
-        "type": "checkbox",
-        "id": "drogo_cart_benefit_delivery_enabled",
-        "label": "Show doorstep delivery benefit",
-        "default": true
-      },
-      {
-        "type": "text",
-        "id": "drogo_cart_benefit_delivery_label",
-        "label": "Delivery label",
-        "default": "Free Doorstep Delivery"
-      },
-      {
-        "type": "checkbox",
-        "id": "drogo_cart_benefit_payment_enabled",
-        "label": "Show secure payment benefit",
-        "default": true
-      },
-      {
-        "type": "text",
-        "id": "drogo_cart_benefit_payment_label",
-        "label": "Payment label",
-        "default": "Safe & Secure Payments"
-      },
-      {
-        "type": "color",
-        "id": "drogo_cart_benefits_text",
-        "label": "Benefits text/icon color",
-        "default": "#222222"
       }
     ]
   }

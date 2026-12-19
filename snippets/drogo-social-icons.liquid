@@ -1,0 +1,36 @@
+{%- liquid
+  assign social_platforms = 'facebook,instagram,youtube,tiktok,twitter,threads,linkedin,pinterest,bluesky,snapchat,tumblr,vimeo,custom' | split: ','
+  assign social_alignment = alignment | default: 'left'
+  assign social_icon_shape = icon_shape | default: 'circle'
+-%}
+<nav
+  class="drogo-footer__social drogo-footer__social--brand"
+  style="--df-social-size:{{ icon_size | default: 36 }}px; --df-social-gap:{{ icon_gap | default: 10 }}px; --df-social-justify:{% if social_alignment == 'center' %}center{% elsif social_alignment == 'right' %}flex-end{% else %}flex-start{% endif %}; --df-social-radius:{% if social_icon_shape == 'rounded' %}8px{% elsif social_icon_shape == 'square' %}0{% else %}50%{% endif %};"
+  aria-label="Social media"
+>
+  {%- for platform in social_platforms -%}
+    {%- assign url_key = 'drogo_social_' | append: platform | append: '_url' -%}
+    {%- assign icon_key = 'drogo_social_' | append: platform | append: '_icon' -%}
+    {%- assign social_url = settings[url_key] -%}
+    {%- assign custom_icon = settings[icon_key] -%}
+    {%- if social_url != blank -%}
+      <a
+        class="drogo-footer__social-icon drogo-footer__social-icon--{{ platform }}"
+        href="{{ social_url }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="{% if platform == 'custom' %}Website{% elsif platform == 'twitter' %}X / Twitter{% else %}{{ platform | capitalize }}{% endif %}"
+      >
+        {%- if custom_icon != blank -%}
+          {{ custom_icon | image_url: width: 96 | image_tag: class: 'drogo-footer__social-custom-icon', loading: 'lazy', alt: '', widths: '32, 48, 64, 96' }}
+        {%- elsif platform != 'custom' -%}
+          <svg class="drogo-footer__social-svg" aria-hidden="true" focusable="false" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+            {%- render 'icon', icon: platform -%}
+          </svg>
+        {%- else -%}
+          <span class="drogo-footer__social-fallback" aria-hidden="true">↗</span>
+        {%- endif -%}
+      </a>
+    {%- endif -%}
+  {%- endfor -%}
+</nav>

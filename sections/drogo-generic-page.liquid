@@ -87,7 +87,7 @@
   </div>
 </section>
 
-{{ 'drogo-generic-page.js' | asset_url | script_tag }}
+<script src="{{ 'drogo-generic-page.js' | asset_url }}" defer="defer"></script>
 
 <style>
   #DrogoGenericPage-{{ section.id }}{background:var(--dgp-bg);color:var(--dgp-text);padding:var(--dgp-top) 24px var(--dgp-bottom)}

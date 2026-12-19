@@ -13,7 +13,7 @@
       <section class="drogo-account__detail-card"><h2>Items ordered</h2>
         {% for line_item in order.line_items %}
           <div class="drogo-account__line-item">
-            {% if line_item.image %}<img src="{{ line_item.image | image_url: width: 120 }}" alt="{{ line_item.title | escape }}" loading="lazy">{% endif %}
+            {% if line_item.image %}{{ line_item.image | image_url: width: 120 | image_tag: alt: line_item.title, loading: 'lazy', widths: '120', sizes: '120px' }}{% endif %}
             <div><strong>{{ line_item.title | escape }}</strong><small>Qty: {{ line_item.quantity }}</small></div><strong>{{ line_item.final_line_price | money }}</strong>
           </div>
         {% endfor %}

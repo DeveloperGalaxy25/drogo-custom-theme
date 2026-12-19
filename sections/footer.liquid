@@ -5,6 +5,14 @@
   assign footer_muted = section.settings.muted_color
   assign footer_border = section.settings.border_color
   assign footer_background_image = section.settings.footer_background_image
+  assign footer_image_overlay = section.settings.background_overlay | divided_by: 100.0
+  assign mobile_text_alignment = section.settings.mobile_text_alignment | default: 'left'
+  assign mobile_flex_alignment = 'flex-start'
+  if mobile_text_alignment == 'center'
+    assign mobile_flex_alignment = 'center'
+  elsif mobile_text_alignment == 'right'
+    assign mobile_flex_alignment = 'flex-end'
+  endif
 %}
 
 <footer
@@ -31,15 +39,16 @@
     --df-radius: {{ section.settings.input_radius }}px;
     --df-button-bg: {{ section.settings.button_background }};
     --df-button-text: {{ section.settings.button_text }};
-    {% if footer_background_image != blank %}background-image: linear-gradient(rgba(4, 9, 7, {{ section.settings.background_overlay | divided_by: 100.0 }}), rgba(4, 9, 7, .96)), url('{{ footer_background_image | image_url: width: 2400 }}'); background-size: cover; background-position: center;{% endif %}
   "
 >
-  <div class="drogo-footer__inner">
+  <div class="drogo-footer__frame" style="{% if footer_background_image != blank %}background-image: linear-gradient(180deg, {{ section.settings.background_color | color_modify: 'alpha', 0.96 }} 0%, {{ section.settings.background_color | color_modify: 'alpha', 0.82 }} 42%, {{ section.settings.background_color | color_modify: 'alpha', footer_image_overlay }} 100%), url('{{ footer_background_image | image_url: width: 2400 }}'); background-size: cover; background-position: center bottom;{% endif %}">
+    <div class="drogo-footer__inner">
     <div class="drogo-footer__main">
       {% for block in section.blocks %}
         {% unless block.type == 'utility_item' %}
         <div
           class="drogo-footer__block drogo-footer__block--{{ block.type }}"
+          {% if block.type == 'menu' %}data-footer-menu-heading="{{ block.settings.heading | handleize }}"{% endif %}
           style="--df-block-width: {{ block.settings.column_width | default: 1 }};"
           {{ block.shopify_attributes }}
         >
@@ -296,15 +305,29 @@
       {% endfor %}
     </div>
   </div>
+  </div>
 </footer>
 
 {% style %}
 #{{ footer_id }} {
   display: block;
-  background: var(--df-bg);
+  padding: {{ section.settings.outer_spacing }}px;
+  background: transparent;
   color: var(--df-text);
   font-size: var(--df-desktop-size);
   line-height: 1.55;
+}
+#{{ footer_id }} .drogo-footer__frame {
+  width: min(100%, {{ section.settings.content_width }}px);
+  margin-inline: auto;
+  overflow: hidden;
+  border: 0;
+  border-radius: {{ section.settings.frame_radius }}px;
+  background-color: var(--df-bg);
+  box-shadow: {% if section.settings.frame_shadow %}0 22px 60px rgba(0,0,0,.14){% else %}none{% endif %};
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: cover;
 }
 #{{ footer_id }} .drogo-footer__top-note {
   padding: 12px 20px;
@@ -380,7 +403,8 @@
 }
 #{{ footer_id }} .drogo-footer__accordion-icon { display: none; }
 @media (max-width: 749px) {
-  #{{ footer_id }} { font-size: var(--df-mobile-size); }
+  #{{ footer_id }} { font-size: var(--df-mobile-size); padding: {{ section.settings.mobile_outer_spacing }}px; }
+  #{{ footer_id }} .drogo-footer__frame { border-radius: {{ section.settings.mobile_frame_radius }}px; }
   #{{ footer_id }} .drogo-footer__inner {
     width: calc(100% - {{ section.settings.mobile_side_padding }}px * 2);
     padding-top: var(--df-mobile-top); padding-bottom: var(--df-mobile-bottom);
@@ -390,6 +414,44 @@
     gap: var(--df-mobile-gap);
   }
   #{{ footer_id }} .drogo-footer__block { grid-column: auto; }
+
+  /* Apply the Mobile text alignment setting to the complete footer content,
+     not only the legal/bottom row. Keep the email field text left-aligned. */
+  #{{ footer_id }} .drogo-footer__main,
+  #{{ footer_id }} .drogo-footer__main .drogo-footer__block,
+  #{{ footer_id }} .drogo-footer__main .drogo-footer__brand,
+  #{{ footer_id }} .drogo-footer__main .drogo-footer__menu-group,
+  #{{ footer_id }} .drogo-footer__main .drogo-footer__newsletter,
+  #{{ footer_id }} .drogo-footer__main .drogo-footer__text-block,
+  #{{ footer_id }} .drogo-footer__main .drogo-footer__contact {
+    text-align: {{ mobile_text_alignment }};
+  }
+  #{{ footer_id }} .drogo-footer__logo-link,
+  #{{ footer_id }} .drogo-footer__shop-name { display: block; }
+  #{{ footer_id }} .drogo-footer__logo { margin-inline: auto; }
+  #{{ footer_id }} .drogo-footer__social,
+  #{{ footer_id }} .drogo-footer__social-utility-links {
+    justify-content: {{ mobile_flex_alignment }};
+  }
+  #{{ footer_id }} .drogo-footer__link-list { justify-items: {{ mobile_flex_alignment }}; }
+  #{{ footer_id }} .drogo-footer__accordion-trigger {
+    justify-content: {{ mobile_flex_alignment }};
+    text-align: {{ mobile_text_alignment }};
+    position: relative;
+  }
+  #{{ footer_id }} .drogo-footer__accordion-icon {
+    position: absolute;
+    {% if mobile_text_alignment == 'right' %}left: 0;{% else %}right: 0;{% endif %}
+  }
+  #{{ footer_id }} .drogo-footer__form-row { align-items: stretch; }
+  #{{ footer_id }} .drogo-footer__form input { text-align: left; }
+  #{{ footer_id }} .drogo-footer__form button { text-align: center; }
+
+  /* Mobile: target Quick Links by its menu heading, not its block index.
+     Block order can change in the Theme Editor, so nth-child selectors are unreliable. */
+  #{{ footer_id }} .drogo-footer__main > .drogo-footer__block--menu[data-footer-menu-heading="quick-links"] {
+    grid-column: 2;
+  }
   #{{ footer_id }} .drogo-footer__heading { font-size: var(--df-mobile-heading-size); margin-bottom: 12px; }
   #{{ footer_id }} .drogo-footer__logo { width: min(100%, var(--df-mobile-logo-width)); }
   #{{ footer_id }} .drogo-footer__form-row { flex-direction: column; }
@@ -411,7 +473,7 @@
 }
 
 /* Utility area: white, separated from the dark content area */
-#{{ footer_id }} .drogo-footer__utility { background:{{ section.settings.utility_background_color }}; color:{{ section.settings.utility_text_color }}; }
+#{{ footer_id }} .drogo-footer__utility { background:{% if section.settings.transparent_utility_background %}transparent{% else %}{{ section.settings.utility_background_color }}{% endif %}; color:{{ section.settings.utility_text_color }}; }
 #{{ footer_id }} .drogo-footer__utility-inner { width:min(calc(100% - {{ section.settings.desktop_side_padding }}px * 2),var(--df-max-width)); margin-inline:auto; }
 #{{ footer_id }} .drogo-footer__utility-top { display:grid; grid-template-columns:1fr 2fr 1fr; align-items:center; gap:22px; padding:28px 0 18px; }
 #{{ footer_id }} .drogo-footer__localization form { display:flex; align-items:center; gap:8px; margin:0; }
@@ -809,43 +871,43 @@
       "type": "color",
       "id": "background_color",
       "label": "Footer background",
-      "default": "#111111"
+      "default": "#F8F8F7"
     },
     {
       "type": "color",
       "id": "text_color",
       "label": "Primary text",
-      "default": "#FFFFFF"
+      "default": "#151515"
     },
     {
       "type": "color",
       "id": "muted_color",
       "label": "Secondary text and links",
-      "default": "#BDBDBD"
+      "default": "#555555"
     },
     {
       "type": "color",
       "id": "border_color",
       "label": "Borders",
-      "default": "#383838"
+      "default": "#E4E4E4"
     },
     {
       "type": "color",
       "id": "link_hover_color",
       "label": "Link hover",
-      "default": "#F4512B"
+      "default": "#F4512A"
     },
     {
       "type": "color",
       "id": "input_background",
       "label": "Newsletter input background",
-      "default": "#222222"
+      "default": "#FFFFFF"
     },
     {
       "type": "color",
       "id": "button_background",
       "label": "Newsletter button background",
-      "default": "#F4512B"
+      "default": "#F4512A"
     },
     {
       "type": "color",
@@ -866,6 +928,72 @@
     {
       "type": "header",
       "content": "Top announcement strip"
+    },
+    {
+      "type": "header",
+      "content": "Framed footer container"
+    },
+    {
+      "type": "range",
+      "id": "outer_spacing",
+      "label": "Desktop outside spacing",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_outer_spacing",
+      "label": "Mobile outside spacing",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "frame_radius",
+      "label": "Desktop corner radius",
+      "min": 0,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "mobile_frame_radius",
+      "label": "Mobile corner radius",
+      "min": 0,
+      "max": 36,
+      "step": 2,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "frame_border_width",
+      "label": "Frame border width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "frame_border_color",
+      "label": "Frame border color",
+      "default": "#111111"
+    },
+    {
+      "type": "checkbox",
+      "id": "frame_shadow",
+      "label": "Show outer shadow",
+      "default": true
     },
     {
       "type": "image_picker",
@@ -921,6 +1049,12 @@
       ]
     },
     {
+      "type": "checkbox",
+      "id": "transparent_utility_background",
+      "label": "Let footer background show behind payment and bottom rows",
+      "default": true
+    },
+    {
       "type": "color",
       "id": "utility_background_color",
       "label": "Utility area background",
@@ -930,13 +1064,13 @@
       "type": "color",
       "id": "utility_text_color",
       "label": "Utility area text",
-      "default": "#111111"
+      "default": "#151515"
     },
     {
       "type": "color",
       "id": "utility_border_color",
       "label": "Utility area divider",
-      "default": "#E7E7E7"
+      "default": "#D8D8D8"
     },
     {
       "type": "range",
@@ -945,7 +1079,7 @@
       "min": 0,
       "max": 90,
       "step": 10,
-      "default": 70,
+      "default": 22,
       "unit": "%"
     }
   ],

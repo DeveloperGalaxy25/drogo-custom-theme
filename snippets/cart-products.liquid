@@ -242,7 +242,7 @@
                           style="{{ border_override }}; object-fit: contain; background: transparent;"
                           loading="lazy"
                           decoding="async"
-                          width="700"
+                          width="700" height="700"
                         >
                       {%- else -%}
                         {{- cart_display_image | image_url: width: 900 | image_tag: class: 'cart-items__media-image border-style', style: cart_image_style, loading: 'lazy', decoding: 'async', alt: item.product.title -}}
