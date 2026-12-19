@@ -1882,3 +1882,50 @@ main > .shopify-section:first-child .section:not(.disable-section-top-offset) {
   display: none !important;
   height: 0 !important;
 }
+
+
+/* --------------------------------------------------------------------------
+   Drogo global horizontal-overflow safeguards
+   Keep the document within the viewport on every template and device.
+   -------------------------------------------------------------------------- */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* Fallback for browsers without overflow: clip support. */
+@supports not (overflow: clip) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+}
+
+/* Prevent common media and embedded content from widening the page. */
+img,
+picture,
+video,
+canvas,
+iframe,
+embed,
+object,
+svg {
+  max-inline-size: 100%;
+}
+
+/* Let page and section grid/flex children shrink to the available viewport. */
+main,
+#MainContent,
+.content-for-layout,
+.shopify-section,
+.shopify-section-group,
+.shopify-section > *,
+.shopify-section-group > * {
+  min-width: 0;
+}
+
+/* Wide tables should scroll inside their own region, not widen the document. */
+table {
+  max-width: 100%;
+}

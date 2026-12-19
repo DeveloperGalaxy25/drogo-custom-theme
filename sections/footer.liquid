@@ -41,7 +41,10 @@
     --df-button-text: {{ section.settings.button_text }};
   "
 >
-  <div class="drogo-footer__frame" style="{% if footer_background_image != blank %}background-image: linear-gradient(180deg, {{ section.settings.background_color | color_modify: 'alpha', 0.96 }} 0%, {{ section.settings.background_color | color_modify: 'alpha', 0.82 }} 42%, {{ section.settings.background_color | color_modify: 'alpha', footer_image_overlay }} 100%), url('{{ footer_background_image | image_url: width: 2400 }}'); background-size: cover; background-position: center bottom;{% endif %}">
+  {% if section.settings.show_top_divider %}
+    <hr class="drogo-footer__top-divider" aria-hidden="true">
+  {% endif %}
+  <div class="drogo-footer__frame" style="{% if footer_background_image != blank %}--df-frame-bg-desktop: linear-gradient(180deg, {{ section.settings.background_color | color_modify: 'alpha', 0.96 }} 0%, {{ section.settings.background_color | color_modify: 'alpha', 0.82 }} 42%, {{ section.settings.background_color | color_modify: 'alpha', footer_image_overlay }} 100%), url('{{ footer_background_image | image_url: width: 2200 }}'); --df-frame-bg-mobile: linear-gradient(180deg, {{ section.settings.background_color | color_modify: 'alpha', 0.96 }} 0%, {{ section.settings.background_color | color_modify: 'alpha', 0.82 }} 42%, {{ section.settings.background_color | color_modify: 'alpha', footer_image_overlay }} 100%), url('{{ footer_background_image | image_url: width: 900 }}');{% endif %}">
     <div class="drogo-footer__inner">
     <div class="drogo-footer__main">
       {% for block in section.blocks %}
@@ -57,10 +60,8 @@
               <div class="drogo-footer__brand">
                 {% if block.settings.logo != blank %}
                   <a class="drogo-footer__logo-link" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">
-                    {{ block.settings.logo | image_url: width: 700 | image_tag: class: 'drogo-footer__logo', widths: '160, 240, 360, 500, 700', sizes: '(max-width: 749px) 60vw, 260px', loading: 'lazy', alt: shop.name }}
+                    {{ block.settings.logo | image_url: width: 700 | image_tag: class: 'drogo-footer__logo', widths: '160, 240, 360, 500, 700', sizes: '(max-width: 749px) 60vw, 260px', loading: 'lazy', decoding: 'async', alt: shop.name }}
                   </a>
-                {% elsif true %}
-                  <a class="drogo-footer__shop-name" href="{{ routes.root_url }}">{{ shop.name | escape }}</a>
                 {% endif %}
                 {% if block.settings.heading != blank %}
                   <h2 class="drogo-footer__heading">{{ block.settings.heading | escape }}</h2>
@@ -258,8 +259,6 @@
                       <a href="{{ utility_logo_link }}" aria-label="{{ utility_logo_alt | escape }}">
                         {{ block.settings.logo | image_url: width: 700 | image_tag: class: 'drogo-footer__bottom-logo', widths: '140, 220, 360, 500, 700', loading: 'lazy', alt: utility_logo_alt }}
                       </a>
-                    {% elsif block.settings.show_shop_name %}
-                      <a class="drogo-footer__bottom-wordmark" href="{{ routes.root_url }}">{{ shop.name | escape }}</a>
                     {% endif %}
                   {% when 'social' %}
                     <nav class="drogo-footer__bottom-social" aria-label="{{ block.settings.heading | default: 'Social media' | escape }}">
@@ -277,6 +276,29 @@
                       <ul class="drogo-footer__policies" role="list">
                         {% for policy in shop.policies %}
                           {% if policy != blank %}<li><a href="{{ policy.url }}">{{ policy.title | escape }}</a></li>{% endif %}
+                        {% endfor %}
+                      </ul>
+                    {% endif %}
+                  {% when 'custom_links' %}
+                    {% assign custom_footer_links_count = 0 %}
+                    {% for link_index in (1..5) %}
+                      {% assign custom_label_key = 'custom_link_' | append: link_index | append: '_label' %}
+                      {% assign custom_url_key = 'custom_link_' | append: link_index | append: '_url' %}
+                      {% if block.settings[custom_label_key] != blank and block.settings[custom_url_key] != blank %}
+                        {% assign custom_footer_links_count = custom_footer_links_count | plus: 1 %}
+                      {% endif %}
+                    {% endfor %}
+                    {% if block.settings.heading != blank %}<span class="drogo-footer__custom-links-heading">{{ block.settings.heading | escape }}</span>{% endif %}
+                    {% if custom_footer_links_count > 0 %}
+                      <ul class="drogo-footer__policies drogo-footer__custom-links" role="list">
+                        {% for link_index in (1..5) %}
+                          {% assign custom_label_key = 'custom_link_' | append: link_index | append: '_label' %}
+                          {% assign custom_url_key = 'custom_link_' | append: link_index | append: '_url' %}
+                          {% assign custom_link_label = block.settings[custom_label_key] %}
+                          {% assign custom_link_url = block.settings[custom_url_key] %}
+                          {% if custom_link_label != blank and custom_link_url != blank %}
+                            <li><a href="{{ custom_link_url }}">{{ custom_link_label | escape }}</a></li>
+                          {% endif %}
                         {% endfor %}
                       </ul>
                     {% endif %}
@@ -311,19 +333,51 @@
 {% style %}
 #{{ footer_id }} {
   display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: clip;
   padding: {{ section.settings.outer_spacing }}px;
   background: transparent;
   color: var(--df-text);
   font-size: var(--df-desktop-size);
   line-height: 1.55;
 }
+#{{ footer_id }},
+#{{ footer_id }} *,
+#{{ footer_id }} *::before,
+#{{ footer_id }} *::after {
+  box-sizing: border-box;
+}
+#{{ footer_id }} img,
+#{{ footer_id }} svg,
+#{{ footer_id }} video,
+#{{ footer_id }} iframe {
+  max-width: 100%;
+}
+#{{ footer_id }} .drogo-footer__frame,
+#{{ footer_id }} .drogo-footer__inner,
+#{{ footer_id }} .drogo-footer__main,
+#{{ footer_id }} .drogo-footer__utility,
+#{{ footer_id }} .drogo-footer__utility-inner,
+#{{ footer_id }} .drogo-footer__utility-row,
+#{{ footer_id }} .drogo-footer__utility-item {
+  min-width: 0;
+  max-width: 100%;
+}
 #{{ footer_id }} .drogo-footer__frame {
-  width: min(100%, {{ section.settings.content_width }}px);
+  width: 100%;
+  max-width: none;
   margin-inline: auto;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   border: 0;
   border-radius: {{ section.settings.frame_radius }}px;
   background-color: var(--df-bg);
+  {% if footer_background_image != blank %}
+  background-image: var(--df-frame-bg-desktop);
+  {% endif %}
   box-shadow: {% if section.settings.frame_shadow %}0 22px 60px rgba(0,0,0,.14){% else %}none{% endif %};
   background-repeat: no-repeat;
   background-position: center bottom;
@@ -362,7 +416,6 @@
 #{{ footer_id }} a { color: inherit; text-decoration: none; text-underline-offset: 3px; }
 #{{ footer_id }} a:hover { color: {{ section.settings.link_hover_color }}; }
 #{{ footer_id }} .drogo-footer__logo { display: block; width: min(100%, var(--df-logo-width)); height: auto; }
-#{{ footer_id }} .drogo-footer__shop-name { display: inline-block; font-size: 1.5em; font-weight: 700; text-decoration: none; }
 #{{ footer_id }} .drogo-footer__link-list { list-style: none; margin: 0; padding: 0; display: grid; gap: {{ section.settings.link_spacing }}px; }
 #{{ footer_id }} .drogo-footer__link-list a { text-decoration: none; }
 #{{ footer_id }} .drogo-footer__text-link { display: inline-block; margin-top: 14px; }
@@ -397,14 +450,35 @@
 }
 #{{ footer_id }} .drogo-footer__policies { display: flex; flex-wrap: wrap; gap: 14px; list-style: none; margin: 0; padding: 0; }
 #{{ footer_id }} .drogo-footer__policies a { text-decoration: none; }
+#{{ footer_id }} .drogo-footer__custom-links-heading { display:block; margin-bottom:8px; font-weight:600; }
 #{{ footer_id }} .drogo-footer__accordion-trigger {
   width: 100%; display: flex; align-items: center; justify-content: space-between;
   border: 0; padding: 0; background: transparent; color: inherit; text-align: left; cursor: default;
 }
 #{{ footer_id }} .drogo-footer__accordion-icon { display: none; }
 @media (max-width: 749px) {
-  #{{ footer_id }} { font-size: var(--df-mobile-size); padding: {{ section.settings.mobile_outer_spacing }}px; }
-  #{{ footer_id }} .drogo-footer__frame { border-radius: {{ section.settings.mobile_frame_radius }}px; }
+  #{{ footer_id }} {
+    width: 100%;
+    max-width: 100%;
+    font-size: var(--df-mobile-size);
+    padding: {{ section.settings.mobile_outer_spacing }}px;
+    overflow-x: clip;
+  }
+  #{{ footer_id }} .drogo-footer__inner,
+  #{{ footer_id }} .drogo-footer__utility-inner {
+    width: calc(100% - {{ section.settings.mobile_side_padding }}px * 2);
+    max-width: 100%;
+  }
+  #{{ footer_id }} .drogo-footer__main { grid-template-columns: repeat({{ section.settings.mobile_columns }}, minmax(0, 1fr)); }
+  #{{ footer_id }} .drogo-footer__block,
+  #{{ footer_id }} .drogo-footer__form,
+  #{{ footer_id }} .drogo-footer__form-row,
+  #{{ footer_id }} .drogo-footer__utility-item { min-width: 0; max-width: 100%; }
+  #{{ footer_id }} .drogo-footer__form input { min-width: 0; max-width: 100%; }
+  #{{ footer_id }} .drogo-footer__frame {
+    border-radius: {{ section.settings.mobile_frame_radius }}px;
+    {% if footer_background_image != blank %}background-image: var(--df-frame-bg-mobile);{% endif %}
+  }
   #{{ footer_id }} .drogo-footer__inner {
     width: calc(100% - {{ section.settings.mobile_side_padding }}px * 2);
     padding-top: var(--df-mobile-top); padding-bottom: var(--df-mobile-bottom);
@@ -427,7 +501,6 @@
     text-align: {{ mobile_text_alignment }};
   }
   #{{ footer_id }} .drogo-footer__logo-link,
-  #{{ footer_id }} .drogo-footer__shop-name { display: block; }
   #{{ footer_id }} .drogo-footer__logo { margin-inline: auto; }
   #{{ footer_id }} .drogo-footer__social,
   #{{ footer_id }} .drogo-footer__social-utility-links {
@@ -472,6 +545,13 @@
   {% endif %}
 }
 
+/* Footer separator */
+#{{ footer_id }} .drogo-footer__top-divider {
+  display:block; width:calc(100% - {{ section.settings.desktop_side_padding }}px * 2);
+  max-width:{{ section.settings.content_width }}px; height:0; margin:0 auto {{ section.settings.top_divider_spacing }}px;
+  border:0; border-top:{{ section.settings.top_divider_thickness }}px solid {{ section.settings.top_divider_color }};
+}
+
 /* Utility area: white, separated from the dark content area */
 #{{ footer_id }} .drogo-footer__utility { background:{% if section.settings.transparent_utility_background %}transparent{% else %}{{ section.settings.utility_background_color }}{% endif %}; color:{{ section.settings.utility_text_color }}; }
 #{{ footer_id }} .drogo-footer__utility-inner { width:min(calc(100% - {{ section.settings.desktop_side_padding }}px * 2),var(--df-max-width)); margin-inline:auto; }
@@ -483,12 +563,12 @@
 #{{ footer_id }} .drogo-footer__payment-icon { width:34px; height:auto; }
 #{{ footer_id }} .drogo-footer__utility-bottom { display:flex; justify-content:space-between; align-items:center; gap:24px; padding:26px 0; border-top:1px solid {{ section.settings.utility_border_color }}; }
 #{{ footer_id }} .drogo-footer__bottom-logo { display:block; width:min(220px,40vw); height:auto; }
-#{{ footer_id }} .drogo-footer__bottom-wordmark { color:#111; font-size:28px; font-weight:900; font-style:italic; }
 #{{ footer_id }} .drogo-footer__bottom-social { display:flex; align-items:center; gap:16px; }
 #{{ footer_id }} .drogo-footer__bottom-social a { display:inline-flex; align-items:center; justify-content:center; min-width:26px; height:26px; color:#080808; font-size:23px; font-weight:700; }
 #{{ footer_id }} .drogo-footer__bottom-social a:hover { opacity:.65; }
 #{{ footer_id }} .drogo-footer__social-utility { display:none; }
 @media(max-width:749px) {
+ #{{ footer_id }} .drogo-footer__top-divider { width:calc(100% - {{ section.settings.mobile_side_padding }}px * 2); margin-bottom:16px; }
  #{{ footer_id }} .drogo-footer__utility-inner { width:calc(100% - {{ section.settings.mobile_side_padding }}px * 2); }
  #{{ footer_id }} .drogo-footer__utility-top { display:flex; flex-direction:column; align-items:flex-start; gap:14px; padding:22px 0 20px; }
  #{{ footer_id }} .drogo-footer__payments { justify-content:flex-start; }
@@ -578,6 +658,12 @@
     {
       "type": "header",
       "content": "Brand and layout"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_top_divider",
+      "label": "Show horizontal rule above footer",
+      "default": true
     },
     {
       "type": "range",
@@ -1079,7 +1165,7 @@
       "min": 0,
       "max": 90,
       "step": 10,
-      "default": 22,
+      "default": 20,
       "unit": "%"
     }
   ],
@@ -1412,7 +1498,11 @@
             },
             {
               "value": "policies",
-              "label": "Policy links"
+              "label": "Policy links (automatic)"
+            },
+            {
+              "value": "custom_links",
+              "label": "Custom links (up to 5)"
             },
             {
               "value": "custom_text",
@@ -1489,6 +1579,64 @@
           "label": "Optional heading"
         },
         {
+          "type": "header",
+          "content": "Custom footer links"
+        },
+        {
+          "type": "paragraph",
+          "content": "Add up to five links. Each link appears only when both its title and URL are provided."
+        },
+        {
+          "type": "text",
+          "id": "custom_link_1_label",
+          "label": "Link 1 title"
+        },
+        {
+          "type": "url",
+          "id": "custom_link_1_url",
+          "label": "Link 1 URL"
+        },
+        {
+          "type": "text",
+          "id": "custom_link_2_label",
+          "label": "Link 2 title"
+        },
+        {
+          "type": "url",
+          "id": "custom_link_2_url",
+          "label": "Link 2 URL"
+        },
+        {
+          "type": "text",
+          "id": "custom_link_3_label",
+          "label": "Link 3 title"
+        },
+        {
+          "type": "url",
+          "id": "custom_link_3_url",
+          "label": "Link 3 URL"
+        },
+        {
+          "type": "text",
+          "id": "custom_link_4_label",
+          "label": "Link 4 title"
+        },
+        {
+          "type": "url",
+          "id": "custom_link_4_url",
+          "label": "Link 4 URL"
+        },
+        {
+          "type": "text",
+          "id": "custom_link_5_label",
+          "label": "Link 5 title"
+        },
+        {
+          "type": "url",
+          "id": "custom_link_5_url",
+          "label": "Link 5 URL"
+        },
+        {
           "type": "text",
           "id": "content",
           "label": "Copyright text",
@@ -1521,12 +1669,6 @@
           "type": "text",
           "id": "alt",
           "label": "Image alt text"
-        },
-        {
-          "type": "checkbox",
-          "id": "show_shop_name",
-          "label": "Show shop name if no logo",
-          "default": true
         },
         {
           "type": "url",

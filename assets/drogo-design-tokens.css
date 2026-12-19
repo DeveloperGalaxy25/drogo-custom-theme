@@ -23,7 +23,7 @@ Proposed values require UI/UX validation. Responsive-first; no fixed component h
 --color-focus:#F25A2F;--color-disabled-bg:#eee;--color-disabled-text:#777;
 --color-feedback-success:#237A45;--color-feedback-warning:#8A5700;--color-feedback-error:#B42318;--color-feedback-info:#1D52B0;
 /* TYPE — FAMILY/ROLES BRAND APPROVED; WEB SCALE PROPOSED */
---font-family-brand:"Forma DJR","Helvetica Neue",Arial,sans-serif;--font-weight-light:300;--font-weight-regular:400;--font-weight-medium:500;
+--font-family-brand:"Forma DJR",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--font-weight-light:300;--font-weight-regular:400;--font-weight-medium:500;--font-weight-semibold:600;--font-weight-bold:700;
 --tracking-none:0;--tracking-eyebrow:.02em;--tracking-link:.02em;--tracking-stat:-.01em;
 --leading-tight:1;--leading-heading:1.05;--leading-body:1.2;--leading-caption:1.25;--leading-ui:1.1;
 --type-display-xl:clamp(2.5rem,5.2vw,4rem);--type-display-lg:clamp(2.25rem,4.2vw,3.5rem);

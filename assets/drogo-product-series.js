@@ -1,6 +1,43 @@
 (() => {
   const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const scrollBehavior = () => prefersReducedMotion() ? 'auto' : 'smooth';
+  const variantImageCache = new Map();
+
+  // Start fetching a swatch image as soon as the shopper shows intent to select it.
+  // Reuse the same promise on click so the image is not downloaded twice.
+  function preloadVariantImage(url, priority = 'low') {
+    if (!url) return Promise.resolve(null);
+    if (variantImageCache.has(url)) return variantImageCache.get(url);
+
+    const promise = new Promise((resolve, reject) => {
+      const preload = new Image();
+      preload.decoding = 'async';
+      if ('fetchPriority' in preload) preload.fetchPriority = priority;
+      preload.onload = async () => {
+        try {
+          if (typeof preload.decode === 'function') await preload.decode();
+        } catch (_) { /* The loaded image can still be displayed if decode is unsupported. */ }
+        resolve(preload);
+      };
+      preload.onerror = () => {
+        variantImageCache.delete(url);
+        reject(new Error('Variant image failed to load'));
+      };
+      preload.src = url;
+      if (preload.complete && preload.naturalWidth) {
+        if (typeof preload.decode === 'function') {
+          preload.decode().catch(() => {}).finally(() => resolve(preload));
+        } else {
+          resolve(preload);
+        }
+      }
+    });
+
+    variantImageCache.set(url, promise);
+    // Keep the cache bounded on long collection pages.
+    if (variantImageCache.size > 80) variantImageCache.delete(variantImageCache.keys().next().value);
+    return promise;
+  }
 
   function init(root) {
     if (!root || root.dataset.dpsInitialized === 'true') return;
@@ -155,6 +192,16 @@
       });
     }
 
+    // Warm the selected variant image on hover/focus, before the click.
+    const warmSwatchImage = event => {
+      const swatch = event.target.closest('[data-dps-variant-swatch]');
+      if (!swatch || !root.contains(swatch)) return;
+      const imageUrl = swatch.dataset.variantImage;
+      if (imageUrl) preloadVariantImage(imageUrl, 'low').catch(() => {});
+    };
+    root.addEventListener('pointerover', warmSwatchImage, { passive: true });
+    root.addEventListener('focusin', warmSwatchImage);
+
     // Product variant swatches update card media and purchase details in place.
     root.addEventListener('click', event => {
       const swatch = event.target.closest('[data-dps-variant-swatch]');
@@ -181,11 +228,34 @@
 
       if (image && swatch.dataset.variantImage
           && !(hasTransparentImage && firstSwatchInteraction)) {
-        image.src = swatch.dataset.variantImage;
-        image.removeAttribute('srcset');
-        image.removeAttribute('sizes');
-        image.alt = swatch.dataset.variantImageAlt || image.alt;
-        image.dataset.dpsTransparentImage = 'false';
+        const imageUrl = swatch.dataset.variantImage;
+        const loader = card.querySelector('[data-dps-image-loading]');
+        const requestId = String((Number(card.dataset.dpsImageRequest || 0) + 1));
+        card.dataset.dpsImageRequest = requestId;
+
+        // Keep the current image visible until the new variant image is fully
+        // downloaded and decoded, avoiding a blank/flickering image area.
+        const currentUrl = image.currentSrc || image.src;
+        if (currentUrl !== imageUrl) {
+          if (loader) loader.hidden = false;
+          image.classList.add('is-loading-variant-image');
+          preloadVariantImage(imageUrl, 'high')
+            .then(preloadedImage => {
+              if (card.dataset.dpsImageRequest !== requestId || !preloadedImage) return;
+              image.src = imageUrl;
+              image.removeAttribute('srcset');
+              image.removeAttribute('sizes');
+              image.alt = swatch.dataset.variantImageAlt || image.alt;
+              image.dataset.dpsTransparentImage = 'false';
+              image.classList.remove('is-loading-variant-image');
+              if (loader) loader.hidden = true;
+            })
+            .catch(() => {
+              if (card.dataset.dpsImageRequest !== requestId) return;
+              image.classList.remove('is-loading-variant-image');
+              if (loader) loader.hidden = true;
+            });
+        }
       }
       if (imageLink && swatch.dataset.variantUrl) imageLink.href = swatch.dataset.variantUrl;
 
@@ -269,7 +339,7 @@
       }
     }
 
-    function activate(index, focusTab = false) {
+    function activate(index, focusTab = false, animate = true) {
       tabs.forEach((tab, tabIndex) => {
         const selected = tabIndex === index;
         tab.classList.toggle('is-active', selected);
@@ -283,16 +353,19 @@
         panel.hidden = !selected;
         if (selected) {
           setupPanel(panel);
-          panel.classList.remove('dps-panel-enter');
-          void panel.offsetWidth;
-          panel.classList.add('dps-panel-enter');
-          const cards = panel.querySelectorAll('[data-dps-card]');
-          cards.forEach((card, cardIndex) => {
-            card.classList.remove('dps-card-bounce');
-            card.style.setProperty('--dps-card-stagger', `${Math.min(cardIndex, 8) * 65}ms`);
-            void card.offsetWidth;
-            card.classList.add('dps-card-bounce');
-          });
+          if (animate && !prefersReducedMotion()) {
+            panel.classList.remove('dps-panel-enter');
+            void panel.offsetWidth;
+            panel.classList.add('dps-panel-enter');
+            const cards = panel.querySelectorAll('[data-dps-card]');
+            cards.forEach((card, cardIndex) => {
+              card.classList.remove('dps-card-bounce');
+              card.style.setProperty('--dps-card-stagger', `${Math.min(cardIndex, 8) * 65}ms`);
+            });
+            requestAnimationFrame(() => {
+              cards.forEach((card) => card.classList.add('dps-card-bounce'));
+            });
+          }
         }
       });
       const selectedTab = tabs[index];
@@ -305,7 +378,7 @@
     }
 
     tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => activate(index));
+      tab.addEventListener('click', () => activate(index, false, true));
       tab.addEventListener('keydown', event => {
         let nextIndex = index;
         if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
@@ -314,13 +387,13 @@
         else if (event.key === 'End') nextIndex = tabs.length - 1;
         else return;
         event.preventDefault();
-        activate(nextIndex, true);
+        activate(nextIndex, true, true);
       });
     });
 
     if (tabs.length) {
       const firstActive = Math.max(0, panels.findIndex(panel => panel.classList.contains('is-active')));
-      activate(firstActive);
+      activate(firstActive, false, false);
     } else {
       panels.forEach(panel => {
         panel.hidden = false;

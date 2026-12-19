@@ -15,8 +15,7 @@
     endif
   endfor
   assign grid_columns = section.settings.desktop_columns | default: 4
-  assign available_collection_products = collection.products | where: 'available', true
-  assign available_products_count = available_collection_products.size
+  assign available_products_count = collection.products_count
   assign dmc_infinite_enabled = false
   if section.settings.collection_layout == 'infinite'
     assign dmc_infinite_enabled = true
@@ -173,17 +172,18 @@
           </div>
         {% endif %}
 
-        {% paginate available_collection_products by section.settings.products_per_page %}
-          {% if available_products_count == 0 %}
+        {% paginate collection.products by section.settings.products_per_page %}
+          {% assign page_available_products = collection.products | where: 'available', true %}
+          {% if available_products_count == 0 or page_available_products.size == 0 %}
             <div class="dmc-empty">
               <h2>{{ section.settings.empty_heading | escape }}</h2>
               <p>{{ section.settings.empty_text | escape }}</p>
               <a href="{{ collection.url }}" class="dmc-apply">{{ section.settings.clear_label | escape }}</a>
             </div>
           {% else %}
-            <div class="dmc-grid{% if paginate.items.size < grid_columns %} dmc-grid--centered{% endif %}" data-dmc-product-grid style="--dmc-columns: {{ grid_columns }}; --dmc-columns-tablet: {{ section.settings.tablet_columns }}; --dmc-columns-mobile: {{ section.settings.mobile_columns }};">
-              {% for product in paginate.items %}
-                  <div class="dmc-grid-item" style="--dmc-item-index: {{ forloop.index0 }}">{% render 'drogo-product-series-card', product: product %}</div>
+            <div class="dmc-grid{% if page_available_products.size < grid_columns %} dmc-grid--centered{% endif %}" data-dmc-product-grid style="--dmc-columns: {{ grid_columns }}; --dmc-columns-tablet: {{ section.settings.tablet_columns }}; --dmc-columns-mobile: {{ section.settings.mobile_columns }};">
+              {% for product in page_available_products %}
+                <div class="dmc-grid-item" style="--dmc-item-index: {{ forloop.index0 }}">{% render 'drogo-product-series-card', product: product %}</div>
               {% endfor %}
             </div>
           {% endif %}

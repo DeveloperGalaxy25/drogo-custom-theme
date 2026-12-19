@@ -68,6 +68,7 @@
           <div class="drogo-pdp__block drogo-pdp__block--{{ block.type }}" {{ block.shopify_attributes }}>
             {% case block.type %}
               {% when 'title' %}
+                {% render 'drogo-preorder-badge', product: product, badge_class: 'drogo-pdp__preorder-badge' %}
                 <h1 class="drogo-pdp__title">{{ product.title | escape }}</h1>
               {% when 'rating' %}
                 {% if block.settings.show %}
@@ -519,6 +520,8 @@
 #DrogoPDP-{{ section.id }} .drogo-pdp__mobile-dots{display:none}
 #DrogoPDP-{{ section.id }} .drogo-pdp__details{min-width:0;position:static}
 #DrogoPDP-{{ section.id }} .drogo-pdp__form{display:flex;flex-direction:column;gap:{{ section.settings.block_gap }}px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__preorder-badge{display:inline-flex;align-items:center;justify-content:center;width:max-content;max-width:100%;margin-bottom:10px;padding:6px 12px;border-radius:999px;background:#c93811;color:#fff;font-size:12px;font-weight:700;line-height:1;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+@media(max-width:749px){#DrogoPDP-{{ section.id }} .drogo-pdp__preorder-badge{margin-bottom:8px;padding:5px 10px;font-size:11px}}
 #DrogoPDP-{{ section.id }} .drogo-pdp__title{font-size:{{ section.settings.title_size_desktop }}px;line-height:1.12;letter-spacing:-.025em;margin:0;font-weight:{{ section.settings.title_weight }};color:{{ section.settings.title_color }}}
 #DrogoPDP-{{ section.id }} .drogo-pdp__rating{display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:100%;border:1px solid var(--dp-accent);background:var(--dp-bg);border-radius:7px;padding:5px 9px;font-size:12px}
 #DrogoPDP-{{ section.id }} .drogo-pdp__rating>span:first-child{color:var(--dp-accent)}

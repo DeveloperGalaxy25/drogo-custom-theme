@@ -7,7 +7,6 @@
   assign recommended_metafield = blank
   assign recommended_products = blank
   assign recommended_product_count = 0
-  assign display_source = 'none'
   if product != blank and recommended_namespace != blank and recommended_key != blank
     assign recommended_metafield = product.metafields[recommended_namespace][recommended_key]
     if recommended_metafield != blank
@@ -19,13 +18,8 @@
     endif
   endif
 
-  if recommended_product_count > 0
-    assign display_source = 'metafield'
-  elsif section.settings.fallback_collection != blank
+  if recommended_product_count == 0 and section.settings.fallback_collection != blank
     assign recommended_products = section.settings.fallback_collection.products
-    if recommended_products != blank
-      assign display_source = 'collection'
-    endif
   endif
 
   if recommended_metafield.type == 'product_reference' and recommended_products != blank

@@ -558,3 +558,59 @@
   .dps-track--centered { justify-content: flex-start; }
   .dps-track--centered:has(> .dps-card:nth-child(-n+2):last-child) { justify-content: center; }
 }
+
+/* Variant image loading state: preserve the current image while the next one loads. */
+.dps-image-loading[hidden] { display: none !important; }
+.dps-image-loading {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, .28);
+  pointer-events: none;
+}
+.dps-image-loading-spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid rgba(30, 30, 30, .16);
+  border-top-color: var(--dps-accent, #F4512A);
+  border-radius: 50%;
+  animation: dps-image-spin .7s linear infinite;
+}
+.dps-card-image.is-loading-variant-image { opacity: .72; }
+@keyframes dps-image-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .dps-image-loading-spinner { animation-duration: 1.8s; }
+}
+
+/* Pre-Order badge for products tagged with "preorder" or "PO". */
+.dps-preorder-badge {
+  position: absolute;
+  z-index: 50;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #c93811;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .14);
+  pointer-events: none;
+}
+@media (max-width: 749px) {
+  .dps-preorder-badge {
+    top: 7px;
+    right: 7px;
+    padding: 4px 7px;
+    font-size: 9px;
+  }
+}

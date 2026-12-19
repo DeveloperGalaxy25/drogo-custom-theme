@@ -38,7 +38,9 @@
   <div class="drogo-policy__wrap">
     <header class="drogo-policy__header">
       {% if section.settings.eyebrow != blank %}<p class="drogo-policy__eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
-      <h1 class="drogo-policy__title">{{ policy_heading | default: page.title | escape }}</h1>
+      {% unless request.path contains 'refund-policy' %}
+        <h1 class="drogo-policy__title">{{ policy_heading | default: page.title | escape }}</h1>
+      {% endunless %}
       {% if policy_subheading != blank %}<p class="drogo-policy__subtitle">{{ policy_subheading | escape }}</p>{% endif %}
       {% if section.settings.show_updated and active_policy.updated_at != blank %}
         <p class="drogo-policy__updated">{{ section.settings.updated_label | escape }} {{ active_policy.updated_at | date: "%B %d, %Y" }}</p>

@@ -1245,6 +1245,178 @@
         "priority_images": 1,
         "show_empty_message": true
       }
+    },
+    "drogo_starter_faq_LRbTYb": {
+      "type": "drogo-starter-faq",
+      "blocks": {
+        "question_cQXDcz": {
+          "type": "question",
+          "settings": {
+            "question": "Which is the best office chair for back pain?",
+            "answer": "<p>Look for an ergonomic chair with adjustable lumbar support, a seat depth that leaves around two to three fingers of space behind your knees, and a backrest that reclines and locks. Choose a chair that can be adjusted to your body and desk setup.</p>",
+            "link_label": "Explore office chairs",
+            "link_url": "/collections/office-chairs",
+            "highlight": false
+          }
+        },
+        "question_iRLxkM": {
+          "type": "question",
+          "settings": {
+            "question": "What is the difference between a gaming chair and an ergonomic office chair?",
+            "answer": "<p>Gaming chairs commonly feature a high-back, racing-inspired design, neck and lumbar cushions, and a deep recline. Ergonomic office chairs focus more on adjustability, such as seat depth, armrest position, lumbar support and breathable back materials. Choose based on your comfort needs and how you use your desk.</p>",
+            "link_label": "",
+            "link_url": "",
+            "highlight": false
+          }
+        },
+        "question_n9VmXw": {
+          "type": "question",
+          "settings": {
+            "question": "Which chair is best for working from home?",
+            "answer": "<p>For daily work, look for adjustable seat height, suitable lumbar support, supportive armrests and breathable materials. Your height, desk height and the number of hours you sit should guide your choice.</p>",
+            "link_label": "Explore ergonomic chairs",
+            "link_url": "/collections/office-chairs",
+            "highlight": false
+          }
+        },
+        "question_cW3HtD": {
+          "type": "question",
+          "settings": {
+            "question": "Is a mesh chair or a leatherette chair better?",
+            "answer": "<p>Mesh allows more airflow and can feel cooler during long sitting sessions. Leatherette has a more upholstered, premium look and is generally easy to wipe clean. The better option depends on your climate, preferred feel and maintenance preference.</p>",
+            "link_label": "",
+            "link_url": "",
+            "highlight": false
+          }
+        },
+        "question_4Px6QQ": {
+          "type": "question",
+          "settings": {
+            "question": "What is a cross-legged chair?",
+            "answer": "<p>A cross-legged chair typically has a wider, deeper seat that gives you more room to sit cross-legged or change sitting positions. Check the product dimensions and weight capacity to make sure the model suits your needs.</p>",
+            "link_label": "Explore cross-legged chairs",
+            "link_url": "/collections/cross-legged-chairs",
+            "highlight": false
+          }
+        },
+        "question_cUG3T7": {
+          "type": "question",
+          "settings": {
+            "question": "Does Drogo sell height-adjustable standing desks?",
+            "answer": "<p>Yes. Drogo offers height-adjustable standing desks designed to let you alternate between sitting and standing. Check each product page for its dimensions, height range, control features and specifications.</p>",
+            "link_label": "Explore standing desks",
+            "link_url": "/collections/standing-desks",
+            "highlight": false
+          }
+        },
+        "question_JnEJiP": {
+          "type": "question",
+          "settings": {
+            "question": "How long does delivery usually take?",
+            "answer": "<p>Orders are typically dispatched within 2–4 days after confirmation, followed by an estimated 6–10 days for delivery. Delivery timelines can vary by destination and courier conditions. For remote or out-of-delivery-area pincodes, additional charges may apply and will be communicated where applicable.</p>",
+            "link_label": "Read the shipping policy",
+            "link_url": "/policies/shipping-policy",
+            "highlight": false
+          }
+        },
+        "question_EYnd3D": {
+          "type": "question",
+          "settings": {
+            "question": "How can I track my order?",
+            "answer": "<p>After dispatch, use the tracking number shared by Drogo to follow your shipment with the assigned courier. If you need help with an order update, contact the support team with your order number.</p>",
+            "link_label": "Track your order",
+            "link_url": "/pages/track-your-order",
+            "highlight": false
+          }
+        },
+        "question_TqYgTg": {
+          "type": "question",
+          "settings": {
+            "question": "What should I do if my product arrives damaged?",
+            "answer": "<p>Take clear photos of the damaged product or part and contact Drogo support at care@drogo.in. The team will review the details and advise on the next steps, which may include repair or replacement depending on the assessment.</p>",
+            "link_label": "Email customer support",
+            "link_url": "mailto:care@drogo.in",
+            "highlight": false
+          }
+        },
+        "question_L3mrBi": {
+          "type": "question",
+          "settings": {
+            "question": "How do I register my product warranty?",
+            "answer": "<p>Use the warranty registration page and keep your order details and purchase invoice ready. Warranty duration and coverage vary by product and model, so check the warranty information on the relevant product page and the current warranty policy before submitting a claim.</p>",
+            "link_label": "Register your warranty",
+            "link_url": "/pages/warranty-registration-new",
+            "highlight": false
+          }
+        },
+        "question_THwtV8": {
+          "type": "question",
+          "settings": {
+            "question": "What does the warranty cover?",
+            "answer": "<p>Warranty coverage applies to eligible manufacturing defects, subject to the product's specific warranty terms. Normal wear and tear, misuse, unauthorized repairs and cosmetic damage are generally excluded. Refer to the current warranty policy and your product page for the applicable period and coverage.</p>",
+            "link_label": "View warranty policy",
+            "link_url": "/pages/warranty-policy-drogo-ergonomic-office-gaming-chair-multipurpose-electric-table",
+            "highlight": false
+          }
+        },
+        "question_aj8MmP": {
+          "type": "question",
+          "settings": {
+            "question": "Can I cancel an order after placing it?",
+            "answer": "<p>Cancellation eligibility depends on the order's dispatch status and the applicable cancellation policy. Contact Drogo as soon as possible with your order number. Once an order has been dispatched, cancellation may no longer be available and additional courier or handling charges may apply in specified cases.</p>",
+            "link_label": "Read replacement and cancellation policy",
+            "link_url": "/policies/refund-policy",
+            "highlight": false
+          }
+        }
+      },
+      "block_order": [
+        "question_cQXDcz",
+        "question_iRLxkM",
+        "question_n9VmXw",
+        "question_cW3HtD",
+        "question_4Px6QQ",
+        "question_cUG3T7",
+        "question_JnEJiP",
+        "question_EYnd3D",
+        "question_TqYgTg",
+        "question_L3mrBi",
+        "question_THwtV8",
+        "question_aj8MmP"
+      ],
+      "name": "Drogo: FAQ",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Frequently Asked Questions",
+        "description": "<p>Everything you need to know about Drogo products, orders and support.</p>",
+        "layout": "minimal",
+        "heading_alignment": "center",
+        "content_width": 1440,
+        "desktop_columns": 1,
+        "enable_search": false,
+        "search_placeholder": "Search questions...",
+        "allow_multiple_open": true,
+        "first_open": true,
+        "heading_size": 32,
+        "question_size": 18,
+        "answer_size": 14,
+        "question_weight": "600",
+        "item_gap": 12,
+        "corner_radius": 32,
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "background_color": "{{ settings.color_palette.background }}",
+        "item_background": "#FFF2EE",
+        "text_color": "#171717",
+        "muted_color": "#666666",
+        "border_color": "{{ settings.color_palette.background }}",
+        "accent_color": "#F4512A",
+        "show_contact_cta": false,
+        "cta_text": "Still have a question? Our support team is happy to help.",
+        "cta_label": "Contact Drogo",
+        "cta_url": "",
+        "cta_background": "#F5F5F5"
+      }
     }
   },
   "order": [
@@ -1259,6 +1431,7 @@
     "drogo_shoppable_reels_RyhRPe",
     "drogo_product_series_QmGwQk",
     "drogo_curated_collections_7VxxQk",
-    "drogo_category_mosaic_HCdqVW"
+    "drogo_category_mosaic_HCdqVW",
+    "drogo_starter_faq_LRbTYb"
   ]
 }

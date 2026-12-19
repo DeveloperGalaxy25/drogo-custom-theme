@@ -715,6 +715,34 @@
         "padding_bottom": 28
       }
     },
+    "drogo_bulk_order_enquiry_yVLxPk": {
+      "type": "drogo-bulk-order-enquiry",
+      "name": "Bulk order enquiry",
+      "settings": {
+        "show_badge": false,
+        "badge_text": "Bulk & Wholesale",
+        "heading": "Looking to buy in bulk?",
+        "description": "<p>Tell us what you need and our sales team will get back to you with wholesale pricing and availability.</p>",
+        "button_text": "Request Bulk Pricing",
+        "success_heading": "Enquiry received!",
+        "success_message": "Thank you for your interest. Our sales team will review your requirement and contact you shortly.",
+        "privacy_text": "Your information will only be used by our sales team to process your bulk enquiry.",
+        "max_width": 900,
+        "text_alignment": "center",
+        "padding_top": 60,
+        "padding_bottom": 60,
+        "mobile_padding_top": 36,
+        "mobile_padding_bottom": 36,
+        "border_radius": 12,
+        "background_color": "#FFFFFF",
+        "card_color": "#FFFFFF",
+        "text_color": "#111111",
+        "muted_color": "#666666",
+        "border_color": "#E5E5E5",
+        "accent_color": "#F25A2F",
+        "accent_text_color": "#FFFFFF"
+      }
+    },
     "drogo_sticky_add_to_cart": {
       "type": "drogo-sticky-add-to-cart",
       "settings": {
@@ -805,6 +833,7 @@
     "drogo_product_aplus_yRwbDy",
     "drogo_product_aplus_abDYDG",
     "drogo_recommended_products_wxDcJh",
+    "drogo_bulk_order_enquiry_yVLxPk",
     "drogo_sticky_add_to_cart",
     "drogo_product_comparision_HFmyhP"
   ]

@@ -69,6 +69,7 @@
   data-dps-card
   {% if has_transparent_image %}data-dps-transparent-image="true"{% endif %}>
   <div class="dps-card-media">
+    {% render 'drogo-preorder-badge', product: product, badge_class: 'dps-preorder-badge' %}
     {% if section.settings.show_rating and rating_value != blank %}
       <div class="dps-rating" aria-label="Rated {{ rating_value }} out of 5">
         <span class="dps-rating-star" aria-hidden="true">★</span>
@@ -121,11 +122,20 @@
     {% endif %}
 
     {% if section.settings.show_product_tags and product.tags.size > 0 %}
-      <div class="dps-product-tags" aria-label="Product tags">
-        {% for product_tag in product.tags limit: 3 %}
-          <span class="dps-product-tag">{{ product_tag | escape }}</span>
-        {% endfor %}
-      </div>
+      {%- capture visible_product_tags -%}
+        {%- assign rendered_tag_count = 0 -%}
+        {%- for product_tag in product.tags -%}
+          {%- assign normalized_product_tag = product_tag | strip | downcase -%}
+          {%- unless normalized_product_tag == 'preorder' or normalized_product_tag == 'po' -%}
+            <span class="dps-product-tag">{{ product_tag | escape }}</span>
+            {%- assign rendered_tag_count = rendered_tag_count | plus: 1 -%}
+            {%- if rendered_tag_count >= 3 -%}{%- break -%}{%- endif -%}
+          {%- endunless -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+      {% if visible_product_tags != blank %}
+        <div class="dps-product-tags" aria-label="Product tags">{{ visible_product_tags }}</div>
+      {% endif %}
     {% endif %}
 
     <h3 class="dps-card-title"><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>

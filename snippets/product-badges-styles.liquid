@@ -11,6 +11,9 @@
 
     position: absolute;
     z-index: var(--layer-flat);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
   }
 
   .product-badges--bottom-left {
@@ -47,5 +50,13 @@
   .product-badges__badge--rectangle {
     padding-block: var(--badge-rectangle-padding-block);
     padding-inline: var(--badge-rectangle-padding-inline);
+  }
+
+  .product-badges__badge--preorder {
+    background: #c93811;
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
   }
 {% endstylesheet %}

@@ -18,18 +18,19 @@
     {%- render 'view-transition-opt-in' -%}
 
     {%- render 'meta-tags' -%}
+    {%- render 'drogo-fonts' -%}
     {%- render 'stylesheets' -%}
     {%- render 'card-hover-effect-styles' -%}
     {%- render 'scripts' -%}
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-palette' -%}
-    {{ 'drogo-design-system.css' | asset_url | stylesheet_tag }}
+    {{ 'drogo-design-system.css' | asset_url | stylesheet_tag: preload: true }}
     <style>
       :root {
         --drogo-homepage-max-width: {{ settings.drogo_homepage_max_width | default: 1440 }}px;
       }
     </style>
-    {{ 'drogo-header.css' | asset_url | stylesheet_tag }}
+    {%- render 'drogo-structured-data' -%}
 
     {% if request.design_mode %}
       {%- render 'theme-editor' -%}
@@ -175,5 +176,15 @@
      {% render 'razorpay-magic-checkout' %}
 
       <script src="{{ 'drogo-offers-modal.js' | asset_url }}" defer="defer"></script>
+
+      <script>
+        (() => {
+          const path = window.location.pathname.replace(/\/+$/, '');
+          if (path === '/policies/refund-policy') {
+            document.body.classList.add('drogo-refund-policy-page');
+            document.body.dataset.policyPage = 'refund';
+          }
+        })();
+      </script>
   </body>
 </html>

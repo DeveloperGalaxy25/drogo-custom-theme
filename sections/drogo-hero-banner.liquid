@@ -1,7 +1,61 @@
 {% comment %}
   Drogo customizable hero carousel
-  Add this section from the Shopify Theme Editor.
+  Optimized for LCP (<picture> + media preload), zero CLS, and semantic H1 SEO.
 {% endcomment %}
+{%- liquid
+  assign first_slide = section.blocks.first
+  assign first_desktop = first_slide.settings.desktop_image | default: first_slide.settings.image
+  assign first_mobile = first_slide.settings.mobile_image | default: first_desktop
+  assign desktop_ratio_css = section.settings.desktop_ratio
+  if desktop_ratio_css == 'auto'
+    if first_desktop != blank and first_desktop.aspect_ratio
+      assign desktop_ratio_css = first_desktop.aspect_ratio
+    else
+      assign desktop_ratio_css = '2.26 / 1'
+    endif
+  endif
+  assign mobile_ratio_css = section.settings.mobile_ratio
+  if mobile_ratio_css == 'auto'
+    if first_mobile != blank and first_mobile.aspect_ratio
+      assign mobile_ratio_css = first_mobile.aspect_ratio
+    else
+      assign mobile_ratio_css = '1.12 / 1'
+    endif
+  endif
+  assign has_visible_h1 = false
+  if first_slide != blank and first_slide.settings.heading != blank
+    assign has_visible_h1 = true
+  endif
+-%}
+
+{%- if first_desktop != blank -%}
+  {%- if first_slide.settings.mobile_image != blank -%}
+    <link
+      rel="preload"
+      as="image"
+      media="(max-width: 749px)"
+      imagesrcset="{{ first_mobile | image_url: width: 480 }} 480w, {{ first_mobile | image_url: width: 720 }} 720w, {{ first_mobile | image_url: width: 960 }} 960w, {{ first_mobile | image_url: width: 1200 }} 1200w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    >
+    <link
+      rel="preload"
+      as="image"
+      media="(min-width: 750px)"
+      imagesrcset="{{ first_desktop | image_url: width: 960 }} 960w, {{ first_desktop | image_url: width: 1400 }} 1400w, {{ first_desktop | image_url: width: 1800 }} 1800w, {{ first_desktop | image_url: width: 2400 }} 2400w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    >
+  {%- else -%}
+    <link
+      rel="preload"
+      as="image"
+      imagesrcset="{{ first_desktop | image_url: width: 640 }} 640w, {{ first_desktop | image_url: width: 960 }} 960w, {{ first_desktop | image_url: width: 1400 }} 1400w, {{ first_desktop | image_url: width: 1800 }} 1800w, {{ first_desktop | image_url: width: 2400 }} 2400w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    >
+  {%- endif -%}
+{%- endif -%}
 
 <section
   id="DrogoHero-{{ section.id }}"
@@ -16,9 +70,10 @@
   data-desktop-ratio="{{ section.settings.desktop_ratio }}"
   data-mobile-ratio="{{ section.settings.mobile_ratio }}"
   data-mobile-controls-position="{{ section.settings.mobile_controls_position }}"
+  aria-label="{{ section.settings.seo_heading | default: shop.name | escape }}"
   style="
-    --dh-desktop-ratio: {{ section.settings.desktop_ratio }};
-    --dh-mobile-ratio: {{ section.settings.mobile_ratio }};
+    --dh-desktop-ratio: {{ desktop_ratio_css }};
+    --dh-mobile-ratio: {{ mobile_ratio_css }};
     --dh-radius: {{ section.settings.desktop_radius }}px;
     --dh-mobile-radius: {{ section.settings.mobile_radius }}px;
     --dh-mobile-inset: {{ section.settings.mobile_inset }}px;
@@ -36,6 +91,9 @@
     --dh-gradient-opacity: {{ section.settings.gradient_opacity | divided_by: 100.0 }};
   "
 >
+  {%- if request.page_type == 'index' and has_visible_h1 == false -%}
+    <h1 class="visually-hidden">{{ section.settings.seo_heading | default: shop.name | append: ' — Ergonomic Chairs, Gaming Chairs & Workspaces' | escape }}</h1>
+  {%- endif -%}
   <div class="drogo-hero__viewport">
     <div class="drogo-hero__track" data-track>
     {% for block in section.blocks %}
@@ -43,32 +101,46 @@
         class="drogo-hero__slide{% if forloop.first %} is-active{% endif %}"
         data-slide
         data-index="{{ forloop.index0 }}"
+        {% unless forloop.first %}aria-hidden="true" inert{% else %}aria-hidden="false"{% endunless %}
         {{ block.shopify_attributes }}
       >
         {% assign desktop_image = block.settings.desktop_image | default: block.settings.image %}
         {% assign mobile_image = block.settings.mobile_image %}
-        {% if desktop_image != blank %}
-          {% assign desktop_image_src = desktop_image | image_url: width: 2600 %}
-          <img
-            class="drogo-hero__image drogo-hero__image--desktop{% if mobile_image == blank %} drogo-hero__image--mobile-fallback{% endif %}"
-            src="{{ desktop_image_src }}"
-            alt="{{ desktop_image.alt | default: block.settings.heading | escape }}"
-            width="{{ desktop_image.width }}"
-            height="{{ desktop_image.height }}"
-            loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
-            {% if forloop.first %}fetchpriority="high"{% endif %}
-          >
-        {% endif %}
-
-        {% if mobile_image != blank %}
-          <img
-            class="drogo-hero__image drogo-hero__image--mobile"
-            src="{{ mobile_image | image_url: width: 1400 }}"
-            alt="{{ mobile_image.alt | default: block.settings.heading | escape }}"
-            width="{{ mobile_image.width }}"
-            height="{{ mobile_image.height }}"
-            loading="lazy"
-          >
+        {% assign fallback_alt = desktop_image.alt | default: block.settings.heading | default: block.settings.eyebrow | default: section.settings.seo_heading | default: shop.name %}
+        {% if desktop_image != blank or mobile_image != blank %}
+          {% assign primary_image = desktop_image | default: mobile_image %}
+          <picture class="drogo-hero__picture">
+            {% if mobile_image != blank %}
+              <source
+                media="(max-width: 749px)"
+                srcset="
+                  {{ mobile_image | image_url: width: 480 }} 480w,
+                  {{ mobile_image | image_url: width: 720 }} 720w,
+                  {{ mobile_image | image_url: width: 960 }} 960w,
+                  {{ mobile_image | image_url: width: 1200 }} 1200w
+                "
+                sizes="100vw"
+              >
+            {% endif %}
+            <img
+              class="drogo-hero__image{% if mobile_image == blank %} drogo-hero__image--mobile-fallback{% endif %}"
+              src="{{ primary_image | image_url: width: 1600 }}"
+              srcset="
+                {{ primary_image | image_url: width: 640 }} 640w,
+                {{ primary_image | image_url: width: 960 }} 960w,
+                {{ primary_image | image_url: width: 1400 }} 1400w,
+                {{ primary_image | image_url: width: 1800 }} 1800w,
+                {{ primary_image | image_url: width: 2400 }} 2400w
+              "
+              sizes="100vw"
+              alt="{{ fallback_alt | escape }}"
+              width="{{ primary_image.width }}"
+              height="{{ primary_image.height }}"
+              loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+              decoding="{% if forloop.first %}sync{% else %}async{% endif %}"
+              fetchpriority="{% if forloop.first %}high{% else %}low{% endif %}"
+            >
+          </picture>
         {% endif %}
 
         <div class="drogo-hero__shade" aria-hidden="true"></div>
@@ -79,7 +151,11 @@
               <p class="drogo-hero__eyebrow">{{ block.settings.eyebrow | escape }}</p>
             {% endif %}
             {% if block.settings.heading != blank %}
-              <h2>{{ block.settings.heading | escape }}</h2>
+              {% if forloop.first and request.page_type == 'index' %}
+                <h1>{{ block.settings.heading | escape }}</h1>
+              {% else %}
+                <h2>{{ block.settings.heading | escape }}</h2>
+              {% endif %}
             {% endif %}
             {% if block.settings.text != blank %}
               <div class="drogo-hero__text">{{ block.settings.text }}</div>
@@ -145,14 +221,20 @@
 #DrogoHero-{{ section.id }} .drogo-hero__viewport {
   position: relative;
   width: 100%;
-  height: auto;
-  aspect-ratio: var(--dh-desktop-ratio);
+  {% if section.settings.desktop_height_mode == 'screen' %}
+    height: {{ section.settings.desktop_screen_height }}svh;
+    aspect-ratio: auto;
+  {% else %}
+    height: auto;
+    aspect-ratio: var(--dh-desktop-ratio);
+  {% endif %}
   overflow: hidden;
   border-radius: var(--dh-radius);
   background: {{ section.settings.fallback_color }};
 }
 #DrogoHero-{{ section.id }} .drogo-hero__track,
-#DrogoHero-{{ section.id }} .drogo-hero__slide { position: absolute; inset: 0; }
+#DrogoHero-{{ section.id }} .drogo-hero__slide,
+#DrogoHero-{{ section.id }} .drogo-hero__picture { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 #DrogoHero-{{ section.id }} .drogo-hero__slide {
   opacity: 0;
   visibility: hidden;
@@ -170,7 +252,6 @@
   object-fit: cover;
   object-position: {{ section.settings.desktop_image_position }};
 }
-#DrogoHero-{{ section.id }} .drogo-hero__image--mobile { display: none; }
 #DrogoHero-{{ section.id }} .drogo-hero__shade {
   position: absolute; inset: 0; pointer-events: none;
   background: {{ section.settings.overlay_color }};
@@ -193,6 +274,7 @@
 #DrogoHero-{{ section.id }} .drogo-hero__content--center { left: 50%; top: 50%; transform: translate(-50%,-50%); flex-direction: column; align-items: center; text-align: center; }
 #DrogoHero-{{ section.id }} .drogo-hero__copy { max-width: 100%; }
 #DrogoHero-{{ section.id }} .drogo-hero__eyebrow { margin: 0 0 8px; font-size: {{ section.settings.eyebrow_size }}px; line-height: 1.25; }
+#DrogoHero-{{ section.id }} .drogo-hero__copy h1,
 #DrogoHero-{{ section.id }} .drogo-hero__copy h2 {
   margin: 0; color: inherit; font-size: var(--dh-heading-size); line-height: 1.08;
   font-weight: {{ section.settings.heading_weight }}; letter-spacing: {{ section.settings.heading_letter_spacing }}em;
@@ -225,7 +307,8 @@
   width: 100%; justify-content: space-between;
 }
 #DrogoHero-{{ section.id }} .drogo-hero__dots { display: flex; align-items: center; gap: 10px; }
-#DrogoHero-{{ section.id }} .drogo-hero__dot { width: 10px; height: 10px; border: 0; border-radius: 50px; padding: 0; background: {{ section.settings.inactive_dot_color }}; cursor: pointer; transition: width .2s ease, background .2s ease; }
+#DrogoHero-{{ section.id }} .drogo-hero__dot { position: relative; width: 10px; height: 10px; border: 0; border-radius: 50px; padding: 0; background: {{ section.settings.inactive_dot_color }}; cursor: pointer; transition: width .2s ease, background .2s ease; }
+#DrogoHero-{{ section.id }} .drogo-hero__dot::after { content: ''; position: absolute; inset: -10px; }
 #DrogoHero-{{ section.id }} .drogo-hero__dot.is-active { width: 30px; background: {{ section.settings.active_dot_color }}; }
 #DrogoHero-{{ section.id }} .drogo-hero__arrows {
   display: flex;
@@ -296,15 +379,18 @@
     width: 100%; justify-content: space-between;
   }
   #DrogoHero-{{ section.id }} .drogo-hero__viewport {
-    height: auto;
-    aspect-ratio: var(--dh-mobile-ratio);
+    {% if section.settings.mobile_height_mode == 'screen' %}
+      height: {{ section.settings.mobile_screen_height }}svh;
+      aspect-ratio: auto;
+    {% else %}
+      height: auto;
+      aspect-ratio: var(--dh-mobile-ratio);
+    {% endif %}
     margin-inline: var(--dh-mobile-inset);
     width: calc(100% - var(--dh-mobile-inset) * 2);
     border-radius: var(--dh-mobile-radius);
   }
-  #DrogoHero-{{ section.id }} .drogo-hero__image--desktop { display: none; }
-  #DrogoHero-{{ section.id }} .drogo-hero__image--mobile-fallback { display: block; object-position: {{ section.settings.mobile_image_position }}; }
-  #DrogoHero-{{ section.id }} .drogo-hero__image--mobile { display: block; object-position: {{ section.settings.mobile_image_position }}; }
+  #DrogoHero-{{ section.id }} .drogo-hero__image { object-position: {{ section.settings.mobile_image_position }}; }
   #DrogoHero-{{ section.id }} .drogo-hero__content { width: auto; max-width: none; padding: var(--dh-mobile-pad); gap: 14px; }
   #DrogoHero-{{ section.id }} .drogo-hero__content--mobile-bottom {
     left: 0; right: 0; bottom: 0; transform: none;
@@ -319,6 +405,7 @@
   }
   #DrogoHero-{{ section.id }} .drogo-hero__content--mobile-center { left: 0; right: 0; bottom: 0; transform: none; flex-direction: column; align-items: center; text-align: center; }
   #DrogoHero-{{ section.id }} .drogo-hero__content--mobile-center-left { left: 0; right: 0; top: 50%; bottom: auto; transform: translateY(-50%); flex-direction: column; align-items: flex-start; }
+  #DrogoHero-{{ section.id }} .drogo-hero__copy h1,
   #DrogoHero-{{ section.id }} .drogo-hero__copy h2 { font-size: var(--dh-mobile-heading-size); }
   #DrogoHero-{{ section.id }} .drogo-hero__eyebrow { font-size: {{ section.settings.mobile_eyebrow_size }}px; }
   #DrogoHero-{{ section.id }} .drogo-hero__text { font-size: {{ section.settings.mobile_body_size }}px; }
@@ -351,24 +438,14 @@
     return `${image.naturalWidth} / ${image.naturalHeight}`;
   }
 
-  // Ensure the initial slide's visible image starts loading immediately.
-  // Hidden/lazy carousel images can otherwise wait until the first interaction.
+  // Preload subsequent slide image when navigated to.
   function requestSlideImages(slide, prioritize = false) {
-    if (!slide) return;
-    const mobile = window.matchMedia('(max-width: 749px)').matches;
-    const images = [...slide.querySelectorAll('.drogo-hero__image')];
-    images.forEach(image => {
-      const isVisibleVariant = mobile
-        ? image.classList.contains('drogo-hero__image--mobile') ||
-          image.classList.contains('drogo-hero__image--mobile-fallback')
-        : image.classList.contains('drogo-hero__image--desktop');
-      if (!isVisibleVariant) return;
-      image.loading = prioritize ? 'eager' : 'auto';
-      if (prioritize) image.setAttribute('fetchpriority', 'high');
-      if (image.complete && image.naturalWidth > 0) return;
-      const source = image.getAttribute('src');
-      if (source) image.setAttribute('src', source);
-    });
+    const image = slide?.querySelector('.drogo-hero__image');
+    if (!image) return;
+    if (prioritize || image.loading === 'lazy') {
+      image.loading = 'eager';
+      image.decoding = 'async';
+    }
   }
 
   function updateDimensions() {
@@ -379,7 +456,6 @@
     const ratioChoice = mobile ? mobileRatio : desktopRatio;
 
     if (mode === 'screen') {
-      // Use the current visible viewport height; update on resize/orientation changes.
       viewport.style.height = `${Math.round(window.innerHeight * screenPercent / 100)}px`;
       viewport.style.aspectRatio = 'auto';
       return;
@@ -388,26 +464,21 @@
     viewport.style.height = 'auto';
     if (ratioChoice === 'auto') {
       const activeSlide = slides.find(slide => slide.classList.contains('is-active')) || slides[0];
-      const image = activeSlide?.querySelector(mobile ? '.drogo-hero__image--mobile' : '.drogo-hero__image--desktop') ||
-        activeSlide?.querySelector('.drogo-hero__image');
+      const image = activeSlide?.querySelector('.drogo-hero__image');
       const setRatio = () => {
         const ratio = ratioFromImage(image);
         if (ratio) viewport.style.aspectRatio = ratio;
       };
-      if (image?.complete) setRatio();
+      if (image?.complete && image.naturalWidth > 0) setRatio();
       else image?.addEventListener('load', setRatio, { once: true });
-      if (!image) viewport.style.aspectRatio = 'auto';
     } else {
       viewport.style.aspectRatio = ratioChoice;
     }
   }
 
   updateDimensions();
-  requestSlideImages(slides[0], true);
-  window.addEventListener('resize', () => {
-    updateDimensions();
-    requestSlideImages(slides.find(slide => slide.classList.contains('is-active')), true);
-  }, { passive: true });
+  const mq = window.matchMedia('(max-width: 749px)');
+  mq.addEventListener?.('change', updateDimensions);
   window.addEventListener('orientationchange', updateDimensions, { passive: true });
 
   if (slides.length < 2) return;
@@ -422,6 +493,7 @@
       const active = i === current;
       slide.classList.toggle('is-active', active);
       slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+      slide.inert = !active;
     });
     dots.forEach((dot, i) => {
       const active = i === current;
@@ -497,6 +569,7 @@
   "class": "section-drogo-hero",
   "max_blocks": 3,
   "settings": [
+    {"type":"text","id":"seo_heading","label":"Accessible page H1 (used when slide 1 has no heading)","default":"Drogo India — Ergonomic Chairs, Gaming Chairs & Workspaces"},
     {"type":"header","content":"Layout"},
     {"type":"select","id":"desktop_ratio","label":"Desktop hero aspect ratio","default":"2.26 / 1","options":[{"value":"auto","label":"Auto (image ratio)"},{"value":"2.26 / 1","label":"Wide banner (2.26:1)"},{"value":"2.4 / 1","label":"Extra wide (2.4:1)"},{"value":"2 / 1","label":"Wide (2:1)"},{"value":"16 / 9","label":"Landscape (16:9)"},{"value":"3 / 2","label":"Landscape (3:2)"},{"value":"1 / 1","label":"Square (1:1)"}]},
     {"type":"select","id":"mobile_ratio","label":"Mobile hero aspect ratio","default":"1.12 / 1","options":[{"value":"auto","label":"Auto (mobile image ratio)"},{"value":"1.12 / 1","label":"Wide mobile (1.12:1)"},{"value":"1 / 1","label":"Square (1:1)"},{"value":"4 / 5","label":"Portrait (4:5)"},{"value":"3 / 4","label":"Portrait (3:4)"},{"value":"9 / 16","label":"Tall (9:16)"},{"value":"5 / 4","label":"Compact portrait (5:4)"}]},
