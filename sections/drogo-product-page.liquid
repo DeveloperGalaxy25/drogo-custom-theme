@@ -185,7 +185,9 @@
                     </button>
                   </div>
                 </div>
-                {% if block.settings.show_dynamic_checkout %}{{ form | payment_button }}{% endif %}
+                <div class="drogo-pdp__native-checkout{% unless block.settings.show_dynamic_checkout %} drogo-pdp__native-checkout--trigger-only{% endunless %}" data-dp-native-checkout>
+                  {{ form | payment_button }}
+                </div>
               {% when 'description' %}
                 {%- comment -%}Legacy description block intentionally suppressed. Product description is rendered inside the Product Details accordion.{%- endcomment -%}
               {% when 'trust_benefits' %}
@@ -564,6 +566,7 @@
 #DrogoPDP-{{ section.id }} .drogo-pdp__purchase-actions .drogo-pdp__add{width:100%;min-width:0;padding-inline:12px}
 #DrogoPDP-{{ section.id }} .drogo-pdp__purchase-actions .drogo-pdp__add-to-cart{grid-area:cart;background:#fff;color:var(--dp-orange);border:1px solid var(--dp-orange)}
 #DrogoPDP-{{ section.id }} .drogo-pdp__purchase-actions .drogo-pdp__buy-now{grid-area:buy}
+#DrogoPDP-{{ section.id }} .drogo-pdp__native-checkout--trigger-only{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
 #DrogoPDP-{{ section.id }} .drogo-pdp__purchase--no-quantity{grid-template-columns:minmax(0,1fr);grid-template-areas:"cart" "buy"}
 #DrogoPDP-{{ section.id }} .drogo-pdp__quantity button{flex:0 0 36px;width:36px;min-width:36px;height:100%;min-height:48px;border:0;background:#fff;font-size:20px;cursor:pointer}
 #DrogoPDP-{{ section.id }} .drogo-pdp__quantity input{flex:1 1 32px;width:32px;min-width:24px;border:0;text-align:center;appearance:textfield;padding:0;background:transparent}
@@ -1152,13 +1155,51 @@
   });
 
   // Prevent the theme's native product-form submit from racing the custom bundle request.
+  let allowNativeCheckoutSubmit = false;
   form?.addEventListener('submit', (event) => {
+    if (allowNativeCheckoutSubmit) {
+      allowNativeCheckoutSubmit = false;
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
   }, true);
 
-  addButton?.addEventListener('click', (event) => handlePurchase(event, addButton, 'checkout'));
+  const findNativeCheckoutButton = () => root.querySelector(
+    '[data-dp-native-checkout] .shopify-payment-button__button:not([disabled]), ' +
+    '[data-dp-native-checkout] .shopify-payment-button__button--unbranded:not([disabled]), ' +
+    '[data-dp-native-checkout] .shopify-payment-button button:not([disabled]), ' +
+    '[data-dp-native-checkout] shopify-accelerated-checkout'
+  );
+
+  const triggerNativeCheckout = () => {
+    const nativeCheckoutButton = findNativeCheckoutButton();
+    if (!nativeCheckoutButton) return false;
+    allowNativeCheckoutSubmit = true;
+    window.setTimeout(() => { allowNativeCheckoutSubmit = false; }, 2000);
+    nativeCheckoutButton.click();
+    return true;
+  };
+
+  addButton?.addEventListener('click', (event) => {
+    const selectedCombos = root.querySelectorAll('[data-dp-combo]:checked').length;
+    if (selectedCombos === 0) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (addButton.disabled) return;
+      // Preserve the original user activation: Razorpay/Shopify checkout
+      // listeners must receive the native click synchronously in this task.
+      if (triggerNativeCheckout()) return;
+      requestAnimationFrame(() => {
+        if (!triggerNativeCheckout()) {
+          console.error('[Drogo checkout] Shopify native payment button did not load; Buy Now was not redirected to standard checkout.');
+        }
+      });
+      return;
+    }
+    handlePurchase(event, addButton, 'checkout');
+  });
   cartButton?.addEventListener('click', (event) => handlePurchase(event, cartButton, 'cart'));
   updateVariant();
 })();

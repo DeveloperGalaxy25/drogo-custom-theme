@@ -10,6 +10,9 @@
   data-search-url="{{ routes.search_url }}"
   data-suggest-url="{{ routes.predictive_search_url }}"
 >
+  {% if request.page_type == 'search' %}
+    {% render 'drogo-breadcrumbs', render_html: true, include_schema: true %}
+  {% endif %}
   {% if request.page_type == 'search' and section.settings.show_results_heading %}
     <div class="drogo-search__results-heading-wrap">
       <h1 class="drogo-search__results-heading">{{ section.settings.results_heading | default: 'Search Results' | escape }}</h1>
@@ -25,7 +28,9 @@
       <input type="hidden" name="options[prefix]" value="last">
       <button class="drogo-search__clear" type="button" data-search-clear aria-label="Clear search" {% if search.terms == blank %}hidden{% endif %}>×</button>
     </form>
-    <button class="drogo-search__close" type="button" data-search-close aria-label="Close search">×</button>
+    {% unless request.page_type == 'search' %}
+      <button class="drogo-search__close" type="button" data-search-close aria-label="Close search">×</button>
+    {% endunless %}
     </div>
   </div>
 
