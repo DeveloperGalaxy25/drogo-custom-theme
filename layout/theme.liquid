@@ -21,8 +21,10 @@
     {%- render 'drogo-fonts' -%}
     {%- render 'stylesheets' -%}
     {{ 'drogo-section-typography.css' | asset_url | stylesheet_tag }}
+    {{ 'drogo-section-reveal.css' | asset_url | stylesheet_tag }}
     {%- render 'card-hover-effect-styles' -%}
     {%- render 'scripts' -%}
+    <script src="{{ 'drogo-section-reveal.js' | asset_url }}" defer></script>
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-palette' -%}
     {{ 'drogo-design-system.css' | asset_url | stylesheet_tag: preload: true }}

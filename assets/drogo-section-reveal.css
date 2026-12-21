@@ -1,0 +1,18 @@
+/* Shared scroll reveal for every theme section wrapper. */
+.drogo-section-reveal-pending {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+}
+.drogo-section-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: opacity .65s ease, transform .65s cubic-bezier(.2, .65, .25, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .drogo-section-reveal-pending,
+  .drogo-section-revealed {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
