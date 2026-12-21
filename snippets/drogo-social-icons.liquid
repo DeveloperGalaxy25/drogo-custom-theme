@@ -12,6 +12,10 @@
     {%- assign url_key = 'drogo_social_' | append: platform | append: '_url' -%}
     {%- assign icon_key = 'drogo_social_' | append: platform | append: '_icon' -%}
     {%- assign social_url = settings[url_key] -%}
+    {%- if social_url == blank and platform != 'custom' -%}
+      {%- assign standard_url_key = 'social_' | append: platform | append: '_link' -%}
+      {%- assign social_url = settings[standard_url_key] -%}
+    {%- endif -%}
     {%- assign custom_icon = settings[icon_key] -%}
     {%- if social_url != blank -%}
       <a

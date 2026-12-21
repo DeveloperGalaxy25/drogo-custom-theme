@@ -69,17 +69,13 @@
                 {% if block.settings.description != blank %}
                   <div class="drogo-footer__description rte">{{ block.settings.description }}</div>
                 {% endif %}
-                {% if block.settings.show_social %}
-                  <nav class="drogo-footer__social" aria-label="Social media">
-                    {% assign social_platforms = 'instagram,facebook,pinterest,tiktok,youtube,x,linkedin' | split: ',' %}
-                    {% for platform in social_platforms %}
-                      {% assign social_key = 'social_' | append: platform | append: '_link' %}
-                      {% assign social_url = settings[social_key] %}
-                      {% if social_url != blank %}
-                        <a href="{{ social_url }}" target="_blank" rel="noopener noreferrer">{{ platform | capitalize | escape }}</a>
-                      {% endif %}
-                    {% endfor %}
-                  </nav>
+                {% if block.settings.show_social or settings.drogo_social_facebook_url != blank or settings.drogo_social_instagram_url != blank or settings.drogo_social_youtube_url != blank or settings.drogo_social_tiktok_url != blank or settings.drogo_social_twitter_url != blank or settings.drogo_social_threads_url != blank or settings.drogo_social_linkedin_url != blank or settings.drogo_social_pinterest_url != blank or settings.drogo_social_bluesky_url != blank or settings.drogo_social_snapchat_url != blank or settings.drogo_social_tumblr_url != blank or settings.drogo_social_vimeo_url != blank or settings.drogo_social_custom_url != blank %}
+                  {% render 'drogo-social-icons',
+                    icon_size: 36,
+                    icon_gap: 10,
+                    icon_shape: 'circle',
+                    alignment: 'left'
+                  %}
                 {% endif %}
               </div>
 
@@ -147,18 +143,7 @@
                 {% if block.settings.heading != blank %}
                   <h2 class="drogo-footer__heading">{{ block.settings.heading | escape }}</h2>
                 {% endif %}
-                <nav class="drogo-footer__social-utility-links" aria-label="Social media">
-                  {% assign utility_socials = 'facebook,instagram,youtube,tiktok,twitter,threads,linkedin,bluesky,snapchat,pinterest,tumblr,vimeo,custom' | split: ',' %}
-                  {% for platform in utility_socials %}
-                    {% assign utility_url_key = platform | append: '_url' %}
-                    {% assign utility_url = block.settings[utility_url_key] %}
-                    {% if utility_url != blank %}
-                      <a class="drogo-footer__social-utility-link" href="{{ utility_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ platform | replace: 'custom', 'website' | capitalize | escape }}">
-                        <span aria-hidden="true">{{ platform | replace: 'custom', '↗' | slice: 0, 1 | upcase }}</span>
-                      </a>
-                    {% endif %}
-                  {% endfor %}
-                </nav>
+                {% render 'drogo-social-icons', icon_size: 36, icon_gap: 10, icon_shape: 'circle', alignment: 'left' %}
                 {% if block.settings.show_powered_by %}
                   <div class="drogo-footer__powered-by">{{ powered_by_link }}</div>
                 {% endif %}
@@ -424,6 +409,10 @@
 #{{ footer_id }} .drogo-footer__social-utility-link:hover { color: {{ section.settings.link_hover_color }}; border-color: currentColor; }
 #{{ footer_id }} .drogo-footer__powered-by { margin-top: 12px; color: var(--df-muted); font-size: .85em; }
 #{{ footer_id }} .drogo-footer__social { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; }
+#{{ footer_id }} .drogo-footer__social--brand { align-items:center; justify-content:var(--df-social-justify, flex-start); gap:var(--df-social-gap, 10px); }
+#{{ footer_id }} .drogo-footer__social-icon { display:inline-flex; flex:0 0 var(--df-social-size, 36px); width:var(--df-social-size, 36px); height:var(--df-social-size, 36px); align-items:center; justify-content:center; overflow:hidden; border-radius:var(--df-social-radius, 50%); line-height:0; }
+#{{ footer_id }} .drogo-footer__social-svg { display:block; width:20px; height:20px; max-width:60%; max-height:60%; }
+#{{ footer_id }} .drogo-footer__social-custom-icon { display:block; width:20px; height:20px; max-width:60%; max-height:60%; object-fit:contain; }
 #{{ footer_id }} .drogo-footer__form-row { display: flex; gap: 8px; }
 #{{ footer_id }} .drogo-footer__form input {
   min-width: 0; flex: 1; width: 100%; padding: 13px 16px;
@@ -484,7 +473,7 @@
     padding-top: var(--df-mobile-top); padding-bottom: var(--df-mobile-bottom);
   }
   #{{ footer_id }} .drogo-footer__main {
-    grid-template-columns: repeat({{ section.settings.mobile_columns }}, minmax(0, 1fr));
+    grid-template-columns: repeat({{ section.settings.mobile_columns | default: 2 }}, minmax(0, 1fr));
     gap: var(--df-mobile-gap);
   }
   #{{ footer_id }} .drogo-footer__block { grid-column: auto; }
@@ -520,10 +509,40 @@
   #{{ footer_id }} .drogo-footer__form input { text-align: left; }
   #{{ footer_id }} .drogo-footer__form button { text-align: center; }
 
-  /* Mobile: target Quick Links by its menu heading, not its block index.
-     Block order can change in the Theme Editor, so nth-child selectors are unreliable. */
+  /* Mobile footer layout: keep Brand + Shop on the first row and
+     Quick Links + Company on the second row in a balanced two-column grid.
+     Never force a block into column 2 when the merchant selects one column. */
   #{{ footer_id }} .drogo-footer__main > .drogo-footer__block--menu[data-footer-menu-heading="quick-links"] {
-    grid-column: 2;
+    grid-column: auto;
+  }
+  #{{ footer_id }} .drogo-footer__main > .drogo-footer__block--menu[data-footer-menu-heading="company"] {
+    grid-column: auto;
+  }
+
+  /* Keep mobile footer content aligned to the merchant's selected alignment. */
+  #{{ footer_id }} .drogo-footer__main .drogo-footer__block--menu,
+  #{{ footer_id }} .drogo-footer__main .drogo-footer__block--menu .drogo-footer__menu-group {
+    text-align: {{ mobile_text_alignment }};
+  }
+  #{{ footer_id }} .drogo-footer__main .drogo-footer__block--menu .drogo-footer__accordion-trigger {
+    justify-content: {{ mobile_flex_alignment }};
+    text-align: {{ mobile_text_alignment }};
+    position: relative;
+  }
+  #{{ footer_id }} .drogo-footer__main .drogo-footer__block--menu .drogo-footer__accordion-icon {
+    position: absolute;
+    {% if mobile_text_alignment == 'right' %}left: 0;{% else %}right: 0;{% endif %}
+  }
+  #{{ footer_id }} .drogo-footer__main .drogo-footer__block--menu .drogo-footer__link-list {
+    justify-items: {{ mobile_flex_alignment }};
+  }
+  #{{ footer_id }} .drogo-footer__main .drogo-footer__block--brand .drogo-footer__logo-link,
+  #{{ footer_id }} .drogo-footer__main .drogo-footer__block--brand .drogo-footer__logo {
+    margin-inline: auto;
+  }
+  #{{ footer_id }} .drogo-footer__main .drogo-footer__block--brand .drogo-footer__social--brand,
+  #{{ footer_id }} .drogo-footer__main .drogo-footer__block--brand .drogo-footer__social {
+    justify-content: {{ mobile_flex_alignment }};
   }
   #{{ footer_id }} .drogo-footer__heading { font-size: var(--df-mobile-heading-size); margin-bottom: 12px; }
   #{{ footer_id }} .drogo-footer__logo { width: min(100%, var(--df-mobile-logo-width)); }
@@ -555,6 +574,16 @@
 /* Utility area: white, separated from the dark content area */
 #{{ footer_id }} .drogo-footer__utility { background:{% if section.settings.transparent_utility_background %}transparent{% else %}{{ section.settings.utility_background_color }}{% endif %}; color:{{ section.settings.utility_text_color }}; }
 #{{ footer_id }} .drogo-footer__utility-inner { width:min(calc(100% - {{ section.settings.desktop_side_padding }}px * 2),var(--df-max-width)); margin-inline:auto; }
+
+@media (max-width: 390px) {
+  #{{ footer_id }} .drogo-footer__main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #{{ footer_id }} .drogo-footer__main > .drogo-footer__block--menu {
+    grid-column: auto;
+  }
+}
+
 #{{ footer_id }} .drogo-footer__utility-top { display:grid; grid-template-columns:1fr 2fr 1fr; align-items:center; gap:22px; padding:28px 0 18px; }
 #{{ footer_id }} .drogo-footer__localization form { display:flex; align-items:center; gap:8px; margin:0; }
 #{{ footer_id }} .drogo-footer__localization select { max-width:200px; border:0; background:transparent; color:#111; font:inherit; cursor:pointer; }
@@ -566,7 +595,7 @@
 #{{ footer_id }} .drogo-footer__bottom-social { display:flex; align-items:center; gap:16px; }
 #{{ footer_id }} .drogo-footer__bottom-social a { display:inline-flex; align-items:center; justify-content:center; min-width:26px; height:26px; color:#080808; font-size:23px; font-weight:700; }
 #{{ footer_id }} .drogo-footer__bottom-social a:hover { opacity:.65; }
-#{{ footer_id }} .drogo-footer__social-utility { display:none; }
+#{{ footer_id }} .drogo-footer__social-utility { display:block; }
 @media(max-width:749px) {
  #{{ footer_id }} .drogo-footer__top-divider { width:calc(100% - {{ section.settings.mobile_side_padding }}px * 2); margin-bottom:16px; }
  #{{ footer_id }} .drogo-footer__utility-inner { width:calc(100% - {{ section.settings.mobile_side_padding }}px * 2); }
@@ -592,7 +621,13 @@
 #{{ footer_id }} .drogo-footer__utility-item--image img { display:block; max-width:100%; height:auto; }
 @media(max-width:749px) {
  #{{ footer_id }} .drogo-footer__utility-row { display:flex; flex-direction:column; align-items:stretch; gap:14px; padding:22px 0 20px; }
- #{{ footer_id }} .drogo-footer__utility-row--bottom { align-items:flex-start; gap:24px; padding:28px 0 34px; }
+ #{{ footer_id }} .drogo-footer__utility-row--bottom { align-items:center; gap:18px; padding:24px 0 28px; }
+ #{{ footer_id }} .drogo-footer__utility-row--bottom .drogo-footer__utility-item--copyright { order:1; width:100%; text-align:center; }
+ #{{ footer_id }} .drogo-footer__utility-row--bottom .drogo-footer__utility-item--policies,
+ #{{ footer_id }} .drogo-footer__utility-row--bottom .drogo-footer__utility-item--custom_links { order:2; width:100%; }
+ #{{ footer_id }} .drogo-footer__utility-row--bottom .drogo-footer__policies { justify-content:center; align-items:center; gap:10px 16px; }
+ #{{ footer_id }} .drogo-footer__utility-row--bottom .drogo-footer__utility-item--social { order:3; width:100%; }
+ #{{ footer_id }} .drogo-footer__utility-row--bottom .drogo-footer__bottom-social { justify-content:center; }
  #{{ footer_id }} .drogo-footer__utility-item--left,
  #{{ footer_id }} .drogo-footer__utility-item--center,
  #{{ footer_id }} .drogo-footer__utility-item--right { text-align:left; justify-self:auto; }
@@ -1374,71 +1409,6 @@
           "id": "show_powered_by",
           "label": "Show Powered by Shopify",
           "default": false
-        },
-        {
-          "type": "url",
-          "id": "facebook_url",
-          "label": "Facebook URL"
-        },
-        {
-          "type": "url",
-          "id": "instagram_url",
-          "label": "Instagram URL"
-        },
-        {
-          "type": "url",
-          "id": "youtube_url",
-          "label": "YouTube URL"
-        },
-        {
-          "type": "url",
-          "id": "tiktok_url",
-          "label": "TikTok URL"
-        },
-        {
-          "type": "url",
-          "id": "twitter_url",
-          "label": "X / Twitter URL"
-        },
-        {
-          "type": "url",
-          "id": "threads_url",
-          "label": "Threads URL"
-        },
-        {
-          "type": "url",
-          "id": "linkedin_url",
-          "label": "LinkedIn URL"
-        },
-        {
-          "type": "url",
-          "id": "bluesky_url",
-          "label": "Bluesky URL"
-        },
-        {
-          "type": "url",
-          "id": "snapchat_url",
-          "label": "Snapchat URL"
-        },
-        {
-          "type": "url",
-          "id": "pinterest_url",
-          "label": "Pinterest URL"
-        },
-        {
-          "type": "url",
-          "id": "tumblr_url",
-          "label": "Tumblr URL"
-        },
-        {
-          "type": "url",
-          "id": "vimeo_url",
-          "label": "Vimeo URL"
-        },
-        {
-          "type": "url",
-          "id": "custom_url",
-          "label": "Custom social / website URL"
         },
         {
           "type": "range",

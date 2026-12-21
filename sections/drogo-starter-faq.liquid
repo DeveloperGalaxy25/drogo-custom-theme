@@ -18,6 +18,8 @@
     --drogo-faq-question-size: {{ section.settings.question_size }}px;
     --drogo-faq-answer-size: {{ section.settings.answer_size }}px;
     --drogo-faq-heading-size: {{ section.settings.heading_size }}px;
+    --drogo-faq-heading-weight: {{ section.settings.heading_weight }};
+    --drogo-faq-heading-size-mobile: {{ section.settings.heading_size_mobile }}px;
     --drogo-faq-gap: {{ section.settings.item_gap }}px;
     --drogo-faq-radius: {{ section.settings.corner_radius }}px;
   "
@@ -138,8 +140,8 @@
     color: inherit;
     max-width: 660px;
     margin-inline: auto;
-    font-size: clamp(34px, 5vw, var(--drogo-faq-heading-size));
-    font-weight: 400;
+    font-size: var(--drogo-faq-heading-size);
+    font-weight: var(--drogo-faq-heading-weight);
     letter-spacing: -.045em;
     line-height: 1.12;
   }
@@ -295,7 +297,7 @@
     }
     #{{ faq_id }} .drogo-faq-section__header { margin-bottom: 20px; }
     #{{ faq_id }} .drogo-faq-section__eyebrow { margin-bottom: 12px; font-size: 11px; }
-    #{{ faq_id }} .drogo-faq-section__heading { font-size: clamp(32px, 9vw, 44px); }
+    #{{ faq_id }} .drogo-faq-section__heading { font-size: var(--drogo-faq-heading-size-mobile); }
     #{{ faq_id }} .drogo-faq-section__description { font-size: 14px; }
     #{{ faq_id }} .drogo-faq-section__items { grid-template-columns: 1fr; gap: max(10px, calc(var(--drogo-faq-gap) * .75)); }
     #{{ faq_id }} .drogo-faq-item { border-radius: min(var(--drogo-faq-radius), 24px); }
@@ -366,6 +368,8 @@
     { "type": "checkbox", "id": "allow_multiple_open", "label": "Allow multiple answers open", "default": true },
     { "type": "checkbox", "id": "first_open", "label": "Open first question by default", "default": false },
     { "type": "range", "id": "heading_size", "label": "Heading size", "min": 24, "max": 72, "step": 2, "unit": "px", "default": 56 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size (mobile)", "min": 20, "max": 48, "step": 2, "unit": "px", "default": 36 },
+    { "type": "select", "id": "heading_weight", "label": "Heading font weight", "options": [ { "value": "300", "label": "Light" }, { "value": "400", "label": "Regular" }, { "value": "500", "label": "Medium" }, { "value": "600", "label": "Semibold" }, { "value": "700", "label": "Bold" } ], "default": "400" },
     { "type": "range", "id": "question_size", "label": "Question text size", "min": 14, "max": 22, "step": 1, "unit": "px", "default": 18 },
     { "type": "range", "id": "answer_size", "label": "Answer text size", "min": 12, "max": 20, "step": 1, "unit": "px", "default": 14 },
     { "type": "select", "id": "question_weight", "label": "Question font weight", "options": [ { "value": "500", "label": "Medium" }, { "value": "600", "label": "Semibold" }, { "value": "700", "label": "Bold" } ], "default": "600" },

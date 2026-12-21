@@ -18,6 +18,8 @@
     --dcb-mobile-body-size: {{ section.settings.mobile_body_size }}px;
     --dcb-mobile-badge-size: {{ section.settings.mobile_badge_size }}px;
     --dcb-mobile-button-size: {{ section.settings.mobile_button_size }}px;
+    --dcb-padding-top: {{ section.settings.padding_top }}px;
+    --dcb-mobile-padding-top: {% if section.settings.mobile_padding_top > 0 %}{{ section.settings.mobile_padding_top }}px{% else %}{{ section.settings.padding_top }}px{% endif %};
   "
   aria-label="{{ section.settings.heading | default: 'Product certifications' | escape }}"
 >
@@ -200,6 +202,30 @@
       "type": "url",
       "id": "button_link",
       "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding (desktop)",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Top padding (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 0
     },
     {
       "type": "header",

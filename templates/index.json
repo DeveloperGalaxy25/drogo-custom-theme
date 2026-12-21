@@ -62,6 +62,7 @@
       ],
       "name": "Drogo: Hero carousel",
       "settings": {
+        "seo_heading": "Drogo India — Ergonomic Chairs, Gaming Chairs & Workspaces",
         "desktop_ratio": "auto",
         "mobile_ratio": "auto",
         "desktop_height_mode": "screen",
@@ -309,8 +310,8 @@
         "image_metafield_key": "category_image",
         "fallback_to_collection_image": true,
         "heading_alignment": "center",
-        "full_width": true,
-        "content_width": 1600,
+        "full_width": false,
+        "content_width": 1450,
         "desktop_side_padding": 32,
         "desktop_columns": 9,
         "desktop_layout": "grid",
@@ -411,6 +412,10 @@
         "image_ratio": "1 / 1",
         "desktop_image_height": 230,
         "mobile_image_height": 160,
+        "title_font_size": 34,
+        "title_font_size_mobile": 26,
+        "card_title_font_size": 16,
+        "card_title_font_size_mobile": 14,
         "card_radius": 14,
         "image_metafield_namespace": "custom",
         "image_metafield_key": "transparent_image",
@@ -448,11 +453,13 @@
         "warranty_text": "3 Years Warranty",
         "button_label": "View certificates",
         "button_link": "",
-        "heading_size": 24,
+        "padding_top": 20,
+        "mobile_padding_top": 0,
+        "heading_size": 32,
         "body_size": 18,
         "badge_size": 22,
         "button_size": 14,
-        "mobile_heading_size": 22,
+        "mobile_heading_size": 24,
         "mobile_body_size": 13,
         "mobile_badge_size": 16,
         "mobile_button_size": 13
@@ -492,6 +499,10 @@
         "image_ratio": "1 / 1",
         "desktop_image_height": 230,
         "mobile_image_height": 160,
+        "title_font_size": 32,
+        "title_font_size_mobile": 24,
+        "card_title_font_size": 16,
+        "card_title_font_size_mobile": 14,
         "card_radius": 14,
         "image_metafield_namespace": "custom",
         "image_metafield_key": "transparent_image",
@@ -889,6 +900,10 @@
         "image_ratio": "1 / 1",
         "desktop_image_height": 230,
         "mobile_image_height": 160,
+        "title_font_size": 34,
+        "title_font_size_mobile": 26,
+        "card_title_font_size": 16,
+        "card_title_font_size_mobile": 14,
         "card_radius": 14,
         "image_metafield_namespace": "custom",
         "image_metafield_key": "transparent_image",
@@ -1291,6 +1306,7 @@
         },
         "question_4Px6QQ": {
           "type": "question",
+          "disabled": true,
           "settings": {
             "question": "What is a cross-legged chair?",
             "answer": "<p>A cross-legged chair typically has a wider, deeper seat that gives you more room to sit cross-legged or change sitting positions. Check the product dimensions and weight capacity to make sure the model suits your needs.</p>",
@@ -1301,6 +1317,7 @@
         },
         "question_cUG3T7": {
           "type": "question",
+          "disabled": true,
           "settings": {
             "question": "Does Drogo sell height-adjustable standing desks?",
             "answer": "<p>Yes. Drogo offers height-adjustable standing desks designed to let you alternate between sitting and standing. Check each product page for its dimensions, height range, control features and specifications.</p>",
@@ -1311,6 +1328,7 @@
         },
         "question_JnEJiP": {
           "type": "question",
+          "disabled": true,
           "settings": {
             "question": "How long does delivery usually take?",
             "answer": "<p>Orders are typically dispatched within 2–4 days after confirmation, followed by an estimated 6–10 days for delivery. Delivery timelines can vary by destination and courier conditions. For remote or out-of-delivery-area pincodes, additional charges may apply and will be communicated where applicable.</p>",
@@ -1321,6 +1339,7 @@
         },
         "question_EYnd3D": {
           "type": "question",
+          "disabled": true,
           "settings": {
             "question": "How can I track my order?",
             "answer": "<p>After dispatch, use the tracking number shared by Drogo to follow your shipment with the assigned courier. If you need help with an order update, contact the support team with your order number.</p>",
@@ -1331,6 +1350,7 @@
         },
         "question_TqYgTg": {
           "type": "question",
+          "disabled": true,
           "settings": {
             "question": "What should I do if my product arrives damaged?",
             "answer": "<p>Take clear photos of the damaged product or part and contact Drogo support at care@drogo.in. The team will review the details and advise on the next steps, which may include repair or replacement depending on the assessment.</p>",
@@ -1341,6 +1361,7 @@
         },
         "question_L3mrBi": {
           "type": "question",
+          "disabled": true,
           "settings": {
             "question": "How do I register my product warranty?",
             "answer": "<p>Use the warranty registration page and keep your order details and purchase invoice ready. Warranty duration and coverage vary by product and model, so check the warranty information on the relevant product page and the current warranty policy before submitting a claim.</p>",
@@ -1349,8 +1370,20 @@
             "highlight": false
           }
         },
+        "question_Cpyw3P": {
+          "type": "question",
+          "disabled": true,
+          "settings": {
+            "question": "Your question",
+            "answer": "<p>Write a helpful answer here.</p>",
+            "link_label": "",
+            "link_url": "",
+            "highlight": false
+          }
+        },
         "question_THwtV8": {
           "type": "question",
+          "disabled": true,
           "settings": {
             "question": "What does the warranty cover?",
             "answer": "<p>Warranty coverage applies to eligible manufacturing defects, subject to the product's specific warranty terms. Normal wear and tear, misuse, unauthorized repairs and cosmetic damage are generally excluded. Refer to the current warranty policy and your product page for the applicable period and coverage.</p>",
@@ -1361,6 +1394,7 @@
         },
         "question_aj8MmP": {
           "type": "question",
+          "disabled": true,
           "settings": {
             "question": "Can I cancel an order after placing it?",
             "answer": "<p>Cancellation eligibility depends on the order's dispatch status and the applicable cancellation policy. Contact Drogo as soon as possible with your order number. Once an order has been dispatched, cancellation may no longer be available and additional courier or handling charges may apply in specified cases.</p>",
@@ -1381,6 +1415,7 @@
         "question_EYnd3D",
         "question_TqYgTg",
         "question_L3mrBi",
+        "question_Cpyw3P",
         "question_THwtV8",
         "question_aj8MmP"
       ],
@@ -1398,6 +1433,8 @@
         "allow_multiple_open": true,
         "first_open": true,
         "heading_size": 32,
+        "heading_size_mobile": 36,
+        "heading_weight": "600",
         "question_size": 18,
         "answer_size": 14,
         "question_weight": "600",
@@ -1406,16 +1443,16 @@
         "padding_top": 0,
         "padding_bottom": 0,
         "background_color": "{{ settings.color_palette.background }}",
-        "item_background": "#FFF2EE",
+        "item_background": "#fff2ee",
         "text_color": "#171717",
         "muted_color": "#666666",
         "border_color": "{{ settings.color_palette.background }}",
-        "accent_color": "#F4512A",
+        "accent_color": "#f4512a",
         "show_contact_cta": false,
         "cta_text": "Still have a question? Our support team is happy to help.",
         "cta_label": "Contact Drogo",
         "cta_url": "",
-        "cta_background": "#F5F5F5"
+        "cta_background": "#f5f5f5"
       }
     }
   },

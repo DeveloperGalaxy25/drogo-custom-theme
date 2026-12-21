@@ -1,9 +1,14 @@
 .drogo-cert-banner {
   width: 100%;
+  padding-top: var(--dcb-padding-top, 0px);
   color: #000000;
   background: #F7F7F6;
   font-family: inherit;
   box-sizing: border-box;
+}
+
+@media (max-width: 749px) {
+  .drogo-cert-banner { padding-top: var(--dcb-mobile-padding-top, var(--dcb-padding-top, 0px)); }
 }
 
 .drogo-cert-banner *,

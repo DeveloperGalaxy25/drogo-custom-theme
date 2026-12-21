@@ -229,27 +229,6 @@
             "column_width": 1
           }
         },
-        "social": {
-          "type": "social_links",
-          "settings": {
-            "heading": "Follow Us",
-            "show_powered_by": false,
-            "facebook_url": "",
-            "instagram_url": "",
-            "youtube_url": "",
-            "tiktok_url": "",
-            "twitter_url": "",
-            "threads_url": "",
-            "linkedin_url": "",
-            "bluesky_url": "",
-            "snapchat_url": "",
-            "pinterest_url": "",
-            "tumblr_url": "",
-            "vimeo_url": "",
-            "custom_url": "",
-            "column_width": 1
-          }
-        },
         "footer_copyright": {
           "type": "utility_item",
           "settings": {
@@ -369,7 +348,6 @@
         "company",
         "newsletter",
         "contact",
-        "social",
         "footer_copyright",
         "footer_policies",
         "footer_payment_icons"
@@ -387,8 +365,8 @@
         "mobile_side_padding": 20,
         "desktop_top_padding": 20,
         "desktop_bottom_padding": 20,
-        "mobile_top_padding": 24,
-        "mobile_bottom_padding": 28,
+        "mobile_top_padding": 16,
+        "mobile_bottom_padding": 16,
         "desktop_text_size": 14,
         "mobile_text_size": 14,
         "heading_size": 15,
