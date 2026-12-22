@@ -227,7 +227,9 @@
       class="cart-totals__item cart-totals__total"
       role="status"
     >
-      <span class="cart-totals__total-label cart-primary-typography">{{ 'content.cart_estimated_total' | t }}</span>
+      <span class="cart-totals__total-label cart-primary-typography">
+        {%- if section_id == 'cart-drawer-section' -%}Total Price{%- else -%}{{ 'content.cart_estimated_total' | t }}{%- endif -%}
+      </span>
       <text-component
         ref="cartTotal"
         value="{{ total_price | strip_html }}"
@@ -238,6 +240,9 @@
       >
         <bdi>{{ total_price }}</bdi>
       </text-component>
+      {%- if section_id == 'cart-drawer-section' and cart.total_discount > 0 -%}
+        <span class="drogo-cart-applied-savings">{{ cart.total_discount | money }} applied</span>
+      {%- endif -%}
     </span>
     {% if settings.show_installments %}
       <span class="cart-totals__item cart-totals__installments">
@@ -264,7 +269,7 @@
     form="cart-form"
   >
     <span class="button-text">
-      {{ 'content.checkout' | t }}
+      {%- if section_id == 'cart-drawer-section' -%}Place Order{%- else -%}{{ 'content.checkout' | t }}{%- endif -%}
     </span>
   </button>
 

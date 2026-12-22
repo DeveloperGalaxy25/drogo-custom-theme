@@ -18,20 +18,32 @@
     {%- render 'view-transition-opt-in' -%}
 
     {%- render 'meta-tags' -%}
+    {%- render 'drogo-fonts' -%}
     {%- render 'stylesheets' -%}
+    {{ 'drogo-section-typography.css' | asset_url | stylesheet_tag }}
+    {{ 'drogo-section-reveal.css' | asset_url | stylesheet_tag }}
     {%- render 'card-hover-effect-styles' -%}
     {%- render 'scripts' -%}
+    <script src="{{ 'drogo-section-reveal.js' | asset_url }}" defer></script>
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-palette' -%}
+    {{ 'drogo-design-system.css' | asset_url | stylesheet_tag: preload: true }}
+    <style>
+      :root {
+        --drogo-homepage-max-width: {{ settings.drogo_homepage_max_width | default: 1440 }}px;
+      }
+    </style>
+    {%- render 'drogo-structured-data' -%}
 
     {% if request.design_mode %}
       {%- render 'theme-editor' -%}
     {% endif %}
 
+    {{ 'drogo-breadcrumbs.css' | asset_url | stylesheet_tag }}
     {{ content_for_header }}
   </head>
 
-  <body class="page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
+  <body class="{% if request.page_type == 'search' and search.terms == blank %}drogo-search-empty {% endif %}page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}{% if request.page_type == 'index' %} template-index{% elsif request.page_type == 'search' %} template-search{% endif %}">
     {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}
 
     {% render 'chat-drawer' %}
@@ -142,21 +154,40 @@
         data-product-transition="{{ settings.transition_to_main_product }}"
         data-template="{{ template }}"
       >
+        {% if request.page_type == 'search' or request.page_type == 'list-collections' %}
+          {%- comment -%}The All Categories section renders its own visible breadcrumb.{%- endcomment -%}
+          {% render 'drogo-breadcrumbs', render_html: false, include_schema: true %}
+        {% else %}
+          {% render 'drogo-breadcrumbs', render_html: true, include_schema: true %}
+        {% endif %}
         {{ content_for_layout }}
       </main>
 
-      <footer>
-        {% sections 'footer-group' %}
-      </footer>
+      {% sections 'footer-group' %}
     </div>
+
+    {% sections 'overlay-group' %}
 
     {% render 'cart-drawer', render_wrapper: true %}
     {% render 'theme-drawer' %}
 
-    {% render 'search-modal' %}
 
     {% if settings.quick_add or settings.mobile_quick_add %}
       {% render 'quick-add-modal' %}
     {% endif %}
+
+     {% render 'razorpay-magic-checkout' %}
+
+      <script src="{{ 'drogo-offers-modal.js' | asset_url }}" defer="defer"></script>
+
+      <script>
+        (() => {
+          const path = window.location.pathname.replace(/\/+$/, '');
+          if (path === '/policies/refund-policy') {
+            document.body.classList.add('drogo-refund-policy-page');
+            document.body.dataset.policyPage = 'refund';
+          }
+        })();
+      </script>
   </body>
 </html>

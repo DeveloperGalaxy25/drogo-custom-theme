@@ -1,0 +1,315 @@
+{%- liquid
+  assign faq_id = 'DrogoFaq-' | append: section.id
+  assign has_search = section.settings.enable_search
+-%}
+
+<section
+  id="{{ faq_id }}"
+  class="drogo-faq-section drogo-faq-section--{{ section.settings.layout }}"
+  style="
+    --drogo-faq-bg: {{ section.settings.background_color }};
+    --drogo-faq-text: {{ section.settings.text_color }};
+    --drogo-faq-muted: {{ section.settings.muted_color }};
+    --drogo-faq-border: {{ section.settings.border_color }};
+    --drogo-faq-accent: {{ section.settings.accent_color }};
+    --drogo-faq-max-width: {{ section.settings.content_width }}px;
+    --drogo-faq-padding-top: {{ section.settings.padding_top }}px;
+    --drogo-faq-padding-bottom: {{ section.settings.padding_bottom }}px;
+    --drogo-faq-question-size: {{ section.settings.question_size }}px;
+    --drogo-faq-answer-size: {{ section.settings.answer_size }}px;
+    --drogo-faq-heading-size: {{ section.settings.heading_size }}px;
+    --drogo-faq-heading-weight: {{ section.settings.heading_weight }};
+    --drogo-faq-heading-size-mobile: {{ section.settings.heading_size_mobile }}px;`r`n    --drogo-faq-desktop-columns: {{ section.settings.desktop_columns }};`r`n    --drogo-faq-item-background: {{ section.settings.item_background }};`r`n    --drogo-faq-question-weight: {{ section.settings.question_weight }};
+    --drogo-faq-gap: {{ section.settings.item_gap }}px;
+    --drogo-faq-radius: {{ section.settings.corner_radius }}px;
+  "
+  data-faq-section
+  data-allow-multiple="{{ section.settings.allow_multiple_open }}"
+>
+  <div class="drogo-faq-section__inner">
+    {%- if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.description != blank -%}
+      <header class="drogo-faq-section__header drogo-faq-section__header--{{ section.settings.heading_alignment }}">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="drogo-faq-section__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="drogo-faq-section__heading">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.description != blank -%}
+          <div class="drogo-faq-section__description rte">{{ section.settings.description }}</div>
+        {%- endif -%}
+      </header>
+    {%- endif -%}
+
+    {%- if has_search -%}
+      <div class="drogo-faq-section__search-wrap">
+        <label class="visually-hidden" for="{{ faq_id }}-search">Search frequently asked questions</label>
+        <input
+          id="{{ faq_id }}-search"
+          class="drogo-faq-section__search"
+          type="search"
+          placeholder="{{ section.settings.search_placeholder | escape }}"
+          autocomplete="off"
+          data-faq-search
+        >
+      </div>
+    {%- endif -%}
+
+    <div class="drogo-faq-section__items" data-faq-items>
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign question_text = block.settings.question | strip
+          assign answer_text = block.settings.answer | strip_html | strip
+          assign searchable_text = question_text | append: ' ' | append: answer_text | downcase
+        -%}
+        <article
+          class="drogo-faq-item{% if block.settings.highlight %} drogo-faq-item--highlight{% endif %}"
+          data-faq-item
+          data-faq-search-text="{{ searchable_text | escape }}"
+          {{ block.shopify_attributes }}
+        >
+          <details class="drogo-faq-item__details"{% if section.settings.first_open and forloop.first %} open{% endif %}>
+            <summary class="drogo-faq-item__question">
+              <span class="drogo-faq-item__question-text">{{ block.settings.question | escape }}</span>
+              <span class="drogo-faq-item__icon" aria-hidden="true">{% render 'icon-close' %}</span>
+            </summary>
+            <div class="drogo-faq-item__answer rte">
+              {{ block.settings.answer }}
+              {%- if block.settings.link_label != blank and block.settings.link_url != blank -%}
+                <p class="drogo-faq-item__link-wrap">
+                  <a class="drogo-faq-item__link" href="{{ block.settings.link_url }}">
+                    {{ block.settings.link_label | escape }}
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </p>
+              {%- endif -%}
+            </div>
+          </details>
+        </article>
+      {%- else -%}
+        <p class="drogo-faq-section__empty">Add FAQ question blocks in the theme editor.</p>
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.show_contact_cta -%}
+      <div class="drogo-faq-section__cta">
+        {%- if section.settings.cta_text != blank -%}
+          <p>{{ section.settings.cta_text | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.cta_label != blank -%}
+          <a class="drogo-faq-section__cta-button" href="{{ section.settings.cta_url | default: 'mailto:care@drogo.in' }}">
+            {{ section.settings.cta_label | escape }}
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{{ 'drogo-starter-faq.css' | asset_url | stylesheet_tag }}
+
+<script>
+  (() => {
+    const section = document.getElementById({{ faq_id | json }});
+    if (!section || section.dataset.faqInitialized === 'true') return;
+    section.dataset.faqInitialized = 'true';
+
+    const allowMultiple = section.dataset.allowMultiple === 'true';
+    const items = Array.from(section.querySelectorAll('[data-faq-item]'));
+    const search = section.querySelector('[data-faq-search]');
+
+    if (!allowMultiple) {
+      section.querySelectorAll('.drogo-faq-item__details').forEach((details) => {
+        details.addEventListener('toggle', () => {
+          if (!details.open) return;
+          section.querySelectorAll('.drogo-faq-item__details[open]').forEach((other) => {
+            if (other !== details) other.open = false;
+          });
+        });
+      });
+    }
+
+    if (search) {
+      search.addEventListener('input', () => {
+        const term = search.value.trim().toLocaleLowerCase();
+        items.forEach((item) => {
+          const matches = !term || (item.dataset.faqSearchText || '').includes(term);
+          item.classList.toggle('is-faq-hidden', !matches);
+          if (!matches) {
+            const details = item.querySelector('details');
+            if (details) details.open = false;
+          }
+        });
+      });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Drogo: FAQ",
+  "tag": "section",
+  "class": "section-drogo-faq",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "TRUSTED BY" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Frequently Asked Questions" },
+    { "type": "richtext", "id": "description", "label": "Description", "default": "<p>Everything you need to know about Drogo products, orders and support.</p>" },
+    { "type": "select", "id": "layout", "label": "Layout style", "options": [ { "value": "boxed", "label": "Boxed cards" }, { "value": "minimal", "label": "Minimal dividers" } ], "default": "boxed" },
+    { "type": "select", "id": "heading_alignment", "label": "Heading alignment", "options": [ { "value": "left", "label": "Left" }, { "value": "center", "label": "Center" }, { "value": "right", "label": "Right" } ], "default": "center" },
+    { "type": "range", "id": "content_width", "label": "Content max width", "min": 640, "max": 1440, "step": 40, "unit": "px", "default": 1000 },
+    { "type": "range", "id": "desktop_columns", "label": "Desktop columns", "min": 1, "max": 3, "step": 1, "default": 1 },
+    { "type": "checkbox", "id": "enable_search", "label": "Show FAQ search", "default": false },
+    { "type": "text", "id": "search_placeholder", "label": "Search placeholder", "default": "Search questions..." },
+    { "type": "checkbox", "id": "allow_multiple_open", "label": "Allow multiple answers open", "default": true },
+    { "type": "checkbox", "id": "first_open", "label": "Open first question by default", "default": false },
+    { "type": "range", "id": "heading_size", "label": "Heading size", "min": 24, "max": 72, "step": 2, "unit": "px", "default": 56 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size (mobile)", "min": 20, "max": 48, "step": 2, "unit": "px", "default": 36 },
+    { "type": "select", "id": "heading_weight", "label": "Heading font weight", "options": [ { "value": "300", "label": "Light" }, { "value": "400", "label": "Regular" }, { "value": "500", "label": "Medium" }, { "value": "600", "label": "Semibold" }, { "value": "700", "label": "Bold" } ], "default": "400" },
+    { "type": "range", "id": "question_size", "label": "Question text size", "min": 14, "max": 22, "step": 1, "unit": "px", "default": 18 },
+    { "type": "range", "id": "answer_size", "label": "Answer text size", "min": 12, "max": 20, "step": 1, "unit": "px", "default": 14 },
+    { "type": "select", "id": "question_weight", "label": "Question font weight", "options": [ { "value": "500", "label": "Medium" }, { "value": "600", "label": "Semibold" }, { "value": "700", "label": "Bold" } ], "default": "600" },
+    { "type": "range", "id": "item_gap", "label": "Question spacing", "min": 6, "max": 28, "step": 2, "unit": "px", "default": 12 },
+    { "type": "range", "id": "corner_radius", "label": "Corner radius", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 32 },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background_color", "label": "Section background", "default": "#FAFBFF" },
+    { "type": "color", "id": "item_background", "label": "Question background", "default": "#EEF0FF" },
+    { "type": "color", "id": "text_color", "label": "Primary text", "default": "#171717" },
+    { "type": "color", "id": "muted_color", "label": "Answer text", "default": "#666666" },
+    { "type": "color", "id": "border_color", "label": "Borders", "default": "#E7E9F0" },
+    { "type": "color", "id": "accent_color", "label": "Accent", "default": "#F4512A" },
+    { "type": "header", "content": "Contact callout" },
+    { "type": "checkbox", "id": "show_contact_cta", "label": "Show contact callout", "default": false },
+    { "type": "text", "id": "cta_text", "label": "Callout text", "default": "Still have a question? Our support team is happy to help." },
+    { "type": "text", "id": "cta_label", "label": "Button label", "default": "Contact Drogo" },
+    { "type": "url", "id": "cta_url", "label": "Button link" },
+    { "type": "color", "id": "cta_background", "label": "Callout background", "default": "#F5F5F5" }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "FAQ question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "Your question" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Write a helpful answer here.</p>" },
+        { "type": "text", "id": "link_label", "label": "Optional link label" },
+        { "type": "url", "id": "link_url", "label": "Optional link" },
+        { "type": "checkbox", "id": "highlight", "label": "Highlight this question", "default": false }
+      ]
+    }
+  ],
+  "max_blocks": 20,
+  "presets": [
+    {
+      "name": "Drogo: FAQ",
+      "blocks": [
+        {
+          "type": "question",
+          "settings": {
+            "question": "Which is the best office chair for back pain?",
+            "answer": "<p>Look for an ergonomic chair with adjustable lumbar support, a seat depth that leaves around two to three fingers of space behind your knees, and a backrest that reclines and locks. Choose a chair that can be adjusted to your body and desk setup.</p>",
+            "link_label": "Explore office chairs",
+            "link_url": "/collections/office-chairs"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "What is the difference between a gaming chair and an ergonomic office chair?",
+            "answer": "<p>Gaming chairs commonly feature a high-back, racing-inspired design, neck and lumbar cushions, and a deep recline. Ergonomic office chairs focus more on adjustability, such as seat depth, armrest position, lumbar support and breathable back materials. Choose based on your comfort needs and how you use your desk.</p>"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "Which chair is best for working from home?",
+            "answer": "<p>For daily work, look for adjustable seat height, suitable lumbar support, supportive armrests and breathable materials. Your height, desk height and the number of hours you sit should guide your choice.</p>",
+            "link_label": "Explore ergonomic chairs",
+            "link_url": "/collections/office-chairs"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "Is a mesh chair or a leatherette chair better?",
+            "answer": "<p>Mesh allows more airflow and can feel cooler during long sitting sessions. Leatherette has a more upholstered, premium look and is generally easy to wipe clean. The better option depends on your climate, preferred feel and maintenance preference.</p>"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "What is a cross-legged chair?",
+            "answer": "<p>A cross-legged chair typically has a wider, deeper seat that gives you more room to sit cross-legged or change sitting positions. Check the product dimensions and weight capacity to make sure the model suits your needs.</p>",
+            "link_label": "Explore cross-legged chairs",
+            "link_url": "/collections/cross-legged-chairs"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "Does Drogo sell height-adjustable standing desks?",
+            "answer": "<p>Yes. Drogo offers height-adjustable standing desks designed to let you alternate between sitting and standing. Check each product page for its dimensions, height range, control features and specifications.</p>",
+            "link_label": "Explore standing desks",
+            "link_url": "/collections/standing-desks"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "How long does delivery usually take?",
+            "answer": "<p>Orders are typically dispatched within 2–4 days after confirmation, followed by an estimated 6–10 days for delivery. Delivery timelines can vary by destination and courier conditions. For remote or out-of-delivery-area pincodes, additional charges may apply and will be communicated where applicable.</p>",
+            "link_label": "Read the shipping policy",
+            "link_url": "/policies/shipping-policy"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "How can I track my order?",
+            "answer": "<p>After dispatch, use the tracking number shared by Drogo to follow your shipment with the assigned courier. If you need help with an order update, contact the support team with your order number.</p>",
+            "link_label": "Track your order",
+            "link_url": "/pages/track-your-order"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "What should I do if my product arrives damaged?",
+            "answer": "<p>Take clear photos of the damaged product or part and contact Drogo support at care@drogo.in. The team will review the details and advise on the next steps, which may include repair or replacement depending on the assessment.</p>",
+            "link_label": "Email customer support",
+            "link_url": "mailto:care@drogo.in"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "How do I register my product warranty?",
+            "answer": "<p>Use the warranty registration page and keep your order details and purchase invoice ready. Warranty duration and coverage vary by product and model, so check the warranty information on the relevant product page and the current warranty policy before submitting a claim.</p>",
+            "link_label": "Register your warranty",
+            "link_url": "/pages/warranty-registration-new"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "What does the warranty cover?",
+            "answer": "<p>Warranty coverage applies to eligible manufacturing defects, subject to the product's specific warranty terms. Normal wear and tear, misuse, unauthorized repairs and cosmetic damage are generally excluded. Refer to the current warranty policy and your product page for the applicable period and coverage.</p>",
+            "link_label": "View warranty policy",
+            "link_url": "/pages/warranty-policy-drogo-ergonomic-office-gaming-chair-multipurpose-electric-table"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "Can I cancel an order after placing it?",
+            "answer": "<p>Cancellation eligibility depends on the order's dispatch status and the applicable cancellation policy. Contact Drogo as soon as possible with your order number. Once an order has been dispatched, cancellation may no longer be available and additional courier or handling charges may apply in specified cases.</p>",
+            "link_label": "Read replacement and cancellation policy",
+            "link_url": "/policies/refund-policy"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

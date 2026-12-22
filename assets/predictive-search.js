@@ -67,12 +67,14 @@ class PredictiveSearchComponent extends Component {
       dialog.addEventListener(DialogOpenEvent.eventName, this.#handleDialogOpen, { signal, once: true });
 
       this.addEventListener('click', this.#handleModalClick, { signal });
+      this.addEventListener('click', this.#handleSearchSuggestionClick, { signal });
     }
 
-    if (RecentlyViewed.getProducts().length > 0) {
-      requestIdleCallback(() => {
-        this.#loadEmptyState();
-      });
+    const loadEmptyState = () => this.#loadEmptyState();
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(loadEmptyState);
+    } else {
+      window.setTimeout(loadEmptyState, 0);
     }
   }
 
@@ -94,6 +96,41 @@ class PredictiveSearchComponent extends Component {
       this.refs.searchInput.focus();
     }
   };
+
+  /**
+   * Runs a configured popular-search tag through the existing predictive search flow.
+   * @param {MouseEvent} event
+   */
+  #handleSearchSuggestionClick = (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const suggestionButton = target.closest('[data-search-suggestion]');
+    if (!(suggestionButton instanceof HTMLButtonElement)) return;
+    const suggestion = suggestionButton.dataset.searchSuggestion?.trim();
+    if (!suggestion) return;
+
+    this.refs.searchInput.value = suggestion;
+    this.#showResetButton();
+    this.refs.searchInput.focus();
+    this.refs.searchInput.dispatchEvent(new InputEvent('input', {
+      bubbles: true,
+      inputType: 'insertText',
+      data: suggestion,
+    }));
+  };
+
+  /** Show popular searches only when there are no recently viewed products. */
+  #syncSearchSuggestions() {
+    const suggestions = this.refs.predictiveSearchResults.querySelector('[data-search-suggestions]');
+    if (!(suggestions instanceof HTMLElement)) return;
+
+    const hasRecentlyViewed = RecentlyViewed.getProducts().length > 0;
+    const hasRenderedRecentlyViewed = Boolean(
+      this.refs.predictiveSearchResults.querySelector('.recently-viewed-wrapper, [ref="recentlyViewedWrapper"]')
+    );
+
+    suggestions.hidden = hasRecentlyViewed || hasRenderedRecentlyViewed;
+  }
 
   disconnectedCallback() {
     super.disconnectedCallback();
@@ -118,7 +155,7 @@ class PredictiveSearchComponent extends Component {
   };
 
   #handleDialogOpen = () => {
-    if (!this.#emptyStateLoaded && RecentlyViewed.getProducts().length > 0) {
+    if (!this.#emptyStateLoaded) {
       this.#loadEmptyState();
     }
   };
@@ -268,6 +305,7 @@ class PredictiveSearchComponent extends Component {
     const allRecentlyViewedElements = [...(recentlyViewedItems || []), ...(recentlyViewedTitle || [])];
 
     if (allRecentlyViewedElements.length === 0) {
+      this.#syncSearchSuggestions();
       return;
     }
 
@@ -276,7 +314,10 @@ class PredictiveSearchComponent extends Component {
 
       onAnimationEnd(recentlyViewedWrapper, () => {
         recentlyViewedWrapper.remove();
+        this.#syncSearchSuggestions();
       });
+    } else {
+      this.#syncSearchSuggestions();
     }
   }
 
@@ -469,6 +510,11 @@ class PredictiveSearchComponent extends Component {
     if (abortController.signal.aborted) return;
 
     morph(predictiveSearchResults, parsedEmptySectionMarkup);
+
+    // The empty-state section ships with suggestions hidden to avoid a flash.
+    // Reveal them after the recently-viewed state has been rendered and only
+    // when the customer's recently viewed list is empty.
+    this.#syncSearchSuggestions();
     this.#resetScrollPositions();
   };
 }

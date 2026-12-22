@@ -1,0 +1,48 @@
+{% assign current_variant = product.selected_or_first_available_variant %}
+<div class="drogo-pdp__block drogo-pdp__block--drogo-pdp-quantity-buy" {{ block.shopify_attributes }}>
+                <div class="drogo-pdp__purchase">
+                  {% if block.settings.show_quantity %}
+                    <div class="drogo-pdp__quantity" aria-label="Quantity">
+                      <button type="button" data-dp-qty-minus aria-label="Decrease quantity">−</button>
+                      <input name="quantity" type="number" min="1" value="1" inputmode="numeric" data-dp-quantity>
+                      <button type="button" data-dp-qty-plus aria-label="Increase quantity">+</button>
+                    </div>
+                  {% endif %}
+                  <button class="drogo-pdp__add" type="submit" name="add" data-dp-add {% unless current_variant.available %}disabled{% endunless %}>
+                    {% if current_variant.available %}{{ block.settings.add_label | escape }}{% else %}{{ block.settings.sold_label | escape }}{% endif %}
+                  </button>
+                </div>
+                {% if block.settings.show_dynamic_checkout %}{{ form | payment_button }}{% endif %}
+              
+</div>
+{% schema %}
+{
+  "name": "Quantity and buy buttons",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_quantity",
+      "label": "Show quantity selector",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "add_label",
+      "label": "Add to cart label",
+      "default": "Add to cart"
+    },
+    {
+      "type": "text",
+      "id": "sold_label",
+      "label": "Sold out label",
+      "default": "Sold out"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dynamic_checkout",
+      "label": "Show dynamic checkout button",
+      "default": false
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,28 @@
+{%- doc -%}
+  Renders a Pre-Order badge when a product has the "preorder" or "PO" tag (case-insensitive).
+
+  @param {object} [product] - Shopify product object.
+  @param {string} [badge_class] - CSS class for the rendered badge span.
+  @param {string} [mode] - Pass 'flag' to output 'true' when tagged instead of markup.
+{%- enddoc -%}
+
+{%- liquid
+  assign is_preorder = false
+  if product != blank and product.tags.size > 0
+    for product_tag in product.tags
+      assign normalized_tag = product_tag | strip | downcase
+      if normalized_tag == 'preorder' or normalized_tag == 'po'
+        assign is_preorder = true
+        break
+      endif
+    endfor
+  endif
+-%}
+
+{%- if is_preorder -%}
+  {%- if mode == 'flag' -%}
+    true
+  {%- else -%}
+    <span class="{{ badge_class | default: 'drogo-preorder-badge' }}">Pre-Order</span>
+  {%- endif -%}
+{%- endif -%}

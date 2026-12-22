@@ -1,0 +1,192 @@
+{%- comment -%}
+  Drogo Product Series product card.
+  Uses product metafield custom.transparent_image, falling back to the first
+  product image. JS relies on the data-dps-* attributes below for swatches.
+{%- endcomment -%}
+{% liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign rating_value = blank
+  assign review_count = blank
+  assign feature_values = blank
+  assign feature_metafield = blank
+  assign rating_namespace = section.settings.rating_namespace | default: 'reviews'
+  assign rating_key = section.settings.rating_key | default: 'rating'
+  assign review_key = section.settings.review_count_key | default: 'rating_count'
+  assign features_namespace = section.settings.features_namespace | default: 'custom'
+  assign features_key = section.settings.features_key | default: 'product_features'
+
+  if rating_namespace != blank and rating_key != blank
+    assign rating_value = product.metafields[rating_namespace][rating_key].value
+  endif
+  if rating_namespace != blank and review_key != blank
+    assign review_count = product.metafields[rating_namespace][review_key].value
+  endif
+  if features_namespace != blank and features_key != blank
+    assign feature_metafield = product.metafields[features_namespace][features_key]
+    assign feature_values = feature_metafield.value
+  endif
+
+  assign transparent_image = blank
+  assign transparent_image_metafield = product.metafields.custom.transparent_image
+  if transparent_image_metafield != blank
+    assign metafield_image_value = transparent_image_metafield.value
+    if metafield_image_value.preview_image != blank
+      assign transparent_image = metafield_image_value.preview_image
+    elsif metafield_image_value.width != blank
+      assign transparent_image = metafield_image_value
+    endif
+  endif
+
+  assign first_product_image = product.images.first | default: product.featured_media.preview_image | default: product.featured_image
+  assign first_product_image_url = blank
+  if first_product_image != blank
+    assign first_product_image_url = first_product_image | image_url: width: 800
+  endif
+  assign initial_card_image = transparent_image | default: first_product_image
+  assign has_transparent_image = false
+  if transparent_image != blank
+    assign has_transparent_image = true
+  endif
+
+  assign discount_percent = 0
+  if current_variant.compare_at_price > current_variant.price and current_variant.compare_at_price > 0
+    assign discount_amount = current_variant.compare_at_price | minus: current_variant.price | times: 100.0
+    assign discount_percent = discount_amount | divided_by: current_variant.compare_at_price | round
+  endif
+
+  assign color_option = blank
+  for option in product.options_with_values
+    assign option_name_downcase = option.name | downcase
+    assign color_name_downcase = section.settings.color_option_name | default: 'Color' | downcase
+    if option_name_downcase == color_name_downcase
+      assign color_option = option
+      break
+    endif
+  endfor
+%}
+
+<article class="dps-card"
+  data-dps-card
+  {% if has_transparent_image %}data-dps-transparent-image="true"{% endif %}>
+  <div class="dps-card-media">
+    {% render 'drogo-preorder-badge', product: product, badge_class: 'dps-preorder-badge' %}
+    {% if section.settings.show_rating and rating_value != blank %}
+      <div class="dps-rating" aria-label="Rated {{ rating_value }} out of 5">
+        <span class="dps-rating-star" aria-hidden="true">★</span>
+        <span>{{ rating_value }}</span>
+        {% if review_count != blank %}<small>({{ review_count }})</small>{% endif %}
+      </div>
+    {% endif %}
+
+    <a class="dps-card-image-link" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+      {% if initial_card_image != blank %}
+        {% assign product_image_alt = initial_card_image.alt | default: product.title %}
+        {{ initial_card_image
+          | image_url: width: 800
+          | image_tag:
+            class: 'dps-card-image',
+            loading: 'lazy',
+            widths: '240,360,480,600,800',
+            alt: product_image_alt,
+            data-dps-transparent-image: has_transparent_image,
+            data-dps-fallback-src: first_product_image_url
+        }}
+      {% else %}
+        {{ 'product-1' | placeholder_svg_tag: 'dps-card-image dps-card-placeholder' }}
+      {% endif %}
+    </a>
+    {% if section.settings.hover_image_carousel and product.images.size > 1 %}
+      <div class="dps-hover-gallery-sources" hidden aria-hidden="true">
+        {% for gallery_image in product.images %}
+          <span data-dps-gallery-image="{{ gallery_image | image_url: width: 1000 }}" data-dps-gallery-alt="{{ gallery_image.alt | default: product.title | escape }}"></span>
+        {% endfor %}
+      </div>
+{% endif %}
+  </div>
+
+  <div class="dps-card-body">
+    {% if section.settings.show_features and feature_values != blank %}
+      <div class="dps-feature-list">
+        {% if feature_metafield.type contains 'list.' %}
+          {% for feature in feature_values limit: 3 %}
+            {% if feature != blank %}<span class="dps-feature">{{ feature | escape }}</span>{% endif %}
+          {% endfor %}
+        {% else %}
+          {% assign feature_items = feature_values | split: ',' %}
+          {% for feature in feature_items limit: 3 %}
+            {% assign clean_feature = feature | strip %}
+            {% if clean_feature != blank %}<span class="dps-feature">{{ clean_feature | escape }}</span>{% endif %}
+          {% endfor %}
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if section.settings.show_product_tags and product.tags.size > 0 %}
+      {%- capture visible_product_tags -%}
+        {%- assign rendered_tag_count = 0 -%}
+        {%- for product_tag in product.tags -%}
+          {%- assign normalized_product_tag = product_tag | strip | downcase -%}
+          {%- unless normalized_product_tag == 'preorder' or normalized_product_tag == 'po' -%}
+            <span class="dps-product-tag">{{ product_tag | escape }}</span>
+            {%- assign rendered_tag_count = rendered_tag_count | plus: 1 -%}
+            {%- if rendered_tag_count >= 3 -%}{%- break -%}{%- endif -%}
+          {%- endunless -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+      {% if visible_product_tags != blank %}
+        <div class="dps-product-tags" aria-label="Product tags">{{ visible_product_tags }}</div>
+      {% endif %}
+    {% endif %}
+
+    <h3 class="dps-card-title"><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+
+    {% if section.settings.show_color_swatches and color_option != blank %}
+      <div class="dps-swatches" aria-label="{{ color_option.name | escape }} options">
+        {% for value in color_option.values limit: 5 %}
+          {% assign swatch_variant = value.variant | default: current_variant %}
+          {% assign swatch_image = swatch_variant.featured_media.preview_image | default: swatch_variant.image | default: first_product_image %}
+          {% assign swatch_discount = 0 %}
+          {% if swatch_variant.compare_at_price > swatch_variant.price and swatch_variant.compare_at_price > 0 %}
+            {% assign swatch_discount_amount = swatch_variant.compare_at_price | minus: swatch_variant.price | times: 100.0 %}
+            {% assign swatch_discount = swatch_discount_amount | divided_by: swatch_variant.compare_at_price | round %}
+          {% endif %}
+          <button
+            type="button"
+            class="dps-swatch{% if forloop.first %} is-selected{% endif %}"
+            data-dps-variant-swatch
+            data-variant-id="{{ swatch_variant.id }}"
+            data-variant-image="{% if swatch_image != blank %}{{ swatch_image | image_url: width: 800 }}{% endif %}"
+            data-variant-image-alt="{{ swatch_image.alt | default: product.title | escape }}"
+            data-variant-url="{{ swatch_variant.url | default: product.url }}"
+            data-variant-price="{{ swatch_variant.price | money | escape }}"
+            data-variant-compare-price="{% if swatch_variant.compare_at_price > swatch_variant.price %}{{ swatch_variant.compare_at_price | money | escape }}{% endif %}"
+            data-variant-discount="{{ swatch_discount }}"
+            data-variant-available="{{ swatch_variant.available }}"
+            aria-label="{{ value | escape }}"
+            aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+            title="{{ value | escape }}"
+            {% if value.swatch.color != blank %}
+              style="--dps-swatch-color: {{ value.swatch.color }}"
+            {% else %}
+              data-swatch-name="{{ value | escape }}"
+            {% endif %}
+          ></button>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="dps-price">
+      <span class="dps-price-current" data-dps-variant-price>{{ current_variant.price | money }}</span>
+      <s class="dps-price-compare" data-dps-variant-compare{% unless current_variant.compare_at_price > current_variant.price %} hidden{% endunless %}>{% if current_variant.compare_at_price > current_variant.price %}{{ current_variant.compare_at_price | money }}{% endif %}</s>
+    </div>
+
+    <span class="dps-discount" data-dps-variant-discount data-discount-label="{{ section.settings.discount_label | default: 'OFF' | escape }}"{% unless discount_percent > 0 %} hidden{% endunless %}>{% if discount_percent > 0 %}{{ discount_percent }}% {{ section.settings.discount_label | default: 'OFF' | escape }}{% endif %}</span>
+
+    <form class="dps-card-form" data-dps-card-form method="post" action="{{ routes.cart_add_url }}"{% unless current_variant.available %} hidden{% endunless %}>
+      <input type="hidden" name="id" value="{{ current_variant.id }}" data-dps-cart-variant-id>
+      <input type="hidden" name="quantity" value="1">
+      <button class="dps-add-button" type="submit">{{ section.settings.add_to_cart_label | default: 'Add to cart' | escape }}</button>
+    </form>
+    <button class="dps-add-button dps-add-button--soldout" type="button" data-dps-soldout{% if current_variant.available %} hidden{% endif %} disabled>{{ section.settings.sold_out_label | default: 'Out of stock' | escape }}</button>
+  </div>
+</article>

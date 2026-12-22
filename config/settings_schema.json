@@ -1129,6 +1129,165 @@
     ]
   },
   {
+    "name": "Drogo homepage layout",
+    "settings": [
+      {
+        "type": "range",
+        "id": "drogo_homepage_max_width",
+        "label": "Homepage maximum content width",
+        "info": "Sets the maximum width of inner content across homepage sections on desktop. Section backgrounds can remain full width.",
+        "min": 1200,
+        "max": 1920,
+        "step": 10,
+        "unit": "px",
+        "default": 1440
+      }
+    ]
+  },
+  {
+    "name": "Drogo social media",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Manage social profile URLs once here. The footer and other theme sections can reuse these global links."
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_facebook_url",
+        "label": "Facebook URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_instagram_url",
+        "label": "Instagram URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_youtube_url",
+        "label": "YouTube URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_tiktok_url",
+        "label": "TikTok URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_twitter_url",
+        "label": "X / Twitter URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_threads_url",
+        "label": "Threads URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_linkedin_url",
+        "label": "LinkedIn URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_pinterest_url",
+        "label": "Pinterest URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_bluesky_url",
+        "label": "Bluesky URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_snapchat_url",
+        "label": "Snapchat URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_tumblr_url",
+        "label": "Tumblr URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_vimeo_url",
+        "label": "Vimeo URL"
+      },
+      {
+        "type": "url",
+        "id": "drogo_social_custom_url",
+        "label": "Custom website URL"
+      },
+      {
+        "type": "paragraph",
+        "content": "Upload optional custom icons for each platform. If no custom icon is uploaded, the theme's built-in SVG icon is used."
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_facebook_icon",
+        "label": "Facebook icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_instagram_icon",
+        "label": "Instagram icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_youtube_icon",
+        "label": "YouTube icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_tiktok_icon",
+        "label": "TikTok icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_twitter_icon",
+        "label": "X / Twitter icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_threads_icon",
+        "label": "Threads icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_linkedin_icon",
+        "label": "LinkedIn icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_pinterest_icon",
+        "label": "Pinterest icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_bluesky_icon",
+        "label": "Bluesky icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_snapchat_icon",
+        "label": "Snapchat icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_tumblr_icon",
+        "label": "Tumblr icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_vimeo_icon",
+        "label": "Vimeo icon"
+      },
+      {
+        "type": "image_picker",
+        "id": "drogo_social_custom_icon",
+        "label": "Custom website icon"
+      }
+    ]
+  },
+  {
     "name": "t:names.animations",
     "settings": [
       {
@@ -2115,6 +2274,659 @@
           }
         ],
         "default": "equal-width-buttons"
+      }
+    ]
+  },
+  {
+    "name": "Search suggestions",
+    "settings": [
+      {
+        "type": "textarea",
+        "id": "search_suggestion_tags",
+        "label": "Popular search tags",
+        "info": "Enter comma-separated search terms shown when there are no recently viewed products.",
+        "default": "Office Chairs, Ergonomic Chairs, Gaming Chairs, Laptop Tables, Standing Desks, Chair Accessories"
+      }
+    ]
+  },
+  {
+    "name": "Drogo cart drawer — Header",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Delivery announcement"
+      },
+      {
+        "type": "checkbox",
+        "id": "drogo_cart_delivery_bar_enabled",
+        "label": "Show delivery announcement",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "drogo_cart_delivery_text",
+        "label": "Announcement text",
+        "default": "FREE Doorstep Delivery"
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_delivery_bg",
+        "label": "Announcement background",
+        "default": "#151515"
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_delivery_color",
+        "label": "Announcement text and icon",
+        "default": "#FFFFFF"
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_delivery_font_size",
+        "label": "Announcement font size",
+        "min": 10,
+        "max": 18,
+        "step": 1,
+        "unit": "px",
+        "default": 13
+      },
+      {
+        "type": "header",
+        "content": "Cart heading"
+      },
+      {
+        "type": "checkbox",
+        "id": "drogo_cart_header_enabled",
+        "label": "Show cart heading",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "drogo_cart_header_title",
+        "label": "Heading text",
+        "default": "Your Cart"
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_header_bg",
+        "label": "Header background",
+        "default": "#FFFFFF"
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_header_color",
+        "label": "Heading and icon color",
+        "default": "#171717"
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_header_font_size",
+        "label": "Heading font size",
+        "min": 16,
+        "max": 28,
+        "step": 1,
+        "unit": "px",
+        "default": 21
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_header_padding",
+        "label": "Header vertical padding",
+        "min": 8,
+        "max": 28,
+        "step": 1,
+        "unit": "px",
+        "default": 14
+      },
+      {
+        "type": "checkbox",
+        "id": "drogo_cart_count_enabled",
+        "label": "Show item count badge",
+        "default": false
+      },
+      {
+        "type": "header",
+        "content": "Savings badge"
+      },
+      {
+        "type": "checkbox",
+        "id": "drogo_cart_savings_enabled",
+        "label": "Show savings badge when discounts apply",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "drogo_cart_savings_prefix",
+        "label": "Savings label",
+        "default": "Saving"
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_savings_bg",
+        "label": "Savings badge background",
+        "default": "#08A65A"
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_savings_color",
+        "label": "Savings badge text",
+        "default": "#FFFFFF"
+      },
+      {
+        "type": "header",
+        "content": "Header menu"
+      },
+      {
+        "type": "checkbox",
+        "id": "drogo_cart_menu_enabled",
+        "label": "Show more options menu",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "drogo_cart_menu_cart_label",
+        "label": "View cart menu label",
+        "default": "View cart"
+      },
+      {
+        "type": "text",
+        "id": "drogo_cart_menu_continue_label",
+        "label": "Continue shopping menu label",
+        "default": "Continue shopping"
+      }
+    ]
+  },
+  {
+    "name": "Drogo cart drawer — products",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Cart drawer product cards"
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_item_image_size",
+        "label": "Product image size",
+        "min": 60,
+        "max": 140,
+        "step": 4,
+        "unit": "px",
+        "default": 92
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_item_image_radius",
+        "label": "Image corner radius",
+        "min": 0,
+        "max": 24,
+        "step": 2,
+        "unit": "px",
+        "default": 10
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_item_title_size",
+        "label": "Product title size",
+        "min": 12,
+        "max": 22,
+        "step": 1,
+        "unit": "px",
+        "default": 14
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_item_title_weight",
+        "label": "Product title weight",
+        "min": 400,
+        "max": 800,
+        "step": 100,
+        "default": 700
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_item_title_color",
+        "label": "Product title color",
+        "default": "#171717"
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_item_title_line_height",
+        "label": "Title line height",
+        "min": 1.0,
+        "max": 1.8,
+        "step": 0.1,
+        "default": 1.3
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_item_variant_size",
+        "label": "Variant and property text size",
+        "min": 10,
+        "max": 16,
+        "step": 1,
+        "unit": "px",
+        "default": 12
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_item_variant_color",
+        "label": "Variant and property text color",
+        "default": "#666666"
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_item_details_gap",
+        "label": "Title to variant spacing",
+        "min": 0,
+        "max": 16,
+        "step": 1,
+        "unit": "px",
+        "default": 5
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_item_price_size",
+        "label": "Price text size",
+        "min": 12,
+        "max": 20,
+        "step": 1,
+        "unit": "px",
+        "default": 15
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_item_price_weight",
+        "label": "Price text weight",
+        "min": 400,
+        "max": 800,
+        "step": 100,
+        "default": 700
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_item_price_color",
+        "label": "Price color",
+        "default": "#171717"
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_item_compare_size",
+        "label": "Compare-at price size",
+        "min": 10,
+        "max": 16,
+        "step": 1,
+        "unit": "px",
+        "default": 12
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_item_compare_color",
+        "label": "Compare-at price color",
+        "default": "#858585"
+      },
+      {
+        "type": "header",
+        "content": "Card appearance"
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_item_card_bg",
+        "label": "Card background",
+        "default": "#FFFFFF"
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_item_card_border",
+        "label": "Card border color",
+        "default": "#E8E8E8"
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_item_card_border_width",
+        "label": "Card border width",
+        "min": 0,
+        "max": 3,
+        "step": 1,
+        "unit": "px",
+        "default": 1
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_item_card_radius",
+        "label": "Card corner radius",
+        "min": 0,
+        "max": 24,
+        "step": 2,
+        "unit": "px",
+        "default": 12
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_item_column_gap",
+        "label": "Image and content gap",
+        "min": 6,
+        "max": 24,
+        "step": 2,
+        "unit": "px",
+        "default": 12
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_item_spacing",
+        "label": "Spacing between products",
+        "min": 0,
+        "max": 24,
+        "step": 2,
+        "unit": "px",
+        "default": 12
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_item_padding_x",
+        "label": "Card horizontal padding",
+        "min": 4,
+        "max": 24,
+        "step": 2,
+        "unit": "px",
+        "default": 12
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_item_padding_y",
+        "label": "Card vertical padding",
+        "min": 4,
+        "max": 24,
+        "step": 2,
+        "unit": "px",
+        "default": 10
+      },
+      {
+        "type": "header",
+        "content": "Quantity controls"
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_item_quantity_margin_top",
+        "label": "Quantity top spacing",
+        "min": 0,
+        "max": 20,
+        "step": 1,
+        "unit": "px",
+        "default": 10
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_item_quantity_color",
+        "label": "Quantity and remove accent",
+        "default": "#F4512A"
+      }
+    ]
+  },
+  {
+    "name": "Drogo cart drawer — rewards & recommendations",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Reward progress"
+      },
+      {
+        "type": "checkbox",
+        "id": "drogo_cart_progress_enabled",
+        "label": "Show reward progress",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "drogo_cart_progress_prefix",
+        "label": "Progress prefix",
+        "default": "Shop for"
+      },
+      {
+        "type": "text",
+        "id": "drogo_cart_progress_middle",
+        "label": "Progress middle text",
+        "default": "to unlock"
+      },
+      {
+        "type": "text",
+        "id": "drogo_cart_goal_complete_text",
+        "label": "All rewards unlocked message",
+        "default": "You unlocked all available rewards!"
+      },
+      {
+        "type": "number",
+        "id": "drogo_cart_goal_one",
+        "label": "First milestone amount",
+        "default": 4999
+      },
+      {
+        "type": "text",
+        "id": "drogo_cart_goal_one_label",
+        "label": "First milestone reward",
+        "default": "Free Shipping"
+      },
+      {
+        "type": "number",
+        "id": "drogo_cart_goal_two",
+        "label": "Second milestone amount",
+        "default": 9999
+      },
+      {
+        "type": "text",
+        "id": "drogo_cart_goal_two_label",
+        "label": "Second milestone reward",
+        "default": "Free Gift Coupon ₹500"
+      },
+      {
+        "type": "number",
+        "id": "drogo_cart_goal_three",
+        "label": "Third milestone amount",
+        "default": 14999
+      },
+      {
+        "type": "text",
+        "id": "drogo_cart_goal_three_label",
+        "label": "Third milestone reward",
+        "default": "Free Gift Coupon ₹1,000"
+      },
+      {
+        "type": "text",
+        "id": "drogo_cart_progress_aria",
+        "label": "Progress accessibility label",
+        "default": "Cart rewards progress"
+      },
+      {
+        "type": "header",
+        "content": "Recommendations"
+      },
+      {
+        "type": "checkbox",
+        "id": "drogo_cart_recommendations_enabled",
+        "label": "Show recommended products",
+        "default": true
+      },
+      {
+        "type": "collection",
+        "id": "drogo_cart_recommendations_collection",
+        "label": "Recommendation collection"
+      },
+      {
+        "type": "text",
+        "id": "drogo_cart_recommendations_title",
+        "label": "Recommendations heading",
+        "default": "You may also like"
+      },
+      {
+        "type": "text",
+        "id": "drogo_cart_recommendations_subtitle",
+        "label": "Recommendations subheading",
+        "default": "Complete your setup with these picks"
+      },
+      {
+        "type": "text",
+        "id": "drogo_cart_recommendation_button",
+        "label": "Add button label",
+        "default": "ADD TO CART"
+      },
+      {
+        "type": "header",
+        "content": "Colors and layout"
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_rewards_bg",
+        "label": "Rewards panel background",
+        "default": "#FFFFFF"
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_rewards_text",
+        "label": "Primary text",
+        "default": "#171717"
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_rewards_muted",
+        "label": "Secondary text",
+        "default": "#777777"
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_rewards_accent",
+        "label": "Progress and button accent",
+        "default": "#F4512A"
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_rewards_track",
+        "label": "Progress track color",
+        "default": "#EAEAEA"
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_rewards_card_bg",
+        "label": "Recommendation card background",
+        "default": "#F7F7F7"
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_rewards_radius",
+        "label": "Panel corner radius",
+        "min": 0,
+        "max": 28,
+        "step": 2,
+        "unit": "px",
+        "default": 16
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_rewards_padding",
+        "label": "Panel padding",
+        "min": 8,
+        "max": 28,
+        "step": 2,
+        "unit": "px",
+        "default": 16
+      }
+    ]
+  },
+  {
+    "name": "Drogo cart drawer — promotional deals",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "drogo_cart_promo_enabled",
+        "label": "Show promotional deals banner",
+        "default": false
+      },
+      {
+        "type": "text",
+        "id": "drogo_cart_promo_brand",
+        "label": "Brand label",
+        "default": "DROGO"
+      },
+      {
+        "type": "text",
+        "id": "drogo_cart_promo_title",
+        "label": "Banner heading",
+        "default": "Steal Deals For You!!"
+      },
+      {
+        "type": "product",
+        "id": "drogo_cart_promo_product_1",
+        "label": "Offer product 1"
+      },
+      {
+        "type": "text",
+        "id": "drogo_cart_promo_discount_1",
+        "label": "Offer 1 discount label",
+        "default": "70%"
+      },
+      {
+        "type": "product",
+        "id": "drogo_cart_promo_product_2",
+        "label": "Offer product 2"
+      },
+      {
+        "type": "text",
+        "id": "drogo_cart_promo_discount_2",
+        "label": "Offer 2 discount label",
+        "default": "70%"
+      },
+      {
+        "type": "product",
+        "id": "drogo_cart_promo_product_3",
+        "label": "Offer product 3"
+      },
+      {
+        "type": "text",
+        "id": "drogo_cart_promo_discount_3",
+        "label": "Offer 3 discount label",
+        "default": "65%"
+      },
+      {
+        "type": "text",
+        "id": "drogo_cart_promo_button",
+        "label": "Add button label",
+        "default": "ADD PRODUCTS"
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_promo_background",
+        "label": "Banner background",
+        "default": "#F4512A"
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_promo_accent",
+        "label": "Discount label background",
+        "default": "#D94A0B"
+      },
+      {
+        "type": "color",
+        "id": "drogo_cart_promo_text",
+        "label": "Banner text",
+        "default": "#FFFFFF"
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_promo_radius",
+        "label": "Corner radius",
+        "min": 0,
+        "max": 28,
+        "step": 2,
+        "unit": "px",
+        "default": 16
+      },
+      {
+        "type": "range",
+        "id": "drogo_cart_promo_padding",
+        "label": "Banner padding",
+        "min": 8,
+        "max": 28,
+        "step": 2,
+        "unit": "px",
+        "default": 14
       }
     ]
   }

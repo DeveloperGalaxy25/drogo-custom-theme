@@ -1,0 +1,70 @@
+{{ 'drogo-customer-account.css' | asset_url | stylesheet_tag }}
+<div class="drogo-account drogo-account--addresses">
+  <aside class="drogo-account__sidebar">
+    <div class="drogo-account__mobilebar"><a class="drogo-account__back" href="{{ routes.account_url }}">←</a><span>My Account</span></div>
+    <div class="drogo-account__identity"><div class="drogo-account__avatar">{{ customer.first_name | slice: 0 | upcase }}</div><div class="drogo-account__identity-copy"><strong>Hi {{ customer.first_name | default: 'there' }}</strong><span>{{ customer.email }}</span></div></div>
+    <nav class="drogo-account__nav" aria-label="Account navigation">
+      <section class="drogo-account__nav-card"><h2>Recent Orders</h2><div class="drogo-account__nav-body"><a class="drogo-account__primary-link" href="{{ routes.account_url }}">View all Orders</a></div></section>
+      <section class="drogo-account__nav-card"><h2>Account Settings</h2><div class="drogo-account__nav-body drogo-account__nav-body--links"><a href="{{ routes.account_addresses_url }}">My Profile & Addresses</a><a href="{{ routes.account_logout_url }}">Log Out</a></div></section>
+    </nav>
+  </aside>
+  <main class="drogo-account__main">
+    <div class="drogo-account__breadcrumbs"><a href="{{ routes.account_url }}">Accounts</a><span>›</span><span>My Profile</span></div>
+    <h1>My Profile</h1>
+    <div class="drogo-account__profile-summary"><strong>{{ customer.name | escape }}</strong><span>{{ customer.email | escape }}</span>{% if customer.phone %}<span>{{ customer.phone }}</span>{% endif %}</div>
+    <div class="drogo-account__address-head"><h2>Saved Addresses</h2><button type="button" class="drogo-account__button" data-address-toggle="new">Add new address</button></div>
+    {% form 'customer_address', customer.new_address, class: 'drogo-account__address-form', id: 'NewAddressForm' %}
+      <h3>Add a new address</h3>
+      {{ form.errors | default_errors }}
+      <div class="drogo-account__form-grid">
+        <label>First name<input name="address[first_name]" value="{{ form.first_name }}"></label>
+        <label>Last name<input name="address[last_name]" value="{{ form.last_name }}"></label>
+        <label class="wide">Company<input name="address[company]" value="{{ form.company }}"></label>
+        <label class="wide">Address<input name="address[address1]" value="{{ form.address1 }}" required></label>
+        <label class="wide">Apartment, suite, etc.<input name="address[address2]" value="{{ form.address2 }}"></label>
+        <label>City<input name="address[city]" value="{{ form.city }}" required></label>
+        <label>Postal code<input name="address[zip]" value="{{ form.zip }}" required></label>
+        <label>Phone<input name="address[phone]" value="{{ form.phone }}" type="tel"></label>
+        <label>Country<select name="address[country]" data-country-select data-default="{{ form.country | default: 'India' }}">{{ all_country_option_tags }}</select></label>
+        <label>State / Province<select name="address[province]" data-province-select data-default="{{ form.province }}"></select></label>
+      </div>
+      <label class="drogo-account__default-check"><input type="checkbox" name="address[default]" value="1"> Set as default address</label>
+      <div class="drogo-account__form-actions"><button class="drogo-account__button" type="submit">Save address</button><button type="button" class="drogo-account__button drogo-account__button--secondary" data-address-toggle="new">Cancel</button></div>
+    {% endform %}
+    {% paginate customer.addresses by 20 %}
+      <div class="drogo-account__address-list">
+        {% for address in customer.addresses %}
+          <article class="drogo-account__address-card">
+            <div><strong>{{ address.first_name }} {{ address.last_name }}</strong>{% if address == customer.default_address %}<span class="drogo-account__default-tag">Default</span>{% endif %}</div>
+            <p>{{ address | format_address }}</p>
+            <div class="drogo-account__address-actions">
+              <button type="button" data-address-toggle="edit-{{ address.id }}">Edit</button>
+              <form method="post" action="{{ address.url }}"><input type="hidden" name="_method" value="delete"><button type="submit" onclick="return confirm('Delete this address?')">Delete</button></form>
+            </div>
+            <div class="drogo-account__edit-form" id="EditAddress_{{ address.id }}">
+              {% form 'customer_address', address %}
+                {{ form.errors | default_errors }}
+                <div class="drogo-account__form-grid">
+                  <label>First name<input name="address[first_name]" value="{{ form.first_name }}"></label>
+                  <label>Last name<input name="address[last_name]" value="{{ form.last_name }}"></label>
+                  <label class="wide">Address<input name="address[address1]" value="{{ form.address1 }}" required></label>
+                  <label class="wide">Apartment, suite, etc.<input name="address[address2]" value="{{ form.address2 }}"></label>
+                  <label>City<input name="address[city]" value="{{ form.city }}" required></label>
+                  <label>Postal code<input name="address[zip]" value="{{ form.zip }}" required></label>
+                  <label>Phone<input name="address[phone]" value="{{ form.phone }}" type="tel"></label>
+                  <label>Country<select name="address[country]" data-country-select data-default="{{ form.country | default: address.country }}">{{ all_country_option_tags }}</select></label>
+                  <label>State / Province<select name="address[province]" data-province-select data-default="{{ form.province | default: address.province }}"></select></label>
+                </div>
+                <label class="drogo-account__default-check"><input type="checkbox" name="address[default]" value="1" {% if address == customer.default_address %}checked{% endif %}> Set as default address</label>
+                <div class="drogo-account__form-actions"><button class="drogo-account__button" type="submit">Update address</button><button type="button" class="drogo-account__button drogo-account__button--secondary" data-address-toggle="edit-{{ address.id }}">Cancel</button></div>
+              {% endform %}
+            </div>
+          </article>
+        {% else %}
+          <p>You haven't saved any addresses yet.</p>
+        {% endfor %}
+      </div>
+    {% endpaginate %}
+  </main>
+</div>
+<script src="{{ 'drogo-customer-account.js' | asset_url }}" defer="defer"></script>

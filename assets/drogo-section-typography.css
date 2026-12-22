@@ -1,0 +1,18 @@
+/* Drogo typography baseline for every storefront section. */
+body :is(.shopify-section,[id^="shopify-section-"]) {
+  --drogo-font-display: var(--font-heading--family, "Forma DJR", sans-serif);
+  --drogo-font-body: var(--font-body--family, "Forma DJR", sans-serif);
+  --drogo-font-subheading: var(--font-subheading--family, var(--font-heading--family, "Forma DJR", sans-serif));
+}
+body :is(.shopify-section,[id^="shopify-section-"]) :is(h1,h2,h3,h4,h5,h6,[class*="__heading"],[class*="__title"]) {
+  font-family: var(--drogo-font-display) !important;
+  font-optical-sizing: auto;
+  text-wrap: balance;
+}
+body :is(.shopify-section,[id^="shopify-section-"]) :is(p,li,dd,dt,blockquote,label,input,select,textarea,button,a,small,figcaption,[class*="__text"],[class*="__description"],[class*="__copy"],[class*="__label"],[class*="__meta"]) {
+  font-family: var(--drogo-font-body) !important;
+  font-optical-sizing: auto;
+}
+body :is(.shopify-section,[id^="shopify-section-"]) :is(.eyebrow,[class*="__eyebrow"],[class*="__label"],[class*="__meta"]) {
+  font-family: var(--drogo-font-subheading) !important;
+}

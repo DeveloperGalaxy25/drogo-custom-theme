@@ -7,54 +7,130 @@
 %}
 
 {% capture cart_page_more_blocks_content %}
-  <div class="cart-page__more-blocks">
+  <div class="drogo-cart__additional">
     {%- content_for 'blocks' -%}
   </div>
 {% endcapture %}
 
 {% capture cart_items_children %}
-  <template id="empty-cart-template">
-    <div class="section-background{% if custom_color %} color-custom-{{ section.id }}{% endif %}"></div>
-    <div
-      class="section{% if custom_color %} color-custom-{{ section.id }}{% endif %} section--{{ section.settings.section_width }}"
-    >
-      <div
-        class="cart-page spacing-style{% if cart.empty? %} cart-page--empty{% endif %}"
-        style="{% render 'spacing-style', settings: section.settings %}"
-      >
-        <div class="cart-page__title">
-          {%- content_for 'block', id: 'cart-page-title', type: '_cart-title', force_empty: true %}
-        </div>
-        <div class="cart-page__items">
-          {%- content_for 'block', id: 'cart-page-items', type: '_cart-products', force_empty: true %}
-        </div>
-        {{ cart_page_more_blocks_content }}
-      </div>
-    </div>
-  </template>
-
   <div class="section-background{% if custom_color %} color-custom-{{ section.id }}{% endif %}"></div>
-  <div
-    class="section{% if custom_color %} color-custom-{{ section.id }}{% endif %} section--{{ section.settings.section_width }}"
-  >
+  <div class="section section--{{ section.settings.section_width }} drogo-cart-section">
     <div
-      class="cart-page spacing-style{% if cart.empty? %} cart-page--empty{% endif %}"
-      style="{% render 'spacing-style', settings: section.settings %}"
+      class="drogo-cart spacing-style{% if cart.empty? %} drogo-cart--empty{% endif %}"
+      style="
+        {% render 'spacing-style', settings: section.settings %}
+        --drogo-cart-max: {{ section.settings.content_max_width }}px;
+        --drogo-cart-gap: {{ section.settings.column_gap }}px;
+        --drogo-cart-card-gap: {{ section.settings.card_gap }}px;
+        --drogo-cart-radius: {{ section.settings.card_radius }}px;
+        --drogo-cart-accent: {{ section.settings.accent_color }};
+        --drogo-cart-card: {{ section.settings.card_background }};
+        --drogo-cart-border: {{ section.settings.card_border_color }};
+        --drogo-cart-summary-width: {{ section.settings.summary_width }}px;
+
+        --drogo-heading-size: {{ section.settings.heading_size }}px;
+        --drogo-heading-weight: {{ section.settings.heading_weight }};
+        --drogo-heading-color: {{ section.settings.heading_color }};
+        --drogo-heading-margin-bottom: {{ section.settings.heading_margin_bottom }}px;
+        --drogo-items-padding-x: {{ section.settings.items_padding_x }}px;
+        --drogo-items-padding-y: {{ section.settings.items_padding_y }}px;
+        --drogo-item-gap: {{ section.settings.item_gap }}px;
+        --drogo-item-padding-bottom: {{ section.settings.item_padding_bottom }}px;
+        --drogo-item-image-size: {{ section.settings.item_image_size }}px;
+        --drogo-item-image-radius: {{ section.settings.item_image_radius }}px;
+        --drogo-item-title-size: {{ section.settings.item_title_size }}px;
+        --drogo-item-title-weight: {{ section.settings.item_title_weight }};
+        --drogo-item-title-color: {{ section.settings.item_title_color }};
+        --drogo-item-title-line-height: {{ section.settings.item_title_line_height }};
+        --drogo-item-details-gap: {{ section.settings.item_details_gap }}px;
+        --drogo-item-variant-size: {{ section.settings.item_variant_size }}px;
+        --drogo-item-variant-color: {{ section.settings.item_variant_color }};
+        --drogo-quantity-margin-top: {{ section.settings.quantity_margin_top }}px;
+        --drogo-price-size: {{ section.settings.price_size }}px;
+        --drogo-price-weight: {{ section.settings.price_weight }};
+        --drogo-price-color: {{ section.settings.price_color }};
+        --drogo-compare-size: {{ section.settings.compare_price_size }}px;
+        --drogo-compare-color: {{ section.settings.compare_price_color }};
+        --drogo-summary-padding-x: {{ section.settings.summary_padding_x }}px;
+        --drogo-summary-padding-y: {{ section.settings.summary_padding_y }}px;
+        --drogo-summary-title-size: {{ section.settings.summary_title_size }}px;
+        --drogo-summary-text-size: {{ section.settings.summary_text_size }}px;
+        --drogo-summary-text-color: {{ section.settings.summary_text_color }};
+        --drogo-checkout-size: {{ section.settings.checkout_text_size }}px;
+        --drogo-checkout-height: {{ section.settings.checkout_button_height }}px;
+        --drogo-checkout-radius: {{ section.settings.checkout_button_radius }}px;
+        --drogo-checkout-bg: {{ section.settings.checkout_button_bg }};
+        --drogo-checkout-text: {{ section.settings.checkout_button_text }};
+        --drogo-delivery-padding: {{ section.settings.delivery_padding }}px;
+        --drogo-delivery-size: {{ section.settings.delivery_text_size }}px;
+        --drogo-delivery-bg: {{ section.settings.delivery_background }};
+        --drogo-delivery-color: {{ section.settings.delivery_text_color }};
+        --drogo-secure-size: {{ section.settings.secure_text_size }}px;
+        --drogo-secure-color: {{ section.settings.secure_text_color }};
+        --drogo-items-border-width: {{ section.settings.items_border_width }}px;
+        --drogo-summary-border-width: {{ section.settings.summary_border_width }}px;
+      "
     >
-      <div class="cart-page__title">
-        {%- content_for 'block', id: 'cart-page-title', type: '_cart-title' %}
-      </div>
-
-      <div class="cart-page__items">
-        {%- content_for 'block', id: 'cart-page-items', type: '_cart-products' %}
-      </div>
-
-      {%- unless cart.empty? -%}
-        <div class="cart-page__summary">
-          {%- content_for 'block', id: 'cart-page-summary', type: '_cart-summary' -%}
+      <div class="drogo-cart__heading">
+        <h1 class="drogo-cart__title">
+          {%- if cart.empty? -%}
+            {{ 'content.your_cart_is_empty' | t }}
+          {%- else -%}
+            Cart
+            {% render 'cart-bubble' %}
+          {%- endif -%}
+        </h1>
+        <div class="drogo-cart__heading-actions">
+          {% unless cart.empty? %}
+            <form class="drogo-cart__clear-form" action="{{ routes.cart_url }}/clear" method="post">
+              <button
+                class="drogo-cart__clear"
+                type="submit"
+                aria-label="Clear all items from cart"
+                onclick="return window.confirm('Are you sure you want to remove all items from your cart?');"
+              >
+                Clear cart
+              </button>
+            </form>
+          {% endunless %}
+          {% if section.settings.show_continue_shopping %}
+            <a class="drogo-cart__continue" href="{{ section.settings.continue_shopping_link | default: routes.all_products_collection_url }}">
+              <span aria-hidden="true">←</span> {{ section.settings.continue_shopping_label | escape }}
+            </a>
+          {% endif %}
         </div>
-      {%- endunless -%}
+      </div>
 
+      {% unless cart.empty? %}
+        {% if section.settings.show_delivery_note %}
+          <div class="drogo-cart__delivery">
+            <span class="drogo-cart__delivery-icon" aria-hidden="true">✓</span>
+            <span>{{ section.settings.delivery_note | escape }}</span>
+          </div>
+        {% endif %}
+      {% endunless %}
+
+      <div class="drogo-cart__layout">
+        <div class="drogo-cart__items">
+          {%- render 'cart-products', block: section, context: 'page' -%}
+        </div>
+
+        {%- unless cart.empty? -%}
+          <aside class="drogo-cart__summary" aria-label="{{ 'content.cart_estimated_total' | t }}">
+            <div class="cart-summary border-style">
+              <div class="cart-summary__inner">
+                {%- render 'cart-summary', accelerated_checkout_buttons_layout: 'vertical', section_id: section.id -%}
+              </div>
+            </div>
+            {% if section.settings.show_secure_note %}
+              <div class="drogo-cart__secure">
+                <span aria-hidden="true">▣</span>
+                <span>{{ section.settings.secure_note | escape }}</span>
+              </div>
+            {% endif %}
+          </aside>
+        {%- endunless -%}
+      </div>
       {{ cart_page_more_blocks_content }}
     </div>
   </div>
@@ -62,76 +138,372 @@
 {% render 'cart-items-component', children: cart_items_children, section_id: section.id %}
 
 {% stylesheet %}
-  .cart-page {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0 var(--padding-5xl);
-  }
-
-  .cart-page--empty {
+  .drogo-cart-section { width: 100%; }
+  .drogo-cart {
+    width: min(100%, var(--drogo-cart-max));
+    margin-inline: auto;
     display: flex;
     flex-direction: column;
+    gap: var(--drogo-cart-card-gap);
+    color: var(--color-foreground);
+  }
+  .drogo-cart__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-block: 4px var(--drogo-heading-margin-bottom);
+    border-bottom: 1px solid var(--drogo-cart-border);
+    color: var(--drogo-heading-color);
+    font-size: var(--drogo-heading-size);
+    font-weight: var(--drogo-heading-weight);
+  }
+  .drogo-cart__heading .cart-title { margin: 0; }
+  @media (max-width: 749px) {
+    .drogo-cart__heading { align-items: flex-start; }
+    .drogo-cart__heading-actions { gap: 10px; }
+  }
+  .drogo-cart__title { margin: 0; font: inherit; color: inherit; }
+  .drogo-cart__heading-actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .drogo-cart__clear-form { margin: 0; }
+  .drogo-cart__clear,
+  .drogo-cart__continue {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 8px;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    opacity: .78;
+    transition: opacity .2s ease, color .2s ease;
   }
-
-  .cart-page--empty .cart-page__title,
-  .cart-page--empty .cart-page__more-blocks {
-    margin-top: var(--margin-6xl);
+  .drogo-cart__clear {
+    appearance: none;
+    border: 0;
+    padding: 6px 0;
+    background: transparent;
+    color: #B42318;
+    cursor: pointer;
   }
-
-  .cart-page__more-blocks {
+  .drogo-cart__clear:hover,
+  .drogo-cart__continue:hover { opacity: 1; }
+  .drogo-cart__clear:focus-visible,
+  .drogo-cart__continue:focus-visible {
+    outline: 2px solid var(--drogo-cart-accent);
+    outline-offset: 4px;
+    border-radius: 3px;
+  }
+  .drogo-cart__delivery {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: var(--drogo-delivery-padding);
+    border: 1px solid color-mix(in srgb, var(--drogo-cart-accent) 24%, transparent);
+    border-radius: max(10px, calc(var(--drogo-cart-radius) - 6px));
+    background: color-mix(in srgb, var(--drogo-cart-accent) 7%, var(--drogo-cart-card));
+    font-size: var(--drogo-delivery-size);
+    color: var(--drogo-delivery-color);
+    background-color: var(--drogo-delivery-bg);
+    line-height: 1.45;
+  }
+  .drogo-cart__delivery-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--drogo-cart-accent);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .drogo-cart__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(310px, var(--drogo-cart-summary-width));
+    align-items: start;
+    gap: var(--drogo-cart-gap);
+  }
+  .drogo-cart__items,
+  .drogo-cart__summary {
+    min-width: 0;
+    border: var(--drogo-items-border-width) solid var(--drogo-cart-border);
+    border-radius: var(--drogo-cart-radius);
+    background: var(--drogo-cart-card);
+  }
+  .drogo-cart__summary { border-width: var(--drogo-summary-border-width); }
+  .drogo-cart__items { padding: var(--drogo-items-padding-y) var(--drogo-items-padding-x); }
+  .drogo-cart__summary { padding: var(--drogo-summary-padding-y) var(--drogo-summary-padding-x); }
+  .drogo-cart__items .cart-items__wrapper { width: 100%; }
+  .drogo-cart__items .cart-items__table { width: 100%; }
+  .drogo-cart__items .cart-items__wrapper {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+  }
+  .drogo-cart__items .cart-items__table-row {
+    display: grid;
+    grid-template-columns: clamp(120px, 13vw, 164px) minmax(0, 1fr) minmax(150px, 190px);
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      'media details price'
+      'media quantity price'
+      'media error error';
+    align-items: start;
+    align-content: start;
+    min-height: 0;
+    height: auto;
+    column-gap: var(--drogo-item-gap, 24px);
+    row-gap: 0;
+    padding-block: 0 var(--drogo-item-padding-bottom, 14px);
+    margin-block: 0 var(--drogo-item-padding-bottom, 14px);
+    border-bottom: 1px solid var(--drogo-cart-border);
+  }
+  .drogo-cart__items .cart-items__table-row > * { min-height: 0; }
+  .drogo-cart__items .cart-items__media { grid-area: media; min-width: 0; align-self: center; }
+  .drogo-cart__items .cart-items__details { grid-area: details; min-width: 0; align-self: start; padding-top: 4px; }
+  .drogo-cart__items .cart-items__quantity { grid-area: quantity; min-width: 0; align-self: start; margin-top: var(--drogo-quantity-margin-top, 14px); }
+  .drogo-cart__items .cart-items__price { grid-area: price; min-width: 0; align-self: start; padding-top: 4px; }
+  .drogo-cart__items .cart-items__error { grid-area: error; }
+  .drogo-cart__items .cart-items__table-row:last-child {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: 0;
+  }
+  .drogo-cart__items .cart-items__media-container {
+    display: block;
     width: 100%;
+    aspect-ratio: 1 / 1;
+    width: var(--drogo-item-image-size, 132px);
+    height: var(--drogo-item-image-size, 132px);
+    max-height: var(--drogo-item-image-size, 132px);
+    border-radius: var(--drogo-item-image-radius, 10px);
+    overflow: hidden;
+    background: transparent;
   }
-
-  .cart-page--empty .cart-title {
+  .drogo-cart__items .cart-items__media-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain !important;
+    object-position: center;
+    background: transparent !important;
+  }
+  .drogo-cart__items .cart-items__unit-price-wrapper { display: none; }
+  .drogo-cart__items .cart-items__price {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    min-width: 128px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .drogo-cart-item-pricing { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+  .drogo-cart-item-pricing__unit { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 7px; }
+  .drogo-cart__items .cart-items__price,
+  .drogo-cart__items .drogo-cart-item-pricing { text-align: right; }
+  .drogo-cart__items .cart-items__quantity-controls { display: flex; align-items: center; justify-content: flex-start; gap: 12px; }
+  .drogo-cart__items .cart-items__product-info { min-width: 0; }
+  .drogo-cart__items .cart-items__title { display: block; overflow-wrap: anywhere; }
+  .drogo-cart-item-pricing__current {
+    color: var(--drogo-price-color, #171717);
+    font-size: 19px !important;
+    font-weight: var(--drogo-price-weight, 700);
+    line-height: 1.25;
+  }
+  .drogo-cart-item-pricing__compare {
+    color: var(--drogo-compare-color, #777777);
+    font-size: 14px !important;
+    line-height: 1.25;
+  }
+  .drogo-cart-item-pricing__label { color: color-mix(in srgb, var(--color-foreground) 62%, transparent); font-size: 10px; line-height: 1.3; }
+  .drogo-cart__items .cart-items__title {
+    color: var(--color-foreground);
+    font-size: var(--drogo-item-title-size, 17px);
+    line-height: var(--drogo-item-title-line-height, 1.4);
+    font-weight: var(--drogo-item-title-weight, 700);
+    color: var(--drogo-item-title-color, #171717);
+    text-decoration: none;
+  }
+  .drogo-cart__items .cart-items__details { color: var(--color-foreground); }
+  .drogo-cart__items .cart-items__variants,
+  .drogo-cart__items .cart-items__variants-wrapper,
+  .drogo-cart__items .cart-items__properties { font-size: var(--drogo-item-variant-size, 14px); color: var(--drogo-item-variant-color, #555555); }
+  .drogo-cart__items .cart-items__variants-wrapper,
+  .drogo-cart__items .cart-items__variants,
+  .drogo-cart__items .cart-items__properties { margin-top: var(--drogo-item-details-gap, 6px); }
+  .drogo-cart__items .cart-items__price {
+    color: var(--color-foreground);
+    font-size: 14px;
+    font-weight: 650;
+  }
+  .drogo-cart__items .cart-items__quantity { margin-top: 14px; }
+  .drogo-cart__items .cart-items__remove { opacity: .75; }
+  .drogo-cart__items .cart-items__remove:hover { color: var(--drogo-cart-accent); opacity: 1; }
+  .drogo-cart__summary .cart-summary {
+    display: block;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .drogo-cart__summary .cart-summary__inner {
+    position: static;
+    top: auto;
+    width: 100%;
+    padding: 0;
+    gap: 22px;
+  }
+  .drogo-cart__summary .cart-totals { width: 100%; margin: 0; }
+  .drogo-cart__summary .cart-actions { margin-top: 4px; }
+  .drogo-cart__summary .cart-totals__container {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .drogo-cart__summary .cart-totals__total {
+    align-items: baseline;
+    gap: 16px;
+    font-size: var(--drogo-summary-title-size);
+    font-weight: 700;
+  }
+  .drogo-cart__summary .cart-totals__tax-note { font-size: var(--drogo-summary-text-size); line-height: 1.5; color: var(--drogo-summary-text-color); }
+  .drogo-cart__summary .cart__ctas { width: 100%; }
+  .drogo-cart__summary .cart__checkout-button {
+    width: 100%;
+    min-height: var(--drogo-checkout-height);
+    border-radius: var(--drogo-checkout-radius);
+    background: var(--drogo-checkout-bg);
+    color: var(--drogo-checkout-text);
+    font-size: var(--drogo-checkout-size);
+    font-weight: 700;
+    transition: transform .2s ease, filter .2s ease;
+  }
+  .drogo-cart__summary .cart__checkout-button:hover {
+    filter: brightness(.96);
+    transform: translateY(-1px);
+  }
+  .drogo-cart__secure {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--drogo-cart-border);
+    color: var(--color-foreground);
+    font-size: var(--drogo-secure-size);
+    color: var(--drogo-secure-color);
+    opacity: .72;
+  }
+  .drogo-cart--empty {
+    min-height: 360px;
+    justify-content: center;
+    align-items: center;
     text-align: center;
   }
-
-  .cart-page__main {
-    grid-column: 1;
+  .drogo-cart--empty .drogo-cart__layout {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 560px);
+    justify-content: center;
+    align-items: center;
   }
-
-  .cart-page__summary {
-    padding-top: var(--padding-xl);
+  .drogo-cart--empty .drogo-cart__items {
+    width: 100%;
+    min-width: 0;
+    margin-inline: auto;
+    text-align: center;
   }
-
-  .cart-page__title + .cart-page__items {
-    margin-block-start: var(--margin-lg);
+  .drogo-cart--empty .drogo-cart__heading {
+    width: 100%;
+    justify-content: center;
+    border: 0;
+    padding-bottom: 0;
   }
-
-  @media screen and (min-width: 750px) {
-    .cart-page {
-      grid-template-columns: 1fr min(50vw, var(--sidebar-width));
-      grid-template-rows: min-content min-content 1fr;
+  .drogo-cart--empty .drogo-cart__continue { display: none; }
+  .drogo-cart--empty .cart-items__wrapper { text-align: center; }
+  .drogo-cart--empty .cart-items__empty-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    margin: 20px auto 0;
+    padding: 0 32px;
+    border-radius: 9px;
+    background: var(--drogo-cart-accent);
+    color: #fff;
+  }
+  .drogo-cart__additional { width: 100%; }
+  @media screen and (max-width: 989px) {
+    .drogo-cart__layout {
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 38%);
+      gap: 18px;
     }
-
-    .cart-page__summary {
-      display: grid;
-      height: 100%;
-      grid-column: 2;
-      grid-row: 1 / -1;
-      align-self: stretch;
-      grid-template-rows: subgrid;
-      padding-top: 0;
-
-      /* needed to support blurred effect from hero section */
-      position: relative;
-    }
-
-    .section--page-width .cart-page:has(.cart-summary--extend) {
-      grid-column: 2 / 4;
-      grid-template-columns: 1fr minmax(
-          var(--sidebar-width),
-          calc((100vw - var(--page-width)) / 2 + var(--sidebar-width))
-        );
+    .drogo-cart__items { padding: 18px; }
+    .drogo-cart__items .cart-items__table-row {
+      grid-template-columns: 112px minmax(0, 1fr) minmax(132px, 160px);
+      grid-template-areas: 'media details price' 'media quantity price' 'media error error';
+      column-gap: 16px;
+      row-gap: 0;
     }
   }
-
-  @media screen and (min-width: 1400px) {
-    .cart-page {
-      grid-template-columns: 1fr var(--sidebar-width);
+  @media screen and (max-width: 749px) {
+    .drogo-cart { gap: 18px; }
+    .drogo-cart__heading { padding-bottom: 14px; }
+    .drogo-cart__continue { font-size: 12px; }
+    .drogo-cart__layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .drogo-cart__items,
+    .drogo-cart__summary { border-radius: min(var(--drogo-cart-radius), 16px); }
+    .drogo-cart__items { padding: 15px; }
+    .drogo-cart__summary { padding: 18px; }
+    .drogo-cart__items .cart-items__table-row {
+      grid-template-columns: 88px minmax(0, 1fr);
+      grid-template-areas:
+        'media details'
+        'media quantity'
+        'price price'
+        'error error';
+      grid-template-rows: auto auto auto auto;
+      align-items: start;
+      column-gap: 13px;
+      row-gap: 8px;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
     }
+    .drogo-cart__items .cart-items__media { grid-area: media; }
+    .drogo-cart__items .cart-items__details { grid-area: details; }
+    .drogo-cart__items .cart-items__quantity { grid-area: quantity; }
+    .drogo-cart__items .cart-items__price {
+      grid-area: price;
+      text-align: right;
+      align-items: flex-end;
+      margin-top: 10px;
+      min-width: 0;
+      white-space: normal;
+    }
+    .drogo-cart-item-pricing__unit { flex-direction: row; justify-content: flex-end; }
+    .drogo-cart__items .cart-items__media-container { border-radius: 8px; }
+    .drogo-cart__items .cart-items__title { font-size: 14px; }
+    .drogo-cart__items .cart-items__quantity { margin-top: 8px; }
+    .drogo-cart__summary .cart-summary__inner { gap: 18px; }
+    .drogo-cart__summary .cart-totals__total { font-size: 17px; }
+    .drogo-cart--empty { min-height: 280px; }
+    .drogo-cart--empty .drogo-cart__layout { grid-template-columns: minmax(0, 560px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drogo-cart__continue,
+    .drogo-cart__summary .cart__checkout-button { transition: none; }
   }
 {% endstylesheet %}
 
@@ -139,7 +511,10 @@
 {
   "name": "t:names.cart",
   "disabled_on": {
-    "groups": ["header", "footer"]
+    "groups": [
+      "header",
+      "footer"
+    ]
   },
   "blocks": [
     {
@@ -188,6 +563,517 @@
       "default": "page-width"
     },
     {
+      "type": "range",
+      "id": "content_max_width",
+      "label": "Content maximum width",
+      "min": 960,
+      "max": 1800,
+      "step": 20,
+      "unit": "px",
+      "default": 1440
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Desktop column gap",
+      "min": 12,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Section block spacing",
+      "min": 8,
+      "max": 56,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "summary_width",
+      "label": "Summary column width",
+      "min": 300,
+      "max": 520,
+      "step": 10,
+      "unit": "px",
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Focus and accent color",
+      "default": "#F4512A"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Cart card background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "card_border_color",
+      "label": "Cart card border",
+      "default": "#E8E8E8"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_continue_shopping",
+      "label": "Show continue shopping link",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "continue_shopping_label",
+      "label": "Continue shopping label",
+      "default": "Continue shopping"
+    },
+    {
+      "type": "url",
+      "id": "continue_shopping_link",
+      "label": "Continue shopping link"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_delivery_note",
+      "label": "Show delivery information banner",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "delivery_note",
+      "label": "Delivery information",
+      "default": "Your order is securely packed. Shipping options are calculated at checkout."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_secure_note",
+      "label": "Show secure checkout note",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "secure_note",
+      "label": "Secure checkout note",
+      "default": "Secure checkout · Your payment information is protected"
+    },
+    {
+      "type": "header",
+      "content": "Cart heading"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading font size",
+      "min": 16,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "heading_weight",
+      "label": "Heading font weight",
+      "min": 400,
+      "max": 800,
+      "step": 100,
+      "default": 600
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#171717"
+    },
+    {
+      "type": "range",
+      "id": "heading_margin_bottom",
+      "label": "Heading bottom spacing",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "header",
+      "content": "Product card spacing"
+    },
+    {
+      "type": "range",
+      "id": "items_padding_x",
+      "label": "Product card horizontal padding",
+      "min": 0,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "items_padding_y",
+      "label": "Product card vertical padding",
+      "min": 0,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "item_gap",
+      "label": "Product columns gap",
+      "min": 8,
+      "max": 56,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "item_padding_bottom",
+      "label": "Space between cart lines",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "items_border_width",
+      "label": "Product card border width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "header",
+      "content": "Product image"
+    },
+    {
+      "type": "range",
+      "id": "item_image_size",
+      "label": "Image size",
+      "min": 72,
+      "max": 220,
+      "step": 4,
+      "unit": "px",
+      "default": 132
+    },
+    {
+      "type": "range",
+      "id": "item_image_radius",
+      "label": "Image corner radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Product typography"
+    },
+    {
+      "type": "range",
+      "id": "item_title_size",
+      "label": "Product title font size",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 17
+    },
+    {
+      "type": "range",
+      "id": "item_title_weight",
+      "label": "Product title font weight",
+      "min": 400,
+      "max": 800,
+      "step": 100,
+      "default": 600
+    },
+    {
+      "type": "color",
+      "id": "item_title_color",
+      "label": "Product title color",
+      "default": "#171717"
+    },
+    {
+      "type": "range",
+      "id": "item_title_line_height",
+      "label": "Product title line height",
+      "min": 1.0,
+      "max": 2.0,
+      "step": 0.1,
+      "default": 1.4
+    },
+    {
+      "type": "range",
+      "id": "item_details_gap",
+      "label": "Title and variant spacing",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "item_variant_size",
+      "label": "Variant font size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "item_variant_color",
+      "label": "Variant text color",
+      "default": "#555555"
+    },
+    {
+      "type": "header",
+      "content": "Quantity controls"
+    },
+    {
+      "type": "range",
+      "id": "quantity_margin_top",
+      "label": "Quantity control top spacing",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Product pricing"
+    },
+    {
+      "type": "range",
+      "id": "price_size",
+      "label": "Selling price font size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "price_weight",
+      "label": "Selling price font weight",
+      "min": 400,
+      "max": 800,
+      "step": 100,
+      "default": 700
+    },
+    {
+      "type": "color",
+      "id": "price_color",
+      "label": "Selling price color",
+      "default": "#171717"
+    },
+    {
+      "type": "range",
+      "id": "compare_price_size",
+      "label": "MRP font size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "compare_price_color",
+      "label": "MRP text color",
+      "default": "#777777"
+    },
+    {
+      "type": "header",
+      "content": "Order summary"
+    },
+    {
+      "type": "range",
+      "id": "summary_padding_x",
+      "label": "Summary horizontal padding",
+      "min": 0,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "summary_padding_y",
+      "label": "Summary vertical padding",
+      "min": 0,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "summary_border_width",
+      "label": "Summary border width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "summary_title_size",
+      "label": "Estimated total font size",
+      "min": 14,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "summary_text_size",
+      "label": "Summary note font size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "summary_text_color",
+      "label": "Summary note color",
+      "default": "#555555"
+    },
+    {
+      "type": "header",
+      "content": "Checkout button"
+    },
+    {
+      "type": "range",
+      "id": "checkout_text_size",
+      "label": "Button text size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "checkout_button_height",
+      "label": "Button height",
+      "min": 40,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "checkout_button_radius",
+      "label": "Button corner radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "color",
+      "id": "checkout_button_bg",
+      "label": "Button background",
+      "default": "#F4512A"
+    },
+    {
+      "type": "color",
+      "id": "checkout_button_text",
+      "label": "Button text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Delivery information"
+    },
+    {
+      "type": "range",
+      "id": "delivery_padding",
+      "label": "Banner padding",
+      "min": 4,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "delivery_text_size",
+      "label": "Banner text size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "color",
+      "id": "delivery_background",
+      "label": "Banner background",
+      "default": "#FFF4F0"
+    },
+    {
+      "type": "color",
+      "id": "delivery_text_color",
+      "label": "Banner text color",
+      "default": "#292929"
+    },
+    {
+      "type": "header",
+      "content": "Secure checkout note"
+    },
+    {
+      "type": "range",
+      "id": "secure_text_size",
+      "label": "Secure note font size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "secure_text_color",
+      "label": "Secure note color",
+      "default": "#555555"
+    },
+    {
       "type": "color",
       "id": "background_color",
       "label": "t:settings.background_color",
@@ -211,7 +1097,7 @@
       "max": 100,
       "step": 1,
       "unit": "px",
-      "default": 0
+      "default": 24
     },
     {
       "type": "range",
@@ -221,7 +1107,12 @@
       "max": 100,
       "step": 1,
       "unit": "px",
-      "default": 0
+      "default": 40
+    }
+  ],
+  "presets": [
+    {
+      "name": "Drogo cart"
     }
   ]
 }

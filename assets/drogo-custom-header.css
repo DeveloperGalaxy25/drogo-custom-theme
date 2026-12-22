@@ -1,0 +1,269 @@
+.drogo-custom-header-section{position:relative;z-index:40}.drogo-header{color:var(--dch-fg,#111);background:var(--dch-bg,#fff);font:inherit}.dch-desktop{display:block}.dch-mobile{display:none}.dch-main{width:min(calc(100% - 48px),var(--dch-content-width,1440px));max-width:var(--dch-content-width,1440px);margin-inline:auto;min-height:var(--dch-desktop-height,76px);display:flex;align-items:center;gap:28px;box-sizing:border-box}.dch-logo{display:flex;align-items:center;flex:0 0 auto;color:inherit;text-decoration:none}.dch-logo img{display:block;width:auto;max-width:190px;max-height:54px;object-fit:contain}.dch-logo span{font-size:26px;font-weight:800}.dch-nav{display:flex;align-items:center;justify-content:center;gap:var(--dch-menu-gap,22px);flex:1;min-width:0}.dch-nav-item{height:100%;display:flex;align-items:center}.dch-nav-trigger{appearance:none;border:0;background:none;color:inherit;font:inherit;font-size:14px;white-space:nowrap;padding:28px 0;cursor:pointer}.dch-chevron{display:inline-block;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:0 0 3px 7px;transition:transform .2s}.dch-nav-item.is-open .dch-chevron{transform:rotate(225deg);margin-bottom:0}.dch-actions{display:flex;align-items:center;gap:16px;flex:0 0 auto}.dch-icon-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:38px;border:0;background:transparent;color:inherit;text-decoration:none;padding:0;cursor:pointer}.dch-icon-btn svg{width:21px;height:21px;stroke:currentColor}.dch-cart .cart-bubble{position:absolute;right:-3px;top:0}.dch-mega{position:absolute;z-index:50;left:0;right:0;top:100%;background:#fff;color:#111;padding:var(--dch-mega-padding,32px) max(24px,calc((100vw - var(--dch-content-width,1440px))/2));box-shadow:0 14px 24px #00000012;border-top:1px solid #eee}.dch-category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px}.dch-category-tile{display:flex;align-items:center;gap:16px;text-decoration:none;color:inherit;font-size:14px}.dch-category-tile img,.dch-chair-tile img{width:76px;height:76px;aspect-ratio:1/1;object-fit:contain;object-position:center;background:#f3f3f3;border-radius:10px;flex:0 0 76px}.dch-chair-tabs{display:flex;gap:24px;align-items:center}.dch-chair-tile{display:flex;align-items:center;gap:14px;min-width:18%;text-decoration:none;color:inherit}.dch-product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.dch-product-card{display:grid;grid-template-columns:84px 1fr;gap:5px 14px;align-items:center;text-decoration:none;color:inherit;font-size:14px}.dch-product-card img{grid-row:span 2;width:84px;height:84px;aspect-ratio:1/1;object-fit:contain;object-position:center;background:#f3f3f3;border-radius:10px;padding:5px;box-sizing:border-box}.dch-product-card small{font-size:15px;font-weight:500;color:#666;line-height:1.4}.dch-promo-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}.dch-promo-card{position:relative;display:flex;flex-direction:column;gap:9px;padding:0 0 10px;text-decoration:none;color:inherit;font-weight:600}.dch-promo-card img{width:100%;aspect-ratio:1.25;object-fit:cover;border-radius:12px}.dch-promo-card small{font-size:12px;font-weight:400}.dch-card-arrow{position:absolute;right:12px;bottom:14px;width:32px;height:32px;border-radius:50%;background:white;color:#111;display:grid;place-items:center;font-size:25px}.dch-link-columns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}.dch-link-columns--more{grid-template-columns:repeat(2,minmax(260px,1fr));column-gap:clamp(48px,12vw,180px);row-gap:24px;max-width:1120px;margin-inline:auto;align-items:center}.dch-link-columns--more .dch-icon-text-link{width:100%;min-height:52px;padding:12px 8px;gap:18px;border-radius:8px}.dch-link-columns--more .dch-icon-text-link__icon,.dch-link-columns--more .dch-icon-text-link__fallback{flex-basis:32px;width:32px;height:32px}.dch-link-columns--more .dch-icon-text-link__fallback{font-size:28px}.dch-link-columns--more .dch-icon-text-link__label{font-size:15px;font-weight:500}.dch-link-columns--more .dch-icon-text-link__arrow{display:none}@media(max-width:1100px){.dch-link-columns--more{column-gap:36px}}.dch-link-column a{color:inherit;text-decoration:none;font-size:13px}.dch-link-heading{font-weight:700;display:block;margin-bottom:14px}.dch-link-column ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}.dch-mini-promo img{width:100%;border-radius:8px}.dch-mini-promo{display:grid;gap:10px;color:inherit;text-decoration:none}.dch-view-all{display:flex;justify-content:flex-end;gap:8px;margin-top:22px;color:var(--dch-accent);text-decoration:none}.dch-drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000}.dch-mobile-drawer{position:fixed;z-index:1001;inset:0 auto 0 0;width:min(var(--dch-drawer-width,88%),440px);max-width:100%;background:var(--dch-drawer-bg,#fff);color:#111;overflow:auto;overscroll-behavior:contain;transform:translateX(-102%);transition:transform .28s ease;box-shadow:8px 0 24px #00000012}.dch-mobile-drawer.is-open{transform:translateX(0)}body.dch-drawer-open{overflow:hidden}.dch-drawer-head{display:flex;align-items:center;gap:20px;padding:22px 20px;border-bottom:1px solid #eee;font-size:20px}.dch-close{font-size:32px;line-height:1;border:0;background:none;color:inherit;cursor:pointer}.dch-drawer-search{display:flex;margin:24px 20px 18px;border:1px solid #e5e5e5;border-radius:8px;height:56px}.dch-drawer-search input{border:0;background:transparent;min-width:0;flex:1;padding:0 14px;font:inherit}.dch-drawer-search button{border:0;background:none;padding:0 16px}.dch-drawer-search svg{width:22px}.dch-drawer-section{padding:26px 20px;border-bottom:1px solid #eee}.dch-section-title{display:flex;align-items:center;justify-content:space-between;gap:10px}.dch-drawer-section h2{font-size:18px;font-weight:600;margin:0 0 20px}.dch-section-title h2{margin:0 0 20px}.dch-section-title a{color:var(--dch-accent);text-decoration:none;margin-bottom:20px}.dch-mobile-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.dch-mobile-category{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;padding:10px 4px;background:#f6f6f6;border-radius:12px;text-decoration:none;color:#666;font-size:12px;text-align:center}.dch-mobile-category img{width:100%;height:76px;object-fit:contain}.dch-mobile-promos{display:grid;gap:12px}.dch-mobile-promo{position:relative;display:flex;align-items:center;gap:16px;padding:10px;background:#f6f6f6;border:1px solid #eee;border-radius:12px;color:#111;text-decoration:none;font-weight:600}.dch-mobile-promo img{width:86px;height:72px;object-fit:contain}.dch-quick-links{border:1px solid #e2e2e2;border-radius:12px;padding:4px 20px;box-shadow:0 1px 2px #0000000a}.dch-quick-links a{display:flex;align-items:center;gap:18px;min-height:60px;color:inherit;text-decoration:none;border-bottom:1px dashed #ddd}.dch-quick-links a:last-child{border:0}.dch-quick-links img{width:28px;height:28px;object-fit:contain}.dch-quick-icon{font-size:24px;width:28px;text-align:center}.dch-mobile-menu-links details{border-bottom:1px solid #eee;padding:14px 0}.dch-mobile-menu-links summary{cursor:pointer;font-weight:600}.dch-mobile-menu-links ul{list-style:none;padding-left:16px}.dch-mobile-menu-links a{display:block;padding:8px 0;color:inherit;text-decoration:none}.dch-hamburger,.dch-hamburger:before,.dch-hamburger:after{display:block;width:21px;height:2px;background:currentColor;position:relative}.dch-hamburger:before,.dch-hamburger:after{content:"";position:absolute;left:0}.dch-hamburger:before{top:-7px}.dch-hamburger:after{top:7px}.dch-sticky-enabled .drogo-custom-header-section{position:sticky;top:0;z-index:60}@media(max-width:990px){.dch-desktop{display:none}.dch-mobile{display:block}.dch-mobile-bar{height:64px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}.dch-mobile-bar .dch-logo{flex:1;justify-content:center}.dch-mobile-bar .dch-logo img{max-width:150px;max-height:42px}.dch-mobile-bar .dch-actions{gap:8px}.dch-mobile-bar .dch-icon-btn{width:32px}.dch-drawer-section{padding:24px 20px}.dch-mobile-category img{height:68px}}
+@media(prefers-reduced-motion:reduce){.dch-mobile-drawer,.dch-chevron{transition:none}}
+.dch-chair-tab-links{display:flex;gap:28px;border-bottom:1px solid #aaa;margin:0 0 28px;padding:0 0 14px}.dch-chair-tab-links a{color:inherit;text-decoration:none;font-weight:600}.dch-chair-tabs{justify-content:space-between}.dch-desktop-quicklink{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;min-height:74px}.dch-desktop-quicklink img{width:42px;height:42px;object-fit:contain}.dch-desktop-quicklink b{font-size:14px;font-weight:500}.dch-mobile-features{display:grid;gap:10px}.dch-mobile-feature{display:flex;align-items:center;gap:14px;border:1px solid #eee;border-radius:12px;background:#f7f7f7;padding:12px;text-decoration:none;color:#111;font-weight:600}.dch-mobile-feature img{width:76px;height:64px;object-fit:contain}
+
+.dch-image-placeholder{width:76px;height:76px;flex:0 0 76px;aspect-ratio:1/1;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#f5f5f5,#e7e7e7);color:#a3a3a3;font-size:25px;box-sizing:border-box}
+.dch-product-card .dch-image-placeholder{width:84px;height:84px;flex-basis:84px;grid-row:span 2}
+.dch-promo-placeholder{display:block;min-height:145px;width:100%;border-radius:12px;background:linear-gradient(135deg,#f6f6f6 0%,#ececec 50%,#dedede 100%);position:relative;overflow:hidden}
+.dch-promo-placeholder:after{content:"DROGO";position:absolute;inset:0;display:grid;place-items:center;color:#b8b8b8;font-size:clamp(18px,3vw,32px);font-weight:800;letter-spacing:.1em}
+.dch-demo-product small,.dch-demo-promo small{color:#777}
+
+
+/* -------------------------------------------------------------------------
+   Drogo header — lightweight interaction motion
+   CSS-only; animates transform/opacity, never layout dimensions.
+   ------------------------------------------------------------------------- */
+.drogo-header .dch-logo,
+.drogo-header .dch-nav-trigger,
+.drogo-header .dch-icon-btn,
+.drogo-header .dch-category-tile,
+.drogo-header .dch-chair-tile,
+.drogo-header .dch-chair-collection-trigger,
+.drogo-header .dch-chair-product-card,
+.drogo-header .dch-product-card,
+.drogo-header .dch-promo-card,
+.drogo-header .dch-offer-card,
+.drogo-header .dch-desktop-quicklink,
+.drogo-header .dch-mobile-category,
+.drogo-header .dch-mobile-promo,
+.drogo-header .dch-mobile-feature,
+.drogo-header .dch-quick-links a,
+.drogo-header .dch-link-column a,
+.drogo-header .dch-view-all {
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    opacity 160ms ease,
+    transform 180ms cubic-bezier(.2,.7,.2,1);
+}
+
+.drogo-header .dch-logo img {
+  transition: transform 180ms cubic-bezier(.2,.7,.2,1);
+}
+
+.drogo-header .dch-nav-trigger {
+  position: relative;
+}
+
+.drogo-header .dch-nav-trigger::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 18px;
+  height: 1px;
+  background: var(--dch-accent, currentColor);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 170ms ease;
+  pointer-events: none;
+}
+
+.drogo-header .dch-nav-item.is-open .dch-nav-trigger::after {
+  transform: scaleX(1);
+}
+
+.drogo-header .dch-mega:not([hidden]) {
+  animation: dch-mega-enter 170ms cubic-bezier(.2,.7,.2,1) both;
+}
+
+@keyframes dch-mega-enter {
+  from { opacity: 0; transform: translate3d(0, 7px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.drogo-header .dch-category-tile:hover,
+.drogo-header .dch-chair-tile:hover,
+.drogo-header .dch-chair-product-card:hover,
+.drogo-header .dch-product-card:hover,
+.drogo-header .dch-promo-card:hover,
+.drogo-header .dch-desktop-quicklink:hover,
+.drogo-header .dch-mobile-category:hover,
+.drogo-header .dch-mobile-promo:hover,
+.drogo-header .dch-mobile-feature:hover,
+.drogo-header .dch-quick-links a:hover,
+.drogo-header .dch-link-column a:hover {
+  transform: translateY(-2px);
+}
+
+.drogo-header .dch-category-tile img,
+.drogo-header .dch-chair-tile img,
+.drogo-header .dch-chair-product-card img,
+.drogo-header .dch-product-card img,
+.drogo-header .dch-promo-card img,
+.drogo-header .dch-offer-card__art img {
+  transition: transform 220ms cubic-bezier(.2,.7,.2,1);
+}
+
+.drogo-header .dch-category-tile:hover img,
+.drogo-header .dch-chair-tile:hover img,
+.drogo-header .dch-chair-product-card:hover img,
+.drogo-header .dch-product-card:hover img,
+.drogo-header .dch-promo-card:hover img,
+.drogo-header .dch-offer-card:hover .dch-offer-card__art img {
+  transform: scale(1.025);
+}
+
+.drogo-header .dch-icon-btn:hover {
+  transform: translateY(-1px);
+  color: var(--dch-accent, currentColor);
+}
+
+.drogo-header .dch-offer-card:hover {
+  transform: translateY(calc(-1 * var(--dch-offer-hover-lift, 3px)));
+}
+
+.drogo-header .dch-offer-card__arrow,
+.drogo-header .dch-card-arrow {
+  transition: transform 180ms ease;
+}
+
+.drogo-header .dch-offer-card:hover .dch-offer-card__arrow,
+.drogo-header .dch-promo-card:hover .dch-card-arrow {
+  transform: translateX(2px);
+}
+
+.drogo-header .dch-view-all:hover {
+  opacity: .78;
+}
+
+.drogo-header :is(
+  .dch-nav-trigger,
+  .dch-icon-btn,
+  .dch-category-tile,
+  .dch-chair-tile,
+  .dch-chair-collection-trigger,
+  .dch-chair-product-card,
+  .dch-product-card,
+  .dch-promo-card,
+  .dch-offer-card,
+  .dch-desktop-quicklink,
+  .dch-mobile-category,
+  .dch-mobile-promo,
+  .dch-mobile-feature,
+  .dch-quick-links a,
+  .dch-link-column a,
+  .dch-view-all
+):active {
+  transform: scale(.985);
+}
+
+.drogo-header :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--dch-accent, currentColor);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .drogo-header .dch-nav-trigger:hover {
+    color: var(--dch-accent, currentColor);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drogo-header *,
+  .drogo-header *::before,
+  .drogo-header *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+/* -------------------------------------------------------------------------
+   Mega-menu positioning correction
+   Keep the header in normal document flow. Dropdowns are positioned from the
+   header bottom and animate independently, so opening a menu never scrolls
+   the page or makes the header jump/stick.
+   ------------------------------------------------------------------------- */
+.drogo-custom-header-section,
+.drogo-header,
+.drogo-header .dch-desktop,
+.drogo-header .dch-main,
+.drogo-header .dch-nav {
+  overflow: visible;
+}
+
+.drogo-header {
+  position: relative;
+  isolation: isolate;
+}
+
+/* The menu panel is anchored to the header, not to the viewport or page. */
+.drogo-header .dch-mega {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  bottom: auto;
+  transform-origin: top center;
+}
+
+/* Disable the former sticky-section rule that caused the header to pin
+   itself to the top while a dropdown was being opened. */
+.dch-sticky-enabled .drogo-custom-header-section {
+  position: relative !important;
+  top: auto !important;
+}
+
+/* Motion only affects the dropdown panel; it cannot change page geometry. */
+.drogo-header .dch-mega:not([hidden]) {
+  animation: dch-mega-drop-in 180ms cubic-bezier(.2,.7,.2,1) both;
+}
+
+@keyframes dch-mega-drop-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drogo-header .dch-mega:not([hidden]) {
+    animation: none;
+  }
+}
+
+/* Keep the final mobile drawer item scrollable above the fixed bottom navigation. */
+@media (max-width: 749px) {
+  .dch-mobile-drawer {
+    padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+  }
+}
+/* Mobile drawer search launcher now opens the inline search section. */
+.dch-drawer-search{width:calc(100% - 40px);align-items:center;justify-content:space-between;padding:0 16px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.dch-drawer-search span{color:#777}
+.dch-drawer-search>svg{width:22px;height:22px;flex:none}
+
+/* Keep the search launcher visible in both desktop and mobile Drogo headers. */
+.drogo-header .dch-desktop .dch-actions [data-drogo-search-toggle],
+.drogo-header .dch-mobile-bar .dch-actions [data-drogo-search-toggle] {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+  color: var(--dch-fg, #111);
+}
+
+.drogo-header .dch-actions [data-drogo-search-toggle] svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+  flex: 0 0 21px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.drogo-header .dch-actions [data-drogo-search-toggle]:hover {
+  color: var(--dch-accent, #F25A2F);
+}
+

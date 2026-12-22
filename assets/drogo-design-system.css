@@ -1,0 +1,468 @@
+/*
+ * DROGO DESIGN SYSTEM
+ * Consolidated token source for the custom Drogo Shopify theme.
+ *
+ * Brand-approved: core brand colors, secondary palette, Forma DJR roles,
+ * and orange tonal ramp.
+ * Proposed: responsive type sizes, spacing, layout, breakpoints, radii,
+ * shadows, controls, and motion. Validate these against the final Figma UI.
+ *
+ * Horizon is retained as the Shopify engineering foundation. Its visual
+ * variables are deliberately mapped to Drogo tokens below.
+ */
+
+:root {
+  /* Brand foundations — approved */
+  --drogo-brand-tiger-flame: #F25A2F;
+  --drogo-brand-black: #000000;
+  --drogo-brand-white: #FFFFFF;
+
+  --drogo-palette-kings-blue: #5FA6DE;
+  --drogo-palette-brushed-silver: #C3C3C8;
+  --drogo-palette-tory-blue: #1D52B0;
+  --drogo-palette-metallic-rose: #E24D78;
+  --drogo-palette-blackcurrant: #492353;
+  --drogo-palette-saratoga: #505A10;
+  --drogo-palette-royal-fuchsia: #8C2893;
+  --drogo-palette-deep-madder-lake: #E5352C;
+  --drogo-palette-nuclear: #F9B731;
+  --drogo-palette-malt: #D9B88F;
+  --drogo-palette-psychedelic-pink: #F277CA;
+  --drogo-palette-gamma-green: #2D9B44;
+  --drogo-palette-beautiful-white: #F7F7F6;
+  --drogo-palette-brown-leather: #794A2C;
+  --drogo-palette-burgundy: #78001F;
+
+  /* Orange tonal ramp — Figma observed */
+  --drogo-orange-0: #FFFFFF;
+  --drogo-orange-0-5: #FEEFEA;
+  --drogo-orange-1: #FCDED5;
+  --drogo-orange-1-5: #FBCEC1;
+  --drogo-orange-2: #FABDAC;
+  --drogo-orange-3: #F79C82;
+  --drogo-orange-4: #F57B59;
+  --drogo-orange-5: #F25A2F;
+  --drogo-orange-6: #C24826;
+  --drogo-orange-7: #91361C;
+  --drogo-orange-8: #612413;
+  --drogo-orange-8-5: #491B0E;
+  --drogo-orange-9: #301209;
+  --drogo-orange-9-5: #180905;
+  --drogo-orange-10: #000000;
+
+  /* Semantic colors — proposed defaults */
+  --drogo-color-brand: var(--drogo-brand-tiger-flame);
+  --drogo-color-brand-hover: var(--drogo-orange-6);
+  --drogo-color-brand-pressed: var(--drogo-orange-7);
+  --drogo-color-text: var(--drogo-brand-black);
+  --drogo-color-text-secondary: #454545;
+  --drogo-color-text-muted: #6B6B6B;
+  --drogo-color-text-inverse: var(--drogo-brand-white);
+  --drogo-color-surface: var(--drogo-brand-white);
+  --drogo-color-surface-card: var(--drogo-brand-white);
+  --drogo-color-surface-subtle: var(--drogo-palette-beautiful-white);
+  --drogo-color-surface-inverse: var(--drogo-brand-black);
+  --drogo-color-border-subtle: #E5E5E5;
+  --drogo-color-border: var(--drogo-palette-brushed-silver);
+  --drogo-color-border-strong: #777777;
+  --drogo-color-focus: var(--drogo-brand-tiger-flame);
+  --drogo-color-disabled-bg: #EEEEEE;
+  --drogo-color-disabled-text: #777777;
+  --drogo-color-feedback-success: #237A45;
+  --drogo-color-feedback-warning: #8A5700;
+  --drogo-color-feedback-error: #B42318;
+  --drogo-color-feedback-info: var(--drogo-palette-tory-blue);
+
+  /* Typography — Forma DJR Variable font bundled in assets/ with system fallback for ₹/extended glyphs */
+  --drogo-font-family: "Forma DJR", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --drogo-font-light: 300;
+  --drogo-font-regular: 400;
+  --drogo-font-medium: 500;
+  --drogo-font-semibold: 600;
+  --drogo-font-bold: 700;
+  --drogo-tracking-none: 0;
+  --drogo-tracking-eyebrow: 0.02em;
+  --drogo-tracking-link: 0.02em;
+  --drogo-tracking-stat: -0.01em;
+  --drogo-leading-tight: 1;
+  --drogo-leading-heading: 1.05;
+  --drogo-leading-body: 1.2;
+  --drogo-leading-caption: 1.25;
+  --drogo-leading-ui: 1.1;
+
+  /* Type scale — proposed responsive web defaults */
+  --drogo-type-display-xl: clamp(2.5rem, 5.2vw, 4rem);
+  --drogo-type-display-lg: clamp(2.25rem, 4.2vw, 3.5rem);
+  --drogo-type-h1: clamp(2.125rem, 3.6vw, 3rem);
+  --drogo-type-h2: clamp(1.875rem, 3vw, 2.25rem);
+  --drogo-type-h3: clamp(1.5rem, 2.3vw, 1.75rem);
+  --drogo-type-h4: clamp(1.25rem, 1.8vw, 1.375rem);
+  --drogo-type-h5: 1.125rem;
+  --drogo-type-h6: 1rem;
+  --drogo-type-body-lg: clamp(1.0625rem, 1.4vw, 1.125rem);
+  --drogo-type-body: 1rem;
+  --drogo-type-body-sm: 0.875rem;
+  --drogo-type-caption: 0.75rem;
+  --drogo-type-label: 0.6875rem;
+
+  /* Spacing — proposed 4px rhythm, expressed in rem */
+  --drogo-space-0: 0;
+  --drogo-space-1: 0.25rem;
+  --drogo-space-2: 0.5rem;
+  --drogo-space-3: 0.75rem;
+  --drogo-space-4: 1rem;
+  --drogo-space-5: 1.25rem;
+  --drogo-space-6: 1.5rem;
+  --drogo-space-8: 2rem;
+  --drogo-space-10: 2.5rem;
+  --drogo-space-12: 3rem;
+  --drogo-space-16: 4rem;
+  --drogo-space-20: 5rem;
+  --drogo-space-24: 6rem;
+  --drogo-space-32: 8rem;
+  --drogo-space-section-y: clamp(2.5rem, 6vw, 6rem);
+  --drogo-space-section-y-compact: clamp(2rem, 4vw, 4rem);
+  --drogo-space-page-x: clamp(1rem, 3.2vw, 3rem);
+  --drogo-space-card: clamp(0.875rem, 1.5vw, 1.25rem);
+  --drogo-space-component-gap: clamp(0.5rem, 1vw, 1rem);
+
+  /* Layout — proposed; fluid and responsive */
+  --drogo-layout-content-max: 90rem;
+  --drogo-layout-reading-max: 44rem;
+  --drogo-layout-page-gutter: var(--drogo-space-page-x);
+  --drogo-layout-grid-gap: clamp(0.75rem, 1.5vw, 1.5rem);
+  --drogo-layout-grid-gap-mobile: 1rem;
+  --drogo-breakpoint-mobile-max: 46.8125rem;
+  --drogo-breakpoint-tablet-min: 46.875rem;
+  --drogo-breakpoint-tablet-max: 61.8125rem;
+  --drogo-breakpoint-desktop-min: 61.875rem;
+  --drogo-breakpoint-wide-min: 80rem;
+
+  /* Shape, borders and elevation — proposed */
+  --drogo-radius-none: 0;
+  --drogo-radius-xs: 0.25rem;
+  --drogo-radius-sm: 0.375rem;
+  --drogo-radius-md: 0.5rem;
+  --drogo-radius-lg: 0.75rem;
+  --drogo-radius-xl: 1rem;
+  --drogo-radius-2xl: 1.5rem;
+  --drogo-radius-pill: 999px;
+  --drogo-radius-control: var(--drogo-radius-md);
+  --drogo-radius-card: var(--drogo-radius-lg);
+  --drogo-border-hairline: 1px;
+  --drogo-border-default: 1px;
+  --drogo-border-emphasis: 2px;
+  --drogo-shadow-none: none;
+  --drogo-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.05);
+  --drogo-shadow-sm: 0 2px 8px rgb(0 0 0 / 0.07);
+  --drogo-shadow-md: 0 8px 24px rgb(0 0 0 / 0.10);
+  --drogo-shadow-lg: 0 16px 40px rgb(0 0 0 / 0.14);
+
+  /* Controls and icons — proposed */
+  --drogo-control-height-sm: 2.75rem;
+  --drogo-control-height-md: 3rem;
+  --drogo-control-height-lg: 3.5rem;
+  --drogo-control-hit-area: 2.75rem;
+  --drogo-control-padding-x: clamp(1rem, 1.8vw, 1.5rem);
+  --drogo-button-radius: var(--drogo-radius-pill);
+  --drogo-input-radius: var(--drogo-radius-control);
+  --drogo-icon-xs: 0.75rem;
+  --drogo-icon-sm: 1rem;
+  --drogo-icon-md: 1.25rem;
+  --drogo-icon-lg: 1.5rem;
+  --drogo-icon-xl: 2rem;
+
+  /* Media, motion and stacking */
+  --drogo-ratio-square: 1 / 1;
+  --drogo-ratio-product: 1 / 1;
+  --drogo-ratio-landscape: 4 / 3;
+  --drogo-ratio-wide: 16 / 9;
+  --drogo-ratio-portrait: 3 / 4;
+  --drogo-motion-fast: 120ms;
+  --drogo-motion-base: 180ms;
+  --drogo-motion-slow: 280ms;
+  --drogo-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --drogo-ease-emphasized: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --drogo-z-base: 0;
+  --drogo-z-raised: 10;
+  --drogo-z-sticky: 20;
+  --drogo-z-header: 30;
+  --drogo-z-dropdown: 40;
+  --drogo-z-drawer: 50;
+  --drogo-z-modal: 60;
+  --drogo-z-toast: 70;
+
+  /*
+   * Horizon compatibility mapping.
+   * These names remain because Horizon's Liquid/CSS components consume them.
+   * Their visual values now come from Drogo tokens rather than Horizon defaults.
+   */
+  --color-background: var(--drogo-color-surface);
+  --color-background-rgb: 255 255 255;
+  --color-foreground: var(--drogo-color-text);
+  --color-foreground-rgb: 0 0 0;
+  --color-border: var(--drogo-color-border);
+  --color-border-rgb: 195 195 200;
+  --color-primary-button-background: var(--drogo-color-brand);
+  --color-primary-button-text: var(--drogo-brand-white);
+  --color-primary-button-border: var(--drogo-color-brand);
+  --color-primary-button-focus-outline: var(--drogo-color-focus);
+  --color-primary-button-hover-background: var(--drogo-color-brand-hover);
+  --color-primary-button-hover-text: var(--drogo-brand-white);
+  --color-primary-button-hover-border: var(--drogo-color-brand-hover);
+  --color-secondary-button-background: transparent;
+  --color-secondary-button-text: var(--drogo-color-text);
+  --color-secondary-button-border: var(--drogo-color-text);
+  --color-secondary-button-hover-background: var(--drogo-color-text);
+  --color-secondary-button-hover-text: var(--drogo-brand-white);
+  --color-secondary-button-hover-border: var(--drogo-color-text);
+  --color-input-background: var(--drogo-color-surface);
+  --color-input-text: var(--drogo-color-text);
+  --color-input-text-rgb: 0 0 0;
+  --color-input-border: var(--drogo-color-border);
+  --color-success: var(--drogo-color-feedback-success);
+
+  /* Typography aliases consumed by Horizon's generated presets */
+  --font-body--family: var(--drogo-font-family);
+  --font-subheading--family: var(--drogo-font-family);
+  --font-heading--family: var(--drogo-font-family);
+  --font-accent--family: var(--drogo-font-family);
+  --font-body--weight: var(--drogo-font-regular);
+  --font-subheading--weight: var(--drogo-font-medium);
+  --font-heading--weight: var(--drogo-font-semibold);
+  --font-accent--weight: var(--drogo-font-medium);
+  --font-paragraph--family: var(--drogo-font-family);
+  --font-paragraph--size: var(--drogo-type-body);
+  --font-paragraph--line-height: 1.45;
+  --font-heading--spacing: var(--drogo-tracking-none);
+  --font-h1--family: var(--drogo-font-family);
+  --font-h1--size: var(--drogo-type-h1);
+  --font-h1--line-height: var(--drogo-leading-heading);
+  --font-h1--spacing: var(--drogo-tracking-none);
+  --font-h2--family: var(--drogo-font-family);
+  --font-h2--size: var(--drogo-type-h2);
+  --font-h2--line-height: var(--drogo-leading-heading);
+  --font-h2--spacing: var(--drogo-tracking-none);
+  --font-h3--family: var(--drogo-font-family);
+  --font-h3--size: var(--drogo-type-h3);
+  --font-h3--line-height: var(--drogo-leading-heading);
+  --font-h3--spacing: var(--drogo-tracking-none);
+  --font-h4--family: var(--drogo-font-family);
+  --font-h4--size: var(--drogo-type-h4);
+  --font-h4--line-height: var(--drogo-leading-heading);
+  --font-h4--spacing: var(--drogo-tracking-none);
+  --font-h5--family: var(--drogo-font-family);
+  --font-h5--size: var(--drogo-type-h5);
+  --font-h5--line-height: var(--drogo-leading-heading);
+  --font-h5--spacing: var(--drogo-tracking-none);
+  --font-h6--family: var(--drogo-font-family);
+  --font-h6--size: var(--drogo-type-h6);
+  --font-h6--line-height: var(--drogo-leading-heading);
+  --font-h6--spacing: var(--drogo-tracking-none);
+
+  /* Component presets retained for Horizon's existing markup */
+  --style-border-radius-inputs: var(--drogo-input-radius);
+  --style-border-radius-buttons-primary: var(--drogo-button-radius);
+  --style-border-radius-buttons-secondary: var(--drogo-button-radius);
+  --style-border-radius-popover: var(--drogo-radius-lg);
+  --style-border-radius-lg: var(--drogo-radius-lg);
+  --style-border-radius-md: var(--drogo-radius-md);
+  --style-border-radius-sm: var(--drogo-radius-sm);
+  --style-border-radius-xs: var(--drogo-radius-xs);
+  --animation-speed-fast: var(--drogo-motion-fast);
+  --animation-speed: var(--drogo-motion-base);
+  --animation-speed-medium: var(--drogo-motion-base);
+  --animation-speed-slow: var(--drogo-motion-slow);
+  --animation-easing: var(--drogo-ease-standard);
+}
+
+/* Base brand application */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  color: var(--drogo-color-text);
+  background: var(--drogo-color-surface);
+  font-family: var(--drogo-font-family);
+  font-weight: var(--drogo-font-regular);
+  font-optical-sizing: auto;
+  line-height: var(--drogo-leading-body);
+  letter-spacing: var(--drogo-tracking-none);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:where(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6) {
+  font-family: var(--drogo-font-family);
+  font-weight: var(--drogo-font-semibold);
+  font-optical-sizing: auto;
+  line-height: var(--drogo-leading-heading);
+  letter-spacing: -0.02em;
+}
+
+:where(h1, .h1) { font-size: var(--drogo-type-h1); }
+:where(h2, .h2) { font-size: var(--drogo-type-h2); }
+:where(h3, .h3) { font-size: var(--drogo-type-h3); }
+:where(h4, .h4) { font-size: var(--drogo-type-h4); }
+:where(h5, .h5) { font-size: var(--drogo-type-h5); }
+:where(h6, .h6) { font-size: var(--drogo-type-h6); }
+
+/* Shared storefront semantic typography utilities */
+.drogo-price { font-family: var(--drogo-font-family); font-weight: var(--drogo-font-bold); font-variant-numeric: tabular-nums; }
+.drogo-nav-text { font-family: var(--drogo-font-family); font-size: var(--drogo-type-body-sm); font-weight: var(--drogo-font-medium); line-height: var(--drogo-leading-ui); }
+
+/* Below-the-fold static rendering optimization */
+:is(
+  .section-drogo-certification-banner,
+  .drogo-pain-points,
+  .drogo-flip-reviews,
+  .drogo-curated-collections,
+  .drogo-category-mosaic,
+  .drogo-why-choose,
+  .drogo-faq-section,
+  .section-related-searches,
+  .drogo-footer
+) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
+}
+
+:where(button, .button, [type="button"], [type="submit"]) {
+  font-family: var(--drogo-font-family);
+  transition:
+    background-color var(--drogo-motion-fast) var(--drogo-ease-standard),
+    border-color var(--drogo-motion-fast) var(--drogo-ease-standard),
+    color var(--drogo-motion-fast) var(--drogo-ease-standard);
+}
+
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--drogo-color-focus);
+  outline-offset: 3px;
+}
+
+/* Reusable Drogo primitives for custom sections and blocks */
+.drogo-container {
+  width: min(100% - 2 * var(--drogo-layout-page-gutter), var(--drogo-layout-content-max));
+  margin-inline: auto;
+}
+
+.drogo-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--drogo-layout-grid-gap);
+}
+
+.drogo-h1 {
+  font: var(--drogo-font-medium) var(--drogo-type-h1) / var(--drogo-leading-heading) var(--drogo-font-family);
+  letter-spacing: var(--drogo-tracking-none);
+}
+
+.drogo-h2 {
+  font: var(--drogo-font-medium) var(--drogo-type-h2) / var(--drogo-leading-heading) var(--drogo-font-family);
+  letter-spacing: var(--drogo-tracking-none);
+}
+
+.drogo-body {
+  font: var(--drogo-font-regular) var(--drogo-type-body) / var(--drogo-leading-body) var(--drogo-font-family);
+}
+
+.drogo-eyebrow {
+  font: var(--drogo-font-regular) var(--drogo-type-label) / var(--drogo-leading-ui) var(--drogo-font-family);
+  letter-spacing: var(--drogo-tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+.drogo-button {
+  min-height: var(--drogo-control-height-md);
+  padding-inline: var(--drogo-control-padding-x);
+  border: var(--drogo-border-default) solid transparent;
+  border-radius: var(--drogo-button-radius);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--drogo-space-2);
+  font: var(--drogo-font-regular) 1rem / var(--drogo-leading-ui) var(--drogo-font-family);
+  transition: all var(--drogo-motion-base) var(--drogo-ease-standard);
+}
+
+.drogo-button--primary {
+  color: var(--drogo-brand-white);
+  background: var(--drogo-color-brand);
+  border-color: var(--drogo-color-brand);
+}
+
+.drogo-button--primary:hover {
+  background: var(--drogo-color-brand-hover);
+  border-color: var(--drogo-color-brand-hover);
+}
+
+.drogo-product-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--drogo-space-component-gap);
+}
+
+.drogo-product-card__media {
+  aspect-ratio: var(--drogo-ratio-product);
+  overflow: hidden;
+  position: relative;
+}
+
+.drogo-product-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.drogo-product-card__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--drogo-space-3);
+}
+
+.drogo-product-card__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--drogo-space-3);
+}
+
+@media (max-width: 61.8125rem) {
+  .drogo-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 46.8125rem) {
+  :root {
+    --drogo-layout-grid-gap: var(--drogo-layout-grid-gap-mobile);
+  }
+
+  .drogo-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* Global homepage content width control */
+@media screen and (min-width: 990px) {
+  .template-index .drogo-global-content-width {
+    width: 100%;
+    max-width: var(--drogo-homepage-max-width, 1440px);
+    margin-inline: auto;
+    box-sizing: border-box;
+  }
+}

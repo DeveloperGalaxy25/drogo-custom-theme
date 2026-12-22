@@ -93,6 +93,9 @@
         else
           assign products = recommendations.products
         endif
+
+        assign products = products | where: 'available', true
+        assign available_recommendation_count = products.size | at_most: section.settings.max_products
       %}
       {% capture list_items %}
         {% for product in products limit: section.settings.max_products %}
@@ -145,7 +148,7 @@
             {% render 'resource-list-carousel',
               ref: 'resourceListCarousel',
               slides: slides,
-              slide_count: recommendations.products.size,
+              slide_count: available_recommendation_count,
               settings: section.settings
             %}
         {% endcase %}
@@ -169,7 +172,7 @@
           {% render 'resource-list-carousel',
             ref: 'resourceListCarouselMobile',
             slides: slides,
-            slide_count: recommendations.products.size,
+            slide_count: available_recommendation_count,
             settings: section.settings
           %}
         </div>

@@ -1,0 +1,33 @@
+<div class="drogo-pdp__block drogo-pdp__block--drogo-pdp-variant-picker" {{ block.shopify_attributes }}>
+                {% unless product.has_only_default_variant %}
+                  <div class="drogo-pdp__variants">
+                    {% for option in product.options_with_values %}
+                      <fieldset class="drogo-pdp__option" data-option-index="{{ forloop.index0 }}">
+                        <legend>{{ option.name | escape }}{% if block.settings.show_selected %}: <span data-dp-selected-option>{{ option.selected_value | escape }}</span>{% endif %}</legend>
+                        <div class="drogo-pdp__option-values">
+                          {% for value in option.values %}
+                            <label class="drogo-pdp__option-value">
+                              <input type="radio" name="options[{{ option.name | escape }}]" value="{{ value | escape }}" {% if option.selected_value == value %}checked{% endif %}>
+                              <span>{{ value | escape }}</span>
+                            </label>
+                          {% endfor %}
+                        </div>
+                      </fieldset>
+                    {% endfor %}
+                  </div>
+                {% endunless %}
+              
+</div>
+{% schema %}
+{
+  "name": "Variant selector",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_selected",
+      "label": "Show selected option value",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

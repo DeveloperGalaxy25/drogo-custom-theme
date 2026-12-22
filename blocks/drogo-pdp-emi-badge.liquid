@@ -1,0 +1,103 @@
+<div class="drogo-pdp__block drogo-pdp__block--drogo-pdp-emi-badge" {{ block.shopify_attributes }}>
+                {% capture emi_badge_content %}
+                  {% if block.settings.show_icon %}
+                    <span class="drogo-pdp__emi-icon" aria-hidden="true">{% if block.settings.icon != blank %}{{ block.settings.icon | image_url: width: 80 | image_tag: loading: 'lazy', alt: '' }}{% else %}◷{% endif %}</span>
+                  {% endif %}
+                  <span class="drogo-pdp__emi-copy">
+                    {% if block.settings.prefix != blank %}<span>{{ block.settings.prefix | escape }}</span>{% endif %}
+                    {% if block.settings.amount != blank %}<strong>{{ block.settings.amount | escape }}</strong>{% endif %}
+                    {% if block.settings.suffix != blank %}<span>{{ block.settings.suffix | escape }}</span>{% endif %}
+                  </span>
+                  {% if block.settings.show_arrow %}<span class="drogo-pdp__emi-arrow" aria-hidden="true">→</span>{% endif %}
+                {% endcapture %}
+                {% if block.settings.url != blank %}
+                  <a class="drogo-pdp__emi" href="{{ block.settings.url }}" style="--dp-emi-bg:{{ block.settings.background }};--dp-emi-color:{{ block.settings.text_color }};--dp-emi-amount:{{ block.settings.amount_color }};--dp-emi-size:{{ block.settings.font_size }}px;--dp-emi-mobile-size:{{ block.settings.mobile_font_size }}px">{{ emi_badge_content }}</a>
+                {% else %}
+                  <div class="drogo-pdp__emi" style="--dp-emi-bg:{{ block.settings.background }};--dp-emi-color:{{ block.settings.text_color }};--dp-emi-amount:{{ block.settings.amount_color }};--dp-emi-size:{{ block.settings.font_size }}px;--dp-emi-mobile-size:{{ block.settings.mobile_font_size }}px">{{ emi_badge_content }}</div>
+                {% endif %}
+              
+</div>
+{% schema %}
+{
+  "name": "EMI badge",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_icon",
+      "label": "Show icon",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "icon",
+      "label": "Custom EMI icon"
+    },
+    {
+      "type": "text",
+      "id": "prefix",
+      "label": "Prefix",
+      "default": "No Cost EMI"
+    },
+    {
+      "type": "text",
+      "id": "amount",
+      "label": "EMI amount"
+    },
+    {
+      "type": "text",
+      "id": "suffix",
+      "label": "Suffix",
+      "default": "available"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrow",
+      "label": "Show arrow",
+      "default": false
+    },
+    {
+      "type": "url",
+      "id": "url",
+      "label": "EMI details link"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Desktop font size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "mobile_font_size",
+      "label": "Mobile font size",
+      "min": 9,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#F0FFF9"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#078A3D"
+    },
+    {
+      "type": "color",
+      "id": "amount_color",
+      "label": "Amount color",
+      "default": "#171717"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,11 @@
+{% if block.settings.heading != blank %}
+<details class="drogo-pdp-accordion" {% if block.settings.open_by_default %}open{% endif %} {{ block.shopify_attributes }}>
+<summary><span>{{ block.settings.heading | escape }}</span><span aria-hidden="true">⌄</span></summary><div class="drogo-pdp-accordion__content rte">{{ block.settings.content }}</div>
+</details>
+<style>
+.drogo-pdp-accordion{border-top:1px solid {{ block.settings.border_color }}}.drogo-pdp-accordion:last-child{border-bottom:1px solid {{ block.settings.border_color }}}.drogo-pdp-accordion summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 2px;cursor:pointer;list-style:none;font-size:13px;font-weight:600}.drogo-pdp-accordion summary::-webkit-details-marker{display:none}.drogo-pdp-accordion__content{padding:0 2px 16px;font-size:13px;line-height:1.6}
+</style>
+{% endif %}
+{% schema %}
+{"name":"Drogo: Product accordion","tag":null,"settings":[{"type":"text","id":"heading","label":"Heading","default":"Product details"},{"type":"richtext","id":"content","label":"Content","default":"<p>Add product information here.</p>"},{"type":"checkbox","id":"open_by_default","label":"Open by default","default":false},{"type":"color","id":"border_color","label":"Divider color","default":"#E8E8E8"}]}
+{% endschema %}

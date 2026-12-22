@@ -42,11 +42,28 @@
 
   <theme-drawer
     id="cart-drawer"
+    data-modal
     data-skip-node-update
   >
     <dialog
       ref="panel"
       class="theme-drawer__dialog color-custom-drawer"
+      style="
+        --drogo-cart-delivery-bg: {{ settings.drogo_cart_delivery_bg | default: '#151515' }};
+        --drogo-cart-delivery-color: {{ settings.drogo_cart_delivery_color | default: '#ffffff' }};
+        --drogo-cart-delivery-size: {{ settings.drogo_cart_delivery_font_size | default: 13 }}px;
+        --drogo-cart-header-bg: {{ settings.drogo_cart_header_bg | default: '#ffffff' }};
+        --drogo-cart-header-color: {{ settings.drogo_cart_header_color | default: '#171717' }};
+        --drogo-cart-header-size: {{ settings.drogo_cart_header_font_size | default: 21 }}px;
+        --drogo-cart-header-padding: {{ settings.drogo_cart_header_padding | default: 14 }}px;
+        --drogo-cart-savings-bg: {{ settings.drogo_cart_savings_bg | default: '#08a65a' }};
+        --drogo-cart-savings-color: {{ settings.drogo_cart_savings_color | default: '#ffffff' }};
+        --drogo-cart-policy-bg: {{ settings.drogo_cart_policy_bg | default: '#ffffff' }};
+        --drogo-cart-policy-text: {{ settings.drogo_cart_policy_text | default: '#222222' }};
+        --drogo-cart-policy-muted: {{ settings.drogo_cart_policy_muted | default: '#888888' }};
+        --drogo-cart-policy-radius: {{ settings.drogo_cart_policy_radius | default: 14 }}px;
+        --drogo-cart-benefits-text: {{ settings.drogo_cart_benefits_text | default: '#222222' }};
+      "
       aria-labelledby="cart-drawer-heading"
       cart-summary-sticky="true"
     >
@@ -63,61 +80,28 @@
           class="cart-drawer__inner{% if cart.empty? %} cart-drawer--empty{% endif %}"
           data-hydration-key="cart-drawer-inner"
         >
-          {%- if cart.empty? -%}
-            <div class="theme-drawer__header">
-              <button
-                on:click="#cart-drawer/close"
-                class="theme-drawer__close-button cart-drawer__close-button--empty"
-                type="button"
-                aria-label="{{ 'actions.close' | t }}"
-              >
-                <span class="svg-wrapper">
-                  {{- 'icon-close.svg' | inline_asset_content -}}
-                </span>
-              </button>
-            </div>
-          {%- else -%}
-            {% capture cart_badge_html %}
-              <span
-                class="theme-drawer__badge{% if cart.item_count == 0 %} visually-hidden{% endif %}"
-                aria-hidden="true"
-                {% if cart.item_count <= 99 %}
-                  data-maintain-ratio
-                {% endif %}
-              >
-                {{- cart.item_count -}}
-              </span>
-              {% if cart.item_count > 0 %}
-                <span class="visually-hidden">
-                  {{ 'accessibility.cart_count' | t }}: {{ cart.item_count }}
-                </span>
-              {% endif %}
-            {% endcapture %}
-            {% assign cart_drawer_title = 'content.cart_title' | t %}
-            {% render 'theme-drawer-header',
-              title: cart_drawer_title,
-              drawer_id: 'cart-drawer',
-              heading_id: 'cart-drawer-heading',
-              title_append: cart_badge_html
-            %}
-          {%- endif -%}
+          {% render 'cart-drawer-header' %}
 
           {% capture cart_items_children %}
             {%- if cart.empty? -%}
               {{ empty_cart_drawer_content }}
             {%- else -%}
-              <scroll-hint
-                class="cart-drawer__content"
-                aria-label="{{ 'accessibility.cart' | t }}"
-              >
-                <scroll-hint class="cart-drawer__items">
-                  {% render 'cart-products', context: 'drawer' %}
+              <div class="cart-drawer__content" aria-label="{{ 'accessibility.cart' | t }}">
+                <scroll-hint class="cart-drawer__scroll-area">
+                  <div class="cart-drawer__items">
+                    {% render 'cart-products', context: 'drawer' %}
+                  </div>
+
+                  {% render 'drogo-cart-progress-recommendations' %}
+                  {% render 'drogo-cart-promotional-deals' %}
+                  {% render 'drogo-cart-cancellation-policy' %}
+                  {% render 'drogo-cart-trust-benefits' %}
                 </scroll-hint>
 
                 <div class="cart-drawer__summary">
                   {% render 'cart-summary', section_id: 'cart-drawer-section' %}
                 </div>
-              </scroll-hint>
+              </div>
             {%- endif -%}
           {% endcapture %}
           {% render 'cart-items-component',
@@ -137,15 +121,25 @@
 
 {% stylesheet %}
   cart-drawer-component {
-    --cart-drawer-padding: var(--theme-drawer-padding);
+    /* Keep one predictable horizontal gutter for every drawer block. */
+    --cart-drawer-padding: clamp(16px, 3.5vw, 24px);
     --font-paragraph--line-height: 1;
     display: contents;
+  }
+
+  #cart-drawer .theme-drawer__dialog {
+    --theme-drawer-width: min(100vw, 36rem);
+    width: var(--theme-drawer-width);
+    max-width: 100%;
+    box-shadow: 0 1.25rem 4rem rgb(0 0 0 / 0.18);
   }
 
   .cart-drawer__inner {
     display: flex;
     flex-direction: column;
+    width: 100%;
     height: 100%;
+    min-height: 0;
     overflow: hidden;
   }
 
@@ -157,18 +151,32 @@
 
   .cart-drawer__content {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
+    min-height: 0;
     padding: 0;
     background-color: var(--color-background);
-    flex-grow: 1;
+    overflow: hidden;
+  }
+
+  #cart-drawer .cart-drawer__scroll-area {
+    display: block;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    -webkit-overflow-scrolling: touch;
   }
 
   .cart-drawer__items {
     display: flex;
     flex-direction: column;
+    min-height: 0;
     padding-inline: var(--cart-drawer-padding);
-    overflow-y: auto;
+    overflow: visible;
   }
 
   .cart-drawer__items .cart-items__table-row {
@@ -188,29 +196,54 @@
     margin-block-end: 0;
   }
 
+  /* Align product rows, reward cards, promo cards and summary to the same drawer gutter. */
+  #cart-drawer .cart-drawer__items {
+    padding-inline: var(--cart-drawer-padding);
+  }
+
+  #cart-drawer .drogo-cart-rewards,
+  #cart-drawer .drogo-cart-promo {
+    margin-inline: var(--cart-drawer-padding);
+    max-width: calc(100% - (2 * var(--cart-drawer-padding)));
+    box-sizing: border-box;
+  }
+
+  #cart-drawer .cart-drawer__summary {
+    padding-inline: var(--cart-drawer-padding);
+  }
+
+  @media screen and (max-width: 749px) {
+    #cart-drawer .cart-drawer__summary {
+      padding-inline: var(--cart-drawer-padding);
+    }
+  }
+
   .cart-drawer__close-button--empty {
     margin-inline-start: auto;
   }
 
   .cart-drawer__summary {
-    --cart-drawer-summary-padding: var(--padding-lg);
+    --cart-drawer-summary-padding: 20px;
 
-    position: sticky;
-    bottom: 0;
+    position: relative;
     z-index: 1;
     display: flex;
+    flex: 0 0 auto;
     flex-direction: column;
-    align-items: center;
-    gap: var(--gap-xl);
+    align-items: stretch;
+    gap: var(--gap-lg);
     padding: var(--cart-drawer-summary-padding);
-    margin-top: auto;
+    margin-top: 0;
     background-color: var(--color-background);
-    /* stylelint-disable-next-line color-named */
-    mask-image: linear-gradient(to bottom, transparent, black var(--cart-drawer-summary-padding));
+    border-top: var(--style-border-width) solid rgb(var(--color-foreground-rgb) / var(--opacity-10-25));
 
     @media screen and (min-width: 750px) {
-      --cart-drawer-summary-padding: var(--padding-2xl);
+      --cart-drawer-summary-padding: 24px;
     }
+  }
+
+  .theme-drawer__dialog[cart-summary-sticky='false'] .cart-drawer__content {
+    overflow-y: auto;
   }
 
   .theme-drawer__dialog[cart-summary-sticky='false'] .cart-drawer__summary {
@@ -219,7 +252,9 @@
   }
 
   .theme-drawer__dialog[cart-summary-sticky='false'] .cart-drawer__items {
-    overflow: unset;
+    flex: 0 0 auto;
+    overflow: visible;
+    scrollbar-gutter: auto;
   }
 
   .cart-actions summary {
@@ -244,7 +279,8 @@
     text-align: center;
     align-items: center;
     justify-content: center;
-    min-height: auto;
+    min-height: 0;
+    overflow-y: auto;
   }
 
   .cart-drawer--empty .cart-drawer__items {
@@ -275,4 +311,183 @@
       background: transparent;
     }
   }
+
+
+  /* Drogo cart drawer: scroll the merchandising content while keeping the order footer pinned. */
+  #cart-drawer .cart-drawer__summary {
+    flex: 0 0 auto;
+    gap: .55rem;
+    padding: .8rem clamp(14px, 3.5vw, 22px) max(.85rem, env(safe-area-inset-bottom));
+    margin: 0;
+    border-top: 1px solid rgb(0 0 0 / .10);
+    background: #fff;
+    box-shadow: 0 -4px 16px rgb(0 0 0 / .035);
+  }
+
+  #cart-drawer .cart-drawer__summary .cart-totals {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+  }
+
+  #cart-drawer .cart-drawer__summary .cart-totals__container {
+    order: 1;
+    display: block;
+  }
+
+  #cart-drawer .cart-drawer__summary .cart-totals__total {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: .5rem;
+    row-gap: .12rem;
+    font-weight: 500;
+  }
+
+  #cart-drawer .cart-drawer__summary .cart-totals__total-label {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    font-size: .76rem;
+    color: #777;
+    font-weight: 500;
+  }
+
+  #cart-drawer .cart-drawer__summary .cart-totals__total-label::after {
+    content: "⌃";
+    display: inline-block;
+    margin-inline-start: .35rem;
+    color: #ef542f;
+    font-size: .95rem;
+    font-weight: 700;
+  }
+
+  #cart-drawer .cart-drawer__summary .cart-totals__total-value {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: .95rem;
+    line-height: 1.2;
+    font-weight: 750;
+  }
+
+  #cart-drawer .cart-drawer__summary .drogo-cart-applied-savings {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    align-self: center;
+    padding: .2rem .45rem;
+    color: #198b45;
+    background: #e4f6e9;
+    border-radius: 999px;
+    font-size: .65rem;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  #cart-drawer .cart-drawer__summary .cart-totals__tax-note,
+  #cart-drawer .cart-drawer__summary .cart-totals__installments {
+    display: none;
+  }
+
+  #cart-drawer .cart-drawer__summary .cart-actions {
+    order: 2;
+    margin: .25rem 0 0;
+    border: 0;
+  }
+
+  #cart-drawer .cart-drawer__summary .cart-discount__summary {
+    min-height: 2rem;
+  }
+
+  #cart-drawer .cart-drawer__summary .cart__ctas {
+    margin-top: 0;
+  }
+
+  #cart-drawer .cart-drawer__summary .cart__checkout-button {
+    min-height: 2.8rem;
+    height: auto;
+    padding: .7rem 1rem;
+    border-radius: .45rem;
+    background: #f4512a;
+    color: #fff;
+    font-size: .92rem;
+    font-weight: 700;
+    text-transform: none;
+  }
+
+  #cart-drawer .cart-drawer__summary .cart__checkout-button .button-text {
+    font-size: inherit;
+  }
+
+  @media (max-width: 420px) {
+    #cart-drawer .cart-drawer__summary {
+      padding-inline: .8rem;
+    }
+  }
+\n
+  /* Drogo: keep merchandising blocks scrollable and the order summary visible. */
+  #cart-drawer .theme-drawer__dialog {
+    height: auto;
+    max-height: 100dvh;
+    min-height: 0;
+  }
+
+  #cart-drawer .cart-drawer__inner {
+    height: auto;
+    max-height: 100dvh;
+    min-height: 0;
+  }
+
+  #cart-drawer .cart-items-component {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  #cart-drawer .cart-drawer__content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  #cart-drawer .cart-drawer__scroll-area {
+    display: block;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    overscroll-behavior: contain;
+  }
+
+  #cart-drawer .cart-drawer__scroll-area::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  #cart-drawer .cart-drawer__summary {
+    position: relative;
+    flex: 0 0 auto;
+    margin-top: 0;
+    z-index: 4;
+  }
+
+  #cart-drawer .theme-drawer__dialog[cart-summary-sticky='false'] .cart-drawer__content {
+    overflow: hidden;
+  }
+
+  #cart-drawer .theme-drawer__dialog[cart-summary-sticky='false'] .cart-drawer__summary {
+    position: relative;
+  }
+
 {% endstylesheet %}
+

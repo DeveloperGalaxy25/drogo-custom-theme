@@ -1,0 +1,41 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "drogo-generic-page",
+      "settings": {
+        "show_breadcrumbs": false,
+        "eyebrow": "DROGO INFORMATION",
+        "show_title": true,
+        "show_toc": true,
+        "toc_label": "ON THIS PAGE",
+        "content_width": 1200,
+        "reading_width": 760,
+        "top_spacing": 64,
+        "bottom_spacing": 80,
+        "show_contact": true,
+        "contact_eyebrow": "NEED ASSISTANCE?",
+        "contact_heading": "Still have questions?",
+        "contact_description": "Our team is here to help with your questions and concerns.",
+        "contact_button_label": "Contact us",
+        "empty_heading": "Content coming soon",
+        "empty_message": "We're preparing this page. Please check back soon.",
+        "background": "#FFFFFF",
+        "surface": "#F3F4F6",
+        "text_color": "#111111",
+        "muted_color": "#666666",
+        "accent_color": "#F04B32",
+        "border_color": "#E5E5E5"
+      }
+    }
+  },
+  "order": ["main"]
+}

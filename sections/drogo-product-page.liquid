@@ -1,0 +1,3607 @@
+{% comment %}
+  Drogo standalone product page.
+  Replaces Horizon's product-information section for the product template.
+{% endcomment %}
+{% assign current_variant = product.selected_or_first_available_variant %}
+{% assign first_media = product.selected_or_first_available_variant.featured_media | default: product.featured_media %}
+<section id="DrogoPDP-{{ section.id }}" class="drogo-pdp" data-section-id="{{ section.id }}">
+  <div class="drogo-pdp__layout">
+    <div class="drogo-pdp__gallery" data-dp-gallery>
+      <div class="drogo-pdp__thumb-rail">
+        {% if product.media.size > 1 %}
+          <button class="drogo-pdp__thumb-nav drogo-pdp__thumb-nav--up" type="button" data-dp-thumb-up aria-label="Scroll thumbnails up" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        {% endif %}
+        <div class="drogo-pdp__thumbs" role="list" aria-label="Product media thumbnails">
+          {% for media in product.media %}
+            <button class="drogo-pdp__thumb{% if media.id == first_media.id %} is-active{% endif %}" type="button" data-dp-thumb data-media-id="{{ media.id }}" aria-label="Show media {{ forloop.index }}">
+              {% if media.preview_image %}
+                {{ media.preview_image | image_url: width: 180 | image_tag: loading: 'lazy', alt: media.alt | default: product.title }}
+              {% endif %}
+            </button>
+          {% endfor %}
+        </div>
+        {% if product.media.size > 1 %}
+          <button class="drogo-pdp__thumb-nav drogo-pdp__thumb-nav--down" type="button" data-dp-thumb-down aria-label="Scroll thumbnails down">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        {% endif %}
+      </div>
+      <div class="drogo-pdp__stage">
+        <button class="drogo-pdp__share" type="button" data-dp-share aria-label="Share {{ product.title | escape }}" title="Share product">
+          {% render 'icon-share' %}
+        </button>
+        {% for media in product.media %}
+          <div class="drogo-pdp__media{% if media.id == first_media.id %} is-active{% endif %}" data-dp-media data-media-id="{{ media.id }}" {% unless media.id == first_media.id %}hidden{% endunless %}>
+            {% case media.media_type %}
+              {% when 'image' %}
+                {{ media | image_url: width: 1800 | image_tag: loading: 'eager', fetchpriority: 'high', alt: media.alt | default: product.title }}
+              {% when 'video' %}
+                {{ media | video_tag: controls: true, image_size: '1200x' }}
+              {% when 'external_video' %}
+                {{ media | external_video_tag }}
+              {% when 'model' %}
+                {{ media | model_viewer_tag }}
+            {% endcase %}
+          </div>
+        {% endfor %}
+        {% if product.media.size > 1 %}
+          <button class="drogo-pdp__arrow drogo-pdp__arrow--prev" type="button" data-dp-prev aria-label="Previous image">
+            {% render 'icon-chevron-left' %}
+          </button>
+          <button class="drogo-pdp__arrow drogo-pdp__arrow--next" type="button" data-dp-next aria-label="Next image">
+            {% render 'icon-chevron-right' %}
+          </button>
+        {% endif %}
+      </div>
+      <div class="drogo-pdp__mobile-dots" aria-label="Gallery pagination">
+        {% for media in product.media %}<button type="button" data-dp-dot data-media-id="{{ media.id }}" aria-label="Go to image {{ forloop.index }}" class="{% if media.id == first_media.id %}is-active{% endif %}"></button>{% endfor %}
+      </div>
+    </div>
+
+    <div class="drogo-pdp__details">
+      {% assign product_form_id = 'DrogoProductForm-' | append: section.id %}
+      {% form 'product', product, id: product_form_id, class: 'drogo-pdp__form', novalidate: 'novalidate' %}
+        <input type="hidden" name="id" value="{{ current_variant.id }}" data-dp-variant-id>
+        {% for block in section.blocks %}
+          <div class="drogo-pdp__block drogo-pdp__block--{{ block.type }}" {{ block.shopify_attributes }}>
+            {% case block.type %}
+              {% when 'title' %}
+                {% render 'drogo-preorder-badge', product: product, badge_class: 'drogo-pdp__preorder-badge' %}
+                <h1 class="drogo-pdp__title">{{ product.title | escape }}</h1>
+              {% when 'rating' %}
+                {% if block.settings.show %}
+                  <div class="drogo-pdp__rating" style="--dp-accent:{{ block.settings.accent }};--dp-bg:{{ block.settings.background }}">
+                    <span aria-hidden="true">★</span><strong>{{ block.settings.rating }}</strong>
+                    {% if block.settings.review_count != blank %}<span>({{ block.settings.review_count }})</span>{% endif %}
+                    {% if block.settings.label != blank %}<span>{{ block.settings.label | escape }}</span>{% endif %}
+                  </div>
+                {% endif %}
+              {% when 'price' %}
+                <div class="drogo-pdp__price-card" style="--dp-price-bg:{{ block.settings.card_background }};--dp-price-border:{{ block.settings.card_border }};--dp-price-card-padding:{{ block.settings.card_padding_desktop | default: 0 }}px;--dp-price-card-padding-mobile:{{ block.settings.card_padding_mobile | default: 0 }}px;--dp-price-card-radius:{{ block.settings.card_radius | default: 22 }}px;--dp-price-border-width:{{ block.settings.card_border_width | default: 1 }}px;--dp-price-gap:{{ block.settings.price_gap | default: 10 }}px;--dp-price-row-padding:{{ block.settings.price_row_padding_desktop | default: 0 }}px;--dp-price-row-padding-mobile:{{ block.settings.price_row_padding_mobile | default: 0 }}px">
+                  <div class="drogo-pdp__price" data-dp-price style="--dp-price-size:{{ block.settings.price_font_size }}px;--dp-current-color:{{ block.settings.current_color }};--dp-compare-color:{{ block.settings.compare_color }};--dp-compare-size:{{ block.settings.compare_font_size }}px">
+                    {% if block.settings.show_current_price != false %}<span class="drogo-pdp__price-current">{{ current_variant.price | money }}</span>{% endif %}
+                    {% if block.settings.show_compare_price != false %}<s class="drogo-pdp__price-compare" {% unless current_variant.compare_at_price > current_variant.price %}hidden{% endunless %}>{{ current_variant.compare_at_price | money }}</s>{% endif %}
+                  </div>
+                </div>
+              {% when 'discount' %}
+                {% assign discount_amount = current_variant.compare_at_price | minus: current_variant.price | times: 100.0 | divided_by: current_variant.compare_at_price | round %}
+                {% if current_variant.compare_at_price > current_variant.price or block.settings.discount_fallback != blank %}
+                  <span class="drogo-pdp__discount" data-dp-discount data-discount-label="{{ block.settings.discount_label | escape }}" data-discount-fallback="{{ block.settings.discount_fallback | escape }}"
+                    style="--dp-discount-bg:{{ block.settings.background }};--dp-discount-color:{{ block.settings.color }};--dp-discount-size:{{ block.settings.font_size }}px;--dp-discount-mobile-size:{{ block.settings.mobile_font_size }}px">
+                    {% if current_variant.compare_at_price > current_variant.price %}{{ discount_amount }}% {{ block.settings.discount_label | escape }}{% else %}{{ block.settings.discount_fallback | escape }}{% endif %}
+                  </span>
+                {% endif %}
+              {% when 'emi_badge' %}
+                {% capture emi_badge_content %}
+                  {% if block.settings.show_icon %}
+                    <span class="drogo-pdp__emi-icon" aria-hidden="true">{% if block.settings.icon != blank %}{{ block.settings.icon | image_url: width: 80 | image_tag: loading: 'lazy', alt: '' }}{% else %}◷{% endif %}</span>
+                  {% endif %}
+                  <span class="drogo-pdp__emi-copy">
+                    {% if block.settings.prefix != blank %}<span>{{ block.settings.prefix | escape }}</span>{% endif %}
+                    {% if block.settings.amount != blank %}<strong>{{ block.settings.amount | escape }}</strong>{% endif %}
+                    {% if block.settings.suffix != blank %}<span>{{ block.settings.suffix | escape }}</span>{% endif %}
+                  </span>
+                  {% if block.settings.show_arrow %}<span class="drogo-pdp__emi-arrow" aria-hidden="true">→</span>{% endif %}
+                {% endcapture %}
+                {% if block.settings.url != blank %}
+                  <a class="drogo-pdp__emi" href="{{ block.settings.url }}" style="--dp-emi-bg:{{ block.settings.background }};--dp-emi-color:{{ block.settings.text_color }};--dp-emi-amount:{{ block.settings.amount_color }};--dp-emi-size:{{ block.settings.font_size }}px;--dp-emi-mobile-size:{{ block.settings.mobile_font_size }}px">{{ emi_badge_content }}</a>
+                {% else %}
+                  <div class="drogo-pdp__emi" style="--dp-emi-bg:{{ block.settings.background }};--dp-emi-color:{{ block.settings.text_color }};--dp-emi-amount:{{ block.settings.amount_color }};--dp-emi-size:{{ block.settings.font_size }}px;--dp-emi-mobile-size:{{ block.settings.mobile_font_size }}px">{{ emi_badge_content }}</div>
+                {% endif %}
+              {% when 'tax_note' %}
+                {% if block.settings.text != blank %}
+                  <small class="drogo-pdp__tax-note" style="--dp-tax-color:{{ block.settings.color }};--dp-tax-size:{{ block.settings.font_size }}px;--dp-tax-mobile-size:{{ block.settings.mobile_font_size }}px">{{ block.settings.text | escape }}</small>
+                {% endif %}
+              {% when 'upi_offer' %}
+                {% capture upi_markup %}
+                  <span class="drogo-pdp__upi-icon" aria-hidden="true">
+                    {% if block.settings.show_icon %}{% if block.settings.icon != blank %}{{ block.settings.icon | image_url: width: 96 | image_tag: loading: 'lazy', alt: '' }}{% else %}<span>％</span>{% endif %}{% endif %}
+                  </span>
+                  <span class="drogo-pdp__upi-copy">
+                    {% if block.settings.prefix != blank %}<span>{{ block.settings.prefix | escape }}</span>{% endif %}
+                    {% if block.settings.amount != blank %}<strong>{{ block.settings.amount | escape }}</strong>{% endif %}
+                    {% if block.settings.suffix != blank %}<span>{{ block.settings.suffix | escape }}</span>{% endif %}
+                  </span>
+                  {% if block.settings.show_arrow %}<span class="drogo-pdp__upi-arrow" aria-hidden="true">→</span>{% endif %}
+                {% endcapture %}
+                {% if block.settings.url != blank %}<a class="drogo-pdp__upi" href="{{ block.settings.url }}" role="note" style="--dp-upi-bg:{{ block.settings.background }};--dp-upi-color:{{ block.settings.text_color }};--dp-upi-amount-color:{{ block.settings.amount_color }};--dp-upi-icon-color:{{ block.settings.icon_color }};--dp-upi-size:{{ block.settings.font_size }}px;--dp-upi-mobile-size:{{ block.settings.mobile_font_size }}px">{{ upi_markup }}</a>
+                {% else %}<div class="drogo-pdp__upi" role="note" style="--dp-upi-bg:{{ block.settings.background }};--dp-upi-color:{{ block.settings.text_color }};--dp-upi-amount-color:{{ block.settings.amount_color }};--dp-upi-icon-color:{{ block.settings.icon_color }};--dp-upi-size:{{ block.settings.font_size }}px;--dp-upi-mobile-size:{{ block.settings.mobile_font_size }}px">{{ upi_markup }}</div>{% endif %}
+              {% when 'variant_picker' %}
+                {% unless product.has_only_default_variant %}
+                  <div class="drogo-pdp__variants">
+                    {% for option in product.options_with_values %}
+                      <fieldset class="drogo-pdp__option" data-option-index="{{ forloop.index0 }}">
+                        <legend>{{ option.name | escape }}{% if block.settings.show_selected %}: <span data-dp-selected-option>{{ option.selected_value | escape }}</span>{% endif %}</legend>
+                        <div class="drogo-pdp__option-values">
+                          {% for value in option.values %}
+                            <label class="drogo-pdp__option-value{% unless value.available %} is-unavailable{% endunless %}"{% unless value.available %} aria-disabled="true"{% endunless %}>
+                              <input
+                                type="radio"
+                                name="options[{{ option.name | escape }}]"
+                                value="{{ value | escape }}"
+                                data-option-value-available="{{ value.available }}"
+                                {% if option.selected_value == value %}checked{% endif %}
+                                {% unless value.available %}disabled{% endunless %}
+                              >
+                              <span>{{ value | escape }}</span>
+                            </label>
+                          {% endfor %}
+                        </div>
+                      </fieldset>
+                    {% endfor %}
+                  </div>
+                {% endunless %}
+              {% when 'quantity_buy' %}
+                <div class="drogo-pdp__purchase{% unless block.settings.show_quantity %} drogo-pdp__purchase--no-quantity{% endunless %}">
+                  {% if block.settings.show_quantity %}
+                    <div class="drogo-pdp__quantity" aria-label="Quantity">
+                      <button type="button" data-dp-qty-minus aria-label="Decrease quantity">−</button>
+                      <input name="quantity" type="number" min="1" value="1" inputmode="numeric" data-dp-quantity>
+                      <button type="button" data-dp-qty-plus aria-label="Increase quantity">+</button>
+                    </div>
+                  {% endif %}
+                  <div class="drogo-pdp__purchase-actions">
+                    <button
+                      class="drogo-pdp__add drogo-pdp__add-to-cart"
+                      type="button"
+                      data-dp-add-to-cart
+                      data-cart-label="{{ block.settings.cart_label | default: 'Add to cart' | escape }}"
+                      data-sold-label="{{ block.settings.sold_label | escape }}"
+                      {% unless current_variant.available %}disabled{% endunless %}
+                    >
+                      {% if current_variant.available %}{{ block.settings.cart_label | default: 'Add to cart' | escape }}{% else %}{{ block.settings.sold_label | escape }}{% endif %}
+                    </button>
+                    <button
+                      class="drogo-pdp__add drogo-pdp__buy-now"
+                      type="button"
+                      data-dp-buy-now
+                      data-buy-label="Buy now"
+                      data-sold-label="{{ block.settings.sold_label | escape }}"
+                      {% unless current_variant.available %}disabled{% endunless %}
+                    >
+                      {% if current_variant.available %}Buy now{% else %}{{ block.settings.sold_label | escape }}{% endif %}
+                    </button>
+                  </div>
+                </div>
+                <div class="drogo-pdp__native-checkout{% unless block.settings.show_dynamic_checkout %} drogo-pdp__native-checkout--trigger-only{% endunless %}" data-dp-native-checkout>
+                  {{ form | payment_button }}
+                </div>
+              {% when 'description' %}
+                {%- comment -%}Legacy description block intentionally suppressed. Product description is rendered inside the Product Details accordion.{%- endcomment -%}
+              {% when 'trust_benefits' %}
+                {%- comment -%}Legacy combined block retained for existing product templates.{%- endcomment -%}
+                <div class="drogo-pdp__benefits" style="--dp-benefit-bg:{{ block.settings.background }};--dp-benefit-border:{{ block.settings.border }}">
+                  {% for i in (1..3) %}
+                    {% capture icon_key %}icon_{{ i }}{% endcapture %}
+                    {% capture icon_image_key %}icon_image_{{ i }}{% endcapture %}
+                    {% capture icon_svg_key %}icon_svg_{{ i }}{% endcapture %}
+                    {% capture title_key %}title_{{ i }}{% endcapture %}
+                    {% capture copy_key %}copy_{{ i }}{% endcapture %}
+                    {% if block.settings[title_key] != blank or block.settings[copy_key] != blank %}
+                      <div>
+                        {% if block.settings[icon_image_key] != blank %}
+                          <span class="drogo-pdp__benefits-icon" aria-hidden="true">{{ block.settings[icon_image_key] | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}</span>
+                        {% elsif block.settings[icon_svg_key] != blank %}
+                          <span class="drogo-pdp__benefits-icon" aria-hidden="true">{{ block.settings[icon_svg_key] }}</span>
+                        {% elsif block.settings[icon_key] != blank %}
+                          <span class="drogo-pdp__benefits-icon drogo-pdp__benefits-icon--text" aria-hidden="true">{{ block.settings[icon_key] | escape }}</span>
+                        {% endif %}
+                        <strong>{{ block.settings[title_key] | escape }}</strong>
+                        <small>{{ block.settings[copy_key] | escape }}</small>
+                      </div>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              {% when 'trust_benefit' %}
+                <div class="drogo-pdp__benefit-item" style="--dp-benefit-bg:{{ block.settings.background }};--dp-benefit-border:{{ block.settings.border }};--dp-benefit-icon-size:{{ block.settings.icon_size }}px;--dp-benefit-icon-size-mobile:{{ block.settings.icon_size_mobile }}px;--dp-benefit-title-size:{{ block.settings.title_size }}px;--dp-benefit-title-size-mobile:{{ block.settings.title_size_mobile }}px;--dp-benefit-copy-size:{{ block.settings.copy_size }}px;--dp-benefit-copy-size-mobile:{{ block.settings.copy_size_mobile }}px;--dp-benefit-title-color:{{ block.settings.title_color }};--dp-benefit-copy-color:{{ block.settings.copy_color }};--dp-benefit-padding:{{ block.settings.padding }}px;--dp-benefit-padding-mobile:{{ block.settings.padding_mobile }}px;--dp-benefit-radius:{{ block.settings.radius }}px;--dp-benefit-border-width:{{ block.settings.border_width }}px;--dp-benefit-align:{{ block.settings.alignment }};--dp-benefit-text-align:{% if block.settings.alignment == 'flex-start' %}left{% elsif block.settings.alignment == 'flex-end' %}right{% else %}center{% endif %}">
+                  {% if block.settings.icon_image != blank %}
+                    <span class="drogo-pdp__benefit-icon" aria-hidden="true">{{ block.settings.icon_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}</span>
+                  {% elsif block.settings.icon_svg != blank %}
+                    <span class="drogo-pdp__benefit-icon" aria-hidden="true">{{ block.settings.icon_svg }}</span>
+                  {% elsif block.settings.icon_fallback != blank %}
+                    <span class="drogo-pdp__benefit-icon drogo-pdp__benefit-icon--text" aria-hidden="true">{{ block.settings.icon_fallback | escape }}</span>
+                  {% endif %}
+                  {% if block.settings.title != blank %}<strong>{{ block.settings.title | escape }}</strong>{% endif %}
+                  {% if block.settings.copy != blank %}<small>{{ block.settings.copy | escape }}</small>{% endif %}
+                </div>
+              {% when 'support' %}
+                {% assign wa_icon_size = block.settings.whatsapp_icon_size | default: 32 %}
+                {% assign bulk_icon_size = block.settings.bulk_icon_size | default: 40 %}
+                <div
+                  class="drogo-pdp__support"
+                  style="
+                    --support-gap: {{ block.settings.support_gap | default: 12 }}px;
+                    --support-gap-mobile: {{ block.settings.support_gap_mobile | default: 10 }}px;
+                    --support-columns: {% if block.settings.support_layout == 'row' %}2{% else %}1{% endif %};
+                    --support-columns-mobile: {% if block.settings.support_layout_mobile == 'row' %}2{% else %}1{% endif %};
+                  "
+                >
+                  {% if block.settings.whatsapp_enabled and block.settings.whatsapp_number != blank %}
+                    {% assign wa_number = block.settings.whatsapp_number | remove: '+' | remove: ' ' | remove: '-' %}
+                    <a
+                      class="drogo-pdp__support-card drogo-pdp__support-card--whatsapp"
+                      href="https://wa.me/{{ wa_number }}?text={{ block.settings.whatsapp_message | default: product.title | url_encode }}"
+                      target="_blank"
+                      rel="noopener"
+                      style="
+                        --support-card-bg: {{ block.settings.whatsapp_bg | default: '#E8F8EC' }};
+                        --support-card-color: {{ block.settings.whatsapp_text_color | default: '#16813B' }};
+                        --support-card-border: {{ block.settings.whatsapp_border_color | default: '#B8E5C3' }};
+                        --support-card-border-width: {{ block.settings.whatsapp_border_width | default: 1 }}px;
+                        --support-card-radius: {{ block.settings.whatsapp_radius | default: 14 }}px;
+                        --support-card-padding: {{ block.settings.whatsapp_padding | default: 14 }}px;
+                        --support-card-padding-mobile: {{ block.settings.whatsapp_padding_mobile | default: 12 }}px;
+                        --support-card-font-size: {{ block.settings.whatsapp_font_size | default: 16 }}px;
+                        --support-card-font-size-mobile: {{ block.settings.whatsapp_font_size_mobile | default: 14 }}px;
+                        --support-card-min-height: {{ block.settings.whatsapp_min_height | default: 64 }}px;
+                        --support-card-min-height-mobile: {{ block.settings.whatsapp_min_height_mobile | default: 56 }}px;
+                        --support-card-icon-size: {{ wa_icon_size }}px;
+                        --support-card-icon-size-mobile: {{ block.settings.whatsapp_icon_size_mobile | default: 28 }}px;
+                      "
+                    >
+                      <span class="drogo-pdp__support-icon" aria-hidden="true">
+                        {% if block.settings.whatsapp_icon != blank %}
+                          {{ block.settings.whatsapp_icon | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
+                        {% else %}
+                          {{ block.settings.whatsapp_icon_fallback | default: '●' | escape }}
+                        {% endif %}
+                      </span>
+                      <span class="drogo-pdp__support-label">{{ block.settings.whatsapp_label | escape }}</span>
+                    </a>
+                  {% endif %}
+                  {% if block.settings.bulk_enabled %}
+                    <a
+                      class="drogo-pdp__support-card drogo-pdp__support-card--bulk"
+                      href="{{ block.settings.bulk_url | default: routes.contact_url }}"
+                      style="
+                        --support-card-bg: {{ block.settings.bulk_bg | default: '#FFFFFF' }};
+                        --support-card-color: {{ block.settings.bulk_text_color | default: '#171717' }};
+                        --support-card-action-color: {{ block.settings.bulk_action_color | default: '#2878D7' }};
+                        --support-card-border: {{ block.settings.bulk_border_color | default: '#E5E5E5' }};
+                        --support-card-border-width: {{ block.settings.bulk_border_width | default: 1 }}px;
+                        --support-card-radius: {{ block.settings.bulk_radius | default: 14 }}px;
+                        --support-card-padding: {{ block.settings.bulk_padding | default: 14 }}px;
+                        --support-card-padding-mobile: {{ block.settings.bulk_padding_mobile | default: 12 }}px;
+                        --support-card-font-size: {{ block.settings.bulk_font_size | default: 16 }}px;
+                        --support-card-font-size-mobile: {{ block.settings.bulk_font_size_mobile | default: 14 }}px;
+                        --support-card-min-height: {{ block.settings.bulk_min_height | default: 72 }}px;
+                        --support-card-min-height-mobile: {{ block.settings.bulk_min_height_mobile | default: 64 }}px;
+                        --support-card-icon-size: {{ bulk_icon_size }}px;
+                        --support-card-icon-size-mobile: {{ block.settings.bulk_icon_size_mobile | default: 36 }}px;
+                      "
+                    >
+                      <span class="drogo-pdp__support-icon" aria-hidden="true">
+                        {% if block.settings.bulk_icon != blank %}
+                          {{ block.settings.bulk_icon | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
+                        {% else %}
+                          {{ block.settings.bulk_icon_fallback | default: '▣' | escape }}
+                        {% endif %}
+                      </span>
+                      <span class="drogo-pdp__support-label">{{ block.settings.bulk_label | escape }}</span>
+                      <strong>{{ block.settings.bulk_action | escape }}</strong>
+                    </a>
+                  {% endif %}
+                </div>
+              {% when 'highlights' %}
+                {% assign highlight_has_items = false %}
+                {% for i in (1..5) %}
+                  {% capture highlight_text_key %}item_{{ i }}{% endcapture %}
+                  {% if block.settings[highlight_text_key] != blank %}{% assign highlight_has_items = true %}{% endif %}
+                {% endfor %}
+                {% if highlight_has_items %}
+                  <div class="drogo-pdp__highlights" data-direction="{{ block.settings.direction | default: 'left' }}" style="--dp-highlight-bg:{{ block.settings.background }};--dp-highlight-color:{{ block.settings.color }};--dp-highlight-speed:{{ block.settings.marquee_speed | default: 28 }}s;--dp-highlight-gap:{{ block.settings.item_gap | default: 28 }}px;--dp-highlight-size:{{ block.settings.text_size | default: 12 }}px;--dp-highlight-icon-size:{{ block.settings.icon_size | default: 18 }}px;--dp-highlight-padding:{{ block.settings.vertical_padding | default: 12 }}px;--dp-highlight-fade-width:{{ block.settings.fade_width | default: 36 }}px">
+                    <div class="drogo-pdp__highlights-window">
+                      <div class="drogo-pdp__highlights-track"{% if block.settings.pause_on_hover %} data-pause-hover="true"{% endif %}>
+                        {% for pass in (1..2) %}
+                          <div class="drogo-pdp__highlights-group"{% if pass == 2 %} aria-hidden="true"{% endif %}>
+                            {% for i in (1..5) %}
+                              {% capture highlight_text_key %}item_{{ i }}{% endcapture %}
+                              {% capture highlight_icon_key %}item_icon_{{ i }}{% endcapture %}
+                              {% capture highlight_symbol_key %}item_symbol_{{ i }}{% endcapture %}
+                              {% if block.settings[highlight_text_key] != blank %}
+                                <span class="drogo-pdp__highlight-item">
+                                  {% if block.settings[highlight_icon_key] != blank %}
+                                    <span class="drogo-pdp__highlight-icon" aria-hidden="true">{{ block.settings[highlight_icon_key] | image_url: width: 96 | image_tag: loading: 'lazy', alt: '' }}</span>
+                                  {% elsif block.settings[highlight_symbol_key] != blank %}
+                                    <span class="drogo-pdp__highlight-icon drogo-pdp__highlight-icon--symbol" aria-hidden="true">{{ block.settings[highlight_symbol_key] | escape }}</span>
+                                  {% endif %}
+                                  <span>{{ block.settings[highlight_text_key] | escape }}</span>
+                                </span>
+                              {% endif %}
+                            {% endfor %}
+                          </div>
+                        {% endfor %}
+                      </div>
+                    </div>
+                  </div>
+                {% endif %}
+              {% when 'sales_activity' %}
+                {% if block.settings.label != blank %}
+                  <div class="drogo-pdp__sales-activity" style="--dp-sales-color:{{ block.settings.text_color }};--dp-sales-size:{{ block.settings.font_size }}px" role="note"
+                    data-sales-random="{{ block.settings.randomize_count }}"
+                    data-sales-min="{{ block.settings.minimum_count }}"
+                    data-sales-max="{{ block.settings.maximum_count }}">
+                    <span class="drogo-pdp__sales-count" data-sales-count>{{ block.settings.units_sold | default: 500 | plus: 0 }}+</span>
+                    <span class="drogo-pdp__sales-label">{{ block.settings.label | escape }}</span>
+                    {% if block.settings.randomize_count %}<span class="drogo-pdp__sales-disclaimer"></span>{% endif %}
+                  </div>
+                {% endif %}
+              {% when 'accordion' %}
+                {% if block.settings.heading != blank %}
+                  {% assign accordion_heading_key = block.settings.heading | strip | downcase %}
+                  <details class="drogo-pdp__accordion{% if accordion_heading_key == 'product details' or accordion_heading_key == 'product detail' %} drogo-pdp__accordion--product-details{% endif %}" {% if accordion_heading_key == 'product details' or accordion_heading_key == 'product detail' or block.settings.open %}open{% endif %}>
+                    <summary {% if accordion_heading_key == 'product details' or accordion_heading_key == 'product detail' %}aria-expanded="true" aria-disabled="true" tabindex="-1"{% endif %}>
+                      <span class="drogo-pdp__accordion-title">{{ block.settings.heading | escape }}</span>
+                      <span class="drogo-pdp__accordion-chevron" aria-hidden="true"></span>
+                    </summary>
+                    <div class="drogo-pdp__accordion-content rte">
+                      {% if accordion_heading_key == 'product details' or accordion_heading_key == 'product detail' %}
+                        {% if product.description != blank %}<div class="drogo-pdp__product-description">{{ product.description }}</div>{% endif %}
+                      {% endif %}
+                      {{ block.settings.content }}
+                    </div>
+                  </details>
+                {% endif %}
+              {% comment %} {% when 'bulk_order_enquiry' %}
+                {% render 'drogo-bulk-order-enquiry-block', block: block, product: product %} {% endcomment %}
+              {% when 'combo_offer' %}
+                {% comment %}Products are sourced from product metafield custom.combo_products (List of products).{% endcomment %}
+                {% assign combo_products = product.metafields.custom.combo_products.value %}
+                {% if combo_products != blank %}
+                  <div
+                    class="drogo-pdp__combo-offer"
+                    style="
+                      --dp-combo-accent:{{ block.settings.accent_color }};
+                      --dp-combo-border:{{ block.settings.border_color }};
+                      --dp-combo-card-bg:{{ block.settings.card_background }};
+                      --dp-combo-card-text:{{ block.settings.card_text_color }};
+                      --dp-combo-save-bg:{{ block.settings.save_background }};
+                      --dp-combo-save-color:{{ block.settings.save_color }};
+                      --dp-combo-button-bg:{{ block.settings.button_background }};
+                      --dp-combo-button-color:{{ block.settings.button_color }};
+                      --dp-combo-heading-size:{{ block.settings.heading_size }}px;
+                      --dp-combo-heading-size-mobile:{{ block.settings.heading_size_mobile }}px;
+                      --dp-combo-heading-color:{{ block.settings.heading_color }};
+                      --dp-combo-radius:{{ block.settings.card_radius }}px;
+                      --dp-combo-border-width:{{ block.settings.card_border_width }}px;
+                      --dp-combo-gap:{{ block.settings.card_gap }}px;
+                      --dp-combo-gap-mobile:{{ block.settings.card_gap_mobile }}px;
+                      --dp-combo-padding:{{ block.settings.card_padding }}px;
+                      --dp-combo-padding-mobile:{{ block.settings.card_padding_mobile }}px;
+                      --dp-combo-min-height:{{ block.settings.card_min_height }}px;
+                      --dp-combo-min-height-mobile:{{ block.settings.card_min_height_mobile }}px;
+                      --dp-combo-check-size:{{ block.settings.checkbox_size }}px;
+                      --dp-combo-check-size-mobile:{{ block.settings.checkbox_size_mobile }}px;
+                      --dp-combo-image-width:{{ block.settings.image_width }}px;
+                      --dp-combo-image-height:{{ block.settings.image_height }}px;
+                      --dp-combo-image-width-mobile:{{ block.settings.image_width_mobile }}px;
+                      --dp-combo-image-height-mobile:{{ block.settings.image_height_mobile }}px;
+                      --dp-combo-title-size:{{ block.settings.product_title_size }}px;
+                      --dp-combo-title-size-mobile:{{ block.settings.product_title_size_mobile }}px;
+                      --dp-combo-price-size:{{ block.settings.price_size }}px;
+                      --dp-combo-price-size-mobile:{{ block.settings.price_size_mobile }}px;
+                      --dp-combo-compare-size:{{ block.settings.compare_price_size }}px;
+                      --dp-combo-badge-size:{{ block.settings.badge_font_size }}px;
+                      --dp-combo-badge-y:{{ block.settings.badge_padding_y }}px;
+                      --dp-combo-badge-x:{{ block.settings.badge_padding_x }}px;
+                      --dp-combo-button-height:{{ block.settings.button_height }}px;
+                      --dp-combo-button-height-mobile:{{ block.settings.button_height_mobile }}px;
+                      --dp-combo-button-size:{{ block.settings.button_font_size }}px;
+                      --dp-combo-button-size-mobile:{{ block.settings.button_font_size_mobile }}px;
+                    "
+                  >
+                    <details class="drogo-pdp__combo-disclosure" open>
+                      <summary class="drogo-pdp__combo-summary">
+                        <span class="drogo-pdp__combo-heading">
+                          {% if block.settings.show_heading %}
+                            {% if block.settings.heading_prefix != blank %}<span>{{ block.settings.heading_prefix | escape }}</span>{% endif %}
+                            {% if block.settings.heading != blank %}{% if block.settings.heading_prefix != blank %} : {% endif %}{{ block.settings.heading | escape }}{% endif %}
+                          {% else %}
+                            Combo offers
+                          {% endif %}
+                        </span>
+                        <span class="drogo-pdp__combo-chevron" aria-hidden="true"></span>
+                      </summary>
+                    <div class="drogo-pdp__combo-list">
+                      {% for combo_product in combo_products %}
+                        {% assign combo_variant = combo_product.selected_or_first_available_variant %}
+                        {% if combo_variant %}
+                          {% assign combo_discount = 0 %}
+                          {% if combo_variant.compare_at_price > combo_variant.price and combo_variant.compare_at_price > 0 %}
+                            {% assign combo_discount = combo_variant.compare_at_price | minus: combo_variant.price | times: 100.0 | divided_by: combo_variant.compare_at_price | round %}
+                          {% endif %}
+                          {%- comment -%}
+                            Prefer the transparent product image metafield when available.
+                            Supports both common key spellings; falls back to the product's
+                            main/featured image when no transparent image has been assigned.
+                          {%- endcomment -%}
+                          {% assign combo_transparent_media = combo_product.metafields.custom.transparent_image.value %}
+                          {% if combo_transparent_media == blank %}
+                            {% assign combo_transparent_media = combo_product.metafields.custom.translucent_image.value %}
+                          {% endif %}
+                          {% assign combo_transparent_image = combo_transparent_media.preview_image %}
+                          {% if combo_transparent_image == blank %}
+                            {% assign combo_transparent_image = combo_transparent_media %}
+                          {% endif %}
+                          {% assign combo_display_image = combo_transparent_image %}
+                          {% if combo_display_image == blank %}
+                            {% assign combo_display_image = combo_product.featured_image %}
+                          {% endif %}
+                          <label class="drogo-pdp__combo-card{% unless combo_variant.available %} is-unavailable{% endunless %}">
+                            <input
+                              type="checkbox"
+                              data-dp-combo
+                              data-available="{{ combo_variant.available }}"
+                              data-variant-id="{{ combo_variant.id }}"
+                              data-product-id="{{ combo_product.id }}"
+                              {% unless combo_variant.available %}disabled{% endunless %}
+                              {% if block.settings.preselect_products and combo_variant.available %}checked{% endif %}
+                              aria-label="{% if combo_variant.available %}Add {{ combo_product.title | escape }} to bundle{% else %}{{ combo_product.title | escape }} is currently unavailable and cannot be added to the bundle{% endif %}"
+                            >
+                            {% if combo_display_image %}
+                              {{ combo_display_image | image_url: width: 360 | image_tag: loading: 'lazy', alt: combo_product.title, class: 'drogo-pdp__combo-image' }}
+                            {% else %}
+                              <span class="drogo-pdp__combo-placeholder" aria-hidden="true"></span>
+                            {% endif %}
+                            <span class="drogo-pdp__combo-info">
+                              <strong>{{ combo_product.title | escape }}</strong>
+                              {% if block.settings.show_product_vendor and combo_product.vendor != blank %}<small>{{ combo_product.vendor | escape }}</small>{% endif %}
+                              <span class="drogo-pdp__combo-pricing">
+                                {% if block.settings.show_compare_price and combo_variant.compare_at_price > combo_variant.price %}
+                                  <s>{{ combo_variant.compare_at_price | money }}</s>
+                                {% endif %}
+                                <b>{{ combo_variant.price | money }}</b>
+                              </span>
+                              {% unless combo_variant.available %}
+                                <span class="drogo-pdp__combo-availability" role="status">Currently unavailable — this item can't be added to your bundle.</span>
+                              {% endunless %}
+                            </span>
+                            {% if block.settings.show_savings_badge and combo_discount > 0 %}
+                              <span class="drogo-pdp__combo-save">Save {{ combo_discount }}%</span>
+                            {% endif %}
+                          </label>
+                        {% endif %}
+                      {% endfor %}
+                    </div>
+                    </details>
+                  </div>
+                {% endif %}
+            {% endcase %}
+          </div>
+        {% endfor %}
+      {% endform %}
+    </div>
+  </div>
+</section>
+
+<style>
+#DrogoPDP-{{ section.id }}{--dp-orange:{{ section.settings.accent_color }};--dp-text:{{ section.settings.text_color }};--dp-border:{{ section.settings.border_color }};color:var(--dp-text);padding:{{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__layout{width:min(calc(100% - 40px),{{ section.settings.max_width }}px,1440px);max-width:min({{ section.settings.max_width }}px,1440px);margin-inline:auto;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,.9fr);gap:clamp(28px,4vw,64px);align-items:start}
+#DrogoPDP-{{ section.id }} .drogo-pdp__gallery{display:grid;grid-template-columns:{{ section.settings.thumbnail_width }}px minmax(0,1fr);grid-template-rows:auto;gap:14px;min-width:0;position:sticky;top:24px;align-self:start;align-items:start}
+#DrogoPDP-{{ section.id }} .drogo-pdp__thumb-rail{display:grid;grid-template-rows:2rem minmax(0,1fr) 2rem;gap:.45rem;height:var(--dp-gallery-stage-height,720px);max-height:var(--dp-gallery-stage-height,720px);min-height:0;align-self:start;min-width:0}
+#DrogoPDP-{{ section.id }} .drogo-pdp__thumbs{display:flex;flex-direction:column;gap:{{ section.settings.thumbnail_gap }}px;height:100%;min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;overscroll-behavior-y:contain;scrollbar-width:none;-ms-overflow-style:none;order:0;align-self:stretch;scroll-behavior:smooth}
+#DrogoPDP-{{ section.id }} .drogo-pdp__thumbs::-webkit-scrollbar{display:none;width:0;height:0}
+#DrogoPDP-{{ section.id }} .drogo-pdp__thumb-nav{display:grid;place-items:center;width:2rem;height:2rem;justify-self:center;padding:0;border:1px solid var(--dp-border);border-radius:50%;background:#fff;color:var(--dp-text);cursor:pointer;transition:opacity .2s ease,background .2s ease}
+#DrogoPDP-{{ section.id }} .drogo-pdp__thumb-nav:hover:not(:disabled){background:#f4f4f4}
+#DrogoPDP-{{ section.id }} .drogo-pdp__thumb-nav:disabled{opacity:.3;cursor:default}
+#DrogoPDP-{{ section.id }} .drogo-pdp__thumb-nav svg{width:1rem;height:1rem;display:block}
+#DrogoPDP-{{ section.id }} .drogo-pdp__thumb{display:block;flex:0 0 auto;width:100%;aspect-ratio:1/1;height:auto;padding:0;border:1px solid var(--dp-border);border-radius:{{ section.settings.thumbnail_radius }}px;overflow:hidden;background:#f6f6f6;cursor:pointer}
+#DrogoPDP-{{ section.id }} .drogo-pdp__thumb.is-active{border:2px solid var(--dp-orange)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__thumb img{width:100%;height:100%;object-fit:cover}
+#DrogoPDP-{{ section.id }} .drogo-pdp__stage{position:relative;min-width:0;min-height:0;align-self:start;justify-self:stretch;border-radius:{{ section.settings.gallery_radius }}px;overflow:hidden;background:#f7f7f7}
+#DrogoPDP-{{ section.id }} .drogo-pdp__share{position:absolute;top:16px;right:16px;z-index:3;width:40px;height:40px;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.7);border-radius:10px;background:rgba(255,255,255,.82);color:#4285f4;cursor:pointer;backdrop-filter:blur(8px);transition:background .2s ease,transform .2s ease}
+#DrogoPDP-{{ section.id }} .drogo-pdp__share:hover{background:#fff;transform:translateY(-1px)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__share svg{display:block;width:19px;height:19px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__media{aspect-ratio:{{ section.settings.gallery_ratio }};width:100%}
+#DrogoPDP-{{ section.id }} .drogo-pdp__media[hidden]{display:none}
+#DrogoPDP-{{ section.id }} .drogo-pdp__media>img,#DrogoPDP-{{ section.id }} .drogo-pdp__media video,#DrogoPDP-{{ section.id }} .drogo-pdp__media iframe,#DrogoPDP-{{ section.id }} .drogo-pdp__media model-viewer{display:block;width:100%;height:100%;object-fit:contain}
+#DrogoPDP-{{ section.id }} .drogo-pdp__arrow{position:absolute;top:auto;bottom:18px;transform:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid rgba(255,255,255,.72);border-radius:50%;background:rgba(255,255,255,.78);color:#222;cursor:pointer;z-index:2;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .2s ease,transform .2s ease} #DrogoPDP-{{ section.id }} .drogo-pdp__arrow:hover{background:#fff;transform:scale(1.04)} #DrogoPDP-{{ section.id }} .drogo-pdp__arrow svg{display:block;width:18px;height:18px;flex:0 0 18px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__arrow--prev{right:64px;left:auto}#DrogoPDP-{{ section.id }} .drogo-pdp__arrow--next{right:18px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__mobile-dots{display:none}
+#DrogoPDP-{{ section.id }} .drogo-pdp__details{min-width:0;position:static}
+#DrogoPDP-{{ section.id }} .drogo-pdp__form{display:flex;flex-direction:column;gap:{{ section.settings.block_gap }}px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__preorder-badge{display:inline-flex;align-items:center;justify-content:center;width:max-content;max-width:100%;margin-bottom:10px;padding:6px 12px;border-radius:999px;background:#c93811;color:#fff;font-size:12px;font-weight:700;line-height:1;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+@media(max-width:749px){#DrogoPDP-{{ section.id }} .drogo-pdp__preorder-badge{margin-bottom:8px;padding:5px 10px;font-size:11px}}
+#DrogoPDP-{{ section.id }} .drogo-pdp__title{font-size:{{ section.settings.title_size_desktop }}px;line-height:1.12;letter-spacing:-.025em;margin:0;font-weight:{{ section.settings.title_weight }};color:{{ section.settings.title_color }}}
+#DrogoPDP-{{ section.id }} .drogo-pdp__rating{display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:100%;border:1px solid var(--dp-accent);background:var(--dp-bg);border-radius:7px;padding:5px 9px;font-size:12px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__rating>span:first-child{color:var(--dp-accent)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__price-card{display:grid;gap:12px;padding:var(--dp-price-card-padding,0);border:var(--dp-price-border-width,1px) solid var(--dp-price-border);border-radius:var(--dp-price-card-radius,22px);background:var(--dp-price-bg);box-sizing:border-box}
+#DrogoPDP-{{ section.id }} .drogo-pdp__price{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:var(--dp-price-size);font-weight:700;line-height:1.2;padding:var(--dp-price-row-padding,0);gap:var(--dp-price-gap,10px)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__price-current{font-size:var(--dp-price-size);color:var(--dp-current-color);font-weight:750;white-space:nowrap}
+#DrogoPDP-{{ section.id }} .drogo-pdp__price-compare{font-size:.78em;color:var(--dp-compare-color);font-weight:400;white-space:nowrap}
+#DrogoPDP-{{ section.id }} .drogo-pdp__discount{display:inline-flex;align-items:center;justify-content:center;padding:4px 10px;border-radius:999px;background:var(--dp-discount-bg);color:var(--dp-discount-color);font-size:.78em;font-weight:650;white-space:nowrap}
+#DrogoPDP-{{ section.id }} .drogo-pdp__price small{width:auto;font-size:.62em;font-weight:400;color:var(--dp-tax-color);line-height:1.3}
+#DrogoPDP-{{ section.id }} .drogo-pdp__price-compare{font-size:var(--dp-compare-size,.78em)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__discount{font-size:var(--dp-discount-size,16px)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__tax-note{display:block;width:auto;font-size:var(--dp-tax-size,14px);font-weight:400;color:var(--dp-tax-color,#999);line-height:1.3}
+#DrogoPDP-{{ section.id }} .drogo-pdp__emi{display:flex;align-items:center;gap:9px;width:max-content;max-width:100%;min-height:34px;padding:6px 12px;border:1px solid color-mix(in srgb,var(--dp-emi-color) 28%,transparent);border-radius:999px;background:var(--dp-emi-bg);color:var(--dp-emi-color);font-size:var(--dp-emi-size,14px);line-height:1.25;text-decoration:none}
+#DrogoPDP-{{ section.id }} .drogo-pdp__emi-icon{display:grid;place-items:center;flex:0 0 20px;width:20px;height:20px;font-size:18px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__emi-icon img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+#DrogoPDP-{{ section.id }} .drogo-pdp__emi-copy{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+#DrogoPDP-{{ section.id }} .drogo-pdp__emi-copy strong{color:var(--dp-emi-amount);font-weight:750}
+#DrogoPDP-{{ section.id }} .drogo-pdp__emi-arrow{margin-inline-start:auto;font-size:20px;line-height:1}
+#DrogoPDP-{{ section.id }} .drogo-pdp__upi{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 16px;border-radius:18px;background:var(--dp-upi-bg);color:var(--dp-upi-color);text-decoration:none;font-size:var(--dp-upi-size);line-height:1.25}
+#DrogoPDP-{{ section.id }} .drogo-pdp__upi-icon{width:48px;height:42px;flex:0 0 48px;display:grid;place-items:center;color:var(--dp-upi-icon-color);font-size:27px;font-weight:800}
+#DrogoPDP-{{ section.id }} .drogo-pdp__upi-icon img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+#DrogoPDP-{{ section.id }} .drogo-pdp__upi-copy{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;min-width:0}
+#DrogoPDP-{{ section.id }} .drogo-pdp__upi-copy strong{font-size:1.12em;color:var(--dp-upi-amount-color);font-weight:750}
+#DrogoPDP-{{ section.id }} .drogo-pdp__upi-arrow{margin-inline-start:auto;flex:0 0 auto;font-size:32px;line-height:1;color:var(--dp-upi-icon-color)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__option{border:0;padding:0;margin:0 0 16px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__option legend{font-size:14px;margin-bottom:10px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__option-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min({{ section.settings.variant_min_width }}px,100%),1fr));gap:{{ section.settings.variant_gap }}px;width:100%;min-width:0}
+#DrogoPDP-{{ section.id }} .drogo-pdp__option-value{display:block;width:100%;min-width:0;cursor:pointer}
+#DrogoPDP-{{ section.id }} .drogo-pdp__option-value input{position:absolute;opacity:0;pointer-events:none}
+#DrogoPDP-{{ section.id }} .drogo-pdp__option-value span{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:10px 12px;border:1px solid #ddd;border-radius:{{ section.settings.variant_radius }}px;text-align:center;overflow-wrap:anywhere}
+#DrogoPDP-{{ section.id }} .drogo-pdp__option-value input:checked+span{border-color:var(--dp-orange);background:color-mix(in srgb,var(--dp-orange) 7%,white)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__option-value.is-unavailable{cursor:not-allowed;opacity:.55}
+#DrogoPDP-{{ section.id }} .drogo-pdp__option-value.is-unavailable span{position:relative;color:#888;background:#f7f7f7}
+#DrogoPDP-{{ section.id }} .drogo-pdp__option-value.is-unavailable span::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:1px;background:currentColor;transform:rotate(-12deg);transform-origin:center}
+#DrogoPDP-{{ section.id }} .drogo-pdp__option-value.is-unavailable input{cursor:not-allowed}
+#DrogoPDP-{{ section.id }} .drogo-pdp__option-value.is-unavailable input:checked+span{border-color:#ddd;background:#f7f7f7}
+#DrogoPDP-{{ section.id }} .drogo-pdp__purchase{display:grid;grid-template-columns:minmax(112px,0.42fr) minmax(0,1fr);grid-template-areas:"quantity cart" "buy buy";gap:8px 10px;align-items:stretch}
+#DrogoPDP-{{ section.id }} .drogo-pdp__quantity{grid-area:quantity;display:flex;align-items:center;justify-content:space-between;min-width:0;min-height:{{ section.settings.purchase_button_height }}px;height:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:999px;overflow:hidden}
+#DrogoPDP-{{ section.id }} .drogo-pdp__purchase-actions{display:contents}
+#DrogoPDP-{{ section.id }} .drogo-pdp__purchase-actions .drogo-pdp__add{width:100%;min-width:0;padding-inline:12px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__purchase-actions .drogo-pdp__add-to-cart{grid-area:cart;background:#fff;color:var(--dp-orange);border:1px solid var(--dp-orange)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__purchase-actions .drogo-pdp__buy-now{grid-area:buy}
+#DrogoPDP-{{ section.id }} .drogo-pdp__native-checkout--trigger-only{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+#DrogoPDP-{{ section.id }} .drogo-pdp__purchase--no-quantity{grid-template-columns:minmax(0,1fr);grid-template-areas:"cart" "buy"}
+#DrogoPDP-{{ section.id }} .drogo-pdp__quantity button{flex:0 0 36px;width:36px;min-width:36px;height:100%;min-height:48px;border:0;background:#fff;font-size:20px;cursor:pointer}
+#DrogoPDP-{{ section.id }} .drogo-pdp__quantity input{flex:1 1 32px;width:32px;min-width:24px;border:0;text-align:center;appearance:textfield;padding:0;background:transparent}
+#DrogoPDP-{{ section.id }} .drogo-pdp__quantity input::-webkit-inner-spin-button{-webkit-appearance:none}
+#DrogoPDP-{{ section.id }} .drogo-pdp__add{min-height:{{ section.settings.purchase_button_height }}px;border:0;border-radius:{{ section.settings.purchase_button_radius }}px;background:var(--dp-orange);color:{{ section.settings.purchase_button_text }};font:inherit;font-weight:650;padding:12px 24px;cursor:pointer}
+#DrogoPDP-{{ section.id }} .drogo-pdp__add:disabled{opacity:.5;cursor:not-allowed}
+#DrogoPDP-{{ section.id }} .shopify-payment-button__button{border-radius:999px!important;min-height:52px!important}
+#DrogoPDP-{{ section.id }} .drogo-pdp__benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px 8px;border:1px solid var(--dp-benefit-border);border-radius:12px;background:var(--dp-benefit-bg)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__benefits>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;min-width:0}
+#DrogoPDP-{{ section.id }} .drogo-pdp__benefits>div>span{font-size:22px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__benefits-icon{display:flex;align-items:center;justify-content:center;width:28px;height:28px;font-size:22px;line-height:1}
+#DrogoPDP-{{ section.id }} .drogo-pdp__benefits-icon img{display:block;width:100%;height:100%;object-fit:contain}
+#DrogoPDP-{{ section.id }} .drogo-pdp__benefits-icon svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%}
+
+#DrogoPDP-{{ section.id }} .drogo-pdp__benefits strong{font-size:12px;line-height:1.2}
+#DrogoPDP-{{ section.id }} .drogo-pdp__benefits small{font-size:10px;color:#777}
+#DrogoPDP-{{ section.id }} .drogo-pdp__benefit-item{display:flex;flex-direction:column;align-items:var(--dp-benefit-align,center);text-align:var(--dp-benefit-text-align,center);gap:5px;min-width:0;padding:var(--dp-benefit-padding,12px);border:var(--dp-benefit-border-width,0px) solid var(--dp-benefit-border,transparent);border-radius:var(--dp-benefit-radius,12px);background:var(--dp-benefit-bg,transparent);box-sizing:border-box}
+#DrogoPDP-{{ section.id }} .drogo-pdp__benefit-item strong{display:block;font-size:var(--dp-benefit-title-size,14px);line-height:1.25;font-weight:650;color:var(--dp-benefit-title-color,#222)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__benefit-item small{display:block;font-size:var(--dp-benefit-copy-size,12px);line-height:1.3;color:var(--dp-benefit-copy-color,#777)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__benefit-icon{display:flex;align-items:center;justify-content:center;width:var(--dp-benefit-icon-size,28px);height:var(--dp-benefit-icon-size,28px);color:var(--dp-benefit-title-color,#222)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__benefit-icon svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%;fill:none;stroke:currentColor}
+#DrogoPDP-{{ section.id }} .drogo-pdp__benefit-icon img{display:block;width:100%;height:100%;object-fit:contain}
+#DrogoPDP-{{ section.id }} .drogo-pdp__benefit-icon--text{font-size:var(--dp-benefit-icon-size,28px);line-height:1}
+#DrogoPDP-{{ section.id }} .drogo-pdp__support{display:grid;grid-template-columns:repeat(var(--support-columns,1),minmax(0,1fr));gap:var(--support-gap,12px);width:100%}
+#DrogoPDP-{{ section.id }} .drogo-pdp__support-card{display:flex;align-items:center;gap:14px;box-sizing:border-box;min-width:0;min-height:var(--support-card-min-height,64px);padding:var(--support-card-padding,14px);border:var(--support-card-border-width,1px) solid var(--support-card-border,#e5e5e5);border-radius:var(--support-card-radius,14px);background:var(--support-card-bg,#fff);color:var(--support-card-color,#171717);text-decoration:none;font-size:var(--support-card-font-size,16px);line-height:1.35}
+#DrogoPDP-{{ section.id }} .drogo-pdp__support-icon{display:flex;flex:0 0 var(--support-card-icon-size,32px);width:var(--support-card-icon-size,32px);height:var(--support-card-icon-size,32px);align-items:center;justify-content:center;line-height:1;font-size:var(--support-card-icon-size,32px)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__support-icon img{display:block;width:100%;height:100%;object-fit:contain}
+#DrogoPDP-{{ section.id }} .drogo-pdp__support-label{min-width:0}
+#DrogoPDP-{{ section.id }} .drogo-pdp__support-card strong{margin-inline-start:auto;flex:0 0 auto;color:var(--support-card-action-color,#2878d7);text-decoration:underline;font-weight:600}
+#DrogoPDP-{{ section.id }} .drogo-pdp__highlights{position:relative;display:flex;align-items:center;width:100%;min-width:0;overflow:hidden;padding:var(--dp-highlight-padding,12px) 0;background:var(--dp-highlight-bg,#fff);color:var(--dp-highlight-color);font-size:var(--dp-highlight-size,12px);isolation:isolate}
+#DrogoPDP-{{ section.id }} .drogo-pdp__highlights-window{position:relative;flex:1 1 auto;min-width:0;overflow:hidden}
+#DrogoPDP-{{ section.id }} .drogo-pdp__highlights::before,#DrogoPDP-{{ section.id }} .drogo-pdp__highlights::after{position:absolute;z-index:2;top:0;bottom:0;width:var(--dp-highlight-fade-width,36px);content:"";pointer-events:none}
+#DrogoPDP-{{ section.id }} .drogo-pdp__highlights::before{left:0;background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.92) 22%,rgba(255,255,255,.55) 58%,rgba(255,255,255,0) 100%)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__highlights::after{right:0;background:linear-gradient(270deg,#fff 0%,rgba(255,255,255,.92) 22%,rgba(255,255,255,.55) 58%,rgba(255,255,255,0) 100%)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__highlights-track{display:flex;width:max-content;will-change:transform;animation:dp-highlight-marquee-{{ section.id }} var(--dp-highlight-speed,28s) linear infinite}
+#DrogoPDP-{{ section.id }} .drogo-pdp__highlights[data-direction="right"] .drogo-pdp__highlights-track{animation-direction:reverse}
+#DrogoPDP-{{ section.id }} .drogo-pdp__highlights-group{display:flex;flex:0 0 auto;align-items:center;gap:var(--dp-highlight-gap,28px);padding-inline-end:var(--dp-highlight-gap,28px)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__highlight-item{display:inline-flex;flex:0 0 auto;align-items:center;gap:8px;white-space:nowrap;font-size:inherit;line-height:1.35}
+#DrogoPDP-{{ section.id }} .drogo-pdp__highlight-icon{display:inline-flex;flex:0 0 var(--dp-highlight-icon-size,18px);width:var(--dp-highlight-icon-size,18px);height:var(--dp-highlight-icon-size,18px);align-items:center;justify-content:center}
+#DrogoPDP-{{ section.id }} .drogo-pdp__highlight-icon img{display:block;width:100%;height:100%;object-fit:contain}
+#DrogoPDP-{{ section.id }} .drogo-pdp__highlight-icon--symbol{font-size:var(--dp-highlight-icon-size,18px);line-height:1}
+@keyframes dp-highlight-marquee-{{ section.id }}{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+#DrogoPDP-{{ section.id }} .drogo-pdp__highlights:hover .drogo-pdp__highlights-track[data-pause-hover="true"]{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){#DrogoPDP-{{ section.id }} .drogo-pdp__highlights-track{animation:none;transform:none}#DrogoPDP-{{ section.id }} .drogo-pdp__highlights-group[aria-hidden="true"]{display:none}}
+#DrogoPDP-{{ section.id }} .drogo-pdp__sales-activity{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.2em;width:100%;padding:clamp(.65rem,1.2vw,.95rem) .5rem;text-align:center;color:var(--dp-sales-color,#a3a3a3);font-size:var(--dp-sales-size,14px);line-height:1.45}
+#DrogoPDP-{{ section.id }} .drogo-pdp__sales-disclaimer{font-size:.78em;opacity:.72}
+#DrogoPDP-{{ section.id }} .drogo-pdp__sales-count{font-weight:500;color:var(--dp-sales-color,#737373)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__sales-label{font-weight:400;opacity:.8}
+#DrogoPDP-{{ section.id }} .drogo-pdp__accordion{box-sizing:border-box;width:100%;margin:0;border:1px solid var(--dp-border,#e8e8e8);border-radius:12px;overflow:hidden;background:transparent}
+#DrogoPDP-{{ section.id }} .drogo-pdp__accordion+.drogo-pdp__accordion{margin-top:-1px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__accordion--product-details>summary{cursor:default;pointer-events:none}
+#DrogoPDP-{{ section.id }} .drogo-pdp__accordion summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:12px 14px;cursor:pointer;list-style:none;font-size:14px;font-weight:600;line-height:1.35;color:var(--dp-text,#171717)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__accordion summary::-webkit-details-marker{display:none}
+#DrogoPDP-{{ section.id }} .drogo-pdp__accordion summary::marker{display:none;content:""}
+#DrogoPDP-{{ section.id }} .drogo-pdp__accordion-title{display:block;min-width:0}
+#DrogoPDP-{{ section.id }} .drogo-pdp__accordion-chevron{display:block;flex:0 0 8px;width:8px;height:8px;margin-inline-end:2px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s ease}
+#DrogoPDP-{{ section.id }} .drogo-pdp__accordion[open] .drogo-pdp__accordion-chevron{transform:rotate(225deg) translateY(-1px)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__accordion-content{padding:0 14px 15px;font-size:13px;line-height:1.6;color:var(--dp-text,#171717)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__product-description{margin:0 0 10px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__product-description>*:first-child{margin-top:0}
+#DrogoPDP-{{ section.id }} .drogo-pdp__product-description>*:last-child{margin-bottom:0}
+<script>
+(() => {
+  const root = document.getElementById('DrogoPDP-{{ section.id }}');
+  if (!root) return;
+  const formatLabels = () => root.querySelectorAll('.drogo-pdp__accordion--product-details .drogo-pdp__product-description p, .drogo-pdp__accordion--product-details .drogo-pdp__product-description li').forEach((node) => {
+    if (node.dataset.labelFormatted) return;
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    let textNode;
+    while ((textNode = walker.nextNode())) {
+      const text = textNode.nodeValue || '';
+      const colon = text.indexOf(':');
+      if (colon < 1 || colon > 90) continue;
+      const label = text.slice(0, colon).trim();
+      if (!label) continue;
+      const strong = document.createElement('strong');
+      strong.textContent = text.slice(0, colon);
+      textNode.parentNode.insertBefore(strong, textNode);
+      textNode.nodeValue = text.slice(colon);
+      break;
+    }
+    node.dataset.labelFormatted = 'true';
+  });
+  formatLabels();
+})();
+</script>
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-offer{display:flex;flex-direction:column;gap:7px;width:100%;min-width:0}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-heading{margin:0 0 3px;font-size:min(var(--dp-combo-heading-size,18px),18px);line-height:1.3;font-weight:600;color:var(--dp-combo-heading-color,var(--dp-text))}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-heading span{color:#bdbdbd;font-weight:400}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-list{display:flex;flex-direction:column;gap:var(--dp-combo-gap,8px)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card{position:relative;display:grid;grid-template-columns:min(1.25rem,var(--dp-combo-check-size,1.25rem)) minmax(3.25rem,min(var(--dp-combo-image-width,4.25rem),4.25rem)) minmax(0,1fr) auto;align-items:center;column-gap:clamp(.2rem,.45vw,.4rem);row-gap:clamp(.25rem,.5vw,.4rem);min-height:clamp(5.1rem,7.2vw,6.1rem);padding:clamp(.45rem,.7vw,.6rem) clamp(.55rem,1vw,.8rem);border:var(--dp-combo-border-width,1px) solid var(--dp-combo-border);border-radius:var(--dp-combo-radius,14px);background:var(--dp-combo-card-bg);color:var(--dp-combo-card-text,var(--dp-text));cursor:pointer;box-sizing:border-box}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-card{background:color-mix(in srgb,var(--dp-combo-accent) 7%,#fff);border-color:color-mix(in srgb,var(--dp-combo-accent) 65%,#fff)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card>input{appearance:none;-webkit-appearance:none;width:var(--dp-combo-check-size,22px);height:var(--dp-combo-check-size,22px);margin:0;border:1px solid var(--dp-combo-accent);border-radius:6px;background:#fff;cursor:pointer;display:grid;place-items:center;flex:none}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card>input:checked{background:var(--dp-combo-accent);border-color:var(--dp-combo-accent)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card>input:checked:after{content:'✓';font-size:15px;font-weight:700;line-height:1;color:#fff}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card>input:disabled{opacity:.45;cursor:not-allowed}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-image,#DrogoPDP-{{ section.id }} .drogo-pdp__combo-placeholder{display:block;width:min(var(--dp-combo-image-width,4.25rem),4.25rem);height:min(var(--dp-combo-image-height,3.6rem),3.6rem);object-fit:contain;object-position:center}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-placeholder{background:rgba(0,0,0,.04);border-radius:8px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-info{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-info strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis;font-size:min(var(--dp-combo-title-size,14px),16px);line-height:1.25;font-weight:600;color:var(--dp-combo-card-text,var(--dp-text));min-width:0;max-height:2.5em}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-info small{grid-column:1/-1;font-size:12px;color:#777}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-pricing{display:flex;flex-direction:column;align-items:flex-end;gap:2px;white-space:nowrap}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-pricing s{font-size:min(var(--dp-combo-compare-size,11px),12px);line-height:1.2;color:#aaa}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-pricing b{font-size:min(var(--dp-combo-price-size,16px),18px);line-height:1.2;color:var(--dp-combo-card-text,var(--dp-text))}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-save{display:inline-flex;align-items:center;justify-content:center;justify-self:end;padding:4px 8px;border-radius:999px;background:var(--dp-combo-save-bg);color:var(--dp-combo-save-color);font-size:min(var(--dp-combo-badge-size,11px),12px);line-height:1.2;font-weight:700;white-space:nowrap}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card.is-unavailable{opacity:.78;cursor:not-allowed;background:#f7f7f7;border-color:#dedede;color:#777}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card.is-unavailable>input{cursor:not-allowed}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-card.is-unavailable .drogo-pdp__combo-info strong{color:#777}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-availability{grid-column:1/-1;display:block;margin-top:1px;color:#b42318;font-size:12px;line-height:1.35;font-weight:600}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-disclosure{width:100%;min-width:0}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px;margin:0 0 9px;cursor:pointer;list-style:none}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-summary::-webkit-details-marker{display:none}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-summary::marker{content:""}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-heading{display:block;margin:0;font-size:min(var(--dp-combo-heading-size,18px),18px);line-height:1.3;font-weight:650;color:var(--dp-combo-heading-color,var(--dp-text))}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-heading span{color:#999;font-weight:400}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-chevron{width:9px;height:9px;flex:0 0 9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s ease;margin:0 4px 5px}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-disclosure:not([open]) .drogo-pdp__combo-chevron{transform:rotate(-45deg);margin-bottom:0}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-submit{width:100%;min-height:min(var(--dp-combo-button-height,54px),56px);margin-top:7px;padding:10px 16px;border:0;border-radius:var(--dp-combo-radius,14px);background:var(--dp-combo-button-bg);color:var(--dp-combo-button-color);font:inherit;font-size:min(var(--dp-combo-button-size,18px),18px);line-height:1.2;font-weight:700;text-transform:uppercase;cursor:pointer;box-shadow:0 3px 5px rgba(0,0,0,.16)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-submit:hover{filter:brightness(.97)}
+#DrogoPDP-{{ section.id }} .drogo-pdp__combo-submit:disabled{opacity:.55;cursor:not-allowed}
+#DrogoPDP-{{ section.id }} .drogo-pdp__rte{font-size:14px;line-height:1.6}
+@media(max-width:749px){
+ #DrogoPDP-{{ section.id }} .drogo-pdp__gallery{position:static;top:auto;align-self:stretch}
+ #DrogoPDP-{{ section.id }}{padding:0 0 {{ section.settings.mobile_padding_bottom }}px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__layout{width:100%;max-width:none;margin-inline:0;display:flex;flex-direction:column;gap:18px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__gallery{display:block;width:100%}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__thumb-rail{display:none}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__thumbs{display:none}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__stage{border-radius:0}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__arrow{display:flex;align-items:center;justify-content:center;padding:0;background:rgba(255,255,255,.94);border-color:rgba(0,0,0,.10);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__arrow svg{width:17px;height:17px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__share{background:rgba(255,255,255,.97);border-color:rgba(0,0,0,.10);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 1px 5px rgba(0,0,0,.10)}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__media{aspect-ratio:{{ section.settings.mobile_gallery_ratio }}}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__arrow{width:34px;height:34px;bottom:12px} #DrogoPDP-{{ section.id }} .drogo-pdp__arrow--prev{right:54px} #DrogoPDP-{{ section.id }} .drogo-pdp__arrow--next{right:12px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__mobile-dots{display:flex;align-items:center;justify-content:flex-start;gap:6px;width:84px;max-width:calc(100% - 24px);margin:0 auto;padding:10px 0;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain;scroll-behavior:smooth}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__mobile-dots::-webkit-scrollbar{display:none;width:0;height:0}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__mobile-dots button{display:block;flex:0 0 6px;width:6px;min-width:6px;height:6px;border:0;border-radius:50%;padding:0;margin:0;background:#ccc;cursor:pointer}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__mobile-dots button.is-active{background:#222;flex-basis:18px;width:18px;min-width:18px;border-radius:9px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__details{position:static;padding:0 {{ section.settings.mobile_details_padding }}px;width:100%;box-sizing:border-box}
+  #DrogoPDP-{{ section.id }} .drogo-pdp__benefit-item{padding:var(--dp-benefit-padding-mobile,10px)}
+  #DrogoPDP-{{ section.id }} .drogo-pdp__benefit-item strong{font-size:var(--dp-benefit-title-size-mobile,var(--dp-benefit-title-size,14px))}
+  #DrogoPDP-{{ section.id }} .drogo-pdp__benefit-item small{font-size:var(--dp-benefit-copy-size-mobile,var(--dp-benefit-copy-size,12px))}
+  #DrogoPDP-{{ section.id }} .drogo-pdp__benefit-icon{width:var(--dp-benefit-icon-size-mobile,var(--dp-benefit-icon-size,26px));height:var(--dp-benefit-icon-size-mobile,var(--dp-benefit-icon-size,26px))}
+  #DrogoPDP-{{ section.id }} .drogo-pdp__benefit-icon--text{font-size:var(--dp-benefit-icon-size-mobile,var(--dp-benefit-icon-size,26px))}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__title{font-size:{{ section.settings.title_size_mobile }}px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__form{gap:{{ section.settings.mobile_block_gap }}px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__price-card{padding:var(--dp-price-card-padding-mobile,0);border-radius:var(--dp-price-card-radius,22px);gap:10px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__price{gap:var(--dp-price-gap,7px);padding:var(--dp-price-row-padding-mobile,0)}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__price small{width:100%}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__upi{min-height:58px;padding:9px 11px;gap:8px;font-size:var(--dp-upi-size);border-radius:15px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__upi-icon{width:42px;height:38px;flex-basis:42px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__upi-arrow{font-size:28px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__emi{font-size:var(--dp-emi-mobile-size,var(--dp-emi-size));padding:6px 10px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__purchase{grid-template-columns:minmax(0,1fr);gap:8px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__quantity{min-height:50px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__add{min-height:{{ section.settings.purchase_button_height }}px;padding:10px 8px;font-size:13px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__purchase-actions{grid-template-columns:minmax(0,1fr);gap:7px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-heading{font-size:min(var(--dp-combo-heading-size-mobile,16px),17px)}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-list{gap:var(--dp-combo-gap-mobile,9px)}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-card{grid-template-columns:min(1.125rem,var(--dp-combo-check-size-mobile,1.125rem)) minmax(3rem,min(var(--dp-combo-image-width-mobile,3.75rem),3.75rem)) minmax(0,1fr) auto;column-gap:clamp(.18rem,.7vw,.35rem);row-gap:clamp(.2rem,.5vw,.35rem);padding:clamp(.4rem,1.2vw,.55rem);min-height:clamp(4.6rem,13vw,5.3rem)}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-card>input{width:var(--dp-combo-check-size-mobile,20px);height:var(--dp-combo-check-size-mobile,20px)}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-image,#DrogoPDP-{{ section.id }} .drogo-pdp__combo-placeholder{width:min(var(--dp-combo-image-width-mobile,64px),66px);height:min(var(--dp-combo-image-height-mobile,50px),50px)}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-info{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-info strong{font-size:min(var(--dp-combo-title-size-mobile,13px),14px);line-height:1.25}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-pricing{flex-direction:row;align-items:baseline;justify-content:flex-start;gap:6px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-pricing s{font-size:min(var(--dp-combo-compare-size,11px),11px)}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-pricing b{font-size:min(var(--dp-combo-price-size-mobile,14px),16px);line-height:1.2}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-save{font-size:min(var(--dp-combo-badge-size,11px),11px);line-height:1.2;padding:4px 7px;align-self:center}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-submit{min-height:min(var(--dp-combo-button-height-mobile,50px),52px);font-size:min(var(--dp-combo-button-size-mobile,16px),16px)}
+}
+@media(max-width:749px){
+  #DrogoPDP-{{ section.id }} .drogo-pdp__discount{font-size:var(--dp-discount-mobile-size,14px)}
+  #DrogoPDP-{{ section.id }} .drogo-pdp__tax-note{font-size:var(--dp-tax-mobile-size,13px)}
+  #DrogoPDP-{{ section.id }} .drogo-pdp__upi{font-size:var(--dp-upi-mobile-size,var(--dp-upi-size))}
+}
+@media(max-width:749px){
+ #DrogoPDP-{{ section.id }} .drogo-pdp__support{grid-template-columns:repeat(var(--support-columns-mobile,1),minmax(0,1fr));gap:var(--support-gap-mobile,10px)}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__support-card{min-height:var(--support-card-min-height-mobile,56px);padding:var(--support-card-padding-mobile,12px);font-size:var(--support-card-font-size-mobile,14px);gap:10px}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__support-icon{flex-basis:var(--support-card-icon-size-mobile,28px);width:var(--support-card-icon-size-mobile,28px);height:var(--support-card-icon-size-mobile,28px);font-size:var(--support-card-icon-size-mobile,28px)}
+}
+@media(max-width:390px){
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-card{grid-template-columns:min(1.125rem,var(--dp-combo-check-size-mobile,1.125rem)) minmax(2.8rem,3.5rem) minmax(0,1fr) auto;column-gap:.2rem;row-gap:.25rem}
+ #DrogoPDP-{{ section.id }} .drogo-pdp__combo-save{font-size:9px;padding:4px 5px}
+}
+</style>
+
+<script>
+(() => {
+  // Randomized sample counter is explicitly identified as sample content.
+  document.querySelectorAll('#DrogoPDP-{{ section.id }} [data-sales-random="true"]').forEach((counter) => {
+    const min = Math.max(0, Number.parseInt(counter.dataset.salesMin || '100', 10));
+    const max = Math.max(min, Number.parseInt(counter.dataset.salesMax || '500', 10));
+    const value = Math.floor(Math.random() * (max - min + 1)) + min;
+    const count = counter.querySelector('[data-sales-count]');
+    if (count) count.textContent = `${value}+`;
+  });
+  const root = document.getElementById('DrogoPDP-{{ section.id }}');
+  if (!root || root.dataset.initialized === 'true') return;
+  root.dataset.initialized = 'true';
+
+  const media = [...root.querySelectorAll('[data-dp-media]')];
+  const thumbs = [...root.querySelectorAll('[data-dp-thumb]')];
+  const dots = [...root.querySelectorAll('[data-dp-dot]')];
+  const thumbScroller = root.querySelector('.drogo-pdp__thumbs');
+  const thumbUp = root.querySelector('[data-dp-thumb-up]');
+  const thumbDown = root.querySelector('[data-dp-thumb-down]');
+  const syncThumbNav = () => {
+    if (!thumbScroller) return;
+    const maxScroll = Math.max(0, thumbScroller.scrollHeight - thumbScroller.clientHeight);
+    if (thumbUp) thumbUp.disabled = thumbScroller.scrollTop <= 2;
+    if (thumbDown) thumbDown.disabled = thumbScroller.scrollTop >= maxScroll - 2;
+  };
+  const scrollThumbs = (direction) => {
+    if (!thumbScroller) return;
+    const firstThumb = thumbs[0];
+    const step = firstThumb ? firstThumb.getBoundingClientRect().height + {{ section.settings.thumbnail_gap }} : Math.max(120, thumbScroller.clientHeight * .7);
+    thumbScroller.scrollBy({ top: direction * step * 2, behavior: 'smooth' });
+  };
+  thumbUp?.addEventListener('click', () => scrollThumbs(-1));
+  thumbDown?.addEventListener('click', () => scrollThumbs(1));
+  thumbScroller?.addEventListener('scroll', syncThumbNav, { passive: true });
+  window.addEventListener('resize', syncThumbNav);
+  let activeIndex = Math.max(0, media.findIndex(el => !el.hidden));
+  const galleryPrev = root.querySelector('[data-dp-prev]');
+  const galleryNext = root.querySelector('[data-dp-next]');
+  const showMedia = (index) => {
+    if (!media.length) return;
+    // Keep navigation within the available media; do not wrap at either end.
+    activeIndex = Math.max(0, Math.min(media.length - 1, index));
+    const id = media[activeIndex].dataset.mediaId;
+    media.forEach((el,i) => { el.hidden = i !== activeIndex; el.classList.toggle('is-active', i === activeIndex); });
+    thumbs.forEach(el => {
+      const isActive = el.dataset.mediaId === id;
+      el.classList.toggle('is-active', isActive);
+      if (isActive) el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+    });
+    dots.forEach(el => {
+      const isActive = el.dataset.mediaId === id;
+      el.classList.toggle('is-active', isActive);
+      if (isActive) el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+    });
+    if (galleryPrev) galleryPrev.disabled = activeIndex === 0;
+    if (galleryNext) galleryNext.disabled = activeIndex === media.length - 1;
+  };
+  thumbs.forEach(el => el.addEventListener('click', () => showMedia(media.findIndex(m => m.dataset.mediaId === el.dataset.mediaId))));
+  requestAnimationFrame(syncThumbNav);
+  dots.forEach(el => el.addEventListener('click', () => showMedia(media.findIndex(m => m.dataset.mediaId === el.dataset.mediaId))));
+  galleryPrev?.addEventListener('click', () => showMedia(activeIndex - 1));
+  galleryNext?.addEventListener('click', () => showMedia(activeIndex + 1));
+  // Desktop keyboard navigation: Up = previous media, Down = next media.
+  // Ignore keystrokes while the visitor is typing or operating a form control.
+  const isDesktopGallery = window.matchMedia('(min-width: 750px)');
+  const handleGalleryKeydown = (event) => {
+    if (!isDesktopGallery.matches || !root.isConnected || !media.length) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const target = event.target;
+    if (target instanceof HTMLElement && (
+      target.isContentEditable ||
+      target.matches('input, textarea, select, [role="textbox"], [contenteditable="true"]')
+    )) return;
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      showMedia(activeIndex - 1);
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      showMedia(activeIndex + 1);
+    }
+  };
+  document.addEventListener('keydown', handleGalleryKeydown);
+  showMedia(activeIndex);
+  root.querySelector('[data-dp-share]')?.addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    const shareData = {
+      title: {{ product.title | json }},
+      text: {{ product.title | json }},
+      url: window.location.href
+    };
+
+    const showCopiedState = () => {
+      button.setAttribute('aria-label', 'Product link copied');
+      button.title = 'Link copied';
+      window.setTimeout(() => {
+        button.setAttribute('aria-label', 'Share product');
+        button.title = 'Share product';
+      }, 1800);
+    };
+
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share(shareData);
+        return;
+      }
+
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(shareData.url);
+        showCopiedState();
+        return;
+      }
+
+      window.prompt('Copy this product link', shareData.url);
+    } catch (error) {
+      if (error?.name === 'AbortError') return;
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(shareData.url);
+          showCopiedState();
+        } else {
+          window.prompt('Copy this product link', shareData.url);
+        }
+      } catch (clipboardError) {
+        window.prompt('Copy this product link', shareData.url);
+      }
+    }
+  });
+  let touchStartX = 0;
+  const stage = root.querySelector('.drogo-pdp__stage');
+  const thumbRail = root.querySelector('.drogo-pdp__thumbs');
+  if (stage && thumbRail && 'ResizeObserver' in window) {
+    const syncGalleryHeight = () => {
+      const stageHeight = Math.round(stage.getBoundingClientRect().height);
+      if (stageHeight > 0) {
+        root.style.setProperty('--dp-gallery-stage-height', `${stageHeight}px`);
+        const rail = root.querySelector('.drogo-pdp__thumb-rail');
+        if (rail) rail.style.height = `${stageHeight}px`;
+        thumbRail.style.height = '';
+        requestAnimationFrame(syncThumbNav);
+      }
+    };
+    const galleryObserver = new ResizeObserver(syncGalleryHeight);
+    galleryObserver.observe(stage);
+    syncGalleryHeight();
+    window.addEventListener('load', syncGalleryHeight, { once: true });
+  }
+  stage?.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, {passive:true});
+  stage?.addEventListener('touchend', e => { const delta = e.changedTouches[0].screenX - touchStartX; if (Math.abs(delta) > 45) showMedia(activeIndex + (delta < 0 ? 1 : -1)); }, {passive:true});
+
+  const form = root.querySelector('.drogo-pdp__form');
+  const variants = {{ product.variants | json }};
+  const optionInputs = [...root.querySelectorAll('.drogo-pdp__option input')];
+  const idInput = root.querySelector('[data-dp-variant-id]');
+  const priceWrap = root.querySelector('[data-dp-price]');
+  const addButton = root.querySelector('[data-dp-buy-now]');
+  const cartButton = root.querySelector('[data-dp-add-to-cart]');
+  const formatMoney = (cents) => {
+    const currency = {{ cart.currency.iso_code | default: shop.currency | json }};
+    try { return new Intl.NumberFormat({{ request.locale.iso_code | json }}, {style:'currency',currency}).format(cents/100); }
+    catch(e) { return (cents/100).toFixed(2); }
+  };
+  const updateVariant = () => {
+    const selected = [...root.querySelectorAll('.drogo-pdp__option')].map(field => field.querySelector('input:checked')?.value);
+    const variant = variants.find(v => v.options.every((value,i) => value === selected[i])) || null;
+    if (!variant) { if(addButton){addButton.disabled=true;addButton.textContent='Unavailable';} if(cartButton){cartButton.disabled=true;cartButton.textContent='Unavailable';} return; }
+    idInput.value = variant.id;
+    if(priceWrap){
+      const currentPrice = priceWrap.querySelector('.drogo-pdp__price-current');
+      if(currentPrice) currentPrice.textContent = formatMoney(variant.price);
+      const compare = priceWrap.querySelector('.drogo-pdp__price-compare');
+      if(compare){ compare.textContent = formatMoney(variant.compare_at_price || 0); compare.hidden = !(variant.compare_at_price > variant.price); }
+      const discount = root.querySelector('[data-dp-discount]');
+      if(discount){
+        if(variant.compare_at_price > variant.price){
+          const pct = Math.round(((variant.compare_at_price - variant.price) / variant.compare_at_price) * 100);
+          discount.textContent = `${pct}% ${discount.dataset.discountLabel || 'OFF'}`;
+          discount.hidden = false;
+        } else if(discount.dataset.discountFallback){
+          discount.textContent = discount.dataset.discountFallback;
+          discount.hidden = false;
+        } else { discount.hidden = true; }
+      }
+    }
+    if(addButton){addButton.disabled=!variant.available;addButton.textContent=variant.available?(addButton.dataset.buyLabel || 'Buy now'):(addButton.dataset.soldLabel || 'Sold out');}
+    if(cartButton){cartButton.disabled=!variant.available;cartButton.textContent=variant.available?(cartButton.dataset.cartLabel || 'Add to cart'):(cartButton.dataset.soldLabel || 'Sold out');}
+    root.querySelectorAll('[data-dp-selected-option]').forEach((el,i)=>{el.textContent=selected[i]||'';});
+    if (variant.featured_media?.id) {
+      const index = media.findIndex(el => el.dataset.mediaId === String(variant.featured_media.id));
+      if(index >= 0) showMedia(index);
+    }
+    const url = new URL(window.location.href); url.searchParams.set('variant',variant.id); window.history.replaceState({},'',url);
+  };
+  optionInputs.forEach(input => input.addEventListener('change', updateVariant));
+  root.querySelector('[data-dp-qty-minus]')?.addEventListener('click',()=>{const q=root.querySelector('[data-dp-quantity]');q.value=Math.max(1,(parseInt(q.value,10)||1)-1);});
+  root.querySelector('[data-dp-qty-plus]')?.addEventListener('click',()=>{const q=root.querySelector('[data-dp-quantity]');q.value=(parseInt(q.value,10)||1)+1;});
+  const cartAddUrl = (window.Shopify?.routes?.root || '/') + 'cart/add.js';
+  const cartUrl = (window.Shopify?.routes?.root || '/') + 'cart';
+  const checkoutUrl = (window.Shopify?.routes?.root || '/') + 'checkout';
+  const mainProductId = {{ product.id | json }};
+  // Add the main product and selected combo products in one Cart API request.
+  // Shopify receives the complete bundle together, avoiding sequential cart updates.
+  const addItemsToCart = async (items) => {
+    const response = await fetch(cartAddUrl, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: JSON.stringify({
+        items: items.map((item) => ({
+          id: item.id,
+          quantity: item.quantity
+        }))
+      })
+    });
+
+    const payload = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      const reason = payload?.description || payload?.message || 'Shopify could not add the selected products.';
+      throw new Error(reason);
+    }
+
+    // Notify Horizon immediately. Its cart icon and drawer components reconcile
+    // against Shopify's cart.js response after this event is dispatched.
+    const cartUpdateEvent = new Event('shopify:cart:lines-update');
+    Object.assign(cartUpdateEvent, {
+      action: 'add',
+      context: 'product',
+      lines: items.map((item) => ({ merchandiseId: String(item.id), quantity: item.quantity })),
+      promise: Promise.resolve({
+        cart: { totalQuantity: null },
+        detail: { source: 'drogo-sticky-add-to-cart', didError: false }
+      })
+    });
+    document.dispatchEvent(cartUpdateEvent);
+
+    // Do not make the add-to-cart button wait for a second network request.
+    // The cart icon listener performs the authoritative refresh independently.
+    const refreshCartBadge = async () => {
+      try {
+        const cartResponse = await fetch((window.Shopify?.routes?.root || '/') + 'cart.js', {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        if (!cartResponse.ok) return;
+        const cart = await cartResponse.json();
+        const itemCount = Number(cart?.item_count);
+        if (!Number.isInteger(itemCount) || itemCount < 0) return;
+
+        document.querySelectorAll('cart-icon').forEach((cartIcon) => {
+          const count = cartIcon.querySelector('[data-testid="cart-bubble"]');
+          const bubble = cartIcon.querySelector('.cart-bubble');
+          if (count) {
+            count.textContent = itemCount < 100 ? String(itemCount) : '';
+            count.classList.toggle('hidden', itemCount === 0);
+          }
+          if (bubble) bubble.classList.toggle('visually-hidden', itemCount === 0);
+          cartIcon.classList.toggle('header-actions__cart-icon--has-cart', itemCount > 0);
+        });
+      } catch (error) {
+        console.warn('[drogo-cart] Cart badge refresh failed:', error);
+      }
+    };
+    refreshCartBadge();
+
+    return payload;
+  };
+
+  let purchaseInProgress = false;
+
+  const getSelectedBundleItems = () => {
+    const selectedVariant = variants.find(v => String(v.id) === String(idInput?.value));
+    if (!selectedVariant || !selectedVariant.available) {
+      throw new Error('Please select an available main product variant first.');
+    }
+
+    const mainVariantId = Number(selectedVariant.id);
+    const mainQuantity = Math.max(1, parseInt(root.querySelector('[data-dp-quantity]')?.value, 10) || 1);
+    const items = [{ id: mainVariantId, quantity: mainQuantity }];
+    const selectedCombos = [...root.querySelectorAll('[data-dp-combo]:checked')];
+
+    selectedCombos.forEach((checkbox) => {
+      if (checkbox.getAttribute('data-available') === 'false') return;
+
+      const variantId = Number.parseInt(checkbox.getAttribute('data-variant-id'), 10);
+      const productId = String(checkbox.getAttribute('data-product-id') || '');
+
+      if (!Number.isSafeInteger(variantId) || variantId <= 0) {
+        throw new Error('A selected combo product has an invalid variant. Please refresh the page and try again.');
+      }
+
+      if (variantId !== mainVariantId && productId !== String(mainProductId)) {
+        items.push({ id: variantId, quantity: 1 });
+      }
+    });
+
+    return items;
+  };
+
+  const handlePurchase = async (event, clickedButton, destination) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (purchaseInProgress || !clickedButton || clickedButton.disabled) return;
+
+    let items;
+    try {
+      items = getSelectedBundleItems();
+    } catch (error) {
+      alert(error.message);
+      return;
+    }
+
+    purchaseInProgress = true;
+
+    const otherButton = clickedButton === addButton ? cartButton : addButton;
+    const originalClickedLabel = clickedButton.textContent.trim();
+    const originalOtherDisabled = otherButton?.disabled ?? false;
+
+    clickedButton.disabled = true;
+    if (otherButton) otherButton.disabled = true;
+    clickedButton.textContent = destination === 'checkout' ? 'Processing…' : 'Adding…';
+    clickedButton.setAttribute('aria-busy', 'true');
+
+    try {
+      await addItemsToCart(items);
+      window.location.assign(destination === 'checkout' ? checkoutUrl : cartUrl);
+    } catch (error) {
+      purchaseInProgress = false;
+      clickedButton.disabled = false;
+      clickedButton.textContent = originalClickedLabel;
+      clickedButton.removeAttribute('aria-busy');
+      if (otherButton) otherButton.disabled = originalOtherDisabled;
+
+      alert(error.message || 'Unable to add the selected items. Please try again.');
+    }
+  };
+
+  // Sticky add-to-cart uses the same bundle-aware Cart API request as the main PDP buttons.
+  // This keeps combo selections, selected variant, and quantity consistent.
+  // Listen on the PDP section itself so the independent sticky section can
+  // invoke the bundle-aware cart request without submitting or scrolling the form.
+  root.addEventListener('drogo:sticky-add-to-cart', async (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const detail = event.detail || {};
+    const requestedVariant = variants.find((variant) => String(variant.id) === String(detail.variantId));
+
+    try {
+      if (!requestedVariant || !requestedVariant.available) {
+        throw new Error('Please select an available product variant.');
+      }
+
+      // Synchronize the main PDP option controls and variant ID without running
+      // updateVariant(). That routine also switches gallery media and calls
+      // scrollIntoView(), which moves the page when the sticky button is clicked.
+      optionInputs.forEach((input) => {
+        const optionIndex = Number(input.closest('[data-option-index]')?.dataset.optionIndex);
+        input.checked = requestedVariant.options?.[optionIndex] === input.value;
+      });
+      if (idInput) idInput.value = String(requestedVariant.id);
+
+      const mainQuantity = root.querySelector('[data-dp-quantity]');
+      if (mainQuantity) {
+        mainQuantity.value = Math.max(1, parseInt(detail.quantity, 10) || 1);
+      }
+
+      const items = getSelectedBundleItems();
+      const cartResult = await addItemsToCart(items);
+      detail.resolve?.(cartResult);
+
+      // Restore the existing green PDP success feedback without navigating away.
+      let success = root.querySelector('[data-dp-cart-success]');
+      if (!success) {
+        success = document.createElement('p');
+        success.dataset.dpCartSuccess = '';
+        success.setAttribute('role', 'status');
+        success.setAttribute('aria-live', 'polite');
+        success.style.cssText = 'margin:12px 0 0;color:#237A45;font-weight:600;';
+        cartButton?.insertAdjacentElement('afterend', success);
+      }
+      success.textContent = 'Added to cart successfully';
+      success.hidden = false;
+
+      window.setTimeout(() => {
+        if (success?.isConnected) success.hidden = true;
+      }, 5000);
+
+    } catch (error) {
+      detail.reject?.(error);
+    }
+  });
+
+  // Prevent the theme's native product-form submit from racing the custom bundle request.
+  let allowNativeCheckoutSubmit = false;
+  form?.addEventListener('submit', (event) => {
+    if (allowNativeCheckoutSubmit) {
+      allowNativeCheckoutSubmit = false;
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+  }, true);
+
+  const findNativeCheckoutButton = () => root.querySelector(
+    '[data-dp-native-checkout] .shopify-payment-button__button:not([disabled]), ' +
+    '[data-dp-native-checkout] .shopify-payment-button__button--unbranded:not([disabled]), ' +
+    '[data-dp-native-checkout] .shopify-payment-button button:not([disabled]), ' +
+    '[data-dp-native-checkout] shopify-accelerated-checkout'
+  );
+
+  const triggerNativeCheckout = () => {
+    const nativeCheckoutButton = findNativeCheckoutButton();
+    if (!nativeCheckoutButton) return false;
+    allowNativeCheckoutSubmit = true;
+    window.setTimeout(() => { allowNativeCheckoutSubmit = false; }, 2000);
+    nativeCheckoutButton.click();
+    return true;
+  };
+
+  addButton?.addEventListener('click', (event) => {
+    const selectedCombos = root.querySelectorAll('[data-dp-combo]:checked').length;
+    if (selectedCombos === 0) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (addButton.disabled) return;
+      // Preserve the original user activation: Razorpay/Shopify checkout
+      // listeners must receive the native click synchronously in this task.
+      if (triggerNativeCheckout()) return;
+      requestAnimationFrame(() => {
+        if (!triggerNativeCheckout()) {
+          console.error('[Drogo checkout] Shopify native payment button did not load; Buy Now was not redirected to standard checkout.');
+        }
+      });
+      return;
+    }
+    handlePurchase(event, addButton, 'checkout');
+  });
+  cartButton?.addEventListener('click', (event) => handlePurchase(event, cartButton, 'cart'));
+  updateVariant();
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Drogo product page",
+  "tag": "section",
+  "class": "section-drogo-product-page",
+  "settings": [
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Content max width",
+      "min": 1100,
+      "max": 1440,
+      "step": 10,
+      "unit": "px",
+      "default": 1440
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Desktop top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Desktop bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom padding",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "block_gap",
+      "label": "Desktop block spacing",
+      "min": 4,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_block_gap",
+      "label": "Mobile block spacing",
+      "min": 4,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "gallery_ratio",
+      "label": "Desktop gallery ratio",
+      "options": [
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        },
+        {
+          "value": "4 / 5",
+          "label": "Portrait"
+        },
+        {
+          "value": "3 / 4",
+          "label": "Tall portrait"
+        },
+        {
+          "value": "auto",
+          "label": "Adapt to media"
+        }
+      ],
+      "default": "1 / 1"
+    },
+    {
+      "type": "select",
+      "id": "mobile_gallery_ratio",
+      "label": "Mobile gallery ratio",
+      "options": [
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        },
+        {
+          "value": "4 / 5",
+          "label": "Portrait"
+        },
+        {
+          "value": "3 / 4",
+          "label": "Tall portrait"
+        }
+      ],
+      "default": "1 / 1"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#F4512A"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#171717"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "default": "#E8E8E8"
+    },
+    {
+      "type": "header",
+      "content": "Product title styling"
+    },
+    {
+      "type": "range",
+      "id": "title_size_desktop",
+      "label": "Title font size — desktop",
+      "min": 20,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "title_size_mobile",
+      "label": "Title font size — mobile",
+      "min": 16,
+      "max": 34,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "title_weight",
+      "label": "Title font weight",
+      "min": 400,
+      "max": 800,
+      "step": 100,
+      "default": 600
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#171717"
+    },
+    {
+      "type": "header",
+      "content": "Gallery styling"
+    },
+    {
+      "type": "range",
+      "id": "thumbnail_width",
+      "label": "Thumbnail width — desktop",
+      "min": 56,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 76
+    },
+    {
+      "type": "range",
+      "id": "thumbnail_gap",
+      "label": "Thumbnail gap",
+      "min": 4,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "thumbnail_radius",
+      "label": "Thumbnail corner radius",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "gallery_radius",
+      "label": "Main image corner radius — desktop",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Variant and purchase controls"
+    },
+    {
+      "type": "range",
+      "id": "variant_min_width",
+      "label": "Variant option minimum width",
+      "min": 80,
+      "max": 180,
+      "step": 5,
+      "unit": "px",
+      "default": 110
+    },
+    {
+      "type": "range",
+      "id": "variant_gap",
+      "label": "Variant option gap",
+      "min": 4,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "variant_radius",
+      "label": "Variant option corner radius",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "purchase_button_height",
+      "label": "Purchase button height",
+      "min": 40,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 54
+    },
+    {
+      "type": "range",
+      "id": "purchase_button_radius",
+      "label": "Purchase button corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "color",
+      "id": "purchase_button_text",
+      "label": "Purchase button text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Mobile details spacing"
+    },
+    {
+      "type": "range",
+      "id": "mobile_details_padding",
+      "label": "Mobile details side padding",
+      "min": 0,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "text",
+      "id": "add_to_cart_label",
+      "label": "Add to cart label",
+      "default": "Add to cart"
+    },
+    {
+      "type": "text",
+      "id": "sold_out_label",
+      "label": "Sold out label",
+      "default": "Sold out"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "title",
+      "name": "Product title",
+      "limit": 1
+    },
+    {
+      "type": "rating",
+      "name": "Rating badge",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show",
+          "label": "Show rating",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "rating",
+          "label": "Rating",
+          "default": "4.8"
+        },
+        {
+          "type": "text",
+          "id": "review_count",
+          "label": "Review count",
+          "default": "576"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label"
+        },
+        {
+          "type": "color",
+          "id": "accent",
+          "label": "Accent",
+          "default": "#00A878"
+        },
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Background",
+          "default": "#F0FFF9"
+        }
+      ]
+    },
+    {
+      "type": "price",
+      "name": "Product price",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_current_price",
+          "label": "Show current price",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_compare_price",
+          "label": "Show MRP / compare-at price",
+          "default": true
+        },
+        {
+          "type": "range",
+          "id": "price_font_size",
+          "label": "Current price font size",
+          "min": 16,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "default": 28
+        },
+        {
+          "type": "range",
+          "id": "compare_font_size",
+          "label": "MRP font size",
+          "min": 10,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 18
+        },
+        {
+          "type": "color",
+          "id": "current_color",
+          "label": "Current price color",
+          "default": "#171717"
+        },
+        {
+          "type": "color",
+          "id": "compare_color",
+          "label": "MRP color",
+          "default": "#999999"
+        },
+        {
+          "type": "color",
+          "id": "card_background",
+          "label": "Price card background",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "color",
+          "id": "card_border",
+          "label": "Price card border",
+          "default": "#E8E8E8"
+        },
+        {
+          "type": "range",
+          "id": "card_padding_desktop",
+          "label": "Price card padding — desktop",
+          "min": 0,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "card_padding_mobile",
+          "label": "Price card padding — mobile",
+          "min": 0,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "card_radius",
+          "label": "Price card corner radius",
+          "min": 0,
+          "max": 32,
+          "step": 1,
+          "unit": "px",
+          "default": 22
+        },
+        {
+          "type": "range",
+          "id": "card_border_width",
+          "label": "Price card border width",
+          "min": 0,
+          "max": 4,
+          "step": 1,
+          "unit": "px",
+          "default": 1
+        },
+        {
+          "type": "range",
+          "id": "price_gap",
+          "label": "Gap between current price and MRP",
+          "min": 0,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 10
+        },
+        {
+          "type": "range",
+          "id": "price_row_padding_desktop",
+          "label": "Price row padding — desktop",
+          "min": 0,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "price_row_padding_mobile",
+          "label": "Price row padding — mobile",
+          "min": 0,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 0
+        }
+      ]
+    },
+    {
+      "type": "discount",
+      "name": "Discount badge",
+      "settings": [
+        {
+          "type": "text",
+          "id": "discount_label",
+          "label": "Discount suffix",
+          "default": "OFF"
+        },
+        {
+          "type": "text",
+          "id": "discount_fallback",
+          "label": "Fallback discount text"
+        },
+        {
+          "type": "range",
+          "id": "font_size",
+          "label": "Desktop font size",
+          "min": 10,
+          "max": 22,
+          "step": 1,
+          "unit": "px",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "mobile_font_size",
+          "label": "Mobile font size",
+          "min": 9,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Badge background",
+          "default": "#F4512A"
+        },
+        {
+          "type": "color",
+          "id": "color",
+          "label": "Badge text",
+          "default": "#FFFFFF"
+        }
+      ]
+    },
+    {
+      "type": "emi_badge",
+      "name": "EMI badge",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_icon",
+          "label": "Show icon",
+          "default": true
+        },
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Custom EMI icon"
+        },
+        {
+          "type": "text",
+          "id": "prefix",
+          "label": "Prefix",
+          "default": "No Cost EMI"
+        },
+        {
+          "type": "text",
+          "id": "amount",
+          "label": "EMI amount"
+        },
+        {
+          "type": "text",
+          "id": "suffix",
+          "label": "Suffix",
+          "default": "available"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_arrow",
+          "label": "Show arrow",
+          "default": false
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "EMI details link"
+        },
+        {
+          "type": "range",
+          "id": "font_size",
+          "label": "Desktop font size",
+          "min": 10,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 13
+        },
+        {
+          "type": "range",
+          "id": "mobile_font_size",
+          "label": "Mobile font size",
+          "min": 9,
+          "max": 18,
+          "step": 1,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Background",
+          "default": "#F0FFF9"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "#078A3D"
+        },
+        {
+          "type": "color",
+          "id": "amount_color",
+          "label": "Amount color",
+          "default": "#171717"
+        }
+      ]
+    },
+    {
+      "type": "tax_note",
+      "name": "Tax note",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Tax / shipping note",
+          "default": "(Incl. of all taxes)"
+        },
+        {
+          "type": "range",
+          "id": "font_size",
+          "label": "Desktop font size",
+          "min": 10,
+          "max": 18,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "mobile_font_size",
+          "label": "Mobile font size",
+          "min": 9,
+          "max": 17,
+          "step": 1,
+          "unit": "px",
+          "default": 13
+        },
+        {
+          "type": "color",
+          "id": "color",
+          "label": "Text color",
+          "default": "#999999"
+        }
+      ]
+    },
+    {
+      "type": "upi_offer",
+      "name": "UPI offer",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_icon",
+          "label": "Show UPI icon",
+          "default": true
+        },
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "UPI icon image"
+        },
+        {
+          "type": "text",
+          "id": "prefix",
+          "label": "Offer prefix",
+          "default": "Buy as Low at"
+        },
+        {
+          "type": "text",
+          "id": "amount",
+          "label": "Offer amount",
+          "default": "₹2,974"
+        },
+        {
+          "type": "text",
+          "id": "suffix",
+          "label": "Offer suffix",
+          "default": "with UPI"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_arrow",
+          "label": "Show arrow",
+          "default": true
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "UPI offer link"
+        },
+        {
+          "type": "range",
+          "id": "font_size",
+          "label": "Desktop font size",
+          "min": 11,
+          "max": 22,
+          "step": 1,
+          "unit": "px",
+          "default": 18
+        },
+        {
+          "type": "range",
+          "id": "mobile_font_size",
+          "label": "Mobile font size",
+          "min": 10,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 15
+        },
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Banner background",
+          "default": "#D9F5DC"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Banner text color",
+          "default": "#578B60"
+        },
+        {
+          "type": "color",
+          "id": "amount_color",
+          "label": "Offer amount color",
+          "default": "#171717"
+        },
+        {
+          "type": "color",
+          "id": "icon_color",
+          "label": "Icon and arrow color",
+          "default": "#078A3D"
+        }
+      ]
+    },
+    {
+      "type": "variant_picker",
+      "name": "Variant selector",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_selected",
+          "label": "Show selected option value",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "quantity_buy",
+      "name": "Quantity and buy buttons",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_quantity",
+          "label": "Show quantity selector",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "add_label",
+          "label": "Buy now button label",
+          "default": "Buy now"
+        },
+        {
+          "type": "text",
+          "id": "cart_label",
+          "label": "Add to cart button label",
+          "default": "Add to cart"
+        },
+        {
+          "type": "text",
+          "id": "sold_label",
+          "label": "Sold out label",
+          "default": "Sold out"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_dynamic_checkout",
+          "label": "Show dynamic checkout button",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "Product description",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Product description"
+        }
+      ]
+    },
+    {
+      "type": "trust_benefit",
+      "name": "Trust benefit item",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Icon image (optional)"
+        },
+        {
+          "type": "textarea",
+          "id": "icon_svg",
+          "label": "Custom SVG code",
+          "info": "Paste a complete SVG. Used when no icon image is selected."
+        },
+        {
+          "type": "text",
+          "id": "icon_fallback",
+          "label": "Text / symbol fallback",
+          "default": "↩"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "7 Days Easy Returns"
+        },
+        {
+          "type": "text",
+          "id": "copy",
+          "label": "Supporting text",
+          "default": "Easy returns"
+        },
+        {
+          "type": "select",
+          "id": "alignment",
+          "label": "Content alignment",
+          "options": [
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "flex-start",
+              "label": "Left"
+            },
+            {
+              "value": "flex-end",
+              "label": "Right"
+            }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "range",
+          "id": "icon_size",
+          "label": "Icon size (desktop)",
+          "min": 16,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "default": 44
+        },
+        {
+          "type": "range",
+          "id": "icon_size_mobile",
+          "label": "Icon size (mobile)",
+          "min": 16,
+          "max": 88,
+          "step": 2,
+          "unit": "px",
+          "default": 38
+        },
+        {
+          "type": "range",
+          "id": "title_size",
+          "label": "Title size (desktop)",
+          "min": 10,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "title_size_mobile",
+          "label": "Title size (mobile)",
+          "min": 10,
+          "max": 22,
+          "step": 1,
+          "unit": "px",
+          "default": 13
+        },
+        {
+          "type": "range",
+          "id": "copy_size",
+          "label": "Supporting text size (desktop)",
+          "min": 9,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "range",
+          "id": "copy_size_mobile",
+          "label": "Supporting text size (mobile)",
+          "min": 9,
+          "max": 18,
+          "step": 1,
+          "unit": "px",
+          "default": 11
+        },
+        {
+          "type": "color",
+          "id": "title_color",
+          "label": "Title color",
+          "default": "#222222"
+        },
+        {
+          "type": "color",
+          "id": "copy_color",
+          "label": "Supporting text color",
+          "default": "#777777"
+        },
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Background",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "color",
+          "id": "border",
+          "label": "Border color",
+          "default": "#E8E8E8"
+        },
+        {
+          "type": "range",
+          "id": "border_width",
+          "label": "Border width",
+          "min": 0,
+          "max": 3,
+          "step": 1,
+          "unit": "px",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "radius",
+          "label": "Corner radius",
+          "min": 0,
+          "max": 30,
+          "step": 1,
+          "unit": "px",
+          "default": 8
+        },
+        {
+          "type": "range",
+          "id": "padding",
+          "label": "Padding (desktop)",
+          "min": 0,
+          "max": 32,
+          "step": 2,
+          "unit": "px",
+          "default": 8
+        },
+        {
+          "type": "range",
+          "id": "padding_mobile",
+          "label": "Padding (mobile)",
+          "min": 0,
+          "max": 28,
+          "step": 2,
+          "unit": "px",
+          "default": 6
+        }
+      ]
+    },
+    {
+      "type": "trust_benefits",
+      "name": "Trust benefits",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Benefit 1"
+        },
+        {
+          "type": "text",
+          "id": "icon_1",
+          "label": "Icon",
+          "default": "↩"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_image_1",
+          "label": "Icon image (optional)"
+        },
+        {
+          "type": "textarea",
+          "id": "icon_svg_1",
+          "label": "Custom SVG code",
+          "info": "Paste a complete SVG. Used when no icon image is selected."
+        },
+        {
+          "type": "text",
+          "id": "title_1",
+          "label": "Title",
+          "default": "7 Days Easy Returns"
+        },
+        {
+          "type": "text",
+          "id": "copy_1",
+          "label": "Supporting text",
+          "default": "Easy returns"
+        },
+        {
+          "type": "header",
+          "content": "Benefit 2"
+        },
+        {
+          "type": "text",
+          "id": "icon_2",
+          "label": "Icon",
+          "default": "◇"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_image_2",
+          "label": "Icon image (optional)"
+        },
+        {
+          "type": "textarea",
+          "id": "icon_svg_2",
+          "label": "Custom SVG code",
+          "info": "Paste a complete SVG. Used when no icon image is selected."
+        },
+        {
+          "type": "text",
+          "id": "title_2",
+          "label": "Title",
+          "default": "Safe & Secure"
+        },
+        {
+          "type": "text",
+          "id": "copy_2",
+          "label": "Supporting text",
+          "default": "Payments"
+        },
+        {
+          "type": "header",
+          "content": "Benefit 3"
+        },
+        {
+          "type": "text",
+          "id": "icon_3",
+          "label": "Icon",
+          "default": "♧"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_image_3",
+          "label": "Icon image (optional)"
+        },
+        {
+          "type": "textarea",
+          "id": "icon_svg_3",
+          "label": "Custom SVG code",
+          "info": "Paste a complete SVG. Used when no icon image is selected."
+        },
+        {
+          "type": "text",
+          "id": "title_3",
+          "label": "Title",
+          "default": "Free Doorstep"
+        },
+        {
+          "type": "text",
+          "id": "copy_3",
+          "label": "Supporting text",
+          "default": "Delivery"
+        },
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Background",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "color",
+          "id": "border",
+          "label": "Border",
+          "default": "#E8E8E8"
+        }
+      ]
+    },
+    {
+      "type": "support",
+      "name": "Support links",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "whatsapp_enabled",
+          "label": "Enable WhatsApp",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "whatsapp_number",
+          "label": "WhatsApp number with country code"
+        },
+        {
+          "type": "text",
+          "id": "whatsapp_label",
+          "label": "WhatsApp label",
+          "default": "Have doubts? Connect on WhatsApp"
+        },
+        {
+          "type": "text",
+          "id": "whatsapp_message",
+          "label": "WhatsApp message",
+          "default": "I have a question about this product."
+        },
+        {
+          "type": "checkbox",
+          "id": "bulk_enabled",
+          "label": "Enable bulk order link",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "bulk_label",
+          "label": "Bulk label",
+          "default": "Looking for bulk order?"
+        },
+        {
+          "type": "text",
+          "id": "bulk_action",
+          "label": "Action text",
+          "default": "Chat with us"
+        },
+        {
+          "type": "url",
+          "id": "bulk_url",
+          "label": "Bulk order URL"
+        },
+        {
+          "type": "header",
+          "content": "WhatsApp card — icon"
+        },
+        {
+          "type": "image_picker",
+          "id": "whatsapp_icon",
+          "label": "WhatsApp icon image"
+        },
+        {
+          "type": "text",
+          "id": "whatsapp_icon_fallback",
+          "label": "Fallback icon (when no image)",
+          "default": "●"
+        },
+        {
+          "type": "range",
+          "id": "whatsapp_icon_size",
+          "label": "Icon size — desktop",
+          "min": 16,
+          "max": 64,
+          "step": 2,
+          "unit": "px",
+          "default": 32
+        },
+        {
+          "type": "range",
+          "id": "whatsapp_icon_size_mobile",
+          "label": "Icon size — mobile",
+          "min": 16,
+          "max": 56,
+          "step": 2,
+          "unit": "px",
+          "default": 28
+        },
+        {
+          "type": "header",
+          "content": "WhatsApp card — appearance"
+        },
+        {
+          "type": "color",
+          "id": "whatsapp_bg",
+          "label": "Background",
+          "default": "#E8F8EC"
+        },
+        {
+          "type": "color",
+          "id": "whatsapp_text_color",
+          "label": "Text color",
+          "default": "#16813B"
+        },
+        {
+          "type": "color",
+          "id": "whatsapp_border_color",
+          "label": "Border color",
+          "default": "#B8E5C3"
+        },
+        {
+          "type": "range",
+          "id": "whatsapp_border_width",
+          "label": "Border width",
+          "min": 0,
+          "max": 4,
+          "step": 1,
+          "unit": "px",
+          "default": 1
+        },
+        {
+          "type": "range",
+          "id": "whatsapp_radius",
+          "label": "Corner radius",
+          "min": 0,
+          "max": 32,
+          "step": 2,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "whatsapp_padding",
+          "label": "Padding — desktop",
+          "min": 6,
+          "max": 32,
+          "step": 2,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "whatsapp_padding_mobile",
+          "label": "Padding — mobile",
+          "min": 6,
+          "max": 28,
+          "step": 2,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "range",
+          "id": "whatsapp_font_size",
+          "label": "Text size — desktop",
+          "min": 11,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "whatsapp_font_size_mobile",
+          "label": "Text size — mobile",
+          "min": 11,
+          "max": 22,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "whatsapp_min_height",
+          "label": "Minimum height — desktop",
+          "min": 40,
+          "max": 120,
+          "step": 4,
+          "unit": "px",
+          "default": 64
+        },
+        {
+          "type": "range",
+          "id": "whatsapp_min_height_mobile",
+          "label": "Minimum height — mobile",
+          "min": 40,
+          "max": 100,
+          "step": 4,
+          "unit": "px",
+          "default": 56
+        },
+        {
+          "type": "header",
+          "content": "Bulk order card — icon"
+        },
+        {
+          "type": "image_picker",
+          "id": "bulk_icon",
+          "label": "Bulk order icon image"
+        },
+        {
+          "type": "text",
+          "id": "bulk_icon_fallback",
+          "label": "Fallback icon (when no image)",
+          "default": "▣"
+        },
+        {
+          "type": "range",
+          "id": "bulk_icon_size",
+          "label": "Icon size — desktop",
+          "min": 16,
+          "max": 64,
+          "step": 2,
+          "unit": "px",
+          "default": 40
+        },
+        {
+          "type": "range",
+          "id": "bulk_icon_size_mobile",
+          "label": "Icon size — mobile",
+          "min": 16,
+          "max": 56,
+          "step": 2,
+          "unit": "px",
+          "default": 36
+        },
+        {
+          "type": "header",
+          "content": "Bulk order card — appearance"
+        },
+        {
+          "type": "color",
+          "id": "bulk_bg",
+          "label": "Background",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "color",
+          "id": "bulk_text_color",
+          "label": "Text color",
+          "default": "#171717"
+        },
+        {
+          "type": "color",
+          "id": "bulk_action_color",
+          "label": "Action text color",
+          "default": "#2878D7"
+        },
+        {
+          "type": "color",
+          "id": "bulk_border_color",
+          "label": "Border color",
+          "default": "#E5E5E5"
+        },
+        {
+          "type": "range",
+          "id": "bulk_border_width",
+          "label": "Border width",
+          "min": 0,
+          "max": 4,
+          "step": 1,
+          "unit": "px",
+          "default": 1
+        },
+        {
+          "type": "range",
+          "id": "bulk_radius",
+          "label": "Corner radius",
+          "min": 0,
+          "max": 32,
+          "step": 2,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "bulk_padding",
+          "label": "Padding — desktop",
+          "min": 6,
+          "max": 32,
+          "step": 2,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "bulk_padding_mobile",
+          "label": "Padding — mobile",
+          "min": 6,
+          "max": 28,
+          "step": 2,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "range",
+          "id": "bulk_font_size",
+          "label": "Text size — desktop",
+          "min": 11,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "bulk_font_size_mobile",
+          "label": "Text size — mobile",
+          "min": 11,
+          "max": 22,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "bulk_min_height",
+          "label": "Minimum height — desktop",
+          "min": 40,
+          "max": 120,
+          "step": 4,
+          "unit": "px",
+          "default": 72
+        },
+        {
+          "type": "range",
+          "id": "bulk_min_height_mobile",
+          "label": "Minimum height — mobile",
+          "min": 40,
+          "max": 100,
+          "step": 4,
+          "unit": "px",
+          "default": 64
+        },
+        {
+          "type": "header",
+          "content": "Shared layout"
+        },
+        {
+          "type": "range",
+          "id": "support_gap",
+          "label": "Card spacing — desktop",
+          "min": 4,
+          "max": 32,
+          "step": 2,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "range",
+          "id": "support_gap_mobile",
+          "label": "Card spacing — mobile",
+          "min": 4,
+          "max": 28,
+          "step": 2,
+          "unit": "px",
+          "default": 10
+        },
+        {
+          "type": "select",
+          "id": "support_layout",
+          "label": "Desktop card layout",
+          "default": "stack",
+          "options": [
+            {
+              "value": "stack",
+              "label": "Stacked"
+            },
+            {
+              "value": "row",
+              "label": "Side by side"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "support_layout_mobile",
+          "label": "Mobile card layout",
+          "default": "stack",
+          "options": [
+            {
+              "value": "stack",
+              "label": "Stacked"
+            },
+            {
+              "value": "row",
+              "label": "Side by side"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "highlights",
+      "name": "Product highlights",
+      "settings": [
+        {
+          "type": "text",
+          "id": "item_1",
+          "label": "Highlight 1",
+          "default": "Pressure-relieving memory foam"
+        },
+        {
+          "type": "text",
+          "id": "item_2",
+          "label": "Highlight 2",
+          "default": "Breathable mesh"
+        },
+        {
+          "type": "text",
+          "id": "item_3",
+          "label": "Highlight 3",
+          "default": "Ergonomic support"
+        },
+        {
+          "type": "text",
+          "id": "item_4",
+          "label": "Highlight 4"
+        },
+        {
+          "type": "text",
+          "id": "item_5",
+          "label": "Highlight 5"
+        },
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Background",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "color",
+          "id": "color",
+          "label": "Text",
+          "default": "#777777"
+        },
+        {
+          "type": "image_picker",
+          "id": "item_icon_1",
+          "label": "Highlight 1 icon image"
+        },
+        {
+          "type": "text",
+          "id": "item_symbol_1",
+          "label": "Highlight 1 symbol (used if no image)"
+        },
+        {
+          "type": "image_picker",
+          "id": "item_icon_2",
+          "label": "Highlight 2 icon image"
+        },
+        {
+          "type": "text",
+          "id": "item_symbol_2",
+          "label": "Highlight 2 symbol (used if no image)"
+        },
+        {
+          "type": "image_picker",
+          "id": "item_icon_3",
+          "label": "Highlight 3 icon image"
+        },
+        {
+          "type": "text",
+          "id": "item_symbol_3",
+          "label": "Highlight 3 symbol (used if no image)"
+        },
+        {
+          "type": "image_picker",
+          "id": "item_icon_4",
+          "label": "Highlight 4 icon image"
+        },
+        {
+          "type": "text",
+          "id": "item_symbol_4",
+          "label": "Highlight 4 symbol (used if no image)"
+        },
+        {
+          "type": "image_picker",
+          "id": "item_icon_5",
+          "label": "Highlight 5 icon image"
+        },
+        {
+          "type": "text",
+          "id": "item_symbol_5",
+          "label": "Highlight 5 symbol (used if no image)"
+        },
+        {
+          "type": "header",
+          "content": "Marquee layout"
+        },
+        {
+          "type": "range",
+          "id": "marquee_speed",
+          "label": "Scroll duration (higher is slower)",
+          "min": 10,
+          "max": 60,
+          "step": 2,
+          "unit": "s",
+          "default": 28
+        },
+        {
+          "type": "range",
+          "id": "item_gap",
+          "label": "Space between items",
+          "min": 8,
+          "max": 80,
+          "step": 2,
+          "unit": "px",
+          "default": 28
+        },
+        {
+          "type": "range",
+          "id": "text_size",
+          "label": "Text size",
+          "min": 10,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "range",
+          "id": "icon_size",
+          "label": "Icon size",
+          "min": 12,
+          "max": 40,
+          "step": 2,
+          "unit": "px",
+          "default": 18
+        },
+        {
+          "type": "range",
+          "id": "vertical_padding",
+          "label": "Vertical padding",
+          "min": 0,
+          "max": 32,
+          "step": 2,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "checkbox",
+          "id": "pause_on_hover",
+          "label": "Pause marquee on hover",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "direction",
+          "label": "Marquee direction",
+          "options": [
+            {
+              "value": "left",
+              "label": "Right to left"
+            },
+            {
+              "value": "right",
+              "label": "Left to right"
+            }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "range",
+          "id": "fade_width",
+          "label": "White edge fade width",
+          "min": 12,
+          "max": 80,
+          "step": 4,
+          "unit": "px",
+          "default": 36
+        }
+      ]
+    },
+    {
+      "type": "sales_activity",
+      "name": "Sales activity",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "randomize_count",
+          "label": "Randomize sample count on page load",
+          "default": false,
+          "info": "For demonstration only. Randomized counts are marked as sample content and must not be presented as actual sales."
+        },
+        {
+          "type": "range",
+          "id": "minimum_count",
+          "label": "Minimum sample count",
+          "min": 1,
+          "max": 100,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "range",
+          "id": "maximum_count",
+          "label": "Maximum sample count",
+          "min": 1,
+          "max": 100,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "number",
+          "id": "units_sold",
+          "label": "Verified units sold (used when randomization is off)",
+          "default": 500,
+          "info": "Enter a verified sales count. The section displays a + after the number."
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Message",
+          "default": "units sold in last 24 hours"
+        },
+        {
+          "type": "range",
+          "id": "font_size",
+          "label": "Text size",
+          "min": 11,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "#A3A3A3"
+        }
+      ]
+    },
+    {
+      "type": "accordion",
+      "name": "Accordion",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Product details"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<p>Add product information here.</p>"
+        },
+        {
+          "type": "checkbox",
+          "id": "open",
+          "label": "Open by default",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "combo_offer",
+      "name": "Combo bundle offers",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_heading",
+          "label": "Show heading",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "heading_prefix",
+          "label": "Heading prefix",
+          "default": "COMBO"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Chair Accessories Bundle Offers"
+        },
+        {
+          "type": "checkbox",
+          "id": "preselect_products",
+          "label": "Select additional products by default",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "show_product_vendor",
+          "label": "Show product vendor",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "accent_color",
+          "label": "Checkbox accent",
+          "default": "#F4512A"
+        },
+        {
+          "type": "color",
+          "id": "border_color",
+          "label": "Card border",
+          "default": "#F4512A"
+        },
+        {
+          "type": "color",
+          "id": "card_background",
+          "label": "Card background",
+          "default": "#FFF5F2"
+        },
+        {
+          "type": "color",
+          "id": "save_background",
+          "label": "Save badge background",
+          "default": "#13851B"
+        },
+        {
+          "type": "color",
+          "id": "save_color",
+          "label": "Save badge text",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "color",
+          "id": "button_background",
+          "label": "Button background",
+          "default": "#F4512A"
+        },
+        {
+          "type": "color",
+          "id": "button_color",
+          "label": "Button text",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_compare_price",
+          "label": "Show compare-at price",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_savings_badge",
+          "label": "Show savings badge",
+          "default": true
+        },
+        {
+          "type": "color",
+          "id": "card_text_color",
+          "label": "Product text and price color",
+          "default": "#171717"
+        },
+        {
+          "type": "color",
+          "id": "heading_color",
+          "label": "Heading color",
+          "default": "#171717"
+        },
+        {
+          "type": "range",
+          "id": "heading_size",
+          "label": "Heading size — desktop",
+          "min": 12,
+          "max": 30,
+          "step": 1,
+          "unit": "px",
+          "default": 18
+        },
+        {
+          "type": "range",
+          "id": "heading_size_mobile",
+          "label": "Heading size — mobile",
+          "min": 12,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "card_radius",
+          "label": "Card and button corner radius",
+          "min": 0,
+          "max": 30,
+          "step": 2,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "card_border_width",
+          "label": "Card border width",
+          "min": 0,
+          "max": 4,
+          "step": 1,
+          "unit": "px",
+          "default": 1
+        },
+        {
+          "type": "range",
+          "id": "card_gap",
+          "label": "Space between cards — desktop",
+          "min": 4,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 9
+        },
+        {
+          "type": "range",
+          "id": "card_gap_mobile",
+          "label": "Space between cards — mobile",
+          "min": 4,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 9
+        },
+        {
+          "type": "range",
+          "id": "card_padding",
+          "label": "Card padding — desktop",
+          "min": 6,
+          "max": 28,
+          "step": 2,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "range",
+          "id": "card_padding_mobile",
+          "label": "Card padding — mobile",
+          "min": 6,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 10
+        },
+        {
+          "type": "range",
+          "id": "card_min_height",
+          "label": "Card minimum height — desktop",
+          "min": 64,
+          "max": 150,
+          "step": 2,
+          "unit": "px",
+          "default": 92
+        },
+        {
+          "type": "range",
+          "id": "card_min_height_mobile",
+          "label": "Card minimum height — mobile",
+          "min": 60,
+          "max": 130,
+          "step": 2,
+          "unit": "px",
+          "default": 78
+        },
+        {
+          "type": "range",
+          "id": "checkbox_size",
+          "label": "Checkbox size — desktop",
+          "min": 16,
+          "max": 30,
+          "step": 2,
+          "unit": "px",
+          "default": 22
+        },
+        {
+          "type": "range",
+          "id": "checkbox_size_mobile",
+          "label": "Checkbox size — mobile",
+          "min": 16,
+          "max": 28,
+          "step": 2,
+          "unit": "px",
+          "default": 20
+        },
+        {
+          "type": "range",
+          "id": "image_width",
+          "label": "Product image width — desktop",
+          "min": 60,
+          "max": 180,
+          "step": 5,
+          "unit": "px",
+          "default": 115
+        },
+        {
+          "type": "range",
+          "id": "image_height",
+          "label": "Product image height — desktop",
+          "min": 40,
+          "max": 110,
+          "step": 5,
+          "unit": "px",
+          "default": 70
+        },
+        {
+          "type": "range",
+          "id": "image_width_mobile",
+          "label": "Product image width — mobile",
+          "min": 50,
+          "max": 120,
+          "step": 2,
+          "unit": "px",
+          "default": 92
+        },
+        {
+          "type": "range",
+          "id": "image_height_mobile",
+          "label": "Product image height — mobile",
+          "min": 36,
+          "max": 90,
+          "step": 2,
+          "unit": "px",
+          "default": 58
+        },
+        {
+          "type": "range",
+          "id": "product_title_size",
+          "label": "Product title size — desktop",
+          "min": 12,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "product_title_size_mobile",
+          "label": "Product title size — mobile",
+          "min": 10,
+          "max": 19,
+          "step": 1,
+          "unit": "px",
+          "default": 13
+        },
+        {
+          "type": "range",
+          "id": "price_size",
+          "label": "Price size — desktop",
+          "min": 13,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 18
+        },
+        {
+          "type": "range",
+          "id": "price_size_mobile",
+          "label": "Price size — mobile",
+          "min": 12,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 15
+        },
+        {
+          "type": "range",
+          "id": "compare_price_size",
+          "label": "Compare-at price size",
+          "min": 9,
+          "max": 16,
+          "step": 1,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "range",
+          "id": "badge_font_size",
+          "label": "Savings badge text size",
+          "min": 9,
+          "max": 16,
+          "step": 1,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "range",
+          "id": "badge_padding_y",
+          "label": "Savings badge vertical padding",
+          "min": 2,
+          "max": 10,
+          "step": 1,
+          "unit": "px",
+          "default": 6
+        },
+        {
+          "type": "range",
+          "id": "badge_padding_x",
+          "label": "Savings badge horizontal padding",
+          "min": 4,
+          "max": 16,
+          "step": 1,
+          "unit": "px",
+          "default": 10
+        },
+        {
+          "type": "range",
+          "id": "button_height",
+          "label": "Button height — desktop",
+          "min": 44,
+          "max": 90,
+          "step": 2,
+          "unit": "px",
+          "default": 64
+        },
+        {
+          "type": "range",
+          "id": "button_height_mobile",
+          "label": "Button height — mobile",
+          "min": 44,
+          "max": 80,
+          "step": 2,
+          "unit": "px",
+          "default": 56
+        },
+        {
+          "type": "range",
+          "id": "button_font_size",
+          "label": "Button text size — desktop",
+          "min": 14,
+          "max": 26,
+          "step": 1,
+          "unit": "px",
+          "default": 20
+        },
+        {
+          "type": "range",
+          "id": "button_font_size_mobile",
+          "label": "Button text size — mobile",
+          "min": 13,
+          "max": 22,
+          "step": 1,
+          "unit": "px",
+          "default": 17
+        }
+      ]
+    },
+    {
+      "type": "bulk_order_enquiry",
+      "name": "Bulk order enquiry",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_badge",
+          "label": "Show badge",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "badge_text",
+          "label": "Badge text",
+          "default": "Bulk & Wholesale"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Looking to buy in bulk?"
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Description",
+          "default": "<p>Tell us what you need and our sales team will get back to you with wholesale pricing and availability.</p>"
+        },
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "Button text",
+          "default": "Request Bulk Pricing"
+        },
+        {
+          "type": "text",
+          "id": "success_heading",
+          "label": "Success heading",
+          "default": "Enquiry received!"
+        },
+        {
+          "type": "textarea",
+          "id": "success_message",
+          "label": "Success message",
+          "default": "Thank you for your interest. Our sales team will review your requirement and contact you shortly."
+        },
+        {
+          "type": "text",
+          "id": "privacy_text",
+          "label": "Privacy text",
+          "default": "Your information will only be used by our sales team to process your bulk enquiry."
+        },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "range",
+          "id": "max_width",
+          "label": "Maximum width",
+          "min": 600,
+          "max": 1400,
+          "step": 20,
+          "unit": "px",
+          "default": 900
+        },
+        {
+          "type": "select",
+          "id": "text_alignment",
+          "label": "Text alignment",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "label": "Desktop top spacing",
+          "min": 0,
+          "max": 120,
+          "step": 4,
+          "unit": "px",
+          "default": 60
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "label": "Desktop bottom spacing",
+          "min": 0,
+          "max": 120,
+          "step": 4,
+          "unit": "px",
+          "default": 60
+        },
+        {
+          "type": "range",
+          "id": "mobile_padding_top",
+          "label": "Mobile top spacing",
+          "min": 0,
+          "max": 80,
+          "step": 4,
+          "unit": "px",
+          "default": 36
+        },
+        {
+          "type": "range",
+          "id": "mobile_padding_bottom",
+          "label": "Mobile bottom spacing",
+          "min": 0,
+          "max": 80,
+          "step": 4,
+          "unit": "px",
+          "default": 36
+        },
+        {
+          "type": "range",
+          "id": "border_radius",
+          "label": "Border radius",
+          "min": 0,
+          "max": 30,
+          "step": 1,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "header",
+          "content": "Colors"
+        },
+        {
+          "type": "color",
+          "id": "background_color",
+          "label": "Section background",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "color",
+          "id": "card_color",
+          "label": "Form background",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text",
+          "default": "#111111"
+        },
+        {
+          "type": "color",
+          "id": "muted_color",
+          "label": "Secondary text",
+          "default": "#666666"
+        },
+        {
+          "type": "color",
+          "id": "border_color",
+          "label": "Borders",
+          "default": "#E5E5E5"
+        },
+        {
+          "type": "color",
+          "id": "accent_color",
+          "label": "Accent",
+          "default": "#F25A2F"
+        },
+        {
+          "type": "color",
+          "id": "accent_text_color",
+          "label": "Accent text",
+          "default": "#FFFFFF"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Drogo product page",
+      "blocks": [
+        {
+          "type": "title"
+        },
+        {
+          "type": "rating"
+        },
+        {
+          "type": "price"
+        },
+        {
+          "type": "discount"
+        },
+        {
+          "type": "emi_badge"
+        },
+        {
+          "type": "tax_note"
+        },
+        {
+          "type": "upi_offer"
+        },
+        {
+          "type": "variant_picker"
+        },
+        {
+          "type": "quantity_buy"
+        },
+        {
+          "type": "trust_benefit",
+          "settings": {
+            "icon_fallback": "↩",
+            "title": "7 Days Easy Returns",
+            "copy": "Easy returns"
+          }
+        },
+        {
+          "type": "trust_benefit",
+          "settings": {
+            "icon_fallback": "◇",
+            "title": "Safe & Secure",
+            "copy": "Payments"
+          }
+        },
+        {
+          "type": "trust_benefit",
+          "settings": {
+            "icon_fallback": "♧",
+            "title": "Free Doorstep",
+            "copy": "Delivery"
+          }
+        },
+        {
+          "type": "support"
+        },
+        {
+          "type": "highlights"
+        },
+        {
+          "type": "accordion",
+          "settings": {
+            "heading": "Product details"
+          }
+        },
+        {
+          "type": "accordion",
+          "settings": {
+            "heading": "Product specifications"
+          }
+        },
+        {
+          "type": "accordion",
+          "settings": {
+            "heading": "Shipping and returns"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

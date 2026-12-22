@@ -1,0 +1,24 @@
+{% liquid
+assign has_items = false
+for i in (1..5)
+capture key
+echo 'highlight_' | append: i
+endcapture
+if block.settings[key] != blank
+assign has_items = true
+endif
+endfor
+%}
+{% if has_items %}
+<div class="drogo-pdp-highlights" style="--dph-bg:{{ block.settings.background_color }};--dph-text:{{ block.settings.text_color }};--dph-duration:{{ block.settings.speed }}s" {{ block.shopify_attributes }}>
+<div class="drogo-pdp-highlights__track">{% for repeat in (1..2) %}{% for i in (1..5) %}{% capture key %}highlight_{{ i }}{% endcapture %}{% if block.settings[key] != blank %}<span>{{ block.settings[key] | escape }}</span>{% endif %}{% endfor %}{% endfor %}</div></div>
+<style>
+.drogo-pdp-highlights{overflow:hidden;width:100%;border-radius:8px;background:var(--dph-bg);color:var(--dph-text)}.drogo-pdp-highlights__track{display:flex;align-items:center;gap:24px;width:max-content;padding:9px 0;animation:drogo-pdp-marquee var(--dph-duration) linear infinite}.drogo-pdp-highlights__track span{font-size:12px;white-space:nowrap}.drogo-pdp-highlights__track span:after{content:"•";margin-inline-start:24px;opacity:.5}.drogo-pdp-highlights:hover .drogo-pdp-highlights__track{animation-play-state:paused}
+@keyframes drogo-pdp-marquee{to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.drogo-pdp-highlights__track{animation:none;flex-wrap:wrap;width:100%;padding:10px}}
+</style>
+{% endif %}
+{% schema %}
+{"name":"Drogo: Product highlights","tag":null,"settings":[
+{"type":"text","id":"highlight_1","label":"Highlight 1","default":"Pressure-relieving memory foam"},{"type":"text","id":"highlight_2","label":"Highlight 2","default":"Breathable mesh"},{"type":"text","id":"highlight_3","label":"Highlight 3","default":"Ergonomic support"},{"type":"text","id":"highlight_4","label":"Highlight 4"},{"type":"text","id":"highlight_5","label":"Highlight 5"},
+{"type":"range","id":"speed","label":"Scroll duration","min":10,"max":60,"step":5,"unit":"s","default":25},{"type":"color","id":"background_color","label":"Background","default":"#FFFFFF"},{"type":"color","id":"text_color","label":"Text","default":"#777777"}]}
+{% endschema %}

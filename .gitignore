@@ -1,13 +1,17 @@
-﻿# Shopify CLI
+﻿# Shopify
 .shopify/
+
+.gitignore
 
 # Environment variables and secrets
 .env
 .env.*
 !.env.example
 
-# Node.js
+# Dependencies
 node_modules/
+
+# Package manager logs
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
@@ -15,17 +19,25 @@ pnpm-debug.log*
 # Build output
 dist/
 build/
+
+# Temporary and cache files
 .tmp/
 .cache/
 
-# Operating system
+# Operating system files
 .DS_Store
 Thumbs.db
 Desktop.ini
 
-# IDE
+# IDE settings
 .vscode/
 .idea/
 
-# Logs
+# Log files
 *.log
+
+# Archive files
+*.zip
+
+# Error degugging
+.errors

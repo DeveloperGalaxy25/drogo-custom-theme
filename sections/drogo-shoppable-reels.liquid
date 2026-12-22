@@ -1,0 +1,683 @@
+{% comment %}
+  Drogo — Shoppable Reels
+  Published homepage reels are loaded from the Central Video API:
+  GET /api/storefront/videos?store=PUBLIC_KEY&placement=homepage&limit=30
+{% endcomment %}
+<section id="DrogoShoppableReels-{{ section.id }}"
+  class="drogo-shoppable-reels"
+  data-drogo-shoppable-reels
+  data-api-base="{{ section.settings.api_base_url | escape }}"
+  data-store-key="{{ section.settings.public_store_key | escape }}"
+  data-limit="{{ section.settings.video_limit }}"
+  data-shop-url="{{ shop.url }}"
+  data-brand-name="{{ section.settings.brand_name | escape }}"
+  data-brand-logo="{{ section.settings.brand_logo | image_url: width: 120 }}"
+  data-product-fallback-image="{{ section.settings.product_fallback_image | image_url: width: 120 }}"
+  data-show-verified="{{ section.settings.show_verified_badge }}"
+  data-show-product="{{ section.settings.show_product_overlay }}"
+  data-show-duration="{{ section.settings.show_duration }}"
+  data-empty-text="{{ section.settings.empty_text | escape }}"
+  data-error-text="{{ section.settings.error_text | escape }}"
+  style="
+    --dsr-bg: {{ section.settings.section_background }};
+    --dsr-text: {{ section.settings.heading_color }};
+    --dsr-muted: {{ section.settings.eyebrow_color }};
+    --dsr-gap: {{ section.settings.card_gap }}px;
+    --dsr-radius: {{ section.settings.card_radius }}px;
+    --dsr-ratio: {{ section.settings.card_aspect_ratio }};
+    --dsr-width: {{ section.settings.content_width }}px;
+    --dsr-top: {{ section.settings.padding_top }}px;
+    --dsr-bottom: {{ section.settings.padding_bottom }}px;
+    --dsr-mobile-top: {{ section.settings.mobile_padding_top }}px;
+    --dsr-mobile-bottom: {{ section.settings.mobile_padding_bottom }}px;
+    --dsr-mobile-gap: {{ section.settings.mobile_card_gap }}px;
+    --dsr-mobile-width: {{ section.settings.mobile_card_width }}%;
+    --dsr-heading: {{ section.settings.heading_size }}px;
+    --dsr-eyebrow: {{ section.settings.eyebrow_size }}px;
+    --dsr-mobile-heading: {{ section.settings.mobile_heading_size }}px;
+    --dsr-mobile-eyebrow: {{ section.settings.mobile_eyebrow_size }}px;
+    --dsr-columns: {{ section.settings.desktop_columns }};
+    --dsr-overlay-bg: {{ section.settings.overlay_background }};
+    --dsr-overlay-text: {{ section.settings.overlay_text }};
+    --dsr-accent: {{ section.settings.accent_color }};
+    --dsr-brand-size: {{ section.settings.brand_text_size }}px;
+    --dsr-product-size: {{ section.settings.product_title_size }}px;
+    --dsr-product-image-size: {{ section.settings.product_image_size }}px;
+    --dsr-overlay-padding: {{ section.settings.product_row_padding }}px;
+    --dsr-chevron-size: {{ section.settings.brand_chevron_size }}px;
+  ">
+  <div class="drogo-shoppable-reels__inner drogo-global-content-width">
+    {% if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.description != blank %}
+      <header class="drogo-shoppable-reels__header">
+        {% if section.settings.eyebrow != blank %}<p class="drogo-shoppable-reels__eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+        {% if section.settings.heading != blank %}<h2 class="drogo-shoppable-reels__heading">{{ section.settings.heading | escape }}</h2>{% endif %}
+        {% if section.settings.description != blank %}<div class="drogo-shoppable-reels__description rte">{{ section.settings.description }}</div>{% endif %}
+      </header>
+    {% endif %}
+    <div class="drogo-shoppable-reels__status" data-reels-status role="status" aria-live="polite">{{ section.settings.loading_text | escape }}</div>
+    <div class="drogo-shoppable-reels__grid" data-reels-grid hidden></div>
+    <template data-reel-template>
+      <article class="drogo-shoppable-reels__card">
+        <div class="drogo-shoppable-reels__media">
+          <img class="drogo-shoppable-reels__poster" data-reel-poster alt="" loading="lazy" width="720" height="1280">
+          <video class="drogo-shoppable-reels__video" data-reel-video playsinline muted loop autoplay preload="metadata" hidden></video>
+          <button class="drogo-shoppable-reels__play" type="button" data-reel-play aria-label="Play video">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z" fill="currentColor"/></svg>
+          </button>
+          <span class="drogo-shoppable-reels__duration" data-reel-duration hidden></span>
+          <div class="drogo-shoppable-reels__overlay">
+            <div class="drogo-shoppable-reels__brand">
+              <span class="drogo-shoppable-reels__brand-logo" data-brand-logo-wrap hidden><img data-brand-logo alt="" loading="lazy" width="36" height="36"></span>
+              <span class="drogo-shoppable-reels__brand-fallback" data-brand-fallback aria-hidden="true">D</span>
+              <span data-brand-name></span>
+              <span class="drogo-shoppable-reels__verified" data-verified aria-label="Verified" hidden>✓</span>
+              <span class="drogo-shoppable-reels__chevron" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="16" height="16" focusable="false">{% render 'icon', icon: 'caret' %}</svg>
+              </span>
+            </div>
+            <a class="drogo-shoppable-reels__product" data-product-link>
+              <span class="drogo-shoppable-reels__product-image-wrap" data-product-image-wrap hidden><img data-product-image alt="" loading="lazy" width="56" height="56"></span>
+              <span class="drogo-shoppable-reels__product-title" data-product-title></span>
+            </a>
+          </div>
+        </div>
+      </article>
+    </template>
+  </div>
+</section>
+
+<style>
+  #DrogoShoppableReels-{{ section.id }} { display:block; width:100%; padding-block:var(--dsr-top) var(--dsr-bottom); background:var(--dsr-bg); color:var(--dsr-text); }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__inner { width:min(100% - 40px,var(--dsr-width)); margin-inline:auto; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__header { max-width:{{ section.settings.header_width }}px; margin:0 auto {{ section.settings.header_spacing }}px; text-align:{{ section.settings.header_alignment }}; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__eyebrow { margin:0 0 8px; color:var(--dsr-muted); font-size:var(--dsr-eyebrow); line-height:1.3; font-weight:500; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__heading { margin:0; color:var(--dsr-text); font-size:var(--dsr-heading); line-height:1.12; font-weight:750; letter-spacing:-.035em; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__description { margin-top:12px; color:var(--dsr-muted); font-size:15px; line-height:1.5; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__status { padding:24px 12px; color:var(--dsr-muted); text-align:center; font-size:14px; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__grid { display:flex; gap:var(--dsr-gap); align-items:stretch; overflow-x:auto; overflow-y:hidden; padding:0 0 8px; scroll-snap-type:x mandatory; scroll-padding-inline:1px; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__grid[hidden], #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__status[hidden] { display:none; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__card { min-width:0; flex:0 0 calc((100% - (var(--dsr-columns) - 1) * var(--dsr-gap)) / var(--dsr-columns)); scroll-snap-align:start; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__media { position:relative; width:100%; aspect-ratio:var(--dsr-ratio); overflow:hidden; isolation:isolate; border-radius:var(--dsr-radius); background:#242424; cursor:pointer; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__poster, #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__video { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__video[hidden] { display:none; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__play { position:absolute; z-index:2; top:50%; left:50%; display:grid; width:{{ section.settings.play_button_size }}px; height:{{ section.settings.play_button_size }}px; padding:0; place-items:center; border:1px solid rgba(255,255,255,.72); border-radius:50%; background:rgba(0,0,0,.34); color:#fff; transform:translate(-50%,-50%); cursor:pointer; backdrop-filter:blur(8px); }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__play svg { width:42%; height:42%; margin-left:3px; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__card.is-playing .drogo-shoppable-reels__play { opacity:0; pointer-events:none; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__duration { position:absolute; z-index:2; top:12px; right:12px; padding:4px 7px; border-radius:4px; background:rgba(0,0,0,.55); color:#fff; font-size:11px; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__overlay { position:absolute; z-index:3; right:{{ section.settings.overlay_inset }}px; bottom:{{ section.settings.overlay_inset }}px; left:{{ section.settings.overlay_inset }}px; overflow:hidden; border-radius:{{ section.settings.overlay_radius }}px; background:var(--dsr-overlay-bg); color:var(--dsr-overlay-text); box-shadow:0 3px 14px rgba(0,0,0,.12); }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__brand { display:flex; width:100%; min-height:42px; align-items:center; gap:7px; padding:{{ section.settings.brand_row_padding }}px 10px; border-bottom:1px solid rgba(0,0,0,.08); background:transparent; color:inherit; text-align:left; font-size:var(--dsr-brand-size); line-height:1.2; font-weight:600; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__brand-fallback { display:grid; width:{{ section.settings.brand_logo_size }}px; height:{{ section.settings.brand_logo_size }}px; flex:0 0 {{ section.settings.brand_logo_size }}px; place-items:center; border-radius:50%; background:#f1f1f1; color:#555; font-size:11px; font-weight:700; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__brand-logo, #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__brand-logo img { display:block; width:{{ section.settings.brand_logo_size }}px; height:{{ section.settings.brand_logo_size }}px; flex:0 0 {{ section.settings.brand_logo_size }}px; overflow:hidden; border-radius:50%; object-fit:contain; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__verified { display:inline-grid; width:14px; height:14px; place-items:center; border-radius:50%; background:#168bf5; color:#fff; font-size:10px; line-height:1; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__chevron { display:inline-flex; flex:0 0 var(--dsr-chevron-size); width:var(--dsr-chevron-size); height:var(--dsr-chevron-size); margin-left:auto; align-self:center; align-items:center; justify-content:center; line-height:0; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__chevron svg { display:block; width:100%; height:100%; fill:currentColor; transition:transform .2s ease; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__product { display:flex; min-height:48px; align-items:center; gap:9px; padding:var(--dsr-overlay-padding) 9px; color:inherit; text-decoration:none; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__product[hidden] { display:none; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__brand-logo[hidden], #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__brand-fallback[hidden], #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__product-image-wrap[hidden] { display:none; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__product-image-wrap, #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__product-image-wrap img { display:block; width:var(--dsr-product-image-size); height:var(--dsr-product-image-size); flex:0 0 var(--dsr-product-image-size); border-radius:5px; background:#f2f2f2; object-fit:contain; }
+  #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__product-title { display:-webkit-box; min-width:0; overflow:hidden; font-size:var(--dsr-product-size); line-height:1.35; font-weight:600; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+  @media(max-width:989px) {
+    #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__card { flex-basis:calc((100% - 1.5 * var(--dsr-gap)) / 2.5); }
+  }
+  @media(max-width:749px) {
+    #DrogoShoppableReels-{{ section.id }} { padding-block:var(--dsr-mobile-top) var(--dsr-mobile-bottom); }
+    #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__inner { width:100%; max-width:none; }
+    #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__header { padding-inline:20px; margin-bottom:{{ section.settings.mobile_header_spacing }}px; }
+    #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__eyebrow { font-size:var(--dsr-mobile-eyebrow); }
+    #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__heading { font-size:var(--dsr-mobile-heading); }
+    #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__description { font-size:{{ section.settings.mobile_description_size }}px; }
+    #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__status { padding-inline:20px; }
+    #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__grid { gap:var(--dsr-mobile-gap); padding-inline:20px; scroll-padding-inline:20px; scrollbar-width:none; }
+    #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__grid::-webkit-scrollbar { display:none; }
+    #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__card { flex:0 0 var(--dsr-mobile-width); scroll-snap-align:start; }
+    #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__overlay { right:{{ section.settings.mobile_overlay_inset }}px; bottom:{{ section.settings.mobile_overlay_inset }}px; left:{{ section.settings.mobile_overlay_inset }}px; }
+    #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__brand { min-height:38px; padding:6px 8px; font-size:11px; }
+    #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__product { min-height:44px; gap:7px; padding:6px 7px; }
+    #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__product-title { font-size:{{ section.settings.mobile_product_title_size }}px; font-weight:600; }
+    #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__product-image-wrap, #DrogoShoppableReels-{{ section.id }} .drogo-shoppable-reels__product-image-wrap img { width:{{ section.settings.mobile_product_image_size }}px; height:{{ section.settings.mobile_product_image_size }}px; flex-basis:{{ section.settings.mobile_product_image_size }}px; }
+  }
+  @media(prefers-reduced-motion:reduce) { #DrogoShoppableReels-{{ section.id }} *, #DrogoShoppableReels-{{ section.id }} *::before, #DrogoShoppableReels-{{ section.id }} *::after { scroll-behavior:auto!important; transition-duration:.01ms!important; } }
+</style>
+
+<script src="{{ 'drogo-shoppable-reels.js' | asset_url }}" defer></script>
+
+
+
+{% # theme-check-disable ExcessiveSettingsCount %}
+{% schema %}
+{
+  "name": "Drogo shoppable reels",
+  "tag": "section",
+  "class": "section-drogo-shoppable-reels",
+  "settings": [
+    {
+      "type": "header",
+      "content": "API connection"
+    },
+    {
+      "type": "text",
+      "id": "api_base_url",
+      "label": "Backend API base URL",
+      "info": "Worker origin only; do not include /api/storefront/videos."
+    },
+    {
+      "type": "text",
+      "id": "public_store_key",
+      "label": "Public store key",
+      "info": "Use the public_key for this registered Shopify store."
+    },
+    {
+      "type": "range",
+      "id": "video_limit",
+      "label": "Maximum reels to load",
+      "min": 1,
+      "max": 30,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Section content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Drogo x Collabs"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Trusted by the Icons"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "text",
+      "id": "loading_text",
+      "label": "Loading message",
+      "default": "Loading reels..."
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty feed message",
+      "default": "New reels are coming soon."
+    },
+    {
+      "type": "text",
+      "id": "error_text",
+      "label": "API error message",
+      "default": "Reels could not be loaded right now."
+    },
+    {
+      "type": "header",
+      "content": "Brand and product overlay"
+    },
+    {
+      "type": "text",
+      "id": "brand_name",
+      "label": "Brand / account name",
+      "default": "drogoindia"
+    },
+    {
+      "type": "range",
+      "id": "brand_text_size",
+      "label": "Brand name font size",
+      "min": 9,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "image_picker",
+      "id": "brand_logo",
+      "label": "Brand logo"
+    },
+    {
+      "type": "range",
+      "id": "brand_logo_size",
+      "label": "Brand logo size",
+      "min": 18,
+      "max": 44,
+      "step": 2,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "range",
+      "id": "brand_chevron_size",
+      "label": "Brand dropdown icon size",
+      "min": 12,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "brand_row_padding",
+      "label": "Brand row vertical padding",
+      "min": 4,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 7
+    },
+    {
+      "type": "checkbox",
+      "id": "show_verified_badge",
+      "label": "Show verified badge",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_product_overlay",
+      "label": "Show assigned product overlay",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "product_fallback_image",
+      "label": "Product image fallback",
+      "info": "The current API payload has product title and handle, but no product image."
+    },
+    {
+      "type": "range",
+      "id": "product_title_size",
+      "label": "Desktop product title size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "mobile_product_title_size",
+      "label": "Mobile product title size",
+      "min": 9,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 11
+    },
+    {
+      "type": "range",
+      "id": "product_image_size",
+      "label": "Desktop product image size",
+      "min": 28,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_product_image_size",
+      "label": "Mobile product image size",
+      "min": 24,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "product_row_padding",
+      "label": "Product row vertical padding",
+      "min": 4,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 7
+    },
+    {
+      "type": "checkbox",
+      "id": "show_duration",
+      "label": "Show video duration",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Desktop layout"
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "label": "Content maximum width",
+      "min": 900,
+      "max": 1800,
+      "step": 50,
+      "unit": "px",
+      "default": 1500
+    },
+    {
+      "type": "range",
+      "id": "desktop_columns",
+      "label": "Desktop columns",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "card_aspect_ratio",
+      "label": "Reel aspect ratio",
+      "default": "9 / 16",
+      "options": [
+        {
+          "value": "9 / 16",
+          "label": "Vertical 9:16"
+        },
+        {
+          "value": "3 / 4",
+          "label": "Portrait 3:4"
+        },
+        {
+          "value": "4 / 5",
+          "label": "Portrait 4:5"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Desktop card gap",
+      "min": 8,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Mobile layout"
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_width",
+      "label": "Mobile card width",
+      "min": 65,
+      "max": 92,
+      "step": 1,
+      "unit": "%",
+      "default": 82
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_gap",
+      "label": "Mobile card gap",
+      "min": 6,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Heading typography"
+    },
+    {
+      "type": "range",
+      "id": "header_width",
+      "label": "Header maximum width",
+      "min": 400,
+      "max": 1200,
+      "step": 25,
+      "unit": "px",
+      "default": 900
+    },
+    {
+      "type": "select",
+      "id": "header_alignment",
+      "label": "Header alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "header_spacing",
+      "label": "Desktop space below heading",
+      "min": 8,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_header_spacing",
+      "label": "Mobile space below heading",
+      "min": 8,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Desktop eyebrow size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "mobile_eyebrow_size",
+      "label": "Mobile eyebrow size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Desktop heading size",
+      "min": 20,
+      "max": 56,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile heading size",
+      "min": 18,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 27
+    },
+    {
+      "type": "range",
+      "id": "mobile_description_size",
+      "label": "Mobile description size",
+      "min": 11,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Desktop top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Desktop bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "Overlay appearance"
+    },
+    {
+      "type": "range",
+      "id": "overlay_inset",
+      "label": "Desktop overlay inset",
+      "min": 4,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "mobile_overlay_inset",
+      "label": "Mobile overlay inset",
+      "min": 4,
+      "max": 18,
+      "step": 2,
+      "unit": "px",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "overlay_radius",
+      "label": "Overlay corner radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "overlay_max_width",
+      "label": "Overlay maximum width",
+      "min": 60,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "play_button_size",
+      "label": "Play button size",
+      "min": 36,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "section_background",
+      "label": "Section background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "eyebrow_color",
+      "label": "Eyebrow and secondary text",
+      "default": "#777777"
+    },
+    {
+      "type": "color",
+      "id": "overlay_background",
+      "label": "Product overlay background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "overlay_text",
+      "label": "Product overlay text",
+      "default": "#171717"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#F4512A"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Drogo shoppable reels"
+    }
+  ]
+}
+{% endschema %}
+{% # theme-check-enable ExcessiveSettingsCount %}

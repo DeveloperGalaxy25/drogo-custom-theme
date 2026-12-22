@@ -1,0 +1,25 @@
+{{ 'drogo-customer-account.css' | asset_url | stylesheet_tag }}
+<div class="drogo-account drogo-account--order">
+  <aside class="drogo-account__sidebar">
+    <div class="drogo-account__mobilebar"><a class="drogo-account__back" href="{{ routes.account_url }}">←</a><span>My Account</span></div>
+    <div class="drogo-account__identity"><div class="drogo-account__avatar">{{ customer.first_name | slice: 0 | upcase }}</div><div class="drogo-account__identity-copy"><strong>Hi {{ customer.first_name | default: 'there' }}</strong><span>{{ customer.email }}</span></div></div>
+    <nav class="drogo-account__nav"><section class="drogo-account__nav-card"><h2>Recent Orders</h2><div class="drogo-account__nav-body"><a class="drogo-account__primary-link" href="{{ routes.account_url }}">View all Orders</a></div></section><section class="drogo-account__nav-card"><h2>Account Settings</h2><div class="drogo-account__nav-body drogo-account__nav-body--links"><a href="{{ routes.account_addresses_url }}">My Profile</a><a href="{{ routes.account_logout_url }}">Log Out</a></div></section></nav>
+  </aside>
+  <main class="drogo-account__main">
+    <div class="drogo-account__breadcrumbs"><a href="{{ routes.account_url }}">Accounts</a><span>›</span><a href="{{ routes.account_url }}">My Orders</a><span>›</span><span>{{ order.name }}</span></div>
+    <h1>Order {{ order.name }}</h1>
+    <p class="drogo-account__order-date">Placed {{ order.created_at | date: "%B %d, %Y" }} · {{ order.financial_status_label }} · {{ order.fulfillment_status_label }}</p>
+    <div class="drogo-account__detail-grid">
+      <section class="drogo-account__detail-card"><h2>Items ordered</h2>
+        {% for line_item in order.line_items %}
+          <div class="drogo-account__line-item">
+            {% if line_item.image %}{{ line_item.image | image_url: width: 120 | image_tag: alt: line_item.title, loading: 'lazy', widths: '120', sizes: '120px' }}{% endif %}
+            <div><strong>{{ line_item.title | escape }}</strong><small>Qty: {{ line_item.quantity }}</small></div><strong>{{ line_item.final_line_price | money }}</strong>
+          </div>
+        {% endfor %}
+        <div class="drogo-account__totals"><p>Subtotal <strong>{{ order.line_items_subtotal_price | money }}</strong></p>{% for discount in order.cart_level_discount_applications %}<p>{{ discount.title }} <strong>-{{ discount.total_allocated_amount | money }}</strong></p>{% endfor %}<p>Shipping <strong>{{ order.shipping_price | money }}</strong></p><p>Tax <strong>{{ order.tax_price | money }}</strong></p><p class="grand">Total <strong>{{ order.total_price | money }}</strong></p></div>
+      </section>
+      <section class="drogo-account__detail-card"><h2>Shipping address</h2>{{ order.shipping_address | format_address }}<h2>Billing address</h2>{{ order.billing_address | format_address }}{% if order.tracking_number %}<h2>Tracking</h2><p>{{ order.tracking_company }} · {{ order.tracking_number }}</p>{% endif %}</section>
+    </div>
+  </main>
+</div>

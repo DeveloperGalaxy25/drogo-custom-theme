@@ -1,0 +1,321 @@
+{% comment %}
+  Drogo Certification Banner
+  Minimal, theme-native typography controls.
+  Font family is inherited from the active Shopify theme typography.
+{% endcomment %}
+
+{{ 'drogo-certification-banner.css' | asset_url | stylesheet_tag }}
+
+<section
+  id="DrogoCertBanner-{{ section.id }}"
+  class="drogo-cert-banner"
+  style="
+    --dcb-heading-size: {{ section.settings.heading_size }}px;
+    --dcb-body-size: {{ section.settings.body_size }}px;
+    --dcb-badge-size: {{ section.settings.badge_size }}px;
+    --dcb-button-size: {{ section.settings.button_size }}px;
+    --dcb-mobile-heading-size: {{ section.settings.mobile_heading_size }}px;
+    --dcb-mobile-body-size: {{ section.settings.mobile_body_size }}px;
+    --dcb-mobile-badge-size: {{ section.settings.mobile_badge_size }}px;
+    --dcb-mobile-button-size: {{ section.settings.mobile_button_size }}px;
+    --dcb-padding-top: {{ section.settings.padding_top }}px;
+    --dcb-mobile-padding-top: {% if section.settings.mobile_padding_top > 0 %}{{ section.settings.mobile_padding_top }}px{% else %}{{ section.settings.padding_top }}px{% endif %};
+  "
+  aria-label="{{ section.settings.heading | default: 'Product certifications' | escape }}"
+>
+  {% if section.settings.subheading != blank or section.settings.heading != blank %}
+    <header class="drogo-cert-banner__header">
+      {% if section.settings.subheading != blank %}
+        <p class="drogo-cert-banner__eyebrow">{{ section.settings.subheading | escape }}</p>
+      {% endif %}
+
+      {% if section.settings.heading != blank %}
+        <h2 class="drogo-cert-banner__heading">{{ section.settings.heading | escape }}</h2>
+      {% endif %}
+    </header>
+  {% endif %}
+
+  <div class="drogo-cert-banner__media">
+    {% if section.settings.desktop_image != blank %}
+      {{
+        section.settings.desktop_image
+        | image_url: width: 2400
+        | image_tag:
+          class: 'drogo-cert-banner__image drogo-cert-banner__image--desktop',
+          widths: '750, 1100, 1500, 1800, 2100, 2400',
+          sizes: '100vw',
+          loading: 'lazy',
+          alt: section.settings.desktop_image.alt | default: section.settings.heading
+      }}
+    {% else %}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'drogo-cert-banner__image drogo-cert-banner__image--desktop placeholder-svg' }}
+    {% endif %}
+
+    {% if section.settings.mobile_image != blank %}
+      {{
+        section.settings.mobile_image
+        | image_url: width: 1400
+        | image_tag:
+          class: 'drogo-cert-banner__image drogo-cert-banner__image--mobile',
+          widths: '375, 550, 750, 1000, 1200, 1400',
+          sizes: '100vw',
+          loading: 'lazy',
+          alt: section.settings.mobile_image.alt | default: section.settings.heading
+      }}
+    {% elsif section.settings.desktop_image != blank %}
+      {{
+        section.settings.desktop_image
+        | image_url: width: 1400
+        | image_tag:
+          class: 'drogo-cert-banner__image drogo-cert-banner__image--mobile',
+          widths: '375, 550, 750, 1000, 1200, 1400',
+          sizes: '100vw',
+          loading: 'lazy',
+          alt: section.settings.desktop_image.alt | default: section.settings.heading
+      }}
+    {% else %}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'drogo-cert-banner__image drogo-cert-banner__image--mobile placeholder-svg' }}
+    {% endif %}
+
+    <div class="drogo-cert-banner__scrim" aria-hidden="true"></div>
+
+    <div class="drogo-cert-banner__content drogo-global-content-width">
+      {% if section.settings.description != blank %}
+        <p class="drogo-cert-banner__description">{{ section.settings.description | escape }}</p>
+      {% endif %}
+
+      {% assign badge_one = section.settings.badge_one | strip %}
+      {% assign badge_two = section.settings.badge_two | strip %}
+
+      {% if badge_one != blank or badge_two != blank or section.settings.warranty_text != blank %}
+        <div class="drogo-cert-banner__badges" aria-label="Certifications and warranty">
+          {% if badge_one != blank %}
+            <span class="drogo-cert-banner__badge drogo-cert-banner__badge--brand">{{ badge_one | escape }}</span>
+          {% endif %}
+
+          {% if badge_two != blank %}
+            <span class="drogo-cert-banner__badge drogo-cert-banner__badge--brand">{{ badge_two | escape }}</span>
+          {% endif %}
+
+          {% if section.settings.warranty_text != blank %}
+            <span class="drogo-cert-banner__badge drogo-cert-banner__badge--warranty">
+              <svg class="drogo-cert-banner__shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="M9 12l2 2 4-4"></path>
+              </svg>
+              <span>{{ section.settings.warranty_text | escape }}</span>
+            </span>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if section.settings.button_label != blank %}
+        <div class="drogo-cert-banner__action">
+          <a
+            class="drogo-cert-banner__button"
+            href="{{ section.settings.button_link | default: '#' }}"
+            {% if section.settings.button_link == blank %}aria-disabled="true"{% endif %}
+          >
+            {{ section.settings.button_label | escape }}
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Drogo cert banner",
+  "tag": "section",
+  "class": "section-drogo-certification-banner",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Made to last"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "BIFMA certified. Twice."
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Our products are BIFMA certified meeting the highest international standards and a warranty to support years of everyday work."
+    },
+    {
+      "type": "header",
+      "content": "Images"
+    },
+    {
+      "type": "image_picker",
+      "id": "desktop_image",
+      "label": "Desktop image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile image (optional)"
+    },
+    {
+      "type": "header",
+      "content": "Certification and warranty"
+    },
+    {
+      "type": "text",
+      "id": "badge_one",
+      "label": "Certification 1",
+      "default": "SGS"
+    },
+    {
+      "type": "text",
+      "id": "badge_two",
+      "label": "Certification 2",
+      "default": "BIFMA"
+    },
+    {
+      "type": "text",
+      "id": "warranty_text",
+      "label": "Warranty text",
+      "default": "3 Years Warranty"
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "View certificates"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding (desktop)",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Top padding (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Text sizes"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Desktop heading size",
+      "min": 20,
+      "max": 72,
+      "step": 1,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Desktop description size",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "badge_size",
+      "label": "Desktop badge size",
+      "min": 10,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "button_size",
+      "label": "Desktop button size",
+      "min": 10,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile heading size",
+      "min": 16,
+      "max": 52,
+      "step": 1,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "range",
+      "id": "mobile_body_size",
+      "label": "Mobile description size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "mobile_badge_size",
+      "label": "Mobile badge size",
+      "min": 9,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_button_size",
+      "label": "Mobile button size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    }
+  ],
+  "presets": [
+    {
+      "name": "Drogo cert banner"
+    }
+  ]
+}
+{% endschema %}

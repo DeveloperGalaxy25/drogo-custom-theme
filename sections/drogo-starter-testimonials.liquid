@@ -1,0 +1,7 @@
+<section class="drogo-starter drogo-testimonials"><h2>{{ section.settings.heading | escape }}</h2><div class="drogo-testimonial-grid">{% for block in section.blocks %}<blockquote {{ block.shopify_attributes }}><div>{{ block.settings.quote }}</div><footer><strong>{{ block.settings.name | escape }}</strong>{% if block.settings.role != blank %} — {{ block.settings.role | escape }}{% endif %}</footer></blockquote>{% endfor %}</div></section>
+{% style %}
+.drogo-testimonial-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.drogo-testimonial-grid blockquote{margin:0;padding:1.5rem;background:#f6f6f6}@media(max-width:749px){.drogo-testimonial-grid{grid-template-columns:1fr}}
+{% endstyle %}
+{% schema %}
+{"name":"Drogo: Testimonials","settings":[{"type":"text","id":"heading","label":"Heading","default":"Customer stories"}],"blocks":[{"type":"quote","name":"Testimonial","settings":[{"type":"richtext","id":"quote","label":"Quote","default":"<p>Great product and great service.</p>"},{"type":"text","id":"name","label":"Customer name","default":"Customer"},{"type":"text","id":"role","label":"Details"}]}],"max_blocks":6,"presets":[{"name":"Drogo: Testimonials","blocks":[{"type":"quote"},{"type":"quote"},{"type":"quote"}]}]}
+{% endschema %}

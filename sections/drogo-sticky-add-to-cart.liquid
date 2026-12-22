@@ -1,0 +1,1425 @@
+
+{% comment %}
+  DROGO - Floating Sticky Add to Cart
+  Independent product section.
+{% endcomment %}
+
+{% liquid
+  assign sticky_product = product
+  assign current_variant = sticky_product.selected_or_first_available_variant
+%}
+
+{% if sticky_product != blank and current_variant != blank %}
+
+<div
+  id="DrogoStickyCart-{{ section.id }}"
+  class="drogo-sticky-cart"
+  data-sticky-cart
+  data-section-id="{{ section.id }}"
+  data-product-id="{{ sticky_product.id }}"
+  data-trigger="{{ section.settings.visibility_trigger }}"
+  data-threshold="{{ section.settings.scroll_threshold }}"
+  data-show-desktop="{{ section.settings.show_desktop }}"
+  data-show-mobile="{{ section.settings.show_mobile }}"
+  data-mobile-position="{{ section.settings.mobile_position }}"
+  data-desktop-position="{{ section.settings.desktop_position }}"
+  data-desktop-alignment="{{ section.settings.desktop_alignment }}"
+  data-mobile-width="{{ section.settings.mobile_width }}"
+  data-desktop-width="{{ section.settings.desktop_width }}"
+  aria-hidden="true"
+>
+  <div class="drogo-sticky-cart__inner">
+
+    {% if section.settings.show_product_image %}
+      <div class="drogo-sticky-cart__image">
+        {% if sticky_product.featured_image %}
+          {{
+            sticky_product.featured_image
+            | image_url: width: 120
+            | image_tag:
+              loading: 'lazy',
+              widths: '60, 90, 120',
+              alt: sticky_product.title
+          }}
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="drogo-sticky-cart__product">
+
+      {% if section.settings.show_vendor and sticky_product.vendor != blank %}
+        <span class="drogo-sticky-cart__vendor">
+          {{ sticky_product.vendor }}
+        </span>
+      {% endif %}
+
+      {% if section.settings.show_title %}
+        <a
+          href="{{ sticky_product.url }}"
+          class="drogo-sticky-cart__title"
+        >
+          {{ sticky_product.title | escape }}
+        </a>
+      {% endif %}
+
+      {% if section.settings.show_price %}
+        <div class="drogo-sticky-cart__price" data-sticky-price>
+          <span class="drogo-sticky-cart__price-current">
+            {{ current_variant.price | money }}
+          </span>
+
+          {% if current_variant.compare_at_price > current_variant.price %}
+            <s class="drogo-sticky-cart__price-compare">
+              {{ current_variant.compare_at_price | money }}
+            </s>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="drogo-sticky-cart__controls">
+
+      {% if sticky_product.variants.size > 1 %}
+        <div class="drogo-sticky-cart__variant">
+          <label
+            class="visually-hidden"
+            for="DrogoStickyVariant-{{ section.id }}"
+          >
+            Select variant
+          </label>
+
+          <select
+            id="DrogoStickyVariant-{{ section.id }}"
+            class="drogo-sticky-cart__select"
+            data-sticky-variant
+          >
+            {% for variant in sticky_product.variants %}
+              <option
+                value="{{ variant.id }}"
+                data-available="{{ variant.available }}"
+                {% if variant.id == current_variant.id %}selected{% endif %}
+                {% unless variant.available %}disabled{% endunless %}
+              >
+                {{ variant.title | escape }}
+                {% unless variant.available %} - Sold out{% endunless %}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+      {% else %}
+        <input
+          type="hidden"
+          value="{{ current_variant.id }}"
+          data-sticky-variant
+        >
+      {% endif %}
+
+      {% if section.settings.show_quantity %}
+        <div class="drogo-sticky-cart__quantity">
+          <button
+            type="button"
+            data-quantity-minus
+            aria-label="Decrease quantity"
+          >
+            &minus;
+          </button>
+
+          <input
+            type="number"
+            value="{{ section.settings.default_quantity }}"
+            min="1"
+            step="1"
+            inputmode="numeric"
+            aria-label="Quantity"
+            data-sticky-quantity
+          >
+
+          <button
+            type="button"
+            data-quantity-plus
+            aria-label="Increase quantity"
+          >
+            +
+          </button>
+        </div>
+      {% else %}
+        <input type="hidden" value="1" data-sticky-quantity>
+      {% endif %}
+
+      <button
+        type="button"
+        class="drogo-sticky-cart__button"
+        data-sticky-add
+        {% unless current_variant.available %}disabled{% endunless %}
+      >
+        <span data-sticky-button-text>
+          {% if current_variant.available %}
+            {{ section.settings.button_label | escape }}
+          {% else %}
+            {{ section.settings.sold_out_label | escape }}
+          {% endif %}
+        </span>
+
+        <span
+          class="drogo-sticky-cart__spinner"
+          aria-hidden="true"
+        ></span>
+      </button>
+
+    </div>
+  </div>
+
+  <div
+    class="drogo-sticky-cart__message"
+    data-sticky-message
+    role="status"
+    aria-live="polite"
+  ></div>
+</div>
+
+<style>
+  #DrogoStickyCart-{{ section.id }} {
+    --dsc-background: {{ section.settings.background_color }};
+    --dsc-text: {{ section.settings.text_color }};
+    --dsc-muted: {{ section.settings.muted_text_color }};
+    --dsc-border: {{ section.settings.border_color }};
+    --dsc-button-background: {{ section.settings.button_background }};
+    --dsc-button-text: {{ section.settings.button_text }};
+    --dsc-button-hover: {{ section.settings.button_hover_background }};
+    --dsc-radius: {{ section.settings.border_radius }}px;
+    --dsc-max-width: {{ section.settings.custom_width }}px;
+    --dsc-z-index: {{ section.settings.z_index }};
+
+    --dsc-desktop-offset: {{ section.settings.desktop_offset }}px;
+    --dsc-mobile-offset: {{ section.settings.mobile_offset }}px;
+    --dsc-mobile-nav-clearance: {{ section.settings.mobile_nav_clearance }}px;
+
+    position: fixed !important;
+    z-index: var(--dsc-z-index);
+    left: 50%;
+    width: min(calc(100% - 48px), var(--dsc-max-width));
+    max-width: var(--dsc-max-width);
+
+    background: var(--dsc-background);
+    color: var(--dsc-text);
+    border: 1px solid var(--dsc-border);
+    border-radius: var(--dsc-radius);
+    box-shadow: 0 8px 32px rgba(0,0,0,.13);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transform: translate(-50%, 12px);
+
+    transition:
+      opacity .22s ease,
+      visibility .22s ease,
+      transform .22s ease;
+
+    box-sizing: border-box;
+  }
+
+  #DrogoStickyCart-{{ section.id }}.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+  }
+
+  /* Desktop positioning */
+
+  #DrogoStickyCart-{{ section.id }}[data-desktop-position="bottom"] {
+    top: auto !important;
+    bottom: var(--dsc-desktop-offset) !important;
+  }
+
+  #DrogoStickyCart-{{ section.id }}[data-desktop-position="top"] {
+    top: var(--dsc-desktop-offset);
+    bottom: auto;
+  }
+
+  #DrogoStickyCart-{{ section.id }}[data-desktop-width="full"] {
+    left: 0;
+    width: 100%;
+    max-width: none;
+    border-radius: 0;
+    transform: translateY(12px);
+  }
+
+  #DrogoStickyCart-{{ section.id }}[data-desktop-width="full"].is-visible {
+    transform: translateY(0);
+  }
+
+  #DrogoStickyCart-{{ section.id }}[data-desktop-alignment="left"] {
+    left: 24px;
+    transform: translateY(12px);
+  }
+
+  #DrogoStickyCart-{{ section.id }}[data-desktop-alignment="left"].is-visible {
+    transform: translateY(0);
+  }
+
+  #DrogoStickyCart-{{ section.id }}[data-desktop-alignment="right"] {
+    left: auto;
+    right: 24px;
+    transform: translateY(12px);
+  }
+
+  #DrogoStickyCart-{{ section.id }}[data-desktop-alignment="right"].is-visible {
+    transform: translateY(0);
+  }
+
+  /* Main layout */
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__inner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding:
+      {{ section.settings.vertical_padding }}px
+      {{ section.settings.horizontal_padding }}px;
+    box-sizing: border-box;
+  }
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__image {
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f5f5f5;
+  }
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__product {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    gap: 3px;
+  }
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__vendor {
+    color: var(--dsc-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__title {
+    color: var(--dsc-text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__price {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__price-current {
+    font-weight: 600;
+  }
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__price-compare {
+    color: var(--dsc-muted);
+    font-size: 12px;
+  }
+
+  /* Controls */
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 0 0 auto;
+    gap: 10px;
+  }
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__select {
+    min-height: 42px;
+    max-width: 180px;
+    padding: 0 26px 0 10px;
+    border: 1px solid var(--dsc-border);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--dsc-text);
+    font: inherit;
+    font-size: 13px;
+  }
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__quantity {
+    display: flex;
+    align-items: center;
+    height: 42px;
+    border: 1px solid var(--dsc-border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__quantity button {
+    width: 34px;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--dsc-text);
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__quantity input {
+    width: 38px;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--dsc-text);
+    font: inherit;
+    text-align: center;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__quantity input::-webkit-inner-spin-button,
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__quantity input::-webkit-outer-spin-button {
+    appearance: none;
+  }
+
+  /* Add to cart */
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 150px;
+    min-height: 44px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--dsc-button-background);
+    color: var(--dsc-button-text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .18s ease, opacity .18s ease;
+  }
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__button:hover:not(:disabled) {
+    background: var(--dsc-button-hover);
+  }
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+  }
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__spinner {
+    display: none;
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: drogo-sticky-spin .65s linear infinite;
+  }
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__button.is-loading .drogo-sticky-cart__spinner {
+    display: inline-block;
+  }
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__message {
+    display: none;
+    padding: 0 14px 10px;
+    font-size: 12px;
+  }
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__message.is-visible {
+    display: block;
+  }
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__message.is-error {
+    color: #c62828;
+  }
+
+  #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__message.is-success {
+    color: #247a43;
+  }
+
+  @keyframes drogo-sticky-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Mobile compact floating layout */
+
+  @media screen and (max-width: 749px) {
+    #DrogoStickyCart-{{ section.id }} {
+      width: calc(100% - 24px);
+      max-width: 480px;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    #DrogoStickyCart-{{ section.id }}[data-mobile-position="bottom"] {
+      top: auto !important;
+      /* Keep the floating purchase bar above the mobile bottom navigation.
+         The clearance is configurable in this section's settings. */
+      bottom: calc(
+        var(--dsc-mobile-offset) +
+        var(--dsc-mobile-nav-clearance) +
+        env(safe-area-inset-bottom, 0px)
+      ) !important;
+    }
+
+    #DrogoStickyCart-{{ section.id }}[data-mobile-position="top"] {
+      top: var(--dsc-mobile-offset);
+      bottom: auto;
+    }
+
+    #DrogoStickyCart-{{ section.id }}[data-mobile-width="full"] {
+      left: 0;
+      width: 100%;
+      max-width: none;
+      border-radius: 0;
+      transform: translateY(12px);
+    }
+
+    #DrogoStickyCart-{{ section.id }}[data-mobile-width="full"].is-visible {
+      transform: translateY(0);
+    }
+
+    #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__inner {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding:
+        {{ section.settings.mobile_vertical_padding }}px
+        {{ section.settings.mobile_horizontal_padding }}px;
+    }
+
+    #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__image {
+      grid-column: 1;
+      grid-row: 1;
+      width: 44px;
+      height: 44px;
+      flex: none;
+      border-radius: 8px;
+    }
+
+    #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__product {
+      grid-column: 2;
+      grid-row: 1;
+      min-width: 0;
+      overflow: hidden;
+      gap: 3px;
+    }
+
+    #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__vendor {
+      display: none;
+    }
+
+    #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__title {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      font-size: 12px;
+      line-height: 1.3;
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+
+    #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__price {
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__controls {
+      grid-column: 3;
+      grid-row: 1;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    {% unless section.settings.mobile_show_variant %}
+      #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__variant {
+        display: none;
+      }
+    {% endunless %}
+
+    {% unless section.settings.mobile_show_quantity %}
+      #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__quantity {
+        display: none;
+      }
+    {% endunless %}
+
+    #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__select {
+      max-width: 100px;
+      min-height: 38px;
+      padding: 0 18px 0 7px;
+      font-size: 11px;
+    }
+
+    #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__quantity {
+      height: 38px;
+    }
+
+    #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__quantity button {
+      width: 25px;
+      font-size: 15px;
+    }
+
+    #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__quantity input {
+      width: 24px;
+      font-size: 12px;
+    }
+
+    #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__button {
+      min-width: 88px;
+      min-height: 42px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+  }
+
+  @media screen and (max-width: 380px) {
+    #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__inner {
+      grid-template-columns: 38px minmax(0, 1fr) auto;
+      gap: 7px;
+    }
+
+    #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__image {
+      width: 38px;
+      height: 38px;
+    }
+
+    #DrogoStickyCart-{{ section.id }} .drogo-sticky-cart__button {
+      min-width: 76px;
+      padding: 0 8px;
+      font-size: 11px;
+    }
+  }
+
+  {% unless section.settings.show_desktop %}
+    @media screen and (min-width: 750px) {
+      #DrogoStickyCart-{{ section.id }} {
+        display: none !important;
+      }
+    }
+  {% endunless %}
+
+  {% unless section.settings.show_mobile %}
+    @media screen and (max-width: 749px) {
+      #DrogoStickyCart-{{ section.id }} {
+        display: none !important;
+      }
+    }
+  {% endunless %}
+</style>
+
+<script>
+(() => {
+  const sectionId = {{ section.id | json }};
+  const root = document.getElementById(`DrogoStickyCart-${sectionId}`);
+
+  if (!root || root.dataset.initialized === 'true') return;
+  root.dataset.initialized = 'true';
+
+  // Detach the floating UI from the Shopify section/layout tree. Ancestor
+  // transforms, filters, containment and overflow can otherwise change the
+  // containing block or clip a position:fixed element.
+  if (document.body && root.parentElement !== document.body) {
+    document.body.appendChild(root);
+  }
+
+  const variantControl = root.querySelector('[data-sticky-variant]');
+  const quantityInput = root.querySelector('[data-sticky-quantity]');
+  const addButton = root.querySelector('[data-sticky-add]');
+  const buttonText = root.querySelector('[data-sticky-button-text]');
+  const priceContainer = root.querySelector('[data-sticky-price]');
+  const message = root.querySelector('[data-sticky-message]');
+
+  const productId = String(root.dataset.productId);
+
+  const variants = {
+    {% for variant in sticky_product.variants %}
+      "{{ variant.id }}": {
+        available: {{ variant.available | json }},
+        price: {{ variant.price | money | json }},
+        comparePrice: {{ variant.compare_at_price | money | json }},
+        hasCompare: {% if variant.compare_at_price > variant.price %}true{% else %}false{% endif %}
+      }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  };
+
+  const labels = {
+    add: {{ section.settings.button_label | json }},
+    soldOut: {{ section.settings.sold_out_label | json }},
+    adding: {{ section.settings.loading_label | json }},
+    added: {{ section.settings.added_label | json }},
+    error: {{ section.settings.error_message | json }}
+  };
+
+  let selectedVariantId = String({{ current_variant.id | json }});
+  let visibilityObserver = null;
+  let scrollHandler = null;
+
+  function getVariant(id) {
+    return variants[String(id)];
+  }
+
+  function isProductVariant(id) {
+    return Boolean(getVariant(id));
+  }
+
+  function setMessage(text, type) {
+    message.textContent = text;
+    message.className =
+      'drogo-sticky-cart__message is-visible is-' + type;
+  }
+
+  function clearMessage() {
+    message.textContent = '';
+    message.className = 'drogo-sticky-cart__message';
+  }
+
+  function updatePrice(variant) {
+    if (!priceContainer || !variant) return;
+
+    const currentPrice = priceContainer.querySelector(
+      '.drogo-sticky-cart__price-current'
+    );
+
+    let comparePrice = priceContainer.querySelector(
+      '.drogo-sticky-cart__price-compare'
+    );
+
+    if (currentPrice) {
+      currentPrice.textContent = variant.price;
+    }
+
+    if (variant.hasCompare) {
+      if (!comparePrice) {
+        comparePrice = document.createElement('s');
+        comparePrice.className =
+          'drogo-sticky-cart__price-compare';
+        priceContainer.appendChild(comparePrice);
+      }
+
+      comparePrice.textContent = variant.comparePrice;
+    } else if (comparePrice) {
+      comparePrice.remove();
+    }
+  }
+
+  function updateButton(variant) {
+    if (!variant) return;
+
+    addButton.disabled = !variant.available;
+    buttonText.textContent = variant.available
+      ? labels.add
+      : labels.soldOut;
+  }
+
+  function updateVariant(variantId, updateMainForm = false) {
+    variantId = String(variantId);
+
+    const variant = getVariant(variantId);
+    if (!variant) return;
+
+    selectedVariantId = variantId;
+
+    if (variantControl) {
+      variantControl.value = variantId;
+    }
+
+    updatePrice(variant);
+    updateButton(variant);
+    clearMessage();
+
+    if (updateMainForm) {
+      getProductForms().forEach((form) => {
+        const idInput = form.querySelector('[name="id"]');
+
+        if (idInput && isProductVariant(idInput.value)) {
+          idInput.value = variantId;
+          idInput.dispatchEvent(
+            new Event('change', { bubbles: true })
+          );
+        }
+      });
+    }
+  }
+
+  function getProductForms() {
+    return Array.from(
+      document.querySelectorAll('form[action*="/cart/add"]')
+    ).filter((form) => {
+      if (root.contains(form)) return false;
+
+      const idInput = form.querySelector('[name="id"]');
+
+      return idInput && isProductVariant(idInput.value);
+    });
+  }
+
+  /* Variant selection inside sticky bar */
+
+  if (variantControl) {
+    variantControl.addEventListener('change', (event) => {
+      updateVariant(event.target.value, true);
+    });
+  }
+
+  /* Synchronize changes made in the main product form */
+
+  document.addEventListener('change', (event) => {
+    if (root.contains(event.target)) return;
+
+    const target = event.target;
+
+    if (
+      target.matches('form[action*="/cart/add"] [name="id"]') &&
+      isProductVariant(target.value)
+    ) {
+      updateVariant(target.value, false);
+    }
+  });
+
+  /* Also observe variant ID changes made programmatically by theme scripts */
+
+  const observedInputs = new WeakSet();
+
+  function observeProductForms() {
+    getProductForms().forEach((form) => {
+      const idInput = form.querySelector('[name="id"]');
+
+      if (!idInput || observedInputs.has(idInput)) return;
+
+      observedInputs.add(idInput);
+
+      const observer = new MutationObserver(() => {
+        if (isProductVariant(idInput.value)) {
+          updateVariant(idInput.value, false);
+        }
+      });
+
+      observer.observe(idInput, {
+        attributes: true,
+        attributeFilter: ['value']
+      });
+
+      idInput.addEventListener('input', () => {
+        if (isProductVariant(idInput.value)) {
+          updateVariant(idInput.value, false);
+        }
+      });
+    });
+  }
+
+  observeProductForms();
+
+  /* Quantity controls */
+
+  function getQuantity() {
+    const quantity = parseInt(quantityInput.value, 10);
+
+    return Number.isFinite(quantity) && quantity > 0
+      ? quantity
+      : 1;
+  }
+
+  const minusButton = root.querySelector('[data-quantity-minus]');
+  const plusButton = root.querySelector('[data-quantity-plus]');
+
+  if (minusButton) {
+    minusButton.addEventListener('click', () => {
+      quantityInput.value = Math.max(1, getQuantity() - 1);
+    });
+  }
+
+  if (plusButton) {
+    plusButton.addEventListener('click', () => {
+      quantityInput.value = getQuantity() + 1;
+    });
+  }
+
+  quantityInput.addEventListener('change', () => {
+    quantityInput.value = getQuantity();
+  });
+
+  /* Add selected variant and selected bundle products through the PDP purchase handler. */
+  addButton.addEventListener('click', async () => {
+    const variant = getVariant(selectedVariantId);
+
+    if (!variant || !variant.available || addButton.disabled) return;
+
+    clearMessage();
+    addButton.disabled = true;
+    addButton.classList.add('is-loading');
+    buttonText.textContent = labels.adding;
+
+    try {
+      const productPage = document.querySelector('.drogo-pdp');
+      const quantity = getQuantity();
+
+      if (!productPage) {
+        throw new Error('The product page cart handler could not be found. Please refresh and try again.');
+      }
+
+      const result = await new Promise((resolve, reject) => {
+        const request = new CustomEvent('drogo:sticky-add-to-cart', {
+          bubbles: true,
+          cancelable: true,
+          detail: {
+            variantId: selectedVariantId,
+            quantity,
+            resolve,
+            reject
+          }
+        });
+
+        productPage.dispatchEvent(request);
+
+        if (!request.defaultPrevented) {
+          reject(new Error(labels.error));
+        }
+      });
+
+      // Keep the sticky bar in place and confirm success on the button itself.
+      clearMessage();
+      buttonText.textContent = labels.added;
+
+    } catch (error) {
+      console.error('Sticky add to cart error:', error);
+      setMessage(error?.message || labels.error, 'error');
+      buttonText.textContent = labels.add;
+
+    } finally {
+      addButton.classList.remove('is-loading');
+      const currentVariant = getVariant(selectedVariantId);
+      addButton.disabled = !currentVariant || !currentVariant.available;
+    }
+  });
+
+  /* Visibility trigger */
+
+  function setVisibility(visible) {
+    root.classList.toggle('is-visible', visible);
+    root.setAttribute('aria-hidden', visible ? 'false' : 'true');
+  }
+
+  function getMainProductForm() {
+    return getProductForms()[0] || null;
+  }
+
+  function initializeVisibility() {
+    const trigger = root.dataset.trigger;
+    const threshold = Number(root.dataset.threshold) || 400;
+
+    if (trigger === 'always') {
+      setVisibility(true);
+      return;
+    }
+
+    if (trigger === 'scroll') {
+      scrollHandler = () => {
+        setVisibility(window.scrollY >= threshold);
+      };
+
+      window.addEventListener('scroll', scrollHandler, {
+        passive: true
+      });
+
+      scrollHandler();
+      return;
+    }
+
+    const mainForm = getMainProductForm();
+
+    if (
+      mainForm &&
+      'IntersectionObserver' in window
+    ) {
+      visibilityObserver = new IntersectionObserver((entries) => {
+        const entry = entries[0];
+
+        setVisibility(!entry.isIntersecting);
+      }, {
+        threshold: 0
+      });
+
+      visibilityObserver.observe(mainForm);
+      return;
+    }
+
+    scrollHandler = () => {
+      setVisibility(window.scrollY >= threshold);
+    };
+
+    window.addEventListener('scroll', scrollHandler, {
+      passive: true
+    });
+
+    scrollHandler();
+  }
+
+  /* Device visibility */
+
+  const desktopMedia = window.matchMedia('(min-width: 750px)');
+
+  function applyDeviceVisibility() {
+    const isMobile = !desktopMedia.matches;
+
+    const enabled = isMobile
+      ? root.dataset.showMobile === 'true'
+      : root.dataset.showDesktop === 'true';
+
+    if (!enabled) {
+      setVisibility(false);
+    } else if (root.dataset.trigger === 'always') {
+      setVisibility(true);
+    } else if (root.dataset.trigger === 'scroll') {
+      setVisibility(window.scrollY >=
+        (Number(root.dataset.threshold) || 400));
+    }
+  }
+
+  initializeVisibility();
+  applyDeviceVisibility();
+
+  if (desktopMedia.addEventListener) {
+    desktopMedia.addEventListener('change', applyDeviceVisibility);
+  } else {
+    desktopMedia.addListener(applyDeviceVisibility);
+  }
+
+  /* Theme editor cleanup */
+
+  document.addEventListener('shopify:section:unload', (event) => {
+    if (String(event.detail.sectionId) !== sectionId) return;
+
+    if (visibilityObserver) visibilityObserver.disconnect();
+
+    if (scrollHandler) {
+      window.removeEventListener('scroll', scrollHandler);
+    }
+
+    root.dataset.initialized = 'false';
+  });
+
+})();
+</script>
+
+{% endif %}
+
+{% schema %}
+{
+  "name": "Drogo sticky add to cart",
+  "tag": "section",
+  "class": "drogo-sticky-cart-section",
+  "limit": 1,
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_desktop",
+      "label": "Show on desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mobile",
+      "label": "Show on mobile",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "visibility_trigger",
+      "label": "Display trigger",
+      "options": [
+        {
+          "value": "product_form",
+          "label": "When main add to cart is out of view"
+        },
+        {
+          "value": "scroll",
+          "label": "After scroll distance"
+        },
+        {
+          "value": "always",
+          "label": "Always visible"
+        }
+      ],
+      "default": "product_form"
+    },
+    {
+      "type": "range",
+      "id": "scroll_threshold",
+      "label": "Scroll distance",
+      "min": 100,
+      "max": 1500,
+      "step": 50,
+      "unit": "px",
+      "default": 400
+    },
+    {
+      "type": "header",
+      "content": "Desktop layout"
+    },
+    {
+      "type": "select",
+      "id": "desktop_position",
+      "label": "Desktop position",
+      "options": [
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
+      ],
+      "default": "bottom"
+    },
+    {
+      "type": "select",
+      "id": "desktop_alignment",
+      "label": "Desktop horizontal alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "desktop_width",
+      "label": "Desktop width",
+      "options": [
+        {
+          "value": "full",
+          "label": "Full width"
+        },
+        {
+          "value": "container",
+          "label": "Container"
+        }
+      ],
+      "default": "container"
+    },
+    {
+      "type": "range",
+      "id": "custom_width",
+      "label": "Maximum container width",
+      "min": 400,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "default": 1200
+    },
+    {
+      "type": "range",
+      "id": "desktop_offset",
+      "label": "Desktop edge offset",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Mobile layout"
+    },
+    {
+      "type": "select",
+      "id": "mobile_position",
+      "label": "Mobile position",
+      "options": [
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
+      ],
+      "default": "bottom"
+    },
+    {
+      "type": "select",
+      "id": "mobile_width",
+      "label": "Mobile width",
+      "options": [
+        {
+          "value": "full",
+          "label": "Full width"
+        },
+        {
+          "value": "floating",
+          "label": "Floating compact"
+        }
+      ],
+      "default": "floating"
+    },
+    {
+      "type": "range",
+      "id": "mobile_offset",
+      "label": "Mobile edge offset",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "mobile_nav_clearance",
+      "label": "Space above mobile bottom navigation",
+      "info": "Raises the floating bar above your fixed mobile navigation. Adjust this to match your navigation bar height.",
+      "min": 0,
+      "max": 180,
+      "step": 4,
+      "unit": "px",
+      "default": 88
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_show_variant",
+      "label": "Show variant selector on mobile",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_show_quantity",
+      "label": "Show quantity selector on mobile",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "mobile_vertical_padding",
+      "label": "Mobile vertical padding",
+      "min": 4,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "mobile_horizontal_padding",
+      "label": "Mobile horizontal padding",
+      "min": 4,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Product information"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_product_image",
+      "label": "Show product image",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_title",
+      "label": "Show product title",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Show price",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quantity",
+      "label": "Show quantity selector",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "default_quantity",
+      "label": "Default quantity",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "type": "header",
+      "content": "Button labels"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Add to cart label",
+      "default": "Add to Cart"
+    },
+    {
+      "type": "text",
+      "id": "sold_out_label",
+      "label": "Sold out label",
+      "default": "Sold Out"
+    },
+    {
+      "type": "text",
+      "id": "loading_label",
+      "label": "Loading label",
+      "default": "Adding..."
+    },
+    {
+      "type": "text",
+      "id": "added_label",
+      "label": "Added label",
+      "default": "Added to Cart"
+    },
+    {
+      "type": "text",
+      "id": "error_message",
+      "label": "Error message",
+      "default": "Unable to add this product. Please try again."
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#171717"
+    },
+    {
+      "type": "color",
+      "id": "muted_text_color",
+      "label": "Secondary text",
+      "default": "#777777"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border",
+      "default": "#E5E5E5"
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Button background",
+      "default": "#F4512A"
+    },
+    {
+      "type": "color",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_background",
+      "label": "Button hover background",
+      "default": "#D9401D"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "z_index",
+      "label": "Z-index",
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "vertical_padding",
+      "label": "Desktop vertical padding",
+      "min": 4,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "horizontal_padding",
+      "label": "Desktop horizontal padding",
+      "min": 8,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    }
+  ],
+  "presets": [
+    {
+      "name": "Drogo sticky add to cart"
+    }
+  ]
+}
+{% endschema %}

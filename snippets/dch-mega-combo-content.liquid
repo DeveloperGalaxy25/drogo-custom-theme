@@ -1,0 +1,84 @@
+{% assign dch_combo_collection = block.settings.product_collection %}
+{% assign dch_use_collection_cards = false %}
+{% if block.settings.label == 'Combos' or block.settings.layout == 'collection_cards' %}
+  {% assign dch_use_collection_cards = true %}
+{% endif %}
+{% if dch_use_collection_cards and dch_combo_collection != blank %}
+  {% assign dch_combo_limit = block.settings.product_count | default: 8 %}
+  {% assign dch_combo_rendered_count = 0 %}
+  {% for dch_combo_product in dch_combo_collection.products %}
+    {% if dch_combo_product.available and dch_combo_rendered_count < dch_combo_limit %}
+      {% assign dch_combo_rendered_count = dch_combo_rendered_count | plus: 1 %}
+    {% endif %}
+  {% endfor %}
+  {% if dch_combo_rendered_count > 0 %}
+    <div class="dch-combo-carousel" data-dch-combo-desktop-carousel>
+      <button class="dch-combo-carousel__arrow dch-combo-carousel__arrow--prev" type="button" data-dch-combo-prev aria-label="Previous combo offers" disabled><span aria-hidden="true">‹</span></button>
+      <div class="dch-combo-offers" data-dch-combo-track-desktop>
+        {% assign dch_combo_rendered_count = 0 %}
+        {% for dch_combo_product in dch_combo_collection.products %}
+          {% if dch_combo_product.available and dch_combo_rendered_count < dch_combo_limit %}
+            {% assign dch_combo_rendered_count = dch_combo_rendered_count | plus: 1 %}
+            {% assign dch_combo_metafield_parts = 'custom.transparent_image' | split: '.' %}
+            {% assign dch_combo_image_field = dch_combo_product.metafields[dch_combo_metafield_parts[0]][dch_combo_metafield_parts[1]] %}
+            {% assign dch_combo_image = dch_combo_image_field.value | default: dch_combo_product.featured_image | default: dch_combo_product.images.first %}
+            {% assign dch_combo_variant = dch_combo_product.selected_or_first_available_variant %}
+            {% assign dch_combo_badge = dch_combo_product.metafields.custom.badge.value %}
+            {% if block.settings.label == 'Combos' and dch_combo_badge == blank %}{% assign dch_combo_badge = 'Combo Offer' %}{% endif %}
+            <a class="dch-combo-offer-card" href="{{ dch_combo_product.url }}" style="--dch-combo-bg: #FFE66D; --dch-combo-text: #655300; --dch-combo-title: #796300; --dch-combo-badge-bg: #262626; --dch-combo-badge-text: #FFFFFF;">
+              <span class="dch-combo-offer-card__copy">
+                {% if dch_combo_badge != blank %}<span class="dch-combo-offer-card__badge">{{ dch_combo_badge | escape }}</span>{% endif %}
+                <span class="dch-combo-offer-card__title">{{ dch_combo_product.title | escape }}</span>
+                {% if dch_combo_variant.compare_at_price > dch_combo_variant.price %}<span class="dch-combo-offer-card__mrp">MRP {{ dch_combo_variant.compare_at_price | money }}</span>{% endif %}
+                <span class="dch-combo-offer-card__price">Offer Price {{ dch_combo_variant.price | money }}</span>
+              </span>
+              <span class="dch-combo-offer-card__media">
+                {% if dch_combo_image != blank %}{{ dch_combo_image | image_url: width: 700 | image_tag: loading: 'lazy', alt: dch_combo_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}
+              </span>
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <button class="dch-combo-carousel__arrow dch-combo-carousel__arrow--next" type="button" data-dch-combo-next aria-label="Next combo offers"><span aria-hidden="true">›</span></button>
+    </div>
+  {% endif %}
+{% else %}
+  {% assign dch_combo_offer_count = 0 %}
+  {% for combo_offer in combo_offer_blocks %}
+    {% if combo_offer.settings.parent_menu == block.settings.label and combo_offer.settings.product != blank %}
+      {% assign dch_combo_offer_count = dch_combo_offer_count | plus: 1 %}
+    {% endif %}
+  {% endfor %}
+  {% if dch_combo_offer_count > 0 %}
+    <div class="dch-combo-carousel" data-dch-combo-desktop-carousel>
+      <button class="dch-combo-carousel__arrow dch-combo-carousel__arrow--prev" type="button" data-dch-combo-prev aria-label="Previous combo offers" disabled><span aria-hidden="true">‹</span></button>
+      <div class="dch-combo-offers" data-dch-combo-track-desktop>
+        {% for combo_offer in combo_offer_blocks %}
+          {% if combo_offer.settings.parent_menu == block.settings.label and combo_offer.settings.product != blank %}
+            {% assign dch_combo_product = combo_offer.settings.product %}
+            {% assign dch_combo_metafield_parts = 'custom.transparent_image' | split: '.' %}
+            {% assign dch_combo_image_field = dch_combo_product.metafields[dch_combo_metafield_parts[0]][dch_combo_metafield_parts[1]] %}
+            {% assign dch_combo_image = dch_combo_image_field.value | default: dch_combo_product.featured_image | default: dch_combo_product.images.first %}
+            {% assign dch_combo_variant = dch_combo_product.selected_or_first_available_variant %}
+            <a class="dch-combo-offer-card" href="{{ combo_offer.settings.link | default: dch_combo_product.url }}" style="--dch-combo-bg: {{ combo_offer.settings.card_bg | default: '#FFE66D' }}; --dch-combo-text: {{ combo_offer.settings.text_color | default: '#655300' }}; --dch-combo-title: {{ combo_offer.settings.title_color | default: '#796300' }}; --dch-combo-badge-bg: {{ combo_offer.settings.badge_bg | default: '#262626' }}; --dch-combo-badge-text: {{ combo_offer.settings.badge_text_color | default: '#FFFFFF' }};" {{ combo_offer.shopify_attributes }}>
+              <span class="dch-combo-offer-card__copy">
+                {% if combo_offer.settings.badge != blank %}<span class="dch-combo-offer-card__badge">{{ combo_offer.settings.badge | escape }}</span>{% endif %}
+                <span class="dch-combo-offer-card__title">{{ combo_offer.settings.custom_title | default: dch_combo_product.title | escape }}</span>
+                {% assign dch_combo_mrp = combo_offer.settings.mrp_text %}
+                {% if dch_combo_mrp == blank and dch_combo_variant.compare_at_price > dch_combo_variant.price %}{% assign dch_combo_mrp = dch_combo_variant.compare_at_price | money %}{% endif %}
+                {% if dch_combo_mrp != blank %}<span class="dch-combo-offer-card__mrp">MRP {{ dch_combo_mrp | escape }}</span>{% endif %}
+                {% assign dch_combo_offer_price = combo_offer.settings.offer_price %}
+                {% if dch_combo_offer_price == blank %}{% assign dch_combo_offer_price = dch_combo_variant.price | money %}{% endif %}
+                {% if dch_combo_offer_price != blank %}<span class="dch-combo-offer-card__price">Offer Price {{ dch_combo_offer_price | escape }}</span>{% endif %}
+              </span>
+              <span class="dch-combo-offer-card__media">
+                {% if dch_combo_image != blank %}{{ dch_combo_image | image_url: width: 700 | image_tag: loading: 'lazy', alt: dch_combo_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}
+              </span>
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <button class="dch-combo-carousel__arrow dch-combo-carousel__arrow--next" type="button" data-dch-combo-next aria-label="Next combo offers"><span aria-hidden="true">›</span></button>
+    </div>
+  {% endif %}
+{% endif %}

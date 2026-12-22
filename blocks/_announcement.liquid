@@ -21,7 +21,7 @@
       {% render 'typography-style', settings: block_settings, preset: 'custom' %}
       {% if block_settings.text_color != blank %}--color: {{ block_settings.text_color }}; --color-rgb: {{ block_settings.text_color.rgb }};{% endif %}
       --width: 100%;
-      --text-align: center;
+      --text-align: var(--announcement-slide-align, center);
       --line-height: 1;
     "
     {{ block.shopify_attributes }}

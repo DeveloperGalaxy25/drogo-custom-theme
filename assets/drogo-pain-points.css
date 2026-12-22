@@ -1,0 +1,74 @@
+/* Drogo Pain Points — scoped component styles, using Drogo design tokens */
+.drogo-pain-points {
+  background: var(--dpp-section-bg, var(--drogo-color-surface, #fff));
+  color: var(--dpp-text, var(--drogo-color-text, #000));
+  padding-block: var(--dpp-section-space, var(--drogo-space-section-y, 4rem));
+  font-family: var(--drogo-font-family, inherit);
+}
+.drogo-pain-points__container { width: 100%; }
+.drogo-pain-points__header { max-width: 58rem; margin: 0 auto clamp(1.75rem, 4vw, 3rem); text-align: center; }
+.drogo-pain-points__eyebrow { margin: 0 0 .75rem; color: var(--dpp-active, var(--drogo-color-brand, #f25a2f)); font-size: var(--dpp-eyebrow-size, 13px); font-weight: var(--dpp-eyebrow-weight, 500); letter-spacing: .08em; line-height: 1.2; text-transform: uppercase; }
+.drogo-pain-points__heading { margin: 0; color: inherit; font-size: var(--dpp-heading-size, 42px); font-weight: var(--dpp-heading-weight, 600); line-height: var(--drogo-leading-heading, 1.05); letter-spacing: -.035em; }
+.drogo-pain-points__intro { margin: 1rem auto 0; max-width: 46rem; color: var(--dpp-muted, #6b6b6b); font-size: var(--drogo-type-body-lg, 1.125rem); line-height: 1.55; }
+.drogo-pain-points__intro > :first-child { margin-top: 0; }
+.drogo-pain-points__intro > :last-child { margin-bottom: 0; }
+.drogo-pain-points__panel { background: var(--dpp-card-bg, var(--drogo-color-surface-subtle, #f7f7f6)); border: 1px solid var(--drogo-color-border-subtle, #e5e5e5); border-radius: var(--drogo-radius-2xl, 1.5rem); padding: clamp(1.25rem, 3vw, 2.5rem); }
+.drogo-pain-points__desktop { display: grid; grid-template-columns: minmax(18rem, .82fr) minmax(0, 1.18fr); gap: clamp(2rem, 5vw, 5rem); align-items: stretch; }
+.drogo-pain-points__left { display: flex; min-width: 0; flex-direction: column; justify-content: space-between; }
+.drogo-pain-points__accordion { display: grid; gap: .4rem; }
+.drogo-pain-points__item { border-bottom: 1px solid var(--drogo-color-border-subtle, #e5e5e5); }
+.drogo-pain-points__item:last-child { border-bottom: 0; }
+.drogo-pain-points__trigger, .drogo-pain-points__mobile-trigger { display: flex; width: 100%; align-items: center; gap: .85rem; border: 0; background: transparent; color: var(--dpp-muted, #6b6b6b); padding: 1rem 0; text-align: left; cursor: pointer; transition: color .2s ease; }
+.drogo-pain-points__trigger:hover, .drogo-pain-points__mobile-trigger:hover { color: var(--dpp-text, #000); }
+.drogo-pain-points__item.is-active .drogo-pain-points__trigger, .drogo-pain-points__mobile-item.is-active .drogo-pain-points__mobile-trigger { color: var(--dpp-text, #000); }
+.drogo-pain-points__icon { display: inline-flex; flex: 0 0 1.5rem; width: 1.5rem; height: 1.5rem; align-items: center; justify-content: center; color: var(--dpp-active, var(--drogo-color-brand, #f25a2f)); }
+.drogo-pain-points__icon svg { width: 1.25rem; height: 1.25rem; }
+.drogo-pain-points__icon .dpp-icon--diagonal { display: none; }
+.drogo-pain-points__item.is-active .dpp-icon--right, .drogo-pain-points__mobile-item.is-active .dpp-icon--right { display: none; }
+.drogo-pain-points__item.is-active .dpp-icon--diagonal, .drogo-pain-points__mobile-item.is-active .dpp-icon--diagonal { display: block; }
+.drogo-pain-points__item-title { font-size: var(--dpp-item-size, 21px); font-weight: var(--dpp-item-weight, 500); line-height: 1.25; letter-spacing: -.015em; }
+.drogo-pain-points__content { padding: 0 0 1.25rem 2.35rem; color: var(--dpp-muted, #6b6b6b); }
+.drogo-pain-points__content[hidden], .drogo-pain-points__mobile-content[hidden] { display: none !important; }
+.drogo-pain-points__description { font-size: var(--dpp-description-size, 15px); font-weight: var(--dpp-description-weight, 400); line-height: 1.55; }
+.drogo-pain-points__description > :first-child { margin-top: 0; }
+.drogo-pain-points__description > :last-child { margin-bottom: 0; }
+.drogo-pain-points__navigation { display: flex; gap: .65rem; margin-top: 2rem; }
+.drogo-pain-points__nav { display: inline-flex; width: 2.75rem; height: 2.75rem; align-items: center; justify-content: center; border: 1px solid var(--drogo-color-border, #c3c3c8); border-radius: 50%; background: var(--drogo-color-surface, #fff); color: var(--dpp-text, #000); cursor: pointer; transition: background .2s ease, border-color .2s ease, color .2s ease; }
+.drogo-pain-points__nav svg { width: 1.2rem; height: 1.2rem; }
+.drogo-pain-points__nav:hover { border-color: var(--dpp-active, #f25a2f); background: var(--dpp-active, #f25a2f); color: #fff; }
+.drogo-pain-points__nav:focus-visible, .drogo-pain-points__trigger:focus-visible, .drogo-pain-points__mobile-trigger:focus-visible { outline: 2px solid var(--drogo-color-focus, #f25a2f); outline-offset: 3px; }
+.drogo-pain-points__visual { min-width: 0; }
+.drogo-pain-points__image-stage { position: relative; width: 100%; min-height: 24rem; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--drogo-radius-xl, 1rem); background: var(--drogo-color-surface-card, #fff); }
+.drogo-pain-points__stage-image { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .32s ease, visibility .32s ease; }
+.drogo-pain-points__stage-image.is-active { opacity: 1; visibility: visible; }
+.drogo-pain-points__stage-image img, .drogo-pain-points__stage-image svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.drogo-pain-points__mobile { display: none; }
+.drogo-pain-points__empty { padding: 2rem; border: 1px dashed var(--drogo-color-border, #c3c3c8); border-radius: var(--drogo-radius-lg, 1rem); color: var(--dpp-muted, #6b6b6b); text-align: center; }
+@media (max-width: 850px) {
+  .drogo-pain-points { padding-block: var(--dpp-mobile-section-space, 2.5rem); }
+  .drogo-pain-points__header { margin-bottom: 1.5rem; }
+  .drogo-pain-points__eyebrow { font-size: var(--dpp-mobile-eyebrow-size, 12px); font-weight: var(--dpp-mobile-eyebrow-weight, 500); }
+  .drogo-pain-points__heading { font-size: var(--dpp-mobile-heading-size, 30px); font-weight: var(--dpp-mobile-heading-weight, 600); line-height: 1.12; letter-spacing: -.025em; }
+  .drogo-pain-points__intro { font-size: var(--drogo-type-body-sm, .875rem); }
+  .drogo-pain-points__panel { padding: clamp(1rem, 4vw, 1.5rem); border-radius: var(--drogo-radius-xl, 1rem); }
+  .drogo-pain-points__desktop { display: none; }
+  .drogo-pain-points__mobile { display: block; }
+  .drogo-pain-points__mobile-accordion { display: grid; gap: .15rem; }
+  .drogo-pain-points__mobile-item { border-bottom: 1px solid var(--drogo-color-border-subtle, #e5e5e5); }
+  .drogo-pain-points__mobile-item:last-child { border-bottom: 0; }
+  .drogo-pain-points__mobile-trigger { padding: .95rem 0; }
+  .drogo-pain-points__mobile-title { font-size: var(--dpp-mobile-item-size, 19px); font-weight: var(--dpp-mobile-item-weight, 600); line-height: 1.25; }
+  .drogo-pain-points__mobile-content { padding: 0 0 1rem 2.35rem; }
+  .drogo-pain-points__mobile-description { margin-bottom: 1rem; color: var(--dpp-muted, #6b6b6b); font-size: var(--dpp-mobile-description-size, 14px); font-weight: var(--dpp-mobile-description-weight, 400); line-height: 1.55; }
+  .drogo-pain-points__mobile-description > :first-child { margin-top: 0; }
+  .drogo-pain-points__mobile-description > :last-child { margin-bottom: 0; }
+  .drogo-pain-points__mobile-image { overflow: hidden; border-radius: var(--drogo-radius-lg, .75rem); background: var(--drogo-color-surface-card, #fff); aspect-ratio: 1 / 1; }
+  .drogo-pain-points__mobile-image img, .drogo-pain-points__mobile-image svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+}
+@media (min-width: 851px) and (max-width: 1100px) {
+  .drogo-pain-points__desktop { grid-template-columns: minmax(15rem, .9fr) minmax(0, 1.1fr); gap: 2rem; }
+  .drogo-pain-points__image-stage { min-height: 20rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drogo-pain-points *, .drogo-pain-points *::before, .drogo-pain-points *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

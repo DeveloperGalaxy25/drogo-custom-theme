@@ -31,6 +31,7 @@
             "height": "fit",
             "custom_height": 100,
             "background_media": "none",
+            "background_color": "",
             "video_position": "cover",
             "background_image_position": "cover",
             "toggle_overlay": false,
@@ -40,9 +41,11 @@
             "border": "none",
             "border_width": 1,
             "border_opacity": 100,
+            "border_color": "",
             "border_radius": 0,
             "link": "",
             "open_in_new_tab": false,
+            "placeholder": "",
             "padding-block-start": 0,
             "padding-block-end": 48,
             "padding-inline-start": 0,
@@ -64,6 +67,7 @@
                 "letter_spacing": "normal",
                 "case": "none",
                 "wrap": "pretty",
+                "text_color": "",
                 "background": false,
                 "background_color": "#00000026",
                 "corner_radius": 0,
@@ -88,9 +92,11 @@
             "horizontal_alignment": "flex-start",
             "vertical_alignment": "flex-start",
             "collection_card_gap": 8,
+            "background_color": "",
             "border": "none",
             "border_width": 1,
             "border_opacity": 100,
+            "border_color": "",
             "border_radius": 0
           },
           "blocks": {
@@ -110,6 +116,7 @@
                 "wrap": "pretty",
                 "background": false,
                 "background_color": "#00000026",
+                "text_color": "{{ settings.color_palette.foreground }}",
                 "corner_radius": 0,
                 "padding-block-start": 0,
                 "padding-block-end": 0,
@@ -131,6 +138,7 @@
                 "border": "none",
                 "border_width": 1,
                 "border_opacity": 100,
+                "border_color": "",
                 "border_radius": 0
               },
               "blocks": {}
@@ -144,6 +152,7 @@
       "block_order": [
         "group_4FtiAg"
       ],
+      "disabled": true,
       "name": "t:names.collection_list",
       "settings": {
         "layout_type": "grid",
@@ -158,12 +167,425 @@
         "icons_shape": "none",
         "section_width": "page-width",
         "gap": 12,
+        "background_color": "",
         "padding-block-start": 48,
         "padding-block-end": 48
+      }
+    },
+    "drogo_all_categories_eHyknx": {
+      "type": "drogo-all-categories",
+      "blocks": {
+        "category_DJfnJX": {
+          "type": "category",
+          "settings": {
+            "collection": "all-products",
+            "title": "",
+            "image": "shopify://shop_images/dgc205.png"
+          }
+        },
+        "category_C4RzdJ": {
+          "type": "category",
+          "settings": {
+            "collection": "featured-collection-best-of-gaming-chairs-online-ergonomic-gamer-chair-adjustable-chair",
+            "title": "",
+            "image": "shopify://shop_images/dgc205.png"
+          }
+        },
+        "category_gJAJw4": {
+          "type": "category",
+          "settings": {
+            "collection": "best-for-work",
+            "title": "",
+            "image": "shopify://shop_images/dgc205.png"
+          }
+        },
+        "category_9gEfFT": {
+          "type": "category",
+          "settings": {
+            "collection": "cross-legged-chair-meditation-chair-cross-sitting-chair-yoga-chair",
+            "title": "CROSS LEGGED",
+            "image": "shopify://shop_images/dgc205.png"
+          }
+        },
+        "category_9XdnrF": {
+          "type": "category",
+          "settings": {
+            "collection": "all-products",
+            "title": "",
+            "image": "shopify://shop_images/dgc205.png"
+          }
+        },
+        "category_zL4REk": {
+          "type": "category",
+          "settings": {
+            "collection": "all-products",
+            "title": "",
+            "image": "shopify://shop_images/dgc205.png"
+          }
+        },
+        "category_FxHMkH": {
+          "type": "category",
+          "settings": {
+            "collection": "all-products",
+            "title": "",
+            "image": "shopify://shop_images/dgc205.png"
+          }
+        },
+        "category_bmVLtx": {
+          "type": "category",
+          "settings": {
+            "collection": "all-products",
+            "title": "",
+            "image": "shopify://shop_images/dgc205.png"
+          }
+        }
+      },
+      "block_order": [
+        "category_DJfnJX",
+        "category_C4RzdJ",
+        "category_gJAJw4",
+        "category_9gEfFT",
+        "category_9XdnrF",
+        "category_zL4REk",
+        "category_FxHMkH",
+        "category_bmVLtx"
+      ],
+      "name": "Drogo - All Categories",
+      "settings": {
+        "show_breadcrumbs": true,
+        "home_label": "Home",
+        "breadcrumb_label": "All Categories",
+        "eyebrow": "Shop by category",
+        "heading": "All Categories",
+        "description": "",
+        "show_search": true,
+        "search_label": "Search categories",
+        "search_placeholder": "Search for a category",
+        "show_search_clear": true,
+        "no_results_text": "No categories found.",
+        "image_metafield_namespace": "custom",
+        "image_metafield_key": "category_image",
+        "show_editor_placeholders": true,
+        "content_width": 1450,
+        "columns_desktop": 8,
+        "columns_tablet": 4,
+        "card_gap": 12,
+        "page_gutter": 24,
+        "header_spacing": 24,
+        "breadcrumb_spacing": 18,
+        "columns_mobile": 2,
+        "mobile_card_gap": 10,
+        "mobile_page_gutter": 14,
+        "mobile_header_gap": 12,
+        "mobile_header_spacing": 16,
+        "mobile_breadcrumb_spacing": 12,
+        "mobile_padding_top": 20,
+        "mobile_padding_bottom": 32,
+        "card_background": "#f0f0f0",
+        "image_background": "#f0f0f0",
+        "text_color": "#171717",
+        "muted_color": "#777777",
+        "label_color": "#666666",
+        "border_color": "#e5e5e5",
+        "card_radius": 6,
+        "image_radius": 4,
+        "card_padding": 0,
+        "mobile_card_padding": 0,
+        "card_border_width": 0,
+        "image_ratio": "1 / 1",
+        "image_fit": "contain",
+        "image_position": "center",
+        "label_spacing": 10,
+        "mobile_label_spacing": 8,
+        "label_size": 13,
+        "mobile_label_size": 12,
+        "label_weight": "400",
+        "label_alignment": "center",
+        "enable_hover_effect": false,
+        "hover_lift": 3,
+        "hover_shadow": 3,
+        "enable_image_hover": false,
+        "search_width": 300,
+        "search_height": 42,
+        "mobile_search_height": 42,
+        "search_radius": 10,
+        "search_font_size": 12,
+        "search_background": "#ffffff",
+        "title_size": 24,
+        "mobile_title_size": 22,
+        "heading_weight": "700",
+        "breadcrumb_size": 14,
+        "mobile_breadcrumb_size": 12,
+        "padding_top": 28,
+        "padding_bottom": 40,
+        "color_scheme": "background-1"
+      }
+    },
+    "drogo_combo_offers_yDMaLe": {
+      "type": "drogo-combo-offers",
+      "name": "Drogo Combo Offers",
+      "settings": {
+        "collection": "featured-collection-best-of-gaming-chairs-online-ergonomic-gamer-chair-adjustable-chair",
+        "products_to_show": 5,
+        "heading": "Combo Offers",
+        "heading_alignment": "center",
+        "mobile_heading_alignment": "center",
+        "heading_size": 32,
+        "heading_size_mobile": 18,
+        "mobile_heading_size": 24,
+        "heading_weight": "600",
+        "heading_bottom_spacing": 28,
+        "mobile_heading_bottom_spacing": 18,
+        "desktop_columns": 5,
+        "tablet_columns": 3,
+        "card_gap": 18,
+        "content_width": 1450,
+        "side_padding": 24,
+        "mobile_columns": 1,
+        "mobile_card_gap": 10,
+        "mobile_side_padding": 14,
+        "card_min_height": 120,
+        "card_padding": 16,
+        "card_radius": 18,
+        "text_width": 58,
+        "image_width": 43,
+        "image_inset": 8,
+        "image_vertical_inset": 5,
+        "image_fit": "contain",
+        "hover_lift": 2,
+        "enable_hover_shadow": false,
+        "mobile_card_min_height": 125,
+        "mobile_card_padding": 10,
+        "mobile_text_width": 60,
+        "mobile_image_width": 43,
+        "mobile_image_inset": 3,
+        "mobile_image_vertical_inset": 4,
+        "badge_text": "Combo Offer",
+        "use_product_type_badge": false,
+        "badge_size": 10,
+        "mobile_badge_size": 8,
+        "badge_radius": 3,
+        "badge_padding_x": 5,
+        "badge_padding_y": 2,
+        "mobile_badge_padding_x": 3,
+        "mobile_badge_padding_y": 1,
+        "badge_bottom_spacing": 6,
+        "mobile_badge_bottom_spacing": 4,
+        "title_size": 13,
+        "mobile_title_size": 11,
+        "title_weight": "600",
+        "title_lines": 2,
+        "mobile_title_lines": 2,
+        "title_bottom_spacing": 6,
+        "mobile_title_bottom_spacing": 4,
+        "mrp_label": "MRP",
+        "offer_label": "Offer Price",
+        "price_size": 11,
+        "mobile_price_size": 9,
+        "mrp_size": 9,
+        "mobile_mrp_size": 8,
+        "price_gap": 3,
+        "mobile_price_gap": 2,
+        "offer_price_weight": "500",
+        "strike_mrp": false,
+        "section_background": "#ffffff",
+        "card_background": "#ffe36a",
+        "heading_color": "#111111",
+        "title_color": "#806500",
+        "badge_background": "#292929",
+        "badge_color": "#ffffff",
+        "offer_price_color": "#111111",
+        "mrp_color": "#a18a31",
+        "padding_top": 24,
+        "padding_bottom": 24,
+        "mobile_padding_top": 20,
+        "mobile_padding_bottom": 20
+      }
+    },
+    "drogo_product_series_tqKiVc": {
+      "type": "drogo-product-series",
+      "blocks": {
+        "series_jUNWcz": {
+          "type": "series",
+          "settings": {
+            "label": "Titan Series",
+            "collection": "featured-collection-best-of-gaming-chairs-online-ergonomic-gamer-chair-adjustable-chair",
+            "product_limit": 8
+          }
+        }
+      },
+      "block_order": [
+        "series_jUNWcz"
+      ],
+      "name": "Product series",
+      "settings": {
+        "eyebrow": "Shop Your Need",
+        "heading": "Gaming Chairs",
+        "description": "",
+        "display_mode": "carousel",
+        "show_navigation": true,
+        "show_view_all": false,
+        "full_width": false,
+        "square_image_area": true,
+        "product_card_body_background": "#ffffff",
+        "hover_image_carousel": true,
+        "card_size": "larger",
+        "desktop_card_width": 232,
+        "mobile_card_width": 164,
+        "card_gap": 10,
+        "image_ratio": "1 / 1",
+        "desktop_image_height": 230,
+        "mobile_image_height": 160,
+        "card_radius": 14,
+        "image_metafield_namespace": "custom",
+        "image_metafield_key": "transparent_image",
+        "show_rating": true,
+        "rating_namespace": "reviews",
+        "rating_key": "rating",
+        "review_count_key": "rating_count",
+        "show_features": true,
+        "show_product_tags": true,
+        "features_namespace": "custom",
+        "features_key": "product_features",
+        "show_color_swatches": true,
+        "color_option_name": "Color",
+        "discount_label": "OFF",
+        "add_to_cart_label": "Add to cart",
+        "sold_out_label": "Out of stock",
+        "background": "#ffffff",
+        "card_background": "#f7f7f7",
+        "text_color": "#111111",
+        "muted_color": "#777777",
+        "accent_color": "#f4512a",
+        "padding_top": 28,
+        "padding_bottom": 28
+      }
+    },
+    "drogo_product_series_hnMdHy": {
+      "type": "drogo-product-series",
+      "blocks": {
+        "series_H4FbHV": {
+          "type": "series",
+          "settings": {
+            "label": "Titan Series",
+            "collection": "best-for-work",
+            "product_limit": 8
+          }
+        }
+      },
+      "block_order": [
+        "series_H4FbHV"
+      ],
+      "name": "Product series",
+      "settings": {
+        "eyebrow": "Shop Your Need",
+        "heading": "Office Chairs",
+        "description": "",
+        "display_mode": "carousel",
+        "show_navigation": true,
+        "show_view_all": false,
+        "full_width": false,
+        "square_image_area": true,
+        "product_card_body_background": "#ffffff",
+        "hover_image_carousel": true,
+        "card_size": "larger",
+        "desktop_card_width": 232,
+        "mobile_card_width": 164,
+        "card_gap": 10,
+        "image_ratio": "1 / 1",
+        "desktop_image_height": 230,
+        "mobile_image_height": 160,
+        "card_radius": 14,
+        "image_metafield_namespace": "custom",
+        "image_metafield_key": "transparent_image",
+        "show_rating": true,
+        "rating_namespace": "reviews",
+        "rating_key": "rating",
+        "review_count_key": "rating_count",
+        "show_features": true,
+        "show_product_tags": true,
+        "features_namespace": "custom",
+        "features_key": "product_features",
+        "show_color_swatches": true,
+        "color_option_name": "Color",
+        "discount_label": "OFF",
+        "add_to_cart_label": "Add to cart",
+        "sold_out_label": "Out of stock",
+        "background": "#ffffff",
+        "card_background": "#f7f7f7",
+        "text_color": "#111111",
+        "muted_color": "#777777",
+        "accent_color": "#f4512a",
+        "padding_top": 28,
+        "padding_bottom": 28
+      }
+    },
+    "drogo_product_series_ikmzDd": {
+      "type": "drogo-product-series",
+      "blocks": {
+        "series_FUnwBt": {
+          "type": "series",
+          "settings": {
+            "label": "Titan Series",
+            "collection": "drogo-posture-support-office-chair-ergonomic-chair-buy-drogo-posture-online",
+            "product_limit": 8
+          }
+        }
+      },
+      "block_order": [
+        "series_FUnwBt"
+      ],
+      "name": "Product series",
+      "settings": {
+        "eyebrow": "Shop Your Need",
+        "heading": "Posture Series",
+        "description": "",
+        "display_mode": "carousel",
+        "show_navigation": true,
+        "show_view_all": false,
+        "full_width": false,
+        "square_image_area": true,
+        "product_card_body_background": "#ffffff",
+        "hover_image_carousel": true,
+        "card_size": "larger",
+        "desktop_card_width": 232,
+        "mobile_card_width": 164,
+        "card_gap": 10,
+        "image_ratio": "1 / 1",
+        "desktop_image_height": 230,
+        "mobile_image_height": 160,
+        "card_radius": 14,
+        "image_metafield_namespace": "custom",
+        "image_metafield_key": "transparent_image",
+        "show_rating": true,
+        "rating_namespace": "reviews",
+        "rating_key": "rating",
+        "review_count_key": "rating_count",
+        "show_features": true,
+        "show_product_tags": true,
+        "features_namespace": "custom",
+        "features_key": "product_features",
+        "show_color_swatches": true,
+        "color_option_name": "Color",
+        "discount_label": "OFF",
+        "add_to_cart_label": "Add to cart",
+        "sold_out_label": "Out of stock",
+        "background": "#ffffff",
+        "card_background": "#f7f7f7",
+        "text_color": "#111111",
+        "muted_color": "#777777",
+        "accent_color": "#f4512a",
+        "padding_top": 28,
+        "padding_bottom": 28
       }
     }
   },
   "order": [
-    "collection_list_Wfgh3m"
+    "collection_list_Wfgh3m",
+    "drogo_all_categories_eHyknx",
+    "drogo_combo_offers_yDMaLe",
+    "drogo_product_series_tqKiVc",
+    "drogo_product_series_hnMdHy",
+    "drogo_product_series_ikmzDd"
   ]
 }

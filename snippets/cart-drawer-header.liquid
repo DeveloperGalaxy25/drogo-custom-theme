@@ -1,0 +1,281 @@
+{% comment %}
+  Drogo cart drawer header.
+  This is intentionally a small, server-rendered component: no additional JavaScript is required.
+{% endcomment %}
+
+{%- liquid
+  assign cart_original_total = cart.original_total_price | default: cart.total_price
+  assign cart_savings = cart_original_total | minus: cart.total_price
+  assign cart_header_title = settings.drogo_cart_header_title | default: 'Your Cart'
+-%}
+
+<div class="drogo-cart-header" data-drogo-cart-header>
+  {%- if settings.drogo_cart_delivery_bar_enabled -%}
+    <div class="drogo-cart-header__delivery" role="note">
+      <svg class="drogo-cart-header__truck" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M3 6.5h11v10H3zM14 10h4l3 3v3.5h-7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <circle cx="7" cy="18" r="1.8" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <circle cx="18" cy="18" r="1.8" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M1.5 9.5h7M1.5 12h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+      <span>{{ settings.drogo_cart_delivery_text | default: 'FREE Doorstep Delivery' | escape }}</span>
+    </div>
+  {%- endif -%}
+
+  {%- if settings.drogo_cart_header_enabled -%}
+    <div class="drogo-cart-header__main">
+      <div class="drogo-cart-header__title-wrap">
+        <button
+          class="drogo-cart-header__close"
+          type="button"
+          on:click="#cart-drawer/close"
+          aria-label="{{ 'actions.close' | t }}"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m15 18-6-6 6-6M9 12h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <h2 class="drogo-cart-header__title" id="cart-drawer-heading">
+          {{ cart_header_title | escape }}
+          {%- if settings.drogo_cart_count_enabled -%}
+            <span class="drogo-cart-header__count">{{ cart.item_count }}</span>
+          {%- endif -%}
+        </h2>
+      </div>
+
+      <div class="drogo-cart-header__actions">
+        {%- if settings.drogo_cart_savings_enabled and cart_savings > 0 -%}
+          <span class="drogo-cart-header__savings">
+            {{ settings.drogo_cart_savings_prefix | default: 'Saving' | escape }} {{ cart_savings | money }}
+          </span>
+        {%- endif -%}
+
+        {%- if settings.drogo_cart_menu_enabled -%}
+          <details class="drogo-cart-header__menu">
+            <summary aria-label="Cart options">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="5" r="1.6" fill="currentColor"/>
+                <circle cx="12" cy="12" r="1.6" fill="currentColor"/>
+                <circle cx="12" cy="19" r="1.6" fill="currentColor"/>
+              </svg>
+            </summary>
+            <div class="drogo-cart-header__menu-panel">
+              <a href="{{ routes.cart_url }}">{{ settings.drogo_cart_menu_cart_label | default: 'View cart' | escape }}</a>
+              <a href="{{ routes.all_products_collection_url }}">{{ settings.drogo_cart_menu_continue_label | default: 'Continue shopping' | escape }}</a>
+            </div>
+          </details>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- else -%}
+    <button
+      class="drogo-cart-header__fallback-close"
+      type="button"
+      on:click="#cart-drawer/close"
+      aria-label="{{ 'actions.close' | t }}"
+    >
+      {{- 'icon-close.svg' | inline_asset_content -}}
+    </button>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  #cart-drawer .drogo-cart-header {
+    flex: 0 0 auto;
+    width: 100%;
+    color: var(--drogo-cart-header-color, #171717);
+    background: var(--drogo-cart-header-bg, #fff);
+    z-index: 3;
+  }
+
+  #cart-drawer .drogo-cart-header__delivery {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 2.45rem;
+    padding: 0.5rem 1rem;
+    color: var(--drogo-cart-delivery-color, #fff);
+    background: var(--drogo-cart-delivery-bg, #151515);
+    font-size: var(--drogo-cart-delivery-size, 0.8125rem);
+    font-weight: 650;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  #cart-drawer .drogo-cart-header__truck {
+    width: 1.35rem;
+    height: 1.35rem;
+    flex: 0 0 auto;
+  }
+
+  #cart-drawer .drogo-cart-header__main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 4.1rem;
+    padding: var(--drogo-cart-header-padding, 0.875rem) 1rem;
+    color: var(--drogo-cart-header-color, #171717);
+    background: var(--drogo-cart-header-bg, #fff);
+    border-bottom: 1px solid rgb(0 0 0 / 0.07);
+  }
+
+  #cart-drawer .drogo-cart-header__title-wrap,
+  #cart-drawer .drogo-cart-header__actions {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 0.7rem;
+  }
+
+  #cart-drawer .drogo-cart-header__title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    color: inherit;
+    font-size: var(--drogo-cart-header-size, 1.3125rem);
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+
+  #cart-drawer .drogo-cart-header__close,
+  #cart-drawer .drogo-cart-header__menu summary {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  #cart-drawer .drogo-cart-header__close svg,
+  #cart-drawer .drogo-cart-header__menu summary svg {
+    display: block;
+    width: 1.45rem;
+    height: 1.45rem;
+  }
+
+  #cart-drawer .drogo-cart-header__close:hover,
+  #cart-drawer .drogo-cart-header__menu summary:hover {
+    background: rgb(0 0 0 / 0.06);
+  }
+
+  #cart-drawer .drogo-cart-header__count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.35rem;
+    height: 1.35rem;
+    padding-inline: 0.35rem;
+    border-radius: 999px;
+    color: #fff;
+    background: #f4512a;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  #cart-drawer .drogo-cart-header__savings {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.35rem;
+    padding: 0.4rem 0.7rem;
+    border-radius: 0.65rem;
+    color: var(--drogo-cart-savings-color, #fff);
+    background: var(--drogo-cart-savings-bg, #08a65a);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  #cart-drawer .drogo-cart-header__menu {
+    position: relative;
+  }
+
+  #cart-drawer .drogo-cart-header__menu summary {
+    list-style: none;
+  }
+
+  #cart-drawer .drogo-cart-header__menu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  #cart-drawer .drogo-cart-header__menu-panel {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    inset-inline-end: 0;
+    z-index: 5;
+    display: grid;
+    min-width: 11rem;
+    padding: 0.35rem;
+    border: 1px solid rgb(0 0 0 / 0.1);
+    border-radius: 0.65rem;
+    background: #fff;
+    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.14);
+  }
+
+  #cart-drawer .drogo-cart-header__menu-panel a {
+    padding: 0.7rem 0.75rem;
+    border-radius: 0.4rem;
+    color: #171717;
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+
+  #cart-drawer .drogo-cart-header__menu-panel a:hover {
+    background: #f4f4f4;
+  }
+
+  #cart-drawer .drogo-cart-header__fallback-close {
+    display: flex;
+    margin: 0.5rem 0.75rem 0.5rem auto;
+    padding: 0.5rem;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  #cart-drawer .drogo-cart-header__fallback-close .svg-wrapper {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  @media screen and (max-width: 420px) {
+    #cart-drawer .drogo-cart-header__main {
+      gap: 0.35rem;
+      padding-inline: 0.65rem;
+    }
+
+    #cart-drawer .drogo-cart-header__title-wrap,
+    #cart-drawer .drogo-cart-header__actions {
+      gap: 0.35rem;
+    }
+
+    #cart-drawer .drogo-cart-header__title {
+      font-size: min(var(--drogo-cart-header-size, 1.3125rem), 1.1rem);
+    }
+
+    #cart-drawer .drogo-cart-header__savings {
+      min-height: 2.1rem;
+      padding-inline: 0.5rem;
+      font-size: 0.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    #cart-drawer .drogo-cart-header__close,
+    #cart-drawer .drogo-cart-header__menu summary {
+      transition: background-color 140ms ease;
+    }
+  }
+{% endstylesheet %}

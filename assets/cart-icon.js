@@ -67,16 +67,33 @@ class CartIcon extends Component {
    * @param {CartLinesUpdateEvent} event - The cart update event.
    */
   onCartUpdate = (event) => {
-    event.promise
-      ?.then(({ cart, detail }) => {
-        const itemCount = cart?.totalQuantity ?? detail?.itemCount ?? 0;
+    // Cart drawer updates (remove, quantity change, clear) and custom product
+    // additions may expose different event payloads. Wait for the operation to
+    // settle when a promise exists, then always read Shopify's authoritative cart.
+    const revision = ++this.#cartRenderRevision;
+    this.#historyCartController?.abort();
 
-        this.#cartRenderRevision += 1;
-        this.#historyCartController?.abort();
-        this.renderCartBubble(itemCount);
-      })
+    Promise.resolve(event?.promise)
       .catch((error) => {
-        if (error?.name !== 'AbortError') console.warn('[cart-icon] Event promise rejected:', error);
+        if (error?.name !== 'AbortError') console.warn('[cart-icon] Cart update event rejected:', error);
+      })
+      .then(async () => {
+        try {
+          const root = window.Shopify?.routes?.root || '/';
+          const response = await fetch(`${root}cart.js`, {
+            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin',
+            cache: 'no-store',
+          });
+          if (!response.ok) throw new Error(`Cart request failed with status ${response.status}`);
+          const cart = await response.json();
+          const itemCount = Number(cart?.item_count);
+          if (revision !== this.#cartRenderRevision) return;
+          if (!Number.isInteger(itemCount) || itemCount < 0) return;
+          this.renderCartBubble(itemCount, false);
+        } catch (error) {
+          if (error?.name !== 'AbortError') console.warn('[cart-icon] Could not refresh cart count:', error);
+        }
       });
   };
 

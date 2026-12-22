@@ -1,128 +1,126 @@
 import { Component } from '@theme/component';
 
 /**
- * Announcement banner custom element that allows fading between content.
- * Based on the Slideshow component.
+ * Announcement bar with vertical, bottom-to-top rotating messages.
  *
  * @typedef {object} Refs
- * @property {HTMLElement} slideshowContainer
  * @property {HTMLElement[]} [slides]
- * @property {HTMLButtonElement} [previous]
- * @property {HTMLButtonElement} [next]
- *
  * @extends {Component<Refs>}
  */
 export class AnnouncementBar extends Component {
   #current = 0;
-
-  /**
-   * The interval ID for automatic playback.
-   * @type {number|undefined}
-   */
-  #interval = undefined;
+  #interval;
+  #exitTimer;
 
   connectedCallback() {
     super.connectedCallback();
 
-    this.addEventListener('mouseenter', this.suspend);
-    this.addEventListener('mouseleave', this.resume);
+    this.#slides = this.refs.slides ?? [];
+    if (!this.#slides.length) return;
+
+    const initiallyActive = this.#slides.findIndex((slide) => slide.classList.contains('is-active'));
+    this.#current = initiallyActive >= 0 ? initiallyActive : 0;
+    this.#slides.forEach((slide, index) => {
+      slide.classList.toggle('is-active', index === this.#current);
+      slide.setAttribute('aria-hidden', String(index !== this.#current));
+    });
+
+    this.addEventListener('mouseenter', this.#handleMouseEnter);
+    this.addEventListener('mouseleave', this.#handleMouseLeave);
     document.addEventListener('visibilitychange', this.#handleVisibilityChange);
-
     this.play();
   }
 
-  next() {
-    this.current += 1;
-  }
-
-  previous() {
-    this.current -= 1;
-  }
-
-  /**
-   * Starts automatic slide playback.
-   * @param {number} [interval] - The time interval in seconds between slides.
-   */
-  play(interval = this.autoplayInterval) {
-    if (!this.autoplay) return;
-
-    this.paused = false;
-
-    this.#interval = setInterval(() => {
-      if (this.matches(':hover') || document.hidden) return;
-
-      this.next();
-    }, interval);
-  }
-
-  /**
-   * Pauses automatic slide playback.
-   */
-  pause() {
-    this.paused = true;
+  disconnectedCallback() {
+    super.disconnectedCallback?.();
     this.suspend();
+    clearTimeout(this.#exitTimer);
+    this.removeEventListener('mouseenter', this.#handleMouseEnter);
+    this.removeEventListener('mouseleave', this.#handleMouseLeave);
+    document.removeEventListener('visibilitychange', this.#handleVisibilityChange);
   }
 
-  get paused() {
-    return this.hasAttribute('paused');
+  get #slides() {
+    return this.__announcementSlides ?? [];
   }
 
-  set paused(paused) {
-    this.toggleAttribute('paused', paused);
-  }
-
-  /**
-   * Suspends automatic slide playback.
-   */
-  suspend() {
-    clearInterval(this.#interval);
-    this.#interval = undefined;
-  }
-
-  /**
-   * Resumes automatic slide playback if autoplay is enabled.
-   */
-  resume() {
-    if (!this.autoplay || this.paused) return;
-
-    this.pause();
-    this.play();
-  }
-
-  get autoplay() {
-    return Boolean(this.autoplayInterval);
+  set #slides(value) {
+    this.__announcementSlides = value;
   }
 
   get autoplayInterval() {
-    const interval = this.getAttribute('autoplay');
-    const value = parseInt(`${interval}`, 10);
-
-    if (Number.isNaN(value)) return undefined;
-
-    return value * 1000;
+    const seconds = Number.parseFloat(this.getAttribute('autoplay'));
+    return Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 0;
   }
 
-  get current() {
-    return this.#current;
+  get autoplay() {
+    return this.autoplayInterval > 0 && this.#slides.length > 1;
   }
 
-  set current(current) {
-    this.#current = current;
-
-    let relativeIndex = current % (this.refs.slides ?? []).length;
-    if (relativeIndex < 0) {
-      relativeIndex += (this.refs.slides ?? []).length;
-    }
-
-    this.refs.slides?.forEach((slide, index) => {
-      slide.setAttribute('aria-hidden', `${index !== relativeIndex}`);
-    });
+  next() {
+    this.#goTo(this.#current + 1);
   }
 
-  /**
-   * Pause the slideshow when the page is hidden.
-   */
-  #handleVisibilityChange = () => (document.hidden ? this.pause() : this.resume());
+  previous() {
+    this.#goTo(this.#current - 1);
+  }
+
+  #goTo(index) {
+    const total = this.#slides.length;
+    if (total < 2) return;
+
+    const nextIndex = (index + total) % total;
+    if (nextIndex === this.#current) return;
+
+    const currentSlide = this.#slides[this.#current];
+    const nextSlide = this.#slides[nextIndex];
+
+    clearTimeout(this.#exitTimer);
+    this.#slides.forEach((slide) => slide.classList.remove('is-exiting'));
+    currentSlide.classList.remove('is-active');
+    currentSlide.classList.add('is-exiting');
+    currentSlide.setAttribute('aria-hidden', 'true');
+
+    nextSlide.classList.add('is-active');
+    nextSlide.setAttribute('aria-hidden', 'false');
+    this.#current = nextIndex;
+
+    const duration = Number.parseInt(
+      getComputedStyle(this).getPropertyValue('--announcement-duration'),
+      10
+    ) || 500;
+
+    this.#exitTimer = window.setTimeout(() => {
+      currentSlide.classList.remove('is-exiting');
+    }, duration + 30);
+  }
+
+  play() {
+    this.suspend();
+    if (!this.autoplay || document.hidden) return;
+
+    this.#interval = window.setInterval(() => {
+      this.next();
+    }, this.autoplayInterval);
+  }
+
+  suspend() {
+    if (this.#interval) window.clearInterval(this.#interval);
+    this.#interval = undefined;
+  }
+
+  #handleMouseEnter = () => {
+    if (this.dataset.pauseOnHover === 'true') this.suspend();
+  };
+
+  #handleMouseLeave = () => {
+    if (this.dataset.pauseOnHover === 'true') this.play();
+  };
+
+  #handleVisibilityChange = () => {
+    if (document.hidden) this.suspend();
+    else this.play();
+  };
 }
 
 if (!customElements.get('announcement-bar-component')) {

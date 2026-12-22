@@ -1,0 +1,14 @@
+{%- comment -%}
+  Preloads and registers the bundled Forma DJR Variable font so text renders
+  with a single font request across all weights (100-900) and optical sizes.
+{%- endcomment -%}
+{{ 'FormaDJRVariable-VF.ttf' | asset_url | preload_tag: as: 'font', type: 'font/ttf', crossorigin: true }}
+<style>
+  @font-face {
+    font-family: "Forma DJR";
+    src: url("{{ 'FormaDJRVariable-VF.ttf' | asset_url }}") format("truetype");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+</style>

@@ -1,0 +1,18 @@
+<div class="drogo-pdp__block drogo-pdp__block--drogo-pdp-description" {{ block.shopify_attributes }}>
+                {% if block.settings.heading != blank %}<h3 class="drogo-pdp__subheading">{{ block.settings.heading | escape }}</h3>{% endif %}
+                <div class="drogo-pdp__rte rte">{{ product.description }}</div>
+              
+</div>
+{% schema %}
+{
+  "name": "Product description",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Product description"
+    }
+  ]
+}
+{% endschema %}

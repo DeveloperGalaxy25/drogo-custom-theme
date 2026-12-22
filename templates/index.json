@@ -9,274 +9,1466 @@
  */
 {
   "sections": {
-    "hero_jVaWmY": {
-      "type": "hero",
+    "drogo_hero_banner_MQcrjA": {
+      "type": "drogo-hero-banner",
       "blocks": {
-        "text_YLPk4p": {
-          "type": "text",
-          "name": "t:names.heading",
+        "slide_XpgakY": {
+          "type": "slide",
           "settings": {
-            "text": "<p>Browse our latest products</p>",
-            "width": "fit-content",
-            "max_width": "normal",
-            "alignment": "left",
-            "type_preset": "h2",
-            "font": "var(--font-body--family)",
-            "font_size": "1rem",
-            "line_height": "normal",
-            "letter_spacing": "normal",
-            "case": "none",
-            "wrap": "pretty",
-            "text_color": "{{ settings.color_palette.background }}",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {}
+            "desktop_image": "shopify://shop_images/Drogo_-_black_friday_Website_Banner_2026_WEBP.webp",
+            "mobile_image": "shopify://shop_images/Drogo_-_Black_Friday_Mobile_Banner_2026_WEBP_46925812-a7d9-4ca0-ac92-f18e1a880600.webp",
+            "eyebrow": "",
+            "heading": "",
+            "text": "",
+            "button_label": "",
+            "button_link": "",
+            "button_new_tab": false,
+            "disclaimer": ""
+          }
         },
-        "button_H9gpTf": {
-          "type": "button",
-          "name": "t:names.button",
+        "slide_tNi7hV": {
+          "type": "slide",
           "settings": {
-            "label": "Shop all",
-            "link": "shopify://collections/all",
-            "open_in_new_tab": false,
-            "style_class": "button-custom",
-            "custom_button_background": "rgba(0, 0, 0, 0)",
-            "custom_button_text": "{{ settings.color_palette.background }}",
-            "custom_button_border": "{{ settings.color_palette.background }}",
-            "width": "fit-content",
-            "custom_width": 100,
-            "width_mobile": "fit-content",
-            "custom_width_mobile": 100
-          },
-          "blocks": {}
+            "desktop_image": "shopify://shop_images/Drogo_-_Halloween_Website_Banner_2026_webp_1.webp",
+            "mobile_image": "shopify://shop_images/Drogo_-_Halloween_Mobile_Banner_2026_webp_3.webp",
+            "eyebrow": "",
+            "heading": "",
+            "text": "",
+            "button_label": "",
+            "button_link": "",
+            "button_new_tab": false,
+            "disclaimer": ""
+          }
+        },
+        "slide_ibjywT": {
+          "type": "slide",
+          "settings": {
+            "desktop_image": "shopify://shop_images/Drogo_-_black_friday_Website_Banner_2026_WEBP.webp",
+            "mobile_image": "shopify://shop_images/Drogo_-_Black_Friday_Mobile_Banner_2026_WEBP_46925812-a7d9-4ca0-ac92-f18e1a880600.webp",
+            "eyebrow": "",
+            "heading": "",
+            "text": "",
+            "button_label": "",
+            "button_link": "",
+            "button_new_tab": false,
+            "disclaimer": ""
+          }
         }
       },
       "block_order": [
-        "text_YLPk4p",
-        "button_H9gpTf"
+        "slide_XpgakY",
+        "slide_tNi7hV",
+        "slide_ibjywT"
       ],
-      "name": "t:names.hero",
+      "name": "Drogo: Hero carousel",
       "settings": {
-        "media_type_1": "image",
-        "media_type_2": "image",
-        "link": "",
-        "open_in_new_tab": false,
-        "content_direction": "column",
-        "vertical_on_mobile": true,
-        "horizontal_alignment": "space-between",
-        "vertical_alignment": "flex-end",
-        "align_baseline": true,
-        "horizontal_alignment_flex_direction_column": "center",
-        "vertical_alignment_flex_direction_column": "flex-end",
-        "gap": 24,
-        "section_width": "page-width",
-        "section_height": "medium",
-        "section_height_custom": 50,
-        "toggle_overlay": true,
-        "overlay_color": "#12121266",
-        "overlay_style": "solid",
-        "gradient_direction": "to bottom",
-        "blurred_reflection": false,
-        "reflection_opacity": 75,
-        "padding-block-start": 100,
-        "padding-block-end": 72
+        "seo_heading": "Drogo India — Ergonomic Chairs, Gaming Chairs & Workspaces",
+        "desktop_ratio": "auto",
+        "mobile_ratio": "auto",
+        "desktop_height_mode": "screen",
+        "desktop_screen_height": 80,
+        "mobile_height_mode": "ratio",
+        "mobile_screen_height": 80,
+        "desktop_radius": 0,
+        "mobile_radius": 0,
+        "mobile_inset": 0,
+        "image_fit": "cover",
+        "desktop_image_position": "center center",
+        "mobile_image_position": "center center",
+        "fallback_color": "#000000",
+        "content_position": "bottom-left",
+        "mobile_content_position": "bottom",
+        "content_max_width": 1200,
+        "desktop_padding": 64,
+        "mobile_padding": 28,
+        "text_color": "#ffffff",
+        "desktop_heading_size": 48,
+        "mobile_heading_size": 32,
+        "heading_weight": "600",
+        "heading_letter_spacing": 0,
+        "eyebrow_size": 16,
+        "mobile_eyebrow_size": 14,
+        "body_size": 18,
+        "mobile_body_size": 14,
+        "overlay_color": "#000000",
+        "overlay_opacity": 10,
+        "gradient_enabled": true,
+        "gradient_color": "#000000",
+        "gradient_direction": "to top",
+        "gradient_opacity": 65,
+        "button_background": "#f4512b",
+        "button_text_color": "#ffffff",
+        "button_radius": 12,
+        "button_height": 64,
+        "button_horizontal_padding": 40,
+        "button_font_size": 20,
+        "button_weight": "600",
+        "mobile_button_height": 56,
+        "mobile_button_padding": 24,
+        "mobile_button_font_size": 18,
+        "controls_enabled": true,
+        "show_dots": true,
+        "show_arrows": true,
+        "desktop_controls_position": "inside",
+        "mobile_controls_position": "inside",
+        "active_dot_color": "#f24a2f",
+        "inactive_dot_color": "#ffffff",
+        "arrow_size": 40,
+        "arrow_icon_size": 20,
+        "arrow_background": "#ffffff",
+        "arrow_color": "#111111",
+        "autoplay": false,
+        "autoplay_interval": 5,
+        "transition_duration": 500
       }
     },
-    "product_list_fa6P9H": {
-      "type": "product-list",
+    "drogo_trust_badges_64B9zb": {
+      "type": "drogo-trust-badges",
       "blocks": {
-        "static-header": {
-          "type": "_product-list-content",
-          "name": "t:names.header",
-          "static": true,
+        "avatar_pb34Dt": {
+          "type": "avatar",
           "settings": {
-            "content_direction": "row",
-            "vertical_on_mobile": false,
-            "horizontal_alignment": "space-between",
-            "vertical_alignment": "flex-end",
-            "align_baseline": true,
-            "horizontal_alignment_flex_direction_column": "flex-start",
-            "vertical_alignment_flex_direction_column": "center",
-            "gap": 12,
-            "width": "fill",
-            "custom_width": 100,
-            "width_mobile": "fill",
-            "custom_width_mobile": 100,
-            "height": "fit",
-            "custom_height": 100,
-            "background_media": "none",
-            "video_position": "cover",
-            "background_image_position": "cover",
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {
-            "product_list_text_YFtzcL": {
-              "type": "_product-list-text",
-              "name": "t:names.collection_title",
-              "settings": {
-                "text": "<h3>{{ closest.collection.title }}</h3>",
-                "width": "fit-content",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "h4",
-                "font": "var(--font-body--family)",
-                "font_size": "",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "product_list_button_MWeP9V": {
-              "type": "_product-list-button",
-              "name": "t:names.product_list_button",
-              "settings": {
-                "label": "View all",
-                "open_in_new_tab": false,
-                "style_class": "button-unstyled",
-                "width": "fit-content",
-                "custom_width": 100,
-                "width_mobile": "fit-content",
-                "custom_width_mobile": 100
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": [
-            "product_list_text_YFtzcL",
-            "product_list_button_MWeP9V"
-          ]
+            "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
+          }
         },
-        "static-product-card": {
-          "type": "_product-card",
-          "name": "t:names.product_card",
-          "static": true,
+        "avatar_cqWafQ": {
+          "type": "avatar",
           "settings": {
-            "product_card_gap": 4,
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {
-            "product_card_gallery_677WP3": {
-              "type": "_product-card-gallery",
-              "name": "t:names.product_card_media",
-              "settings": {
-                "image_ratio": "adapt",
-                "border": "none",
-                "border_width": 1,
-                "border_opacity": 100,
-                "border_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "product_title_YXxMTj": {
-              "type": "product-title",
-              "name": "t:names.product_title",
-              "settings": {
-                "width": "100%",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "paragraph",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 4,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "price_JQzVV4": {
-              "type": "price",
-              "name": "t:names.product_price",
-              "settings": {
-                "show_sale_price_first": true,
-                "show_installments": false,
-                "show_tax_info": false,
-                "type_preset": "h6",
-                "width": "100%",
-                "alignment": "left",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": [
-            "product_card_gallery_677WP3",
-            "product_title_YXxMTj",
-            "price_JQzVV4"
-          ]
+            "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
+          }
+        },
+        "avatar_gr3CJq": {
+          "type": "avatar",
+          "settings": {
+            "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
+          }
         }
       },
-      "name": "t:names.featured_collection",
+      "block_order": [
+        "avatar_pb34Dt",
+        "avatar_cqWafQ",
+        "avatar_gr3CJq"
+      ],
+      "name": "Drogo: Customer trust",
       "settings": {
-        "collection": "all",
-        "layout_type": "grid",
-        "carousel_on_mobile": false,
-        "max_products": 8,
-        "columns": 4,
-        "mobile_columns": "2",
-        "mobile_card_size": "60cqw",
-        "columns_gap": 8,
-        "rows_gap": 24,
-        "icons_style": "arrow",
-        "icons_shape": "none",
-        "section_width": "page-width",
-        "horizontal_alignment": "flex-start",
-        "gap": 28,
-        "padding-block-start": 48,
-        "padding-block-end": 48
+        "show_avatars": true,
+        "prefix": "Trusted by",
+        "customer_count": "25,42,819+",
+        "suffix": "happy customers",
+        "alignment": "center",
+        "text_alignment": "left",
+        "mobile_text_alignment": "left",
+        "full_width": false,
+        "content_width": 1200,
+        "content_gap": 10,
+        "mobile_content_gap": 8,
+        "word_gap": 3,
+        "avatar_size": 36,
+        "mobile_avatar_size": 26,
+        "avatar_overlap": 8,
+        "avatar_border_width": 2,
+        "avatar_border_color": "#ffffff",
+        "text_size": 18,
+        "number_size": 19,
+        "mobile_text_size": 12,
+        "mobile_number_size": 12,
+        "text_weight": "400",
+        "number_weight": "600",
+        "letter_spacing": 0,
+        "number_letter_spacing": 0,
+        "mobile_side_padding": 16,
+        "background": "#f7f7f7",
+        "muted_color": "#929292",
+        "number_color": "#111820",
+        "show_border": false,
+        "border_color": "#e5e5e5",
+        "padding_top": 18,
+        "padding_bottom": 18
+      }
+    },
+    "drogo_shop_by_category_mpgzbV": {
+      "type": "drogo-shop-by-category",
+      "blocks": {
+        "category_TP3KVW": {
+          "type": "category",
+          "settings": {
+            "title": "Gaming Chairs",
+            "starting_price": "₹9,499",
+            "collection": "",
+            "link": "",
+            "hide_on_mobile": false
+          }
+        },
+        "category_zTjHxh": {
+          "type": "category",
+          "settings": {
+            "title": "Office Chairs",
+            "starting_price": "₹6,499",
+            "collection": "",
+            "link": "",
+            "hide_on_mobile": false
+          }
+        },
+        "category_DBy3bR": {
+          "type": "category",
+          "settings": {
+            "title": "Posture Series",
+            "starting_price": "₹22,990",
+            "collection": "",
+            "link": "",
+            "hide_on_mobile": false
+          }
+        },
+        "category_eH8wcf": {
+          "type": "category",
+          "settings": {
+            "title": "Cross Legging Chairs",
+            "starting_price": "₹9,990",
+            "collection": "",
+            "link": "",
+            "hide_on_mobile": false
+          }
+        },
+        "category_i3GGeD": {
+          "type": "category",
+          "settings": {
+            "title": "Recliners",
+            "starting_price": "₹22,049",
+            "collection": "",
+            "link": "",
+            "hide_on_mobile": false
+          }
+        },
+        "category_xU9bGt": {
+          "type": "category",
+          "settings": {
+            "title": "Sofa Cum Bed",
+            "starting_price": "₹24,990",
+            "collection": "",
+            "link": "",
+            "hide_on_mobile": false
+          }
+        },
+        "category_H7NNw7": {
+          "type": "category",
+          "settings": {
+            "title": "Standing Desk",
+            "starting_price": "₹13,499",
+            "collection": "",
+            "link": "",
+            "hide_on_mobile": false
+          }
+        },
+        "category_yMYQy3": {
+          "type": "category",
+          "settings": {
+            "title": "Table & Chairs",
+            "starting_price": "₹10,980",
+            "collection": "",
+            "link": "",
+            "hide_on_mobile": false
+          }
+        },
+        "category_cURmVq": {
+          "type": "category",
+          "settings": {
+            "title": "Accessories",
+            "starting_price": "₹999",
+            "collection": "",
+            "link": "",
+            "hide_on_mobile": false
+          }
+        },
+        "category_eymqYT": {
+          "type": "category",
+          "settings": {
+            "title": "Bulk Ordering",
+            "starting_price": "₹999",
+            "collection": "",
+            "link": "",
+            "hide_on_mobile": true
+          }
+        }
+      },
+      "block_order": [
+        "category_TP3KVW",
+        "category_zTjHxh",
+        "category_DBy3bR",
+        "category_eH8wcf",
+        "category_i3GGeD",
+        "category_xU9bGt",
+        "category_H7NNw7",
+        "category_yMYQy3",
+        "category_cURmVq",
+        "category_eymqYT"
+      ],
+      "name": "Shop by category",
+      "settings": {
+        "heading": "Shop by Category",
+        "subheading": "",
+        "image_metafield_namespace": "custom",
+        "image_metafield_key": "category_image",
+        "fallback_to_collection_image": true,
+        "heading_alignment": "center",
+        "full_width": false,
+        "content_width": 1450,
+        "desktop_side_padding": 32,
+        "desktop_columns": 9,
+        "desktop_layout": "grid",
+        "desktop_scrollbar": "none",
+        "desktop_card_width": 250,
+        "desktop_gap": 8,
+        "desktop_image_height": 200,
+        "desktop_image_ratio": "4 / 3",
+        "image_fit": "contain",
+        "desktop_image_padding": 8,
+        "desktop_content_padding": 8,
+        "desktop_text_alignment": "left",
+        "heading_size": 24,
+        "desktop_title_size": 14,
+        "desktop_price_size": 12,
+        "title_weight": "500",
+        "show_starting_price": true,
+        "price_prefix": "Starting at",
+        "show_view_all": true,
+        "view_all_collection": "",
+        "view_all_link": "",
+        "view_all_label": "View all Categories",
+        "show_arrow": true,
+        "view_all_spacing": 16,
+        "view_all_size": 13,
+        "view_all_weight": "500",
+        "hover_lift": 2,
+        "background": "#ffffff",
+        "card_background": "#f5f5f5",
+        "text_color": "#111111",
+        "price_color": "#777777",
+        "accent_color": "#f24d2e",
+        "card_radius": 10,
+        "padding_top": 24,
+        "padding_bottom": 20,
+        "header_spacing": 20,
+        "mobile_side_padding": 16,
+        "mobile_layout": "grid",
+        "mobile_card_width": 160,
+        "mobile_scrollbar": "none",
+        "mobile_columns": 3,
+        "mobile_gap": 10,
+        "mobile_image_height": 125,
+        "mobile_image_ratio": "4 / 3",
+        "mobile_image_padding": 8,
+        "mobile_content_padding": 12,
+        "mobile_title_size": 14,
+        "mobile_price_size": 13,
+        "mobile_card_radius": 18,
+        "mobile_text_alignment": "left",
+        "mobile_heading_size": 22,
+        "mobile_header_spacing": 16,
+        "mobile_view_all_spacing": 18,
+        "mobile_view_all_size": 17,
+        "mobile_arrow_size": 22
+      }
+    },
+    "drogo_product_series_F8bzYj": {
+      "type": "drogo-product-series",
+      "blocks": {
+        "series_gJt7XN": {
+          "type": "series",
+          "settings": {
+            "label": "Ergoflow Series",
+            "collection": "featured-collection-best-of-gaming-chairs-online-ergonomic-gamer-chair-adjustable-chair",
+            "product_limit": 8
+          }
+        },
+        "series_8hxgWL": {
+          "type": "series",
+          "settings": {
+            "label": "Titan Series",
+            "collection": "best-for-work-drogo-office-chair-gaming-chair-multipurpose-table",
+            "product_limit": 8
+          }
+        }
+      },
+      "block_order": [
+        "series_gJt7XN",
+        "series_8hxgWL"
+      ],
+      "name": "Product series",
+      "settings": {
+        "eyebrow": "Shop Your Need",
+        "heading": "Your Posture. Our Obsession. Find Yours",
+        "description": "",
+        "display_mode": "tabbed",
+        "show_navigation": true,
+        "show_view_all": false,
+        "full_width": false,
+        "square_image_area": true,
+        "product_card_body_background": "#ffffff",
+        "hover_image_carousel": true,
+        "card_size": "larger",
+        "desktop_card_width": 232,
+        "mobile_card_width": 164,
+        "card_gap": 10,
+        "image_ratio": "1 / 1",
+        "desktop_image_height": 230,
+        "mobile_image_height": 160,
+        "title_font_size": 34,
+        "title_font_size_mobile": 26,
+        "card_title_font_size": 16,
+        "card_title_font_size_mobile": 14,
+        "card_radius": 14,
+        "image_metafield_namespace": "custom",
+        "image_metafield_key": "transparent_image",
+        "show_rating": true,
+        "rating_namespace": "reviews",
+        "rating_key": "rating",
+        "review_count_key": "rating_count",
+        "show_features": true,
+        "show_product_tags": true,
+        "features_namespace": "custom",
+        "features_key": "product_features",
+        "show_color_swatches": true,
+        "color_option_name": "Color",
+        "discount_label": "OFF",
+        "add_to_cart_label": "Add to cart",
+        "sold_out_label": "Out of stock",
+        "background": "#ffffff",
+        "card_background": "#f7f7f7",
+        "text_color": "#111111",
+        "muted_color": "#777777",
+        "accent_color": "#f4512a",
+        "padding_top": 28,
+        "padding_bottom": 28
+      }
+    },
+    "drogo_certification_banner_yUi7nr": {
+      "type": "drogo-certification-banner",
+      "name": "Drogo cert banner",
+      "settings": {
+        "subheading": "Made to last",
+        "heading": "BIFMA certified. Twice.",
+        "description": "Our products are BIFMA certified meeting the highest international standards and a warranty to support years of everyday work.",
+        "badge_one": "SGS",
+        "badge_two": "BIFMA",
+        "warranty_text": "3 Years Warranty",
+        "button_label": "View certificates",
+        "button_link": "",
+        "padding_top": 20,
+        "mobile_padding_top": 0,
+        "heading_size": 32,
+        "body_size": 18,
+        "badge_size": 22,
+        "button_size": 14,
+        "mobile_heading_size": 24,
+        "mobile_body_size": 13,
+        "mobile_badge_size": 16,
+        "mobile_button_size": 13
+      }
+    },
+    "drogo_product_series_mDh64c": {
+      "type": "drogo-product-series",
+      "blocks": {
+        "series_WecrfW": {
+          "type": "series",
+          "settings": {
+            "label": "Titan Series",
+            "collection": "drogo-posture-support-office-chair-ergonomic-chair-buy-drogo-posture-online",
+            "product_limit": 8
+          }
+        }
+      },
+      "block_order": [
+        "series_WecrfW"
+      ],
+      "name": "Product series",
+      "settings": {
+        "eyebrow": "Shop Your Need",
+        "heading": "Your Posture. Our Obsession. Find Yours",
+        "description": "",
+        "display_mode": "carousel",
+        "show_navigation": true,
+        "show_view_all": false,
+        "full_width": false,
+        "square_image_area": true,
+        "product_card_body_background": "#ffffff",
+        "hover_image_carousel": true,
+        "card_size": "larger",
+        "desktop_card_width": 232,
+        "mobile_card_width": 164,
+        "card_gap": 10,
+        "image_ratio": "1 / 1",
+        "desktop_image_height": 230,
+        "mobile_image_height": 160,
+        "title_font_size": 32,
+        "title_font_size_mobile": 24,
+        "card_title_font_size": 16,
+        "card_title_font_size_mobile": 14,
+        "card_radius": 14,
+        "image_metafield_namespace": "custom",
+        "image_metafield_key": "transparent_image",
+        "show_rating": true,
+        "rating_namespace": "reviews",
+        "rating_key": "rating",
+        "review_count_key": "rating_count",
+        "show_features": true,
+        "show_product_tags": true,
+        "features_namespace": "custom",
+        "features_key": "product_features",
+        "show_color_swatches": true,
+        "color_option_name": "Color",
+        "discount_label": "OFF",
+        "add_to_cart_label": "Add to cart",
+        "sold_out_label": "Out of stock",
+        "background": "#ffffff",
+        "card_background": "#f7f7f7",
+        "text_color": "#111111",
+        "muted_color": "#777777",
+        "accent_color": "#f4512a",
+        "padding_top": 40,
+        "padding_bottom": 40
+      }
+    },
+    "drogo_pain_points_MXpfEz": {
+      "type": "drogo-pain-points",
+      "blocks": {
+        "pain_point_rF9ytT": {
+          "type": "pain_point",
+          "settings": {
+            "title": "Neck & shoulder strain",
+            "description": "<p>Bionic Flexfit backrest and adjustable headrest eliminate squeezed shoulders and ill-fitting head support.</p>"
+          }
+        },
+        "pain_point_4BTV8N": {
+          "type": "pain_point",
+          "settings": {
+            "title": "Leg & knee numbness",
+            "description": "<p>Adaptive seat depth allocation prevents pressure points under thighs and promotes healthy blood flow.</p>"
+          }
+        },
+        "pain_point_aVma77": {
+          "type": "pain_point",
+          "settings": {
+            "title": "Arm & postural fatigue",
+            "description": "<p>4D dynamic armrests pivot inward to support typing, reading, and mobile device use.</p>"
+          }
+        },
+        "pain_point_mCWiTY": {
+          "type": "pain_point",
+          "settings": {
+            "title": "Hip & joint discomfort",
+            "description": "<p>Ergonomic weight-balance cushion redistributes hip weight evenly across the entire surface.</p>"
+          }
+        },
+        "pain_point_zyet9m": {
+          "type": "pain_point",
+          "settings": {
+            "title": "Recline instability",
+            "description": "<p>Smooth, multi-angle lock tilt mechanism maintains your center of gravity at every tilt angle.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "pain_point_rF9ytT",
+        "pain_point_4BTV8N",
+        "pain_point_aVma77",
+        "pain_point_mCWiTY",
+        "pain_point_zyet9m"
+      ],
+      "name": "Drogo: Pain points",
+      "settings": {
+        "eyebrow": "ERGONOMICS, REIMAGINED",
+        "heading": "Where Sitting Hurts, and How Drogo Helps",
+        "intro": "",
+        "background_color": "#ffffff",
+        "card_color": "#fafafa",
+        "text_color": "#000000",
+        "muted_color": "#6b6b6b",
+        "active_color": "{{ settings.color_palette.color1 }}",
+        "section_spacing": 40,
+        "mobile_section_spacing": 40,
+        "eyebrow_size": 10,
+        "eyebrow_weight": "400",
+        "heading_size": 32,
+        "heading_weight": "600",
+        "item_heading_size": 21,
+        "item_heading_weight": "500",
+        "description_size": 15,
+        "description_weight": "400",
+        "mobile_eyebrow_size": 12,
+        "mobile_eyebrow_weight": "500",
+        "mobile_heading_size": 24,
+        "mobile_heading_weight": "600",
+        "mobile_item_heading_size": 19,
+        "mobile_item_heading_weight": "600",
+        "mobile_description_size": 14,
+        "mobile_description_weight": "400",
+        "content_width": 1600,
+        "header_width": 925,
+        "header_alignment": "center",
+        "column_gap": 64,
+        "left_column_ratio": "42%",
+        "mobile_breakpoint": 840,
+        "panel_padding": 40,
+        "mobile_panel_padding": 20,
+        "panel_radius": 24,
+        "panel_border_width": 1,
+        "panel_border_color": "#e5e5e5",
+        "item_vertical_padding": 16,
+        "accordion_gap": 2,
+        "description_indent": 38,
+        "description_bottom_spacing": 20,
+        "show_last_divider": false,
+        "divider_color": "#e5e5e5",
+        "navigation_button_size": 44,
+        "navigation_button_radius": 36,
+        "navigation_gap": 12,
+        "navigation_top_spacing": 32,
+        "navigation_background": "#ffffff",
+        "navigation_icon_color": "#171717",
+        "navigation_border_color": "#d0d0d0",
+        "desktop_image_ratio": "4 / 3",
+        "mobile_image_ratio": "1 / 1",
+        "desktop_image_fit": "cover",
+        "mobile_image_fit": "cover",
+        "desktop_image_min_height": 400,
+        "image_radius": 16,
+        "image_background": "#ffffff"
+      }
+    },
+    "drogo_flip_reviews_afCddx": {
+      "type": "drogo-flip-reviews",
+      "blocks": {
+        "review_CPq6kp": {
+          "type": "review",
+          "settings": {
+            "customer_name": "Customer name",
+            "customer_role": "Customer",
+            "review": "<p>Share what the customer liked about the product.</p>",
+            "rating": 5,
+            "customer_image_alt": "",
+            "image_caption": ""
+          }
+        },
+        "review_ze4ctQ": {
+          "type": "review",
+          "settings": {
+            "customer_name": "Customer name",
+            "customer_role": "Customer",
+            "review": "<p>Share what the customer liked about the product.</p>",
+            "rating": 5,
+            "customer_image_alt": "",
+            "image_caption": ""
+          }
+        },
+        "review_HqeQEr": {
+          "type": "review",
+          "settings": {
+            "customer_name": "Customer name",
+            "customer_role": "Customer",
+            "review": "<p>Share what the customer liked about the product.</p>",
+            "rating": 5,
+            "customer_image_alt": "",
+            "image_caption": ""
+          }
+        },
+        "review_XT3Vt3": {
+          "type": "review",
+          "settings": {
+            "customer_name": "Customer name",
+            "customer_role": "Customer",
+            "review": "<p>Share what the customer liked about the product.</p>",
+            "rating": 5,
+            "customer_image_alt": "",
+            "image_caption": ""
+          }
+        },
+        "review_68yTQc": {
+          "type": "review",
+          "settings": {
+            "customer_name": "Customer name",
+            "customer_role": "Customer",
+            "review": "<p>Share what the customer liked about the product.</p>",
+            "rating": 5,
+            "customer_image_alt": "",
+            "image_caption": ""
+          }
+        }
+      },
+      "block_order": [
+        "review_CPq6kp",
+        "review_ze4ctQ",
+        "review_HqeQEr",
+        "review_XT3Vt3",
+        "review_68yTQc"
+      ],
+      "name": "Drogo flip reviews",
+      "settings": {
+        "eyebrow": "",
+        "heading": "What our family experiences",
+        "description": "<p>Real People. Real Reviews.</p>",
+        "content_width": 1400,
+        "header_width": 900,
+        "header_alignment": "center",
+        "header_bottom_spacing": 32,
+        "mobile_header_bottom_spacing": 24,
+        "section_padding_top": 80,
+        "section_padding_bottom": 48,
+        "mobile_section_padding_top": 40,
+        "mobile_section_padding_bottom": 32,
+        "columns_desktop": "4",
+        "columns_tablet": "2",
+        "columns_mobile": "1",
+        "tablet_breakpoint": 1000,
+        "mobile_breakpoint": 740,
+        "card_gap": 22,
+        "mobile_card_gap": 16,
+        "card_min_height": 400,
+        "mobile_card_min_height": 360,
+        "card_padding": 32,
+        "mobile_card_padding": 20,
+        "front_vertical_alignment": "center",
+        "mobile_front_vertical_alignment": "center",
+        "card_radius": 16,
+        "card_border_width": 0,
+        "card_shadow": false,
+        "shadow_y": 8,
+        "shadow_blur": 24,
+        "shadow_opacity": 8,
+        "eyebrow_size": 13,
+        "mobile_eyebrow_size": 12,
+        "eyebrow_weight": 300,
+        "eyebrow_letter_spacing": 0,
+        "eyebrow_uppercase": false,
+        "eyebrow_spacing": 4,
+        "heading_size": 32,
+        "mobile_heading_size": 24,
+        "heading_weight": 700,
+        "heading_line_height": 90,
+        "heading_letter_spacing": -1,
+        "description_size": 14,
+        "description_spacing": 6,
+        "mobile_description_spacing": 12,
+        "mobile_description_size": 13,
+        "avatar_size": 72,
+        "mobile_avatar_size": 60,
+        "avatar_bottom_spacing": 20,
+        "name_size": 17,
+        "mobile_name_size": 16,
+        "name_weight": 500,
+        "role_size": 12,
+        "mobile_role_size": 11,
+        "role_top_spacing": 0,
+        "review_size": 14,
+        "mobile_review_size": 13,
+        "review_weight": 400,
+        "review_line_height": 150,
+        "review_top_spacing": 24,
+        "show_rating": true,
+        "star_size": 18,
+        "mobile_star_size": 16,
+        "star_gap": 2,
+        "rating_top_spacing": 24,
+        "empty_star_opacity": 55,
+        "show_turn_control": true,
+        "use_icon_snippet": false,
+        "turn_button_size": 42,
+        "mobile_turn_button_size": 40,
+        "turn_icon_size": 18,
+        "turn_button_inset": 12,
+        "turn_button_radius": 24,
+        "turn_button_background": "#f4512a",
+        "turn_button_color": "#ffffff",
+        "turn_button_border": "#f4512a",
+        "image_fit": "cover",
+        "image_position": "center center",
+        "back_background": "#f2f2f2",
+        "back_text": "#222222",
+        "show_avatar_placeholder": true,
+        "caption_background": "rgba(0,0,0,0.55)",
+        "caption_text": "#ffffff",
+        "caption_size": 13,
+        "mobile_caption_size": 12,
+        "caption_alignment": "left",
+        "caption_inset": 12,
+        "caption_padding": 10,
+        "caption_radius": 8,
+        "flip_duration": 650,
+        "flip_easing": "ease-in-out",
+        "perspective": 900,
+        "section_background": "#f5f5f5",
+        "section_text": "#171717",
+        "section_muted": "#9aa0aa",
+        "card_background": "#ffffff",
+        "card_text": "#252833",
+        "card_muted": "#737780",
+        "card_border_color": "#e6e6e6",
+        "avatar_background": "#eaeaea",
+        "star_color": "#f5b800"
+      }
+    },
+    "drogo_shoppable_reels_RyhRPe": {
+      "type": "drogo-shoppable-reels",
+      "name": "Drogo shoppable reels",
+      "settings": {
+        "api_base_url": "https://central-video-api.developer-dad.workers.dev/",
+        "public_store_key": "8b2caf1231df4d8ab9a5de5b93f756ef",
+        "video_limit": 6,
+        "eyebrow": "Drogo x Collabs",
+        "heading": "Trusted by the Icons",
+        "description": "",
+        "loading_text": "Loading reels...",
+        "empty_text": "New reels are coming soon.",
+        "error_text": "Reels could not be loaded right now.",
+        "brand_name": "Drogo India",
+        "brand_text_size": 12,
+        "brand_logo": "shopify://shop_images/Drogo_New_Logo_black.png",
+        "brand_logo_size": 26,
+        "brand_chevron_size": 18,
+        "brand_row_padding": 7,
+        "show_verified_badge": true,
+        "show_product_overlay": true,
+        "product_title_size": 12,
+        "mobile_product_title_size": 11,
+        "product_image_size": 40,
+        "mobile_product_image_size": 34,
+        "product_row_padding": 7,
+        "show_duration": false,
+        "content_width": 1450,
+        "desktop_columns": 4,
+        "card_aspect_ratio": "9 / 16",
+        "card_gap": 8,
+        "card_radius": 12,
+        "mobile_card_width": 82,
+        "mobile_card_gap": 8,
+        "header_width": 900,
+        "header_alignment": "center",
+        "header_spacing": 24,
+        "mobile_header_spacing": 20,
+        "eyebrow_size": 14,
+        "mobile_eyebrow_size": 13,
+        "heading_size": 32,
+        "mobile_heading_size": 24,
+        "mobile_description_size": 13,
+        "padding_top": 48,
+        "padding_bottom": 48,
+        "mobile_padding_top": 32,
+        "mobile_padding_bottom": 32,
+        "overlay_inset": 8,
+        "mobile_overlay_inset": 6,
+        "overlay_radius": 10,
+        "overlay_max_width": 100,
+        "play_button_size": 56,
+        "section_background": "#ffffff",
+        "heading_color": "#111111",
+        "eyebrow_color": "#777777",
+        "overlay_background": "#ffffff",
+        "overlay_text": "#171717",
+        "accent_color": "#f4512a"
+      }
+    },
+    "drogo_product_series_QmGwQk": {
+      "type": "drogo-product-series",
+      "blocks": {
+        "series_pMMXT9": {
+          "type": "series",
+          "settings": {
+            "label": "Titan Series",
+            "collection": "drogo-posture-support-office-chair-ergonomic-chair-buy-drogo-posture-online",
+            "product_limit": 8
+          }
+        }
+      },
+      "block_order": [
+        "series_pMMXT9"
+      ],
+      "name": "Product series",
+      "settings": {
+        "eyebrow": "Shop Your Need",
+        "heading": "Your Posture. Our Obsession. Find Yours",
+        "description": "",
+        "display_mode": "carousel",
+        "show_navigation": true,
+        "show_view_all": false,
+        "full_width": false,
+        "square_image_area": true,
+        "product_card_body_background": "#ffffff",
+        "hover_image_carousel": true,
+        "card_size": "larger",
+        "desktop_card_width": 232,
+        "mobile_card_width": 164,
+        "card_gap": 10,
+        "image_ratio": "1 / 1",
+        "desktop_image_height": 230,
+        "mobile_image_height": 160,
+        "title_font_size": 34,
+        "title_font_size_mobile": 26,
+        "card_title_font_size": 16,
+        "card_title_font_size_mobile": 14,
+        "card_radius": 14,
+        "image_metafield_namespace": "custom",
+        "image_metafield_key": "transparent_image",
+        "show_rating": true,
+        "rating_namespace": "reviews",
+        "rating_key": "rating",
+        "review_count_key": "rating_count",
+        "show_features": true,
+        "show_product_tags": true,
+        "features_namespace": "custom",
+        "features_key": "product_features",
+        "show_color_swatches": true,
+        "color_option_name": "Color",
+        "discount_label": "OFF",
+        "add_to_cart_label": "Add to cart",
+        "sold_out_label": "Out of stock",
+        "background": "#ffffff",
+        "card_background": "#f7f7f7",
+        "text_color": "#111111",
+        "muted_color": "#777777",
+        "accent_color": "#f4512a",
+        "padding_top": 40,
+        "padding_bottom": 40
+      }
+    },
+    "drogo_curated_collections_7VxxQk": {
+      "type": "drogo-curated-collections",
+      "blocks": {
+        "collection_AB49Kf": {
+          "type": "collection",
+          "settings": {
+            "collection": "best-for-work",
+            "title": "Best for work",
+            "link": "",
+            "show_button": true,
+            "button_label": "Explore"
+          }
+        },
+        "collection_fymCfg": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "title": "",
+            "link": "",
+            "show_button": true,
+            "button_label": "Explore"
+          }
+        },
+        "collection_D6dDea": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "title": "",
+            "link": "",
+            "show_button": true,
+            "button_label": "Explore"
+          }
+        },
+        "collection_8VjtdG": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "title": "",
+            "link": "",
+            "show_button": true,
+            "button_label": "Explore"
+          }
+        },
+        "collection_UNRTwK": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "title": "",
+            "link": "",
+            "show_button": true,
+            "button_label": "Explore"
+          }
+        }
+      },
+      "block_order": [
+        "collection_AB49Kf",
+        "collection_fymCfg",
+        "collection_D6dDea",
+        "collection_8VjtdG",
+        "collection_UNRTwK"
+      ],
+      "name": "Drogo: Curated collections",
+      "settings": {
+        "eyebrow": "Curated Collections",
+        "heading": "Discover Our Best Picks",
+        "description": "",
+        "metafield_namespace": "custom",
+        "metafield_key": "transparent_image",
+        "heading_alignment": "center",
+        "header_spacing": 24,
+        "eyebrow_spacing": 6,
+        "description_spacing": 8,
+        "full_width": false,
+        "content_width": 1400,
+        "desktop_side_padding": 24,
+        "mobile_side_padding": 16,
+        "padding_top": 24,
+        "padding_bottom": 24,
+        "mobile_header_spacing": 20,
+        "eyebrow_size": 15,
+        "eyebrow_weight": "500",
+        "heading_size": 32,
+        "heading_weight": "700",
+        "description_size": 14,
+        "mobile_eyebrow_size": 14,
+        "mobile_heading_size": 24,
+        "mobile_description_size": 13,
+        "tablet_heading_size": 28,
+        "desktop_horizontal_scroll": true,
+        "show_desktop_controls": true,
+        "desktop_columns": 4,
+        "tablet_columns": 2,
+        "mobile_layout": "carousel",
+        "mobile_columns": 2,
+        "mobile_card_width": 82,
+        "desktop_gap": 12,
+        "tablet_gap": 12,
+        "mobile_gap": 12,
+        "card_ratio": "3 / 4",
+        "card_radius": 14,
+        "image_fit": "cover",
+        "image_position": "center center",
+        "image_hover_scale": 103,
+        "image_hover_duration": 300,
+        "card_content_inset": 16,
+        "mobile_card_content_inset": 12,
+        "card_title_size": 16,
+        "tablet_card_title_size": 15,
+        "mobile_card_title_size": 16,
+        "card_title_weight": "500",
+        "button_label": "Explore",
+        "button_height": 42,
+        "button_horizontal_padding": 18,
+        "button_text_size": 13,
+        "button_weight": "600",
+        "button_radius": 7,
+        "mobile_button_height": 38,
+        "mobile_button_horizontal_padding": 14,
+        "mobile_button_text_size": 12,
+        "overlay_opacity": 70,
+        "overlay_color": "#000000",
+        "background_color": "#ffffff",
+        "text_color": "#111111",
+        "eyebrow_color": "#777777",
+        "card_title_color": "#ffffff",
+        "button_background": "#f4512a",
+        "button_hover_background": "#d94320",
+        "button_text_color": "#ffffff",
+        "show_mobile_controls": true,
+        "controls_spacing": 12,
+        "dot_size": 8,
+        "active_dot_width": 28,
+        "dot_color": "#b8b8b8",
+        "active_dot_color": "#111111",
+        "arrow_size": 44,
+        "arrow_background": "#f0f0f0",
+        "arrow_color": "#111111"
+      }
+    },
+    "drogo_category_mosaic_HCdqVW": {
+      "type": "drogo-category-mosaic",
+      "blocks": {
+        "category_n9iUyf": {
+          "type": "category",
+          "settings": {
+            "label": "Recliners",
+            "alt_text": "",
+            "link": "",
+            "open_new_tab": false,
+            "desktop_column": 1,
+            "desktop_row": 1,
+            "desktop_column_span": 8,
+            "desktop_row_span": 3,
+            "desktop_ratio": "auto",
+            "mobile_column": 1,
+            "mobile_row": 1,
+            "mobile_column_span": 6,
+            "mobile_row_span": 2,
+            "mobile_ratio": "auto"
+          }
+        },
+        "category_a4MtL9": {
+          "type": "category",
+          "settings": {
+            "label": "",
+            "alt_text": "",
+            "link": "",
+            "open_new_tab": false,
+            "desktop_column": 9,
+            "desktop_row": 1,
+            "desktop_column_span": 4,
+            "desktop_row_span": 2,
+            "desktop_ratio": "auto",
+            "mobile_column": 1,
+            "mobile_row": 3,
+            "mobile_column_span": 3,
+            "mobile_row_span": 2,
+            "mobile_ratio": "auto"
+          }
+        },
+        "category_PWYXJQ": {
+          "type": "category",
+          "settings": {
+            "label": "",
+            "alt_text": "",
+            "link": "",
+            "open_new_tab": false,
+            "desktop_column": 1,
+            "desktop_row": 4,
+            "desktop_column_span": 4,
+            "desktop_row_span": 2,
+            "desktop_ratio": "auto",
+            "mobile_column": 4,
+            "mobile_row": 3,
+            "mobile_column_span": 3,
+            "mobile_row_span": 2,
+            "mobile_ratio": "auto"
+          }
+        },
+        "category_mEMGpY": {
+          "type": "category",
+          "settings": {
+            "label": "",
+            "alt_text": "",
+            "link": "",
+            "open_new_tab": false,
+            "desktop_column": 5,
+            "desktop_row": 4,
+            "desktop_column_span": 4,
+            "desktop_row_span": 2,
+            "desktop_ratio": "auto",
+            "mobile_column": 1,
+            "mobile_row": 5,
+            "mobile_column_span": 3,
+            "mobile_row_span": 2,
+            "mobile_ratio": "auto"
+          }
+        },
+        "category_E7rBxm": {
+          "type": "category",
+          "settings": {
+            "label": "",
+            "alt_text": "",
+            "link": "",
+            "open_new_tab": false,
+            "desktop_column": 9,
+            "desktop_row": 3,
+            "desktop_column_span": 4,
+            "desktop_row_span": 3,
+            "desktop_ratio": "auto",
+            "mobile_column": 4,
+            "mobile_row": 5,
+            "mobile_column_span": 3,
+            "mobile_row_span": 2,
+            "mobile_ratio": "auto"
+          }
+        },
+        "category_kLcQPY": {
+          "type": "category",
+          "settings": {
+            "label": "",
+            "alt_text": "",
+            "link": "",
+            "open_new_tab": false,
+            "desktop_column": 1,
+            "desktop_row": 6,
+            "desktop_column_span": 4,
+            "desktop_row_span": 2,
+            "desktop_ratio": "auto",
+            "mobile_column": 1,
+            "mobile_row": 7,
+            "mobile_column_span": 3,
+            "mobile_row_span": 2,
+            "mobile_ratio": "auto"
+          }
+        },
+        "category_ypbGjN": {
+          "type": "category",
+          "settings": {
+            "label": "",
+            "alt_text": "",
+            "link": "",
+            "open_new_tab": false,
+            "desktop_column": 5,
+            "desktop_row": 6,
+            "desktop_column_span": 8,
+            "desktop_row_span": 2,
+            "desktop_ratio": "auto",
+            "mobile_column": 4,
+            "mobile_row": 7,
+            "mobile_column_span": 3,
+            "mobile_row_span": 2,
+            "mobile_ratio": "auto"
+          }
+        }
+      },
+      "block_order": [
+        "category_n9iUyf",
+        "category_a4MtL9",
+        "category_PWYXJQ",
+        "category_mEMGpY",
+        "category_E7rBxm",
+        "category_kLcQPY",
+        "category_ypbGjN"
+      ],
+      "name": "Drogo category mosaic",
+      "settings": {
+        "heading": "Shop by Categories",
+        "heading_tag": "h2",
+        "heading_alignment": "center",
+        "mobile_heading_alignment": "center",
+        "max_width": 1440,
+        "padding_top": 28,
+        "padding_bottom": 28,
+        "mobile_side_padding": 20,
+        "small_mobile_side_padding": 18,
+        "background": "#ffffff",
+        "desktop_columns": 12,
+        "desktop_card_height": 150,
+        "gap": 12,
+        "desktop_min_column_width": 60,
+        "mobile_columns": 6,
+        "mobile_min_column_width": 80,
+        "mobile_card_height": 145,
+        "small_mobile_card_height": 130,
+        "title_size": 32,
+        "title_size_mobile": 24,
+        "title_weight": "600",
+        "title_line_height": 11,
+        "title_margin_bottom": 34,
+        "title_color": "{{ settings.color_palette.foreground }}",
+        "overlay_background": "rgba(0,0,0,0)",
+        "overlay_color": "#ffffff",
+        "overlay_opacity": 85,
+        "overlay_font_size": 22,
+        "mobile_overlay_font_size": 15,
+        "small_mobile_overlay_font_size": 14,
+        "overlay_font_weight": "600",
+        "overlay_x": 10,
+        "overlay_y": 10,
+        "label_padding_x": 16,
+        "label_padding_y": 8,
+        "mobile_label_padding_x": 10,
+        "mobile_label_padding_y": 5,
+        "label_radius": 22,
+        "mobile_label_radius": 20,
+        "label_blur": 4,
+        "hover_scale": 103,
+        "priority_images": 1,
+        "show_empty_message": true
+      }
+    },
+    "drogo_starter_faq_LRbTYb": {
+      "type": "drogo-starter-faq",
+      "blocks": {
+        "question_cQXDcz": {
+          "type": "question",
+          "settings": {
+            "question": "Which is the best office chair for back pain?",
+            "answer": "<p>Look for an ergonomic chair with adjustable lumbar support, a seat depth that leaves around two to three fingers of space behind your knees, and a backrest that reclines and locks. Choose a chair that can be adjusted to your body and desk setup.</p>",
+            "link_label": "Explore office chairs",
+            "link_url": "/collections/office-chairs",
+            "highlight": false
+          }
+        },
+        "question_iRLxkM": {
+          "type": "question",
+          "settings": {
+            "question": "What is the difference between a gaming chair and an ergonomic office chair?",
+            "answer": "<p>Gaming chairs commonly feature a high-back, racing-inspired design, neck and lumbar cushions, and a deep recline. Ergonomic office chairs focus more on adjustability, such as seat depth, armrest position, lumbar support and breathable back materials. Choose based on your comfort needs and how you use your desk.</p>",
+            "link_label": "",
+            "link_url": "",
+            "highlight": false
+          }
+        },
+        "question_n9VmXw": {
+          "type": "question",
+          "settings": {
+            "question": "Which chair is best for working from home?",
+            "answer": "<p>For daily work, look for adjustable seat height, suitable lumbar support, supportive armrests and breathable materials. Your height, desk height and the number of hours you sit should guide your choice.</p>",
+            "link_label": "Explore ergonomic chairs",
+            "link_url": "/collections/office-chairs",
+            "highlight": false
+          }
+        },
+        "question_cW3HtD": {
+          "type": "question",
+          "settings": {
+            "question": "Is a mesh chair or a leatherette chair better?",
+            "answer": "<p>Mesh allows more airflow and can feel cooler during long sitting sessions. Leatherette has a more upholstered, premium look and is generally easy to wipe clean. The better option depends on your climate, preferred feel and maintenance preference.</p>",
+            "link_label": "",
+            "link_url": "",
+            "highlight": false
+          }
+        },
+        "question_4Px6QQ": {
+          "type": "question",
+          "disabled": true,
+          "settings": {
+            "question": "What is a cross-legged chair?",
+            "answer": "<p>A cross-legged chair typically has a wider, deeper seat that gives you more room to sit cross-legged or change sitting positions. Check the product dimensions and weight capacity to make sure the model suits your needs.</p>",
+            "link_label": "Explore cross-legged chairs",
+            "link_url": "/collections/cross-legged-chairs",
+            "highlight": false
+          }
+        },
+        "question_cUG3T7": {
+          "type": "question",
+          "disabled": true,
+          "settings": {
+            "question": "Does Drogo sell height-adjustable standing desks?",
+            "answer": "<p>Yes. Drogo offers height-adjustable standing desks designed to let you alternate between sitting and standing. Check each product page for its dimensions, height range, control features and specifications.</p>",
+            "link_label": "Explore standing desks",
+            "link_url": "/collections/standing-desks",
+            "highlight": false
+          }
+        },
+        "question_JnEJiP": {
+          "type": "question",
+          "disabled": true,
+          "settings": {
+            "question": "How long does delivery usually take?",
+            "answer": "<p>Orders are typically dispatched within 2–4 days after confirmation, followed by an estimated 6–10 days for delivery. Delivery timelines can vary by destination and courier conditions. For remote or out-of-delivery-area pincodes, additional charges may apply and will be communicated where applicable.</p>",
+            "link_label": "Read the shipping policy",
+            "link_url": "/policies/shipping-policy",
+            "highlight": false
+          }
+        },
+        "question_EYnd3D": {
+          "type": "question",
+          "disabled": true,
+          "settings": {
+            "question": "How can I track my order?",
+            "answer": "<p>After dispatch, use the tracking number shared by Drogo to follow your shipment with the assigned courier. If you need help with an order update, contact the support team with your order number.</p>",
+            "link_label": "Track your order",
+            "link_url": "/pages/track-your-order",
+            "highlight": false
+          }
+        },
+        "question_TqYgTg": {
+          "type": "question",
+          "disabled": true,
+          "settings": {
+            "question": "What should I do if my product arrives damaged?",
+            "answer": "<p>Take clear photos of the damaged product or part and contact Drogo support at care@drogo.in. The team will review the details and advise on the next steps, which may include repair or replacement depending on the assessment.</p>",
+            "link_label": "Email customer support",
+            "link_url": "mailto:care@drogo.in",
+            "highlight": false
+          }
+        },
+        "question_L3mrBi": {
+          "type": "question",
+          "disabled": true,
+          "settings": {
+            "question": "How do I register my product warranty?",
+            "answer": "<p>Use the warranty registration page and keep your order details and purchase invoice ready. Warranty duration and coverage vary by product and model, so check the warranty information on the relevant product page and the current warranty policy before submitting a claim.</p>",
+            "link_label": "Register your warranty",
+            "link_url": "/pages/warranty-registration-new",
+            "highlight": false
+          }
+        },
+        "question_Cpyw3P": {
+          "type": "question",
+          "disabled": true,
+          "settings": {
+            "question": "Your question",
+            "answer": "<p>Write a helpful answer here.</p>",
+            "link_label": "",
+            "link_url": "",
+            "highlight": false
+          }
+        },
+        "question_THwtV8": {
+          "type": "question",
+          "disabled": true,
+          "settings": {
+            "question": "What does the warranty cover?",
+            "answer": "<p>Warranty coverage applies to eligible manufacturing defects, subject to the product's specific warranty terms. Normal wear and tear, misuse, unauthorized repairs and cosmetic damage are generally excluded. Refer to the current warranty policy and your product page for the applicable period and coverage.</p>",
+            "link_label": "View warranty policy",
+            "link_url": "/pages/warranty-policy-drogo-ergonomic-office-gaming-chair-multipurpose-electric-table",
+            "highlight": false
+          }
+        },
+        "question_aj8MmP": {
+          "type": "question",
+          "disabled": true,
+          "settings": {
+            "question": "Can I cancel an order after placing it?",
+            "answer": "<p>Cancellation eligibility depends on the order's dispatch status and the applicable cancellation policy. Contact Drogo as soon as possible with your order number. Once an order has been dispatched, cancellation may no longer be available and additional courier or handling charges may apply in specified cases.</p>",
+            "link_label": "Read replacement and cancellation policy",
+            "link_url": "/policies/refund-policy",
+            "highlight": false
+          }
+        }
+      },
+      "block_order": [
+        "question_cQXDcz",
+        "question_iRLxkM",
+        "question_n9VmXw",
+        "question_cW3HtD",
+        "question_4Px6QQ",
+        "question_cUG3T7",
+        "question_JnEJiP",
+        "question_EYnd3D",
+        "question_TqYgTg",
+        "question_L3mrBi",
+        "question_Cpyw3P",
+        "question_THwtV8",
+        "question_aj8MmP"
+      ],
+      "name": "Drogo: FAQ",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Frequently Asked Questions",
+        "description": "<p>Everything you need to know about Drogo products, orders and support.</p>",
+        "layout": "minimal",
+        "heading_alignment": "center",
+        "content_width": 1440,
+        "desktop_columns": 1,
+        "enable_search": false,
+        "search_placeholder": "Search questions...",
+        "allow_multiple_open": true,
+        "first_open": true,
+        "heading_size": 32,
+        "heading_size_mobile": 36,
+        "heading_weight": "600",
+        "question_size": 18,
+        "answer_size": 14,
+        "question_weight": "600",
+        "item_gap": 12,
+        "corner_radius": 32,
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "background_color": "{{ settings.color_palette.background }}",
+        "item_background": "#fff2ee",
+        "text_color": "#171717",
+        "muted_color": "#666666",
+        "border_color": "{{ settings.color_palette.background }}",
+        "accent_color": "#f4512a",
+        "show_contact_cta": false,
+        "cta_text": "Still have a question? Our support team is happy to help.",
+        "cta_label": "Contact Drogo",
+        "cta_url": "",
+        "cta_background": "#f5f5f5"
       }
     }
   },
   "order": [
-    "hero_jVaWmY",
-    "product_list_fa6P9H"
+    "drogo_hero_banner_MQcrjA",
+    "drogo_trust_badges_64B9zb",
+    "drogo_shop_by_category_mpgzbV",
+    "drogo_product_series_F8bzYj",
+    "drogo_certification_banner_yUi7nr",
+    "drogo_product_series_mDh64c",
+    "drogo_pain_points_MXpfEz",
+    "drogo_flip_reviews_afCddx",
+    "drogo_shoppable_reels_RyhRPe",
+    "drogo_product_series_QmGwQk",
+    "drogo_curated_collections_7VxxQk",
+    "drogo_category_mosaic_HCdqVW",
+    "drogo_starter_faq_LRbTYb"
   ]
 }

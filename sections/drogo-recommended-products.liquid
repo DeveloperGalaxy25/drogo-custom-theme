@@ -1,0 +1,199 @@
+{{ 'drogo-product-series.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'drogo-product-series.js' | asset_url }}" defer="defer"></script>
+
+{% liquid
+  assign recommended_namespace = section.settings.recommended_products_namespace | default: 'custom'
+  assign recommended_key = section.settings.recommended_products_key | default: 'recommended_products'
+  assign recommended_metafield = blank
+  assign recommended_products = blank
+  assign recommended_product_count = 0
+  if product != blank and recommended_namespace != blank and recommended_key != blank
+    assign recommended_metafield = product.metafields[recommended_namespace][recommended_key]
+    if recommended_metafield != blank
+      assign recommended_products = recommended_metafield.value
+      assign recommended_product_count = recommended_products | size
+      if recommended_metafield.type == 'product_reference' and recommended_products != blank
+        assign recommended_product_count = 1
+      endif
+    endif
+  endif
+
+  if recommended_product_count == 0 and section.settings.fallback_collection != blank
+    assign recommended_products = section.settings.fallback_collection.products
+  endif
+
+  if recommended_metafield.type == 'product_reference' and recommended_products != blank
+    if recommended_products.available
+      assign recommended_product_count = 1
+    else
+      assign recommended_product_count = 0
+    endif
+  elsif recommended_products != blank
+    assign recommended_products = recommended_products | where: 'available', true
+    assign recommended_product_count = recommended_products.size
+  else
+    assign recommended_product_count = 0
+  endif
+  assign recommended_visible_count = recommended_product_count | at_most: section.settings.recommended_product_limit
+
+  assign card_size_scale = 1
+  case section.settings.card_size
+    when 'small'
+      assign card_size_scale = 0.88
+    when 'large'
+      assign card_size_scale = 1.12
+    when 'larger'
+      assign card_size_scale = 1.25
+  endcase
+%}
+
+{% if recommended_product_count > 0 or request.design_mode %}
+<section
+  id="DrogoRecommendedProducts-{{ section.id }}"
+  class="dps-section dps-section--recommended"
+  data-drogo-product-series
+  data-dps-display-mode="carousel"
+  data-dps-transparent-metafield="custom.transparent_image"
+  data-dps-hover-gallery="{{ section.settings.hover_image_carousel }}"
+  data-dps-hover-delay="750"
+  data-dps-hover-interval="1500"
+  style="
+    --dps-bg: {{ section.settings.background }};
+    --dps-card-bg: {{ section.settings.card_background }};
+    --dps-card-body-bg: {{ section.settings.product_card_body_background }};
+    --dps-text: {{ section.settings.text_color }};
+    --dps-muted: {{ section.settings.muted_color }};
+    --dps-accent: {{ section.settings.accent_color }};
+    --dps-card-radius: {{ section.settings.card_radius }}px;
+    --dps-card-scale: {{ card_size_scale }};
+    --dps-desktop-card-width: {{ section.settings.desktop_card_width }}px;
+    --dps-mobile-card-width: {{ section.settings.mobile_card_width }}px;
+    --dps-image-ratio: {% if section.settings.square_image_area %}1 / 1{% else %}{{ section.settings.image_ratio }}{% endif %};
+    --dps-image-height: {{ section.settings.desktop_image_height }}px;
+    --dps-mobile-image-height: {{ section.settings.mobile_image_height }}px;
+    --dps-gap: {{ section.settings.card_gap }}px;
+    --dps-section-padding-top: {{ section.settings.padding_top }}px;
+    --dps-section-padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+  {{ section.shopify_attributes }}
+>
+  <style>
+    /* Center short product rows without changing the carousel behavior for longer lists. */
+    #DrogoRecommendedProducts-{{ section.id }} .dps-track--centered {
+      justify-content: center;
+    }
+    @media (max-width: 749px) {
+      #DrogoRecommendedProducts-{{ section.id }} .dps-track--centered {
+        justify-content: flex-start;
+      }
+      #DrogoRecommendedProducts-{{ section.id }} .dps-track--centered:has(> .dps-card:nth-child(-n+2):last-child) {
+        justify-content: center;
+      }
+    }
+  </style>
+  <div class="dps-container{% if section.settings.full_width %} dps-container--full{% endif %} drogo-global-content-width">
+    {% if section.settings.heading != blank or section.settings.description != blank %}
+      <header class="dps-heading" style="text-align: {{ section.settings.heading_alignment }}; max-width: {{ section.settings.heading_max_width }}px;">
+        {% if section.settings.heading != blank %}
+          <h2 class="dps-title" style="font-size: clamp({{ section.settings.heading_size_mobile }}px, {{ section.settings.heading_size_desktop }}vw, {{ section.settings.heading_size_max }}px);">{{ section.settings.heading | escape }}</h2>
+        {% endif %}
+        {% if section.settings.description != blank %}
+          <div class="dps-description">{{ section.settings.description }}</div>
+        {% endif %}
+      </header>
+    {% endif %}
+
+    {% if recommended_product_count > 0 %}
+      <div class="dps-series-list">
+        <div class="dps-series-panel is-active" id="DPS-Recommended-{{ section.id }}" role="region" aria-label="{{ section.settings.heading | default: 'Recommended products' | escape }}" data-dps-panel data-dps-recommended-panel>
+          <div class="dps-carousel">
+            <div class="dps-track{% if recommended_visible_count <= 4 %} dps-track--centered{% endif %}" data-dps-track tabindex="0" aria-label="Recommended products">
+              {% if recommended_metafield.type == 'product_reference' and recommended_products != blank %}
+                {% if recommended_products.available %}
+                  {% render 'drogo-product-series-card', product: recommended_products, section: section, card_index: 1 %}
+                {% endif %}
+              {% else %}
+                {% for recommended_product in recommended_products limit: section.settings.recommended_product_limit %}
+                  {% if recommended_product != blank and recommended_product.available %}
+                    {% render 'drogo-product-series-card', product: recommended_product, section: section, card_index: forloop.index %}
+                  {% endif %}
+                {% endfor %}
+              {% endif %}
+            </div>
+          </div>
+          {% if section.settings.show_navigation and recommended_visible_count > 1 %}
+            {% render 'drogo-product-series-navigation', section: section %}
+          {% endif %}
+        </div>
+      </div>
+      {% if section.settings.show_view_all and section.settings.view_all_url != blank %}
+        <div class="dps-view-all"><a href="{{ section.settings.view_all_url }}">{{ section.settings.view_all_label | escape }} <span aria-hidden="true">→</span></a></div>
+      {% endif %}
+    {% elsif request.design_mode %}
+      <div class="dps-empty">No recommended products are assigned. Add products to the configured product metafield on this product.</div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Recommended products",
+  "tag": "section",
+  "class": "section-drogo-recommended-products",
+  "settings": [
+    { "type": "header", "content": "Product source" },
+    { "type": "text", "id": "recommended_products_namespace", "label": "Metafield namespace", "default": "custom" },
+    { "type": "text", "id": "recommended_products_key", "label": "Metafield key", "default": "recommended_products", "info": "Use a product metafield of type List of products (list.product_reference)." },
+    { "type": "range", "id": "recommended_product_limit", "label": "Maximum products", "min": 1, "max": 16, "step": 1, "default": 8 },
+    { "type": "collection", "id": "fallback_collection", "label": "Fallback collection", "info": "Shown only when the product metafield is empty. If this is also empty, the section is hidden." },
+    { "type": "header", "content": "Section heading" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "You May Also Like" },
+    { "type": "richtext", "id": "description", "label": "Description" },
+    { "type": "select", "id": "heading_alignment", "label": "Heading alignment", "options": [{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}], "default": "center" },
+    { "type": "range", "id": "heading_max_width", "label": "Heading maximum width", "min": 400, "max": 1200, "step": 50, "unit": "px", "default": 900 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size on mobile", "min": 18, "max": 36, "step": 1, "unit": "px", "default": 26 },
+    { "type": "range", "id": "heading_size_desktop", "label": "Heading responsive scale", "min": 2, "max": 5, "step": 0.1, "unit": "vw", "default": 2.4 },
+    { "type": "range", "id": "heading_size_max", "label": "Heading maximum size", "min": 26, "max": 56, "step": 1, "unit": "px", "default": 34 },
+    { "type": "header", "content": "Section layout" },
+    { "type": "checkbox", "id": "full_width", "label": "Use full width", "default": false },
+    { "type": "checkbox", "id": "show_navigation", "label": "Show carousel dots and arrows", "default": true },
+    { "type": "checkbox", "id": "show_view_all", "label": "Show view all link", "default": false },
+    { "type": "text", "id": "view_all_label", "label": "View all label", "default": "View all products" },
+    { "type": "url", "id": "view_all_url", "label": "View all link" },
+    { "type": "header", "content": "Product cards" },
+    { "type": "checkbox", "id": "square_image_area", "label": "Use square image area", "default": true },
+    { "type": "color", "id": "product_card_body_background", "label": "Product card body background", "default": "#FFFFFF" },
+    { "type": "checkbox", "id": "hover_image_carousel", "label": "Enable image carousel on hover", "default": true },
+    { "type": "select", "id": "card_size", "label": "Product card size", "options": [{"value":"small","label":"Small"},{"value":"medium","label":"Medium"},{"value":"large","label":"Large"},{"value":"larger","label":"Larger"}], "default": "medium" },
+    { "type": "range", "id": "desktop_card_width", "label": "Desktop card width", "min": 190, "max": 360, "step": 2, "unit": "px", "default": 232 },
+    { "type": "range", "id": "mobile_card_width", "label": "Mobile card width", "min": 144, "max": 300, "step": 2, "unit": "px", "default": 164 },
+    { "type": "range", "id": "card_gap", "label": "Card spacing", "min": 4, "max": 32, "step": 2, "unit": "px", "default": 10 },
+    { "type": "select", "id": "image_ratio", "label": "Product image ratio", "options": [{"value":"1 / 1","label":"Square"},{"value":"4 / 3","label":"Landscape"},{"value":"3 / 2","label":"Wide"}], "default": "1 / 1" },
+    { "type": "range", "id": "desktop_image_height", "label": "Desktop image maximum height", "min": 140, "max": 320, "step": 10, "unit": "px", "default": 230 },
+    { "type": "range", "id": "mobile_image_height", "label": "Mobile image maximum height", "min": 120, "max": 260, "step": 10, "unit": "px", "default": 160 },
+    { "type": "range", "id": "card_radius", "label": "Card corner radius", "min": 0, "max": 28, "step": 2, "unit": "px", "default": 14 },
+    { "type": "header", "content": "Product information" },
+    { "type": "checkbox", "id": "show_rating", "label": "Show product rating", "default": true },
+    { "type": "checkbox", "id": "show_features", "label": "Show product feature chips", "default": true },
+    { "type": "checkbox", "id": "show_product_tags", "label": "Show product tags", "default": true },
+    { "type": "text", "id": "features_namespace", "label": "Features metafield namespace", "default": "custom" },
+    { "type": "text", "id": "features_key", "label": "Features metafield key", "default": "product_features" },
+    { "type": "checkbox", "id": "show_color_swatches", "label": "Show color swatches", "default": true },
+    { "type": "text", "id": "color_option_name", "label": "Color option name", "default": "Color" },
+    { "type": "text", "id": "discount_label", "label": "Discount badge text", "default": "OFF" },
+    { "type": "text", "id": "add_to_cart_label", "label": "Add to cart label", "default": "Add to cart" },
+    { "type": "text", "id": "sold_out_label", "label": "Sold out label", "default": "Out of stock" },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background", "label": "Section background", "default": "#FFFFFF" },
+    { "type": "color", "id": "card_background", "label": "Product image background", "default": "#F7F7F7" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#111111" },
+    { "type": "color", "id": "muted_color", "label": "Secondary text color", "default": "#777777" },
+    { "type": "color", "id": "accent_color", "label": "Accent / button color", "default": "#F4512A" },
+    { "type": "header", "content": "Section spacing" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 28 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 28 }
+  ],
+  "presets": [{ "name": "Recommended products", "category": "Products" }]
+}
+{% endschema %}

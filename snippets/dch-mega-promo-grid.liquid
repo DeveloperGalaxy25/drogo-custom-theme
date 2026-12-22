@@ -1,0 +1,35 @@
+                <div class="dch-promo-grid">
+                  {% assign dch_promo_count = 0 %}
+                  {% assign dch_offer_card_count = 0 %}
+                  {% for offer in offer_card_blocks %}
+                    {% if offer.settings.parent_menu == block.settings.label %}
+                      {% assign dch_offer_card_count = dch_offer_card_count | plus: 1 %}
+                      <a class="dch-offer-card" href="{{ offer.settings.link | default: '#' }}" style="--dch-offer-bg: {{ offer.settings.card_color | default: '#c51d42' }}; --dch-offer-text: {{ offer.settings.text_color | default: '#ffffff' }}; --dch-offer-width: {{ offer.settings.desktop_width | default: 230 }}px; --dch-offer-mobile-width: {{ offer.settings.mobile_width | default: 190 }}px; --dch-offer-radius: {{ offer.settings.card_radius | default: 12 }}px; --dch-offer-image-radius: {{ offer.settings.image_radius | default: 8 }}px; --dch-offer-image-padding: {{ offer.settings.image_padding | default: 9 }}px; --dch-offer-footer-height: {{ offer.settings.footer_height | default: 68 }}px; --dch-offer-footer-padding: {{ offer.settings.footer_padding | default: 14 }}px; --dch-offer-title-size: {{ offer.settings.title_size | default: 17 }}px; --dch-offer-title-weight: {{ offer.settings.title_weight | default: 650 }}; --dch-offer-title-line: {{ offer.settings.title_line_height | default: 125 | divided_by: 100.0 }}; --dch-offer-title-align: {{ offer.settings.title_align | default: 'left' }}; --dch-offer-title-lines: {{ offer.settings.title_lines | default: '2' }}; --dch-offer-arrow-size: {{ offer.settings.arrow_size | default: 34 }}px; --dch-offer-arrow-bg: {{ offer.settings.arrow_bg | default: '#ffffff' }}; --dch-offer-arrow-color: {{ offer.settings.arrow_color | default: '#c51d42' }}; --dch-offer-notch-size: {{ offer.settings.notch_size | default: 7 }}px; --dch-offer-notch-gap: {{ offer.settings.notch_gap | default: 22 }}px; --dch-offer-notch-color: {{ offer.settings.notch_color | default: '#ffffff' }}; --dch-offer-hover-lift: {{ offer.settings.hover_lift | default: 3 }}px;"{% if offer.settings.link == blank %} aria-disabled="true"{% endif %}>
+                        <span class="dch-offer-card__art">
+                          {% if offer.settings.image != blank %}
+                            {{ offer.settings.image | image_url: width: 900 | image_tag: loading: 'lazy', alt: offer.settings.title | escape }}
+                          {% else %}
+                            <span class="dch-offer-card__placeholder" aria-hidden="true"><span>YOUR OFFER</span><small>Upload offer artwork</small></span>
+                          {% endif %}
+                        </span>
+                        <span class="dch-offer-card__cutline" aria-hidden="true"></span>
+                        <span class="dch-offer-card__footer">
+                          <span class="dch-offer-card__label">{{ offer.settings.title | default: 'Explore Deals' | escape }}</span>
+                          {% if offer.settings.show_arrow %}
+                            <span class="dch-offer-card__arrow" aria-hidden="true">{% render 'icon-right' %}</span>
+                          {% endif %}
+                        </span>
+                      </a>
+                    {% endif %}
+                  {% endfor %}
+                  {% for tile in promo_blocks %}{% if tile.settings.parent_menu == block.settings.label %}{% assign dch_promo_count = dch_promo_count | plus: 1 %}<a class="dch-promo-card" href="{{ tile.settings.link | default: '#' }}">{% if tile.settings.image %}{{ tile.settings.image | image_url: width: 720 | image_tag: loading: 'lazy', alt: tile.settings.title }}{% else %}<span class="dch-promo-placeholder" aria-hidden="true"></span>{% endif %}<span>{{ tile.settings.title | escape }}</span>{% if tile.settings.subtitle != blank %}<small>{{ tile.settings.subtitle | escape }}</small>{% endif %}<span class="dch-card-arrow" aria-hidden="true">›</span></a>{% endif %}{% endfor %}
+                  {% assign dch_menu_combo_count = 0 %}
+                  {% for dch_menu_combo in combo_offer_blocks %}
+                    {% if dch_menu_combo.settings.parent_menu == block.settings.label and dch_menu_combo.settings.product != blank %}
+                      {% assign dch_menu_combo_count = dch_menu_combo_count | plus: 1 %}
+                    {% endif %}
+                  {% endfor %}
+                  {% if dch_promo_count == 0 and dch_offer_card_count == 0 and dch_menu_combo_count == 0 %}
+                    {% assign dch_demo_offers = 'Combo Offers|Best Deals|Recommended' | split: '|' %}{% for dch_demo_offer in dch_demo_offers %}<a class="dch-promo-card dch-demo-promo" href="{{ routes.all_products_collection_url }}"><span class="dch-promo-placeholder" aria-hidden="true"></span><span>{{ dch_demo_offer }}</span><small>Explore our featured offers</small><span class="dch-card-arrow" aria-hidden="true">›</span></a>{% endfor %}
+                  {% endif %}
+                </div>

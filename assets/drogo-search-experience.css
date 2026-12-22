@@ -1,0 +1,329 @@
+[hidden]{display:none!important}
+.drogo-search{--ds-accent:var(--color-primary,#111);--ds-muted:#858585;color:var(--color-foreground,#171717);background:var(--color-background,#fff)}
+.drogo-search__bar-wrap{padding:1.5rem max(5.5vw,1.25rem) 1.25rem;border-bottom:1px solid rgba(0,0,0,.08)}
+.drogo-search__form{max-width:1480px;margin:0 auto;min-height:60px;display:flex;align-items:center;gap:14px;padding:0 18px;border:1px solid #d5d5d5;border-radius:14px;background:#fff;transition:border-color .2s ease,box-shadow .2s ease}
+.drogo-search__form:focus-within{border-color:#777;box-shadow:0 0 0 2px rgba(0,0,0,.045)}
+.drogo-search__icon{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.drogo-search__input{width:100%;min-width:0;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:inherit;font:inherit;font-size:16px;padding:14px 0;appearance:none}
+.drogo-search__input::-webkit-search-cancel-button{display:none}
+.drogo-search__clear{border:0;background:transparent;color:inherit;cursor:pointer;display:grid;place-items:center;flex:none}
+.drogo-search__clear{font-size:25px;line-height:1;color:#777;width:30px;height:34px}
+.drogo-search__body{max-width:1480px;margin:0 auto;padding:2rem max(5.5vw,1.25rem) 3rem}
+.drogo-search__popular h2{font-size:1.15rem;font-weight:650;line-height:1.3;margin:0 0 1.25rem}
+.drogo-search__popular-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.drogo-search__popular-tile{min-width:0;display:flex;flex-direction:column;overflow:hidden;text-decoration:none;color:inherit;background:#f6f6f6;border-radius:16px;transition:transform .22s ease,background .22s ease}
+.drogo-search__popular-tile:hover{transform:translateY(-3px);background:#f1f1f1}
+.drogo-search__popular-media{width:100%;aspect-ratio:1/1;display:grid;place-items:center;overflow:hidden;padding:10%;background:#f6f6f6}
+.drogo-search__popular-media img{width:100%;height:100%;object-fit:contain;display:block}
+.drogo-search__tile-placeholder{font-size:3rem;font-weight:650;color:#aaa}
+.drogo-search__popular-label{display:block;text-align:center;padding:0 10px 15px;font-size:15px;font-weight:550;color:#777;line-height:1.35}
+.drogo-search__popular-tags{display:flex;flex-wrap:wrap;gap:10px}.drogo-search__popular-tags a{padding:10px 16px;border-radius:999px;background:#f3f3f3;text-decoration:none;color:inherit;font-size:14px}
+.drogo-search__suggestions{max-width:100%;padding:24px 0 0}.drogo-search__suggestion-list{display:grid;gap:18px}
+.drogo-search__suggestion{display:flex;align-items:center;gap:18px;min-height:72px;text-decoration:none;color:inherit;max-width:760px}
+.drogo-search__suggestion-image{width:60px;height:60px;flex:none;border-radius:12px;background:#f5f5f5;display:grid;place-items:center;overflow:hidden}
+.drogo-search__suggestion-image img{width:100%;height:100%;object-fit:contain;display:block;padding:5px}
+.drogo-search__suggestion-title{font-size:16px;line-height:1.45;color:#858585}.drogo-search__suggestion-title strong{color:#171717;font-weight:650}
+.drogo-search__view-all{display:flex;align-items:center;justify-content:center;gap:12px;width:max-content;max-width:100%;margin:30px auto 0;color:#2878dc;text-decoration:none;font-size:16px;font-weight:600}.drogo-search__view-all:after{content:'→';font-size:22px;transition:transform .2s ease}.drogo-search__view-all:hover:after{transform:translateX(4px)}
+.drogo-search__no-results{text-align:center;color:#777;padding:22px 0}
+@media(max-width:1100px){.drogo-search__popular-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media(max-width:749px){.drogo-search__bar-wrap{padding:12px 16px;border-bottom:1px solid rgba(0,0,0,.08)}.drogo-search__form{min-height:48px;padding:0 12px;gap:10px;border-radius:12px}.drogo-search__input{font-size:14px;padding:11px 0}.drogo-search__icon{width:18px;height:18px}.drogo-search__body{padding:22px 16px 34px}.drogo-search__popular h2{font-size:16px;margin-bottom:16px}.drogo-search__popular-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.drogo-search__popular-tile{border-radius:13px}.drogo-search__popular-media{padding:12%}.drogo-search__popular-label{font-size:12px;padding:0 5px 11px}.drogo-search__suggestions{padding-top:18px}.drogo-search__suggestion-list{gap:12px}.drogo-search__suggestion{gap:12px;min-height:58px}.drogo-search__suggestion-image{width:48px;height:48px;border-radius:10px}.drogo-search__suggestion-title{font-size:13px}.drogo-search__view-all{margin-top:24px;font-size:14px}}
+
+.drogo-search-empty .product-grid-container { display:none; }
+
+/* Inline header search: expands in document flow directly below the header. */
+.drogo-search[hidden]{display:none!important}
+.drogo-search__bar-inner{max-width:1480px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.drogo-search__bar-inner .drogo-search__form{flex:1;min-width:0}
+.drogo-search__close{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:#f2f2f2;color:#111;font-size:26px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.drogo-search__close:hover{background:#e8e8e8;transform:rotate(90deg)}
+.drogo-search.is-open{animation:drogoSearchReveal .24s ease both}
+@keyframes drogoSearchReveal{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:749px){
+ .drogo-search__bar-wrap{padding:12px 16px;border-bottom:1px solid rgba(0,0,0,.08)}
+ .drogo-search__form{min-height:48px;padding:0 12px;border-radius:12px}
+ .drogo-search__close{width:40px;height:40px}
+ .drogo-search__body{padding:20px 16px 28px}
+ .drogo-search__popular-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .drogo-search__popular-label{font-size:13px;padding:0 6px 12px}
+}
+
+/* Popular collection tiles: keep every category in one horizontal row. */
+.drogo-search__popular-grid{
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:clamp(170px, 15vw, 220px);
+  grid-template-columns:none;
+  gap:16px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:thin;
+  padding:0 0 8px;
+}
+.drogo-search__popular-tile{
+  width:clamp(170px, 15vw, 220px);
+  scroll-snap-align:start;
+}
+.drogo-search__popular-media{
+  aspect-ratio:1 / 1;
+  padding:10%;
+}
+.drogo-search__popular-media img{
+  width:100%;
+  height:100%;
+  aspect-ratio:1 / 1;
+  object-fit:contain;
+}
+@media(max-width:1100px){
+  .drogo-search__popular-grid{grid-auto-columns:clamp(160px, 26vw, 205px);}
+  .drogo-search__popular-tile{width:100%;}
+}
+@media(max-width:749px){
+  .drogo-search__popular-grid{grid-auto-columns:clamp(132px, 40vw, 170px);gap:12px;}
+  .drogo-search__popular-tile{width:100%;}
+  .drogo-search__popular-media{aspect-ratio:1 / 1;padding:10%;}
+}
+
+
+/* Always render manually configured category cards, including blocks awaiting an image. */
+.drogo-search__popular-grid{
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:clamp(170px, 15vw, 220px);
+  grid-template-columns:none;
+  gap:16px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:0 0 8px;
+  scrollbar-width:thin;
+}
+.drogo-search__popular-tile{
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  min-width:0;
+  min-height:100%;
+  overflow:hidden;
+  color:inherit;
+  text-decoration:none;
+  background:#f5f5f5;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:14px;
+}
+.drogo-search__popular-media{
+  display:grid;
+  place-items:center;
+  width:100%;
+  aspect-ratio:1/1;
+  padding:10%;
+  background:#f5f5f5;
+}
+.drogo-search__popular-media img{
+  display:block;
+  width:100%;
+  height:100%;
+  aspect-ratio:1/1;
+  object-fit:contain;
+}
+.drogo-search__tile-placeholder{
+  display:grid;
+  place-items:center;
+  width:100%;
+  height:100%;
+  min-height:100px;
+  color:#a3a3a3;
+  font-size:clamp(2rem,4vw,3.5rem);
+  font-weight:650;
+}
+.drogo-search__popular-label{
+  display:block;
+  padding:0 10px 15px;
+  text-align:center;
+  color:#737373;
+  font-size:14px;
+  font-weight:550;
+  line-height:1.35;
+}
+@media(max-width:1100px){.drogo-search__popular-grid{grid-auto-columns:clamp(160px,26vw,205px)}}
+@media(max-width:749px){
+  .drogo-search__popular-grid{grid-auto-columns:clamp(132px,40vw,170px);gap:12px}
+  .drogo-search__popular-label{font-size:12px;padding:0 6px 12px}
+}
+
+
+/* Final category strip behavior: one horizontal row on desktop, tablet and mobile. */
+.drogo-search__popular-grid {
+  display: grid !important;
+  grid-auto-flow: column !important;
+  grid-auto-columns: clamp(150px, 15vw, 220px) !important;
+  grid-template-columns: none !important;
+  gap: 16px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  padding: 2px 2px 12px !important;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+.drogo-search__popular-tile {
+  width: 100% !important;
+  min-width: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: #f5f5f5 !important;
+}
+.drogo-search__popular-media {
+  aspect-ratio: 1 / 1 !important;
+  background: #f5f5f5 !important;
+}
+.drogo-search__popular-media img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+@media (max-width: 749px) {
+  .drogo-search__popular-grid { grid-auto-columns: clamp(132px, 40vw, 170px) !important; gap: 12px !important; }
+}
+
+
+/* Persistent search input on the search results template. */
+.drogo-search--results-page {
+  display: block;
+  visibility: visible;
+  position: relative;
+  z-index: 1;
+}
+.drogo-search--results-page .drogo-search__bar-wrap {
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(0,0,0,.08);
+}
+.drogo-search--results-page .drogo-search__body {
+  display: none;
+}
+@media (max-width: 749px) {
+  .drogo-search--results-page .drogo-search__bar-wrap {
+    padding: 12px 16px;
+  }
+}
+
+
+/* Search results page title, displayed above the persistent search field. */
+.drogo-search__results-heading-wrap {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 26px max(5.5vw, 1.25rem) 0;
+  text-align: center;
+}
+.drogo-search__results-heading {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.drogo-search--results-page .drogo-search__bar-wrap {
+  padding-top: 1.25rem;
+}
+@media (max-width: 749px) {
+  .drogo-search__results-heading-wrap { padding: 20px 16px 0; }
+  .drogo-search__results-heading { font-size: 1.75rem; }
+  .drogo-search--results-page .drogo-search__bar-wrap { padding-top: 12px; }
+}
+
+
+/* Popular category carousel: hide the native scrollbar and use clear prev/next controls. */
+.drogo-search__popular-carousel{position:relative;width:100%;min-width:0}
+.drogo-search__popular-grid{
+  overflow-x:auto !important;
+  overflow-y:hidden !important;
+  scrollbar-width:none !important;
+  -ms-overflow-style:none;
+  scroll-behavior:smooth;
+  overscroll-behavior-x:contain;
+  padding-bottom:2px !important;
+}
+.drogo-search__popular-grid::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.drogo-search__carousel-controls{
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  gap:12px;
+  margin-top:14px;
+}
+.drogo-search__carousel-button{
+  display:grid;
+  place-items:center;
+  width:52px;
+  height:52px;
+  flex:0 0 52px;
+  padding:0;
+  border:1px solid #dedede;
+  border-radius:50%;
+  background:#fff;
+  color:#171717;
+  cursor:pointer;
+  transition:background-color .18s ease,border-color .18s ease,color .18s ease,opacity .18s ease;
+}
+.drogo-search__carousel-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.drogo-search__carousel-button:hover:not(:disabled){background:#f5f5f5;border-color:#bdbdbd}
+.drogo-search__carousel-button:disabled{opacity:.35;cursor:not-allowed}
+.drogo-search__carousel-button:focus-visible{outline:2px solid #F25A2F;outline-offset:3px}
+@media(max-width:749px){
+  .drogo-search__carousel-controls{gap:10px;margin-top:12px}
+  .drogo-search__carousel-button{width:42px;height:42px;flex-basis:42px}
+  .drogo-search__carousel-button svg{width:18px;height:18px}
+}
+
+
+/* Header search: fixed overlay below the global Drogo header on every template. */
+.drogo-search.is-overlay {
+  position: fixed !important;
+  inset-inline: 0;
+  top: var(--drogo-search-overlay-top, 0px);
+  bottom: 0;
+  z-index: 10000;
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 10%);
+  animation: drogoSearchOverlayIn .2s ease both;
+}
+.drogo-search.is-overlay .drogo-search__bar-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff;
+}
+.drogo-search.is-overlay .drogo-search__body {
+  min-height: calc(100% - 88px);
+}
+html.drogo-search-overlay-open,
+body.drogo-search-overlay-open {
+  overflow: hidden !important;
+}
+@keyframes drogoSearchOverlayIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drogo-search.is-overlay { animation: none; }
+}
+@media (max-width: 749px) {
+  .drogo-search.is-overlay {
+    top: var(--drogo-search-overlay-top, 0px);
+    bottom: 0;
+    height: auto;
+    max-height: none;
+    border-radius: 0;
+  }
+}
