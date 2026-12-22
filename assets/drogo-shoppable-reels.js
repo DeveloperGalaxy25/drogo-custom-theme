@@ -7,9 +7,18 @@
         entries.forEach((entry) => {
           const video = entry.target.querySelector('[data-reel-video]');
           const playButton = entry.target.querySelector('[data-reel-play]');
-          if (!video || !video.src) return;
+          if (!video) return;
 
           if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+            // Do not request video bytes until the reel is actually in view.
+            // This keeps below-the-fold streams out of the initial page load.
+            if (!video.src && video.dataset.src) {
+              video.src = video.dataset.src;
+              video.load();
+            }
+
+            if (!video.src) return;
+
             video.muted = true;
             video.playsInline = true;
             const playback = video.play();
@@ -19,7 +28,7 @@
                 if (playButton) playButton.style.opacity = '1';
               });
             }
-          } else {
+          } else if (video.src) {
             video.pause();
           }
         });
@@ -192,7 +201,10 @@
 
     const startPlayback = () => {
       if (!playbackUrl) return;
-      if (!video.src) video.src = playbackUrl;
+      if (!video.src) {
+        video.src = playbackUrl;
+        video.load();
+      }
       video.muted = true;
       video.playsInline = true;
       video.loop = true;
@@ -213,17 +225,17 @@
       play.setAttribute('aria-label', 'Video playing');
     };
 
-    // Load the stream URL immediately, but only play while the card is in view.
-    // Muted inline playback is required for reliable browser autoplay.
+    // Keep the stream URL dormant until the reel enters the viewport.
+    // The poster remains visible while no video request is in flight.
     if (playbackUrl) {
-      video.src = playbackUrl;
+      video.dataset.src = playbackUrl;
       video.muted = true;
       video.playsInline = true;
       video.loop = true;
       video.autoplay = true;
-      video.preload = 'metadata';
-      video.hidden = false;
-      poster.hidden = true;
+      video.preload = 'none';
+      video.hidden = true;
+      poster.hidden = false;
       if (autoplayObserver) autoplayObserver.observe(card);
       else startPlayback();
     }
@@ -256,6 +268,8 @@
     });
 
     video.addEventListener('playing', () => {
+      poster.hidden = true;
+      video.hidden = false;
       card.classList.add('is-playing');
       play.setAttribute('aria-label', 'Pause video');
     });
