@@ -194,7 +194,7 @@
     --dsc-mobile-offset: {{ section.settings.mobile_offset }}px;
     --dsc-mobile-nav-clearance: {{ section.settings.mobile_nav_clearance }}px;
 
-    position: fixed;
+    position: fixed !important;
     z-index: var(--dsc-z-index);
     left: 50%;
     width: min(calc(100% - 48px), var(--dsc-max-width));
@@ -230,8 +230,8 @@
   /* Desktop positioning */
 
   #DrogoStickyCart-{{ section.id }}[data-desktop-position="bottom"] {
-    top: auto;
-    bottom: var(--dsc-desktop-offset);
+    top: auto !important;
+    bottom: var(--dsc-desktop-offset) !important;
   }
 
   #DrogoStickyCart-{{ section.id }}[data-desktop-position="top"] {
@@ -474,14 +474,14 @@
     }
 
     #DrogoStickyCart-{{ section.id }}[data-mobile-position="bottom"] {
-      top: auto;
+      top: auto !important;
       /* Keep the floating purchase bar above the mobile bottom navigation.
          The clearance is configurable in this section's settings. */
       bottom: calc(
         var(--dsc-mobile-offset) +
         var(--dsc-mobile-nav-clearance) +
         env(safe-area-inset-bottom, 0px)
-      );
+      ) !important;
     }
 
     #DrogoStickyCart-{{ section.id }}[data-mobile-position="top"] {
@@ -643,6 +643,13 @@
 
   if (!root || root.dataset.initialized === 'true') return;
   root.dataset.initialized = 'true';
+
+  // Detach the floating UI from the Shopify section/layout tree. Ancestor
+  // transforms, filters, containment and overflow can otherwise change the
+  // containing block or clip a position:fixed element.
+  if (document.body && root.parentElement !== document.body) {
+    document.body.appendChild(root);
+  }
 
   const variantControl = root.querySelector('[data-sticky-variant]');
   const quantityInput = root.querySelector('[data-sticky-quantity]');
