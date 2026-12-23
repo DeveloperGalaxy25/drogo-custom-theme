@@ -2,7 +2,7 @@
   const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const scrollBehavior = () => prefersReducedMotion() ? 'auto' : 'smooth';
   const variantImageCache = new Map();
-  const variantImageWidths = [320, 640, 960, 1200, 1800];
+  const variantImageWidths = [320, 336, 400, 640, 960, 1200, 1800];
 
   function getVariantImageSrcset(url) {
     try {

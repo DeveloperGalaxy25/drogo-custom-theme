@@ -56,3 +56,13 @@ These are expected effects from the source changes. No Lighthouse score, LCP del
 - Measure the storefront with Lighthouse or Chrome Performance on the same representative desktop and mobile pages before reporting numeric results.
 - If the reel data source can provide Shopify CDN poster URLs or responsive poster candidates, the poster path can be revisited without changing video playback behavior.
 - Recheck transformed image choices in the storefront after merchant-specific width/column settings are applied.
+
+## Lighthouse follow-up
+
+The supplied desktop and mobile Lighthouse 13.6 reports were generated on the homepage preview on December 23, 2026. The desktop run scored 0.88 performance with 1.8 s LCP; the mobile run scored 0.73 with 4.6 s LCP. The mobile report's “Improve image delivery” audit estimated 62 KiB in savings: about 31 KiB for the hero and 32 KiB across two product-series cards. The hero request is already discoverable, eager, and marked high priority. Its reported 720px source versus 515px display estimate does not account clearly for the report's 1.75 device scale factor, so the hero source was left unchanged to avoid reducing high-density image quality.
+
+The two product-series cards used the generic `46vw` size hint even though their rendered width is constrained by section settings and the two-card mobile layout. Product-series and recommended-product cards now receive `sizes` values computed from their configured mobile/desktop widths, card scale, gap, and full-width setting. A 336px CDN candidate was added so a phone browser can select a width closer to the approximately 320–340 physical pixels required by a 183–193 CSS-pixel card at the report's device scale. Variant image preloading uses the same additional 336px and 400px candidates.
+
+The mobile report also identified unused JavaScript from Amplitude and Razorpay app scripts. Those scripts are injected by the storefront/apps and affect analytics and Magic Checkout behavior, so this theme-only pass leaves their loading untouched. The reports show the LCP request delay and TTFB together account for substantially more time than the hero transfer; improving those requires fresh storefront measurements and investigation of app/theme bootstrap and server response. The report results above are baseline measurements; no post-change Lighthouse run has been performed, so no improvement is claimed yet.
+
+Validation after this follow-up: Shopify Theme Check passes across 500 files with 77 warnings and no errors; `git diff --check` and `node --check assets/drogo-product-series.js` pass.

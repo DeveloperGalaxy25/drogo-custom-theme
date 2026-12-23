@@ -45,6 +45,22 @@
     when 'larger'
       assign card_size_scale = 1.25
   endcase
+
+  assign dps_desktop_card_size = section.settings.desktop_card_width | default: 232 | times: card_size_scale
+  assign dps_mobile_card_size = section.settings.mobile_card_width | default: 164 | times: card_size_scale
+  assign dps_card_gap = section.settings.card_gap | default: 10
+  if section.settings.full_width
+    assign dps_mobile_padding = 24
+    assign dps_narrow_mobile_padding = 20
+  else
+    assign dps_mobile_padding = 32
+    assign dps_narrow_mobile_padding = 24
+  endif
+  assign dps_mobile_gutter = dps_mobile_padding | plus: dps_card_gap
+  assign dps_narrow_mobile_gutter = dps_narrow_mobile_padding | plus: dps_card_gap
+  assign dps_product_card_sizes = '(max-width: 359px) min(' | append: dps_mobile_card_size
+  assign dps_product_card_sizes = dps_product_card_sizes | append: 'px, calc((100vw - ' | append: dps_narrow_mobile_gutter | append: 'px) / 2)), (max-width: 749px) min(' | append: dps_mobile_card_size
+  assign dps_product_card_sizes = dps_product_card_sizes | append: 'px, calc((100vw - ' | append: dps_mobile_gutter | append: 'px) / 2)), (max-width: 1099px) min(' | append: dps_desktop_card_size | append: 'px, 28vw), ' | append: dps_desktop_card_size | append: 'px'
 %}
 
 {% if recommended_product_count > 0 or request.design_mode %}
@@ -110,12 +126,12 @@
             <div class="dps-track{% if recommended_visible_count <= 4 %} dps-track--centered{% endif %}" data-dps-track tabindex="0" aria-label="Recommended products">
               {% if recommended_metafield.type == 'product_reference' and recommended_products != blank %}
                 {% if recommended_products.available %}
-                  {% render 'drogo-product-series-card', product: recommended_products, section: section, card_index: 1 %}
+                  {% render 'drogo-product-series-card', product: recommended_products, section: section, card_index: 1, image_sizes: dps_product_card_sizes %}
                 {% endif %}
               {% else %}
                 {% for recommended_product in recommended_products limit: section.settings.recommended_product_limit %}
                   {% if recommended_product != blank and recommended_product.available %}
-                    {% render 'drogo-product-series-card', product: recommended_product, section: section, card_index: forloop.index %}
+                    {% render 'drogo-product-series-card', product: recommended_product, section: section, card_index: forloop.index, image_sizes: dps_product_card_sizes %}
                   {% endif %}
                 {% endfor %}
               {% endif %}

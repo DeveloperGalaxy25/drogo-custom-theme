@@ -14,6 +14,22 @@
     when 'larger'
       assign card_size_scale = 1.25
   endcase
+
+  assign dps_desktop_card_size = section.settings.desktop_card_width | default: 232 | times: card_size_scale
+  assign dps_mobile_card_size = section.settings.mobile_card_width | default: 164 | times: card_size_scale
+  assign dps_card_gap = section.settings.card_gap | default: 10
+  if section.settings.full_width
+    assign dps_mobile_padding = 24
+    assign dps_narrow_mobile_padding = 20
+  else
+    assign dps_mobile_padding = 32
+    assign dps_narrow_mobile_padding = 24
+  endif
+  assign dps_mobile_gutter = dps_mobile_padding | plus: dps_card_gap
+  assign dps_narrow_mobile_gutter = dps_narrow_mobile_padding | plus: dps_card_gap
+  assign dps_product_card_sizes = '(max-width: 359px) min(' | append: dps_mobile_card_size
+  assign dps_product_card_sizes = dps_product_card_sizes | append: 'px, calc((100vw - ' | append: dps_narrow_mobile_gutter | append: 'px) / 2)), (max-width: 749px) min(' | append: dps_mobile_card_size
+  assign dps_product_card_sizes = dps_product_card_sizes | append: 'px, calc((100vw - ' | append: dps_mobile_gutter | append: 'px) / 2)), (max-width: 1099px) min(' | append: dps_desktop_card_size | append: 'px, 28vw), ' | append: dps_desktop_card_size | append: 'px'
 %}
 
 <section
@@ -63,7 +79,8 @@
             section: section,
             series_block: block,
             panel_index: forloop.index,
-            is_first: forloop.first
+            is_first: forloop.first,
+            image_sizes: dps_product_card_sizes
           %}
         {% endif %}
       {% endfor %}
