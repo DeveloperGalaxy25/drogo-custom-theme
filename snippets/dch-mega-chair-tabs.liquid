@@ -59,7 +59,7 @@
                                 <a class="dch-chair-product-card" href="{{ dch_chair_product.url }}">
                                   <span class="dch-chair-product-card__media">
                                     {% if dch_chair_product_image != blank %}
-                                      {{ dch_chair_product_image | image_url: width: 360 | image_tag: loading: 'lazy', alt: dch_chair_product.title, class: 'dch-chair-product-card__image' }}
+                                      {{ dch_chair_product_image | image_url: width: 246 | image_tag: widths: '82,123,164,246', sizes: '82px', loading: 'lazy', alt: dch_chair_product.title, class: 'dch-chair-product-card__image' }}
                                     {% else %}
                                       <span class="dch-image-placeholder" aria-hidden="true"><span>✦</span></span>
                                     {% endif %}

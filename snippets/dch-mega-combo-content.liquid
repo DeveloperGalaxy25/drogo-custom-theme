@@ -33,7 +33,7 @@
                 <span class="dch-combo-offer-card__price">Offer Price {{ dch_combo_variant.price | money }}</span>
               </span>
               <span class="dch-combo-offer-card__media">
-                {% if dch_combo_image != blank %}{{ dch_combo_image | image_url: width: 700 | image_tag: loading: 'lazy', alt: dch_combo_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}
+                {% if dch_combo_image != blank %}{{ dch_combo_image | image_url: width: 700 | image_tag: widths: '140,230,360,480,700', sizes: '230px', loading: 'lazy', alt: dch_combo_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}
               </span>
             </a>
           {% endif %}
@@ -72,7 +72,7 @@
                 {% if dch_combo_offer_price != blank %}<span class="dch-combo-offer-card__price">Offer Price {{ dch_combo_offer_price | escape }}</span>{% endif %}
               </span>
               <span class="dch-combo-offer-card__media">
-                {% if dch_combo_image != blank %}{{ dch_combo_image | image_url: width: 700 | image_tag: loading: 'lazy', alt: dch_combo_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}
+                {% if dch_combo_image != blank %}{{ dch_combo_image | image_url: width: 700 | image_tag: widths: '140,230,360,480,700', sizes: '230px', loading: 'lazy', alt: dch_combo_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}
               </span>
             </a>
           {% endif %}

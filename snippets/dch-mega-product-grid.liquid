@@ -15,7 +15,7 @@
                       {% assign dch_custom_product_image = dch_custom_product_image_field.value %}
                       {% assign dch_product_image = dch_custom_product_image | default: dch_product.images.first | default: dch_product.featured_image | default: dch_product.featured_media.preview_image %}
                       <a class="dch-product-card" href="{{ dch_product.url }}">
-                        {% if dch_product_image != blank %}{{ dch_product_image | image_url: width: 640 | image_tag: loading: 'lazy', alt: dch_product.title, class: 'dch-product-card__image' }}{% endif %}
+                        {% if dch_product_image != blank %}{{ dch_product_image | image_url: width: 252 | image_tag: widths: '84,126,168,252', sizes: '84px', loading: 'lazy', alt: dch_product.title, class: 'dch-product-card__image' }}{% endif %}
                         <span>{{ dch_product.title | escape }}</span>
                         <small>{% if dch_product.price_varies %}From {% endif %}{{ dch_product.price | money }}</small>
                       </a>
@@ -27,7 +27,7 @@
                       {% assign dch_manual_image_field = dch_product.metafields[dch_manual_metafield_parts[0]][dch_manual_metafield_parts[1]] %}
                       {% assign dch_manual_metafield_image = dch_manual_image_field.value %}
                       {% assign dch_manual_product_image = dch_manual_metafield_image | default: dch_product.images.first | default: dch_product.featured_image | default: dch_product.featured_media.preview_image %}
-                      <a class="dch-product-card" href="{{ dch_product.url }}">{% if dch_manual_product_image != blank %}{{ dch_manual_product_image | image_url: width: 640 | image_tag: loading: 'lazy', alt: dch_product.title, class: 'dch-product-card__image' }}{% else %}<span class="dch-image-placeholder" aria-hidden="true"><span>✦</span></span>{% endif %}<span>{{ dch_product.title | escape }}</span><small>{{ dch_product.price | money }}</small></a>
+                      <a class="dch-product-card" href="{{ dch_product.url }}">{% if dch_manual_product_image != blank %}{{ dch_manual_product_image | image_url: width: 252 | image_tag: widths: '84,126,168,252', sizes: '84px', loading: 'lazy', alt: dch_product.title, class: 'dch-product-card__image' }}{% else %}<span class="dch-image-placeholder" aria-hidden="true"><span>✦</span></span>{% endif %}<span>{{ dch_product.title | escape }}</span><small>{{ dch_product.price | money }}</small></a>
                     {% endif %}{% endfor %}
                     {% if dch_manual_product_count == 0 %}
                       {% assign dch_demo_products = 'Ergonomic Office Chair|Premium Gaming Chair|Electric Recliner|Height Adjustable Desk' | split: '|' %}{% for dch_demo_product in dch_demo_products %}

@@ -16,6 +16,21 @@
   endfor
   assign grid_columns = section.settings.desktop_columns | default: 4
   assign available_products_count = collection.products_count
+  assign dmc_mobile_columns = section.settings.mobile_columns | default: 2
+  assign dmc_mobile_size_gutter = dmc_mobile_columns | minus: 1 | times: 12 | plus: 28
+  assign dmc_desktop_size_breakpoint = section.settings.max_width | plus: 48
+  assign dmc_full_width_size_gutter = section.settings.sidebar_width | plus: 40
+  assign dmc_contained_size_gutter = section.settings.sidebar_width | plus: 48
+  capture dmc_product_card_sizes
+    if section.settings.full_width
+      echo '(min-width: 990px) calc((100vw - ' | append: dmc_full_width_size_gutter | append: 'px - clamp(20px, 2.2vw, ' | append: section.settings.layout_gap | append: 'px)) / ' | append: grid_columns | append: '), '
+    else
+      echo '(min-width: ' | append: dmc_desktop_size_breakpoint | append: 'px) calc((' | append: section.settings.max_width | append: 'px - ' | append: section.settings.sidebar_width | append: 'px - clamp(20px, 2.2vw, ' | append: section.settings.layout_gap | append: 'px)) / ' | append: grid_columns | append: '), '
+      echo '(min-width: 990px) calc((100vw - ' | append: dmc_contained_size_gutter | append: 'px - clamp(20px, 2.2vw, ' | append: section.settings.layout_gap | append: 'px)) / ' | append: grid_columns | append: '), '
+    endif
+    echo '(min-width: 750px) calc((100vw - 288px) / ' | append: section.settings.tablet_columns | append: '), calc((100vw - ' | append: dmc_mobile_size_gutter | append: 'px) / ' | append: dmc_mobile_columns | append: ')'
+  endcapture
+  assign dmc_product_card_sizes = dmc_product_card_sizes | strip_newlines | strip
   assign dmc_infinite_enabled = false
   if section.settings.collection_layout == 'infinite'
     assign dmc_infinite_enabled = true
@@ -183,7 +198,11 @@
           {% else %}
             <div class="dmc-grid{% if page_available_products.size < grid_columns %} dmc-grid--centered{% endif %}" data-dmc-product-grid style="--dmc-columns: {{ grid_columns }}; --dmc-columns-tablet: {{ section.settings.tablet_columns }}; --dmc-columns-mobile: {{ section.settings.mobile_columns }};">
               {% for product in page_available_products %}
-                <div class="dmc-grid-item" style="--dmc-item-index: {{ forloop.index0 }}">{% render 'drogo-product-series-card', product: product %}</div>
+                {% assign dmc_card_loading = 'lazy' %}
+                {% assign dmc_card_fetchpriority = 'auto' %}
+                {% if forloop.index <= 2 %}{% assign dmc_card_loading = 'eager' %}{% endif %}
+                {% if forloop.first %}{% assign dmc_card_fetchpriority = 'high' %}{% endif %}
+                <div class="dmc-grid-item" style="--dmc-item-index: {{ forloop.index0 }}">{% render 'drogo-product-series-card', product: product, card_index: forloop.index, image_loading: dmc_card_loading, image_fetchpriority: dmc_card_fetchpriority, image_sizes: dmc_product_card_sizes %}</div>
               {% endfor %}
             </div>
           {% endif %}
