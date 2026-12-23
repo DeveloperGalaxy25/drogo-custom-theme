@@ -218,16 +218,7 @@
       const image = card.querySelector('.dps-card-image');
       const imageLink = card.querySelector('.dps-card-image-link');
 
-      // When the card starts with custom.transparent_image, keep that cut-out
-      // image for the first swatch interaction. Later variant changes use the
-      // selected variant's own image. The marker is emitted by the card Liquid.
-      const hasTransparentImage = image?.dataset.dpsTransparentImage === 'true'
-        || card.dataset.dpsTransparentImage === 'true';
-      const firstSwatchInteraction = card.dataset.dpsFirstSwatchHandled !== 'true';
-      if (firstSwatchInteraction) card.dataset.dpsFirstSwatchHandled = 'true';
-
-      if (image && swatch.dataset.variantImage
-          && !(hasTransparentImage && firstSwatchInteraction)) {
+      if (image && swatch.dataset.variantImage) {
         const imageUrl = swatch.dataset.variantImage;
         const loader = card.querySelector('[data-dps-image-loading]');
         const requestId = String((Number(card.dataset.dpsImageRequest || 0) + 1));
