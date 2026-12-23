@@ -152,6 +152,7 @@
         "avatar_cqWafQ",
         "avatar_gr3CJq"
       ],
+      "disabled": true,
       "name": "Drogo: Customer trust",
       "settings": {
         "show_avatars": true,
@@ -187,6 +188,85 @@
         "border_color": "#e5e5e5",
         "padding_top": 18,
         "padding_bottom": 18
+      }
+    },
+    "drogo_brand_strap_g3HNFz": {
+      "type": "drogo-brand-strap",
+      "blocks": {
+        "message_gU6YrV": {
+          "type": "message",
+          "settings": {
+            "text": "India’s No.1 in Ergonomic Furniture Brand",
+            "link": ""
+          }
+        },
+        "message_zLEm7F": {
+          "type": "message",
+          "disabled": true,
+          "settings": {
+            "text": "INDIA'S NO. 1 FURNITURE BRAND",
+            "link": ""
+          }
+        },
+        "message_GqjXEb": {
+          "type": "message",
+          "disabled": true,
+          "settings": {
+            "text": "INDIA'S NO. 1 FURNITURE BRAND",
+            "link": ""
+          }
+        },
+        "message_bqWWNq": {
+          "type": "message",
+          "disabled": true,
+          "settings": {
+            "text": "INDIA'S NO. 1 FURNITURE BRAND",
+            "link": ""
+          }
+        },
+        "message_Yd6FYJ": {
+          "type": "message",
+          "disabled": true,
+          "settings": {
+            "text": "INDIA'S NO. 1 FURNITURE BRAND",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "message_gU6YrV",
+        "message_zLEm7F",
+        "message_GqjXEb",
+        "message_bqWWNq",
+        "message_Yd6FYJ"
+      ],
+      "name": "Drogo brand strap",
+      "settings": {
+        "layout_mode": "static",
+        "accessibility_label": "Drogo brand highlights",
+        "static_alignment": "center",
+        "content_max_width": 1450,
+        "uppercase": false,
+        "hide_mobile": false,
+        "hide_desktop": false,
+        "background_color": "#F25A2F",
+        "text_color": "{{ settings.color_palette.background }}",
+        "separator_color": "#111111",
+        "border_color": "#E6D900",
+        "border_width": 0,
+        "separator_size": 5,
+        "font_size": 18,
+        "mobile_font_size": 12,
+        "font_weight": "700",
+        "letter_spacing": "0.02",
+        "item_gap": 36,
+        "padding_vertical": 18,
+        "padding_horizontal": 20,
+        "mobile_padding_vertical": 12,
+        "mobile_padding_horizontal": 12,
+        "marquee_duration": 28,
+        "direction": "left",
+        "pause_on_hover": true
       }
     },
     "drogo_trust_badges_jEHfLt": {
@@ -512,12 +592,12 @@
       "type": "drogo-certification-banner",
       "name": "Drogo cert banner",
       "settings": {
-        "subheading": "BIFMA | SGS | 3 Years Warranty",
+        "subheading": "BIFMA | SGS | 5 Years Warranty*",
         "heading": "Trust That’s Got Your Back. Guaranteed.",
         "description": "BIFMA-Certified Quality. Built for Durability. Backed by Warranty.",
         "badge_one": "SGS",
         "badge_two": "BIFMA",
-        "warranty_text": "5 Years Warranty",
+        "warranty_text": "5 Years Warranty*",
         "button_label": "View certificates",
         "button_link": "",
         "padding_top": 20,
@@ -1526,6 +1606,7 @@
   "order": [
     "drogo_hero_banner_MQcrjA",
     "drogo_trust_badges_64B9zb",
+    "drogo_brand_strap_g3HNFz",
     "drogo_trust_badges_jEHfLt",
     "drogo_shop_by_category_mpgzbV",
     "drogo_product_series_F8bzYj",

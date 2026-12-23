@@ -5,7 +5,7 @@
   --dsc-bg: {{ section.settings.background }};
   --dsc-card-bg: {{ section.settings.card_background }};
   --dsc-text: {{ section.settings.text_color }};
-  --dsc-muted: {{ section.settings.price_color }};
+  --dsc-muted: {% if section.settings.price_color == '#777777' %}#707070{% else %}{{ section.settings.price_color }}{% endif %};
   --dsc-accent: {{ section.settings.accent_color }};
   --dsc-radius: {{ section.settings.card_radius }}px;
   --dsc-gap: {{ section.settings.desktop_gap }}px;

@@ -60,7 +60,7 @@
         "announcement_zbzNCB": {
           "type": "_announcement",
           "settings": {
-            "text": "5-YEARS WARRANTY",
+            "text": "5-YEARS WARRANTY*",
             "link": "",
             "font": "var(--font-body--family)",
             "font_size": "1rem",
@@ -313,78 +313,6 @@
             "view_all_label": "View all"
           }
         },
-        "combo_product_offer_PmHqzm": {
-          "type": "combo_product_offer",
-          "settings": {
-            "parent_menu": "Combos",
-            "product": "drogo-ergonomic-office-chair-for-work-from-home-high-back-computer-chair",
-            "badge": "Combo",
-            "custom_title": "",
-            "mrp_text": "",
-            "offer_price": "",
-            "link": "",
-            "card_bg": "#ffe66d",
-            "text_color": "#655300",
-            "title_color": "#796300",
-            "badge_bg": "#262626",
-            "badge_text_color": "#ffffff",
-            "mobile_visibility": true
-          }
-        },
-        "combo_product_offer_4fCLMD": {
-          "type": "combo_product_offer",
-          "settings": {
-            "parent_menu": "Combos",
-            "product": "drogo-ergonomic-office-chair-for-work-from-home-high-back-computer-chair",
-            "badge": "Combo",
-            "custom_title": "",
-            "mrp_text": "",
-            "offer_price": "",
-            "link": "",
-            "card_bg": "#ffe66d",
-            "text_color": "#655300",
-            "title_color": "#796300",
-            "badge_bg": "#262626",
-            "badge_text_color": "#ffffff",
-            "mobile_visibility": true
-          }
-        },
-        "combo_product_offer_WDT77Y": {
-          "type": "combo_product_offer",
-          "settings": {
-            "parent_menu": "Combos",
-            "product": "drogo-ergonomic-office-chair-for-work-from-home-high-back-computer-chair",
-            "badge": "Combo",
-            "custom_title": "",
-            "mrp_text": "",
-            "offer_price": "",
-            "link": "",
-            "card_bg": "#ffe66d",
-            "text_color": "#655300",
-            "title_color": "#796300",
-            "badge_bg": "#262626",
-            "badge_text_color": "#ffffff",
-            "mobile_visibility": true
-          }
-        },
-        "combo_product_offer_aYiAj8": {
-          "type": "combo_product_offer",
-          "settings": {
-            "parent_menu": "Combos",
-            "product": "drogo-ergonomic-office-chair-for-work-from-home-high-back-computer-chair",
-            "badge": "Combo",
-            "custom_title": "",
-            "mrp_text": "",
-            "offer_price": "",
-            "link": "",
-            "card_bg": "#ffe66d",
-            "text_color": "#655300",
-            "title_color": "#796300",
-            "badge_bg": "#262626",
-            "badge_text_color": "#ffffff",
-            "mobile_visibility": true
-          }
-        },
         "combo_product_offer_EUmCbm": {
           "type": "combo_product_offer",
           "settings": {
@@ -395,7 +323,79 @@
             "mrp_text": "",
             "offer_price": "",
             "link": "",
-            "card_bg": "#ffe66d",
+            "card_bg": "#f9b731",
+            "text_color": "#655300",
+            "title_color": "#796300",
+            "badge_bg": "#262626",
+            "badge_text_color": "#ffffff",
+            "mobile_visibility": true
+          }
+        },
+        "combo_product_offer_jF7HfX": {
+          "type": "combo_product_offer",
+          "settings": {
+            "parent_menu": "Combos",
+            "product": "drogo-ergonomic-office-chair-for-work-from-home-high-back-computer-chair",
+            "badge": "Combo",
+            "custom_title": "",
+            "mrp_text": "",
+            "offer_price": "",
+            "link": "",
+            "card_bg": "#f9b731",
+            "text_color": "#655300",
+            "title_color": "#796300",
+            "badge_bg": "#262626",
+            "badge_text_color": "#ffffff",
+            "mobile_visibility": true
+          }
+        },
+        "combo_product_offer_E639RD": {
+          "type": "combo_product_offer",
+          "settings": {
+            "parent_menu": "Combos",
+            "product": "drogo-ergonomic-office-chair-for-work-from-home-high-back-computer-chair",
+            "badge": "Combo",
+            "custom_title": "",
+            "mrp_text": "",
+            "offer_price": "",
+            "link": "",
+            "card_bg": "#f9b731",
+            "text_color": "#655300",
+            "title_color": "#796300",
+            "badge_bg": "#262626",
+            "badge_text_color": "#ffffff",
+            "mobile_visibility": true
+          }
+        },
+        "combo_product_offer_4r8hkj": {
+          "type": "combo_product_offer",
+          "settings": {
+            "parent_menu": "Combos",
+            "product": "drogo-ergonomic-office-chair-for-work-from-home-high-back-computer-chair",
+            "badge": "Combo",
+            "custom_title": "",
+            "mrp_text": "",
+            "offer_price": "",
+            "link": "",
+            "card_bg": "#f9b731",
+            "text_color": "#655300",
+            "title_color": "#796300",
+            "badge_bg": "#262626",
+            "badge_text_color": "#ffffff",
+            "mobile_visibility": true
+          }
+        },
+        "combo_product_offer_ae7nPi": {
+          "type": "combo_product_offer",
+          "settings": {
+            "parent_menu": "Combos",
+            "product": "drogo-ergonomic-office-chair-for-work-from-home-high-back-computer-chair",
+            "badge": "Combo",
+            "custom_title": "",
+            "mrp_text": "",
+            "offer_price": "",
+            "link": "",
+            "card_bg": "#f9b731",
             "text_color": "#655300",
             "title_color": "#796300",
             "badge_bg": "#262626",
@@ -410,7 +410,7 @@
             "nav_link": "shopify://collections/best-seller",
             "show_badge": true,
             "badge_text": "NEW",
-            "badge_bg": "#ff4d5e",
+            "badge_bg": "#f25a2f",
             "badge_text_color": "#ffffff",
             "menu": "",
             "product_collection": "featured-collection-best-of-gaming-chairs-online-ergonomic-gamer-chair-adjustable-chair",
@@ -447,7 +447,7 @@
             "parent_menu": "Offers",
             "title": "Explore Deals",
             "link": "",
-            "card_color": "#c51d42",
+            "card_color": "#F9B731",
             "text_color": "#ffffff",
             "show_arrow": true,
             "desktop_width": 230,
@@ -467,13 +467,13 @@
             "notch_color": "#ffffff"
           }
         },
-        "offer_card_NtVPdV": {
+        "offer_card_zpFyYb": {
           "type": "offer_card",
           "settings": {
             "parent_menu": "Offers",
             "title": "Explore Deals",
             "link": "",
-            "card_color": "#c51d42",
+            "card_color": "#F9B731",
             "text_color": "#ffffff",
             "show_arrow": true,
             "desktop_width": 230,
@@ -493,14 +493,13 @@
             "notch_color": "#ffffff"
           }
         },
-        "offer_card_8ewfnX": {
+        "offer_card_Htbgw9": {
           "type": "offer_card",
-          "disabled": true,
           "settings": {
             "parent_menu": "Offers",
             "title": "Explore Deals",
             "link": "",
-            "card_color": "#c51d42",
+            "card_color": "#F9B731",
             "text_color": "#ffffff",
             "show_arrow": true,
             "desktop_width": 230,
@@ -520,39 +519,13 @@
             "notch_color": "#ffffff"
           }
         },
-        "offer_card_3hNJGq": {
+        "offer_card_emBKjN": {
           "type": "offer_card",
           "settings": {
             "parent_menu": "Offers",
             "title": "Explore Deals",
             "link": "",
-            "card_color": "#c51d42",
-            "text_color": "#ffffff",
-            "show_arrow": true,
-            "desktop_width": 230,
-            "mobile_width": 190,
-            "card_radius": 12,
-            "image_padding": 9,
-            "title_size": 17,
-            "title_weight": "650",
-            "title_line_height": 125,
-            "title_lines": "2",
-            "title_align": "left",
-            "arrow_size": 34,
-            "arrow_bg": "#ffffff",
-            "arrow_color": "#c51d42",
-            "notch_size": 7,
-            "notch_gap": 22,
-            "notch_color": "#ffffff"
-          }
-        },
-        "offer_card_kUgiwV": {
-          "type": "offer_card",
-          "settings": {
-            "parent_menu": "Offers",
-            "title": "Explore Deals",
-            "link": "",
-            "card_color": "#c51d42",
+            "card_color": "#F9B731",
             "text_color": "#ffffff",
             "show_arrow": true,
             "desktop_width": 230,
@@ -634,9 +607,10 @@
           "settings": {
             "parent_menu": "More",
             "desktop_visibility": true,
+            "icon": "shopify://shop_images/account.svg",
             "fallback_icon": "♙",
             "title": "My Account",
-            "link": "",
+            "link": "shopify://pages/rzp-account",
             "mobile_group": "more",
             "mobile_visibility": true
           }
@@ -646,9 +620,10 @@
           "settings": {
             "parent_menu": "More",
             "desktop_visibility": true,
+            "icon": "shopify://shop_images/support.svg",
             "fallback_icon": "♧",
             "title": "Contact Us",
-            "link": "",
+            "link": "shopify://pages/contact-drogo-ergonomic-office-chair-gaming-chair-electric-standing-desk",
             "mobile_group": "more",
             "mobile_visibility": true
           }
@@ -658,21 +633,10 @@
           "settings": {
             "parent_menu": "More",
             "desktop_visibility": true,
+            "icon": "shopify://shop_images/bulk-ordering.svg",
             "fallback_icon": "♔",
-            "title": "Corporate Gifting",
-            "link": "",
-            "mobile_group": "more",
-            "mobile_visibility": true
-          }
-        },
-        "icon_text_link_yXLkai": {
-          "type": "icon_text_link",
-          "settings": {
-            "parent_menu": "More",
-            "desktop_visibility": true,
-            "fallback_icon": "ⓘ",
-            "title": "About Us",
-            "link": "",
+            "title": "Bulk Order",
+            "link": "shopify://pages/bulk-ordering",
             "mobile_group": "more",
             "mobile_visibility": true
           }
@@ -682,9 +646,10 @@
           "settings": {
             "parent_menu": "More",
             "desktop_visibility": true,
+            "icon": "shopify://shop_images/tracking.svg",
             "fallback_icon": "♧",
             "title": "Track Orders",
-            "link": "",
+            "link": "shopify://pages/order-tracking",
             "mobile_group": "more",
             "mobile_visibility": true
           }
@@ -711,25 +676,23 @@
         "category_tile_jhFmhg",
         "category_tile_eECE8a",
         "dch_combos",
-        "combo_product_offer_PmHqzm",
-        "combo_product_offer_4fCLMD",
-        "combo_product_offer_WDT77Y",
-        "combo_product_offer_aYiAj8",
         "combo_product_offer_EUmCbm",
+        "combo_product_offer_jF7HfX",
+        "combo_product_offer_E639RD",
+        "combo_product_offer_4r8hkj",
+        "combo_product_offer_ae7nPi",
         "dch_bestsellers",
         "dch_offers",
         "offer_card_qbGFUX",
-        "offer_card_NtVPdV",
-        "offer_card_8ewfnX",
-        "offer_card_3hNJGq",
-        "offer_card_kUgiwV",
+        "offer_card_zpFyYb",
+        "offer_card_Htbgw9",
+        "offer_card_emBKjN",
         "dch_new_launches",
         "dch_shop_by_chair",
         "dch_more",
         "icon_text_link_rnrjLp",
         "icon_text_link_WmK7HT",
         "icon_text_link_kPADKe",
-        "icon_text_link_yXLkai",
         "icon_text_link_VfJ6Ki"
       ],
       "name": "Drogo custom header",

@@ -2,7 +2,7 @@
 <section id="DrogoTrustStrip-{{ section.id }}" class="drogo-trust-strip" style="
   --dts-bg: {{ section.settings.background }};
   --dts-border: {{ section.settings.border_color }};
-  --dts-muted: {{ section.settings.muted_color }};
+  --dts-muted: {% if section.settings.muted_color == '#929292' %}#707070{% else %}{{ section.settings.muted_color }}{% endif %};
   --dts-number: {{ section.settings.number_color }};
   --dts-avatar-size: {{ section.settings.avatar_size }}px;
   --dts-overlap: {{ section.settings.avatar_overlap }}px;

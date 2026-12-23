@@ -34,7 +34,7 @@
       rel="preload"
       as="image"
       media="(max-width: 749px)"
-      imagesrcset="{{ first_mobile | image_url: width: 480 }} 480w, {{ first_mobile | image_url: width: 640 }} 640w, {{ first_mobile | image_url: width: 720 }} 720w"
+      imagesrcset="{{ first_mobile | image_url: width: 480 }} 480w, {{ first_mobile | image_url: width: 540 }} 540w, {{ first_mobile | image_url: width: 640 }} 640w, {{ first_mobile | image_url: width: 720 }} 720w"
       imagesizes="100vw"
       fetchpriority="high"
     >
@@ -115,6 +115,7 @@
                 media="(max-width: 749px)"
                 srcset="
                   {{ mobile_image | image_url: width: 480 }} 480w,
+                  {{ mobile_image | image_url: width: 540 }} 540w,
                   {{ mobile_image | image_url: width: 640 }} 640w,
                   {{ mobile_image | image_url: width: 720 }} 720w
                 "

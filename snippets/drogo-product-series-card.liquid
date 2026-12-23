@@ -132,10 +132,12 @@
         {%- assign rendered_tag_count = 0 -%}
         {%- for product_tag in product.tags -%}
           {%- assign normalized_product_tag = product_tag | strip | downcase -%}
-          {%- unless normalized_product_tag == 'preorder' or normalized_product_tag == 'po' -%}
+          {%- assign excluded_product_tags = settings.dps_card_excluded_tags | default: 'preorder, po, MetaobjectDrop' | downcase | split: ',' -%}
+          {%- assign normalized_excluded_tags = excluded_product_tags | join: ',' | replace: ', ', ',' | split: ',' -%}
+          {%- unless normalized_excluded_tags contains normalized_product_tag -%}
             <span class="dps-product-tag">{{ product_tag | escape }}</span>
             {%- assign rendered_tag_count = rendered_tag_count | plus: 1 -%}
-            {%- if rendered_tag_count >= 3 -%}{%- break -%}{%- endif -%}
+            {%- if rendered_tag_count >= settings.dps_card_tag_limit -%}{%- break -%}{%- endif -%}
           {%- endunless -%}
         {%- endfor -%}
       {%- endcapture -%}

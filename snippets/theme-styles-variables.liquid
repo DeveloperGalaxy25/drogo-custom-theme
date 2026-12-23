@@ -669,6 +669,132 @@
     --quick-add-background: {{ settings.quick_add_background }};
     --quick-add-foreground: {{ settings.quick_add_text }};
   }
+
+  {% if settings.dps_global_card_styles %}
+    :root {
+      --dps-global-card-bg: {{ settings.dps_card_background }};
+      --dps-global-card-text: {{ settings.dps_card_text }};
+      --dps-global-card-border: {{ settings.dps_card_border_color }};
+      --dps-global-card-border-width: {{ settings.dps_card_border_width }}px;
+      --dps-global-card-radius: {{ settings.dps_card_radius }}px;
+      --dps-global-card-padding: {{ settings.dps_card_padding }}px;
+      --dps-global-card-image-fit: {{ settings.dps_card_image_fit }};
+      --dps-global-card-title-color: {{ settings.dps_card_title_color }};
+      --dps-global-card-title-size: {{ settings.dps_card_title_size }}px;
+      --dps-global-card-title-weight: {{ settings.dps_card_title_weight }};
+      --dps-global-card-title-lines: {{ settings.dps_card_title_lines }};
+      --dps-global-card-price-color: {{ settings.dps_card_price_color }};
+      --dps-global-card-price-size: {{ settings.dps_card_price_size }}px;
+      --dps-global-card-compare-color: {{ settings.dps_card_compare_color }};
+      --dps-global-card-swatch-size: {{ settings.dps_card_swatch_size }}px;
+      --dps-global-card-swatch-gap: {{ settings.dps_card_swatch_gap }}px;
+      --dps-global-card-swatch-border: {{ settings.dps_card_swatch_border }};
+      --dps-global-card-tag-bg: {{ settings.dps_card_tag_background }};
+      --dps-global-card-tag-text: {{ settings.dps_card_tag_text }};
+      --dps-global-card-tag-size: {{ settings.dps_card_tag_font_size }}px;
+      --dps-global-card-rating-color: {{ settings.dps_card_rating_color }};
+      --dps-global-card-discount-bg: {{ settings.dps_card_discount_background }};
+      --dps-global-card-discount-text: {{ settings.dps_card_discount_text }};
+      --dps-global-card-discount-radius: {{ settings.dps_card_discount_radius }}px;
+      --dps-global-card-quick-add-bg: {{ settings.quick_add_background }};
+      --dps-global-card-quick-add-text: {{ settings.quick_add_text }};
+      --dps-global-card-quick-add-hover-bg: {{ settings.dps_card_quick_add_hover_background }};
+      --dps-global-card-quick-add-radius: {{ settings.dps_card_quick_add_radius }}px;
+      --dps-global-card-quick-add-height: {{ settings.dps_card_quick_add_height }}px;
+      --dps-global-card-quick-add-size: {{ settings.dps_card_quick_add_font_size }}px;
+      --dps-global-card-quick-add-weight: {{ settings.dps_card_quick_add_weight }};
+    }
+
+    /* Global product-card controls. :root raises selector specificity so these
+       Theme Settings win over later-loaded component stylesheets. */
+    :root .product-card,
+    :root .product-card__content,
+    :root .dps-card {
+      color: var(--dps-global-card-text) !important;
+      background-color: var(--dps-global-card-bg) !important;
+      border-radius: var(--dps-global-card-radius) !important;
+      border-color: var(--dps-global-card-border) !important;
+      border-width: var(--dps-global-card-border-width) !important;
+    }
+    :root .dps-card {
+      border-style: solid !important;
+      box-shadow: {% case settings.dps_card_shadow %}{% when 'soft' %}0 2px 10px rgb(0 0 0 / 7%){% when 'medium' %}0 5px 18px rgb(0 0 0 / 12%){% else %}none{% endcase %} !important;
+    }
+    :root .dps-card-body { padding: var(--dps-global-card-padding) !important; background: var(--dps-global-card-bg) !important; }
+    :root .dps-card-media { background: var(--dps-global-card-bg) !important; }
+    :root .dps-card-image,
+    :root .product-card img { object-fit: var(--dps-global-card-image-fit) !important; }
+    {% if settings.dps_card_image_ratio != 'auto' %}
+      :root .dps-card-media { aspect-ratio: {{ settings.dps_card_image_ratio }} !important; }
+    {% endif %}
+    :root .dps-card-title,
+    :root .dps-card-title a,
+    :root .product-card__content :is(h3, h4, .h3, .h4, .product-card__title) {
+      color: var(--dps-global-card-title-color) !important;
+      font-size: var(--dps-global-card-title-size) !important;
+      font-weight: var(--dps-global-card-title-weight) !important;
+      -webkit-line-clamp: var(--dps-global-card-title-lines) !important;
+    }
+    :root .dps-price,
+    :root .dps-price-current,
+    :root .product-card .price,
+    :root .product-card .price-item--regular,
+    :root .product-card .price-item--sale {
+      color: var(--dps-global-card-price-color) !important;
+      font-size: var(--dps-global-card-price-size) !important;
+    }
+    :root .dps-price-compare,
+    :root .product-card .price-item--regular s,
+    :root .product-card s.price-item { color: var(--dps-global-card-compare-color) !important; }
+    :root .dps-swatch { width: var(--dps-global-card-swatch-size) !important; height: var(--dps-global-card-swatch-size) !important; border-color: var(--dps-global-card-swatch-border) !important; }
+    :root .dps-swatches { gap: var(--dps-global-card-swatch-gap) !important; }
+    :root .dps-product-tag {
+      background: var(--dps-global-card-tag-bg) !important;
+      color: var(--dps-global-card-tag-text) !important;
+      font-size: var(--dps-global-card-tag-size) !important;
+    }
+    :root .dps-rating,
+    :root .dps-rating-star,
+    :root .product-card .rating-star { color: var(--dps-global-card-rating-color) !important; }
+    :root .dps-discount {
+      background: var(--dps-global-card-discount-bg) !important;
+      color: var(--dps-global-card-discount-text) !important;
+      border-radius: var(--dps-global-card-discount-radius) !important;
+    }
+    :root .dps-add-button,
+    :root .product-card .quick-add__button,
+    :root .product-card .quick-add__submit,
+    :root .product-card quick-add-component button {
+      background: var(--dps-global-card-quick-add-bg) !important;
+      color: var(--dps-global-card-quick-add-text) !important;
+      border-radius: var(--dps-global-card-quick-add-radius) !important;
+      min-height: var(--dps-global-card-quick-add-height) !important;
+      font-size: var(--dps-global-card-quick-add-size) !important;
+      font-weight: var(--dps-global-card-quick-add-weight) !important;
+    }
+    :root .dps-add-button:hover:not(:disabled),
+    :root .product-card .quick-add__button:hover,
+    :root .product-card .quick-add__submit:hover {
+      background: var(--dps-global-card-quick-add-hover-bg) !important;
+      color: var(--dps-global-card-quick-add-text) !important;
+    }
+    {% unless settings.dps_card_show_image %}:root .dps-card-media, :root .product-card .product-card__image, :root .product-card .product-card__media { display: none !important; }{% endunless %}
+    {% unless settings.dps_card_show_title %}:root .dps-card-title, :root .product-card__content :is(h3, h4, .h3, .h4, .product-card__title) { display: none !important; }{% endunless %}
+    {% unless settings.dps_card_show_price %}:root .dps-price, :root .product-card .price { display: none !important; }{% endunless %}
+    {% unless settings.dps_card_show_compare_price %}:root .dps-price-compare, :root .product-card .price-item--regular s, :root .product-card s.price-item { display: none !important; }{% endunless %}
+    {% unless settings.dps_card_show_preorder_badge %}:root .dps-preorder-badge { display: none !important; }{% endunless %}
+    {% unless settings.dps_card_show_swatches %}:root .dps-swatches, :root .product-card swatches-variant-picker-component { display: none !important; }{% endunless %}
+    {% unless settings.dps_card_show_product_tags %}:root .dps-product-tags { display: none !important; }{% endunless %}
+    {% unless settings.dps_card_show_features %}:root .dps-feature-list { display: none !important; }{% endunless %}
+    {% unless settings.dps_card_show_rating %}:root .dps-rating, :root .product-card .rating { display: none !important; }{% endunless %}
+    {% unless settings.dps_card_show_discount %}:root .dps-discount, :root .product-card .badge--sale { display: none !important; }{% endunless %}
+    {% unless settings.dps_card_show_quick_add %}:root .dps-card-form, :root .dps-add-button--soldout, :root .product-card quick-add-component { display: none !important; }{% endunless %}
+    @media screen and (max-width: 749px) {
+      {% if settings.dps_card_mobile_compact %}
+        .dps-card-body { padding: max(5px, calc(var(--dps-global-card-padding) * .75)); }
+      {% endif %}
+    }
+  {% endif %}
 {% endstyle %}
 
 {% render 'contrast-override',

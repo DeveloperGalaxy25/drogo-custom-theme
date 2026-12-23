@@ -1,0 +1,246 @@
+{% comment %}
+  Drogo Brand Strap
+  Lightweight text-only promotional strap with static and seamless CSS marquee modes.
+  No JavaScript, external assets, or layout shifts are required.
+{% endcomment %}
+
+{% liquid
+  assign strap_mode = section.settings.layout_mode
+  assign strap_blocks = section.blocks
+  assign strap_label = section.settings.accessibility_label | default: 'Store highlights'
+%}
+
+{% if strap_blocks.size > 0 %}
+  <section
+    id="DrogoBrandStrap-{{ section.id }}"
+    class="drogo-brand-strap drogo-brand-strap--{{ strap_mode }}{% if section.settings.hide_mobile %} drogo-brand-strap--hide-mobile{% endif %}{% if section.settings.hide_desktop %} drogo-brand-strap--hide-desktop{% endif %}{% if section.settings.pause_on_hover %} drogo-brand-strap--pause-hover{% endif %}"
+    aria-label="{{ strap_label | escape }}"
+    style="
+      --dbs-bg: {{ section.settings.background_color }};
+      --dbs-text: {{ section.settings.text_color }};
+      --dbs-separator: {{ section.settings.separator_color }};
+      --dbs-border: {{ section.settings.border_color }};
+      --dbs-border-width: {{ section.settings.border_width }}px;
+      --dbs-font-size: {{ section.settings.font_size }}px;
+      --dbs-font-size-mobile: {{ section.settings.mobile_font_size }}px;
+      --dbs-font-weight: {{ section.settings.font_weight }};
+      --dbs-letter-spacing: {{ section.settings.letter_spacing }}em;
+      --dbs-item-gap: {{ section.settings.item_gap }}px;
+      --dbs-padding-block: {{ section.settings.padding_vertical }}px;
+      --dbs-padding-inline: {{ section.settings.padding_horizontal }}px;
+      --dbs-mobile-padding-block: {{ section.settings.mobile_padding_vertical }}px;
+      --dbs-mobile-padding-inline: {{ section.settings.mobile_padding_horizontal }}px;
+      --dbs-duration: {{ section.settings.marquee_duration }}s;
+      --dbs-separator-size: {{ section.settings.separator_size }}px;
+      --dbs-max-width: {{ section.settings.content_max_width }}px;
+      --dbs-static-align: {{ section.settings.static_alignment }};
+      --dbs-transform: {% if section.settings.uppercase %}uppercase{% else %}none{% endif %};
+      --dbs-direction: {% if section.settings.direction == 'right' %}reverse{% else %}normal{% endif %};
+    "
+  >
+    {% if strap_mode == 'marquee' %}
+      <div class="drogo-brand-strap__viewport">
+        <div class="drogo-brand-strap__track">
+          {% for copy in (1..2) %}
+            <div class="drogo-brand-strap__group" {% if copy == 1 %}aria-hidden="false"{% else %}aria-hidden="true" inert{% endif %}>
+              {% for block in strap_blocks %}
+                {% liquid
+                  assign item_text = block.settings.text
+                  assign item_url = block.settings.link
+                %}
+                {% if item_text != blank %}
+                  {% if item_url != blank %}
+                    <a class="drogo-brand-strap__item" href="{{ item_url }}" {% if copy == 1 %}{{ block.shopify_attributes }}{% endif %}>{{ item_text | escape }}</a>
+                  {% else %}
+                    <span class="drogo-brand-strap__item" {% if copy == 1 %}{{ block.shopify_attributes }}{% endif %}>{{ item_text | escape }}</span>
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% else %}
+      <div class="drogo-brand-strap__static">
+        {% for block in strap_blocks %}
+          {% if block.settings.text != blank %}
+            {% if block.settings.link != blank %}
+              <a class="drogo-brand-strap__item" href="{{ block.settings.link }}" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</a>
+            {% else %}
+              <span class="drogo-brand-strap__item" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</span>
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+{% endif %}
+
+{% stylesheet %}
+  .drogo-brand-strap {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    color: var(--dbs-text);
+    background: var(--dbs-bg);
+    border-block: var(--dbs-border-width, 0px) solid var(--dbs-border);
+    font: inherit;
+    contain: layout paint;
+  }
+
+  .drogo-brand-strap__viewport {
+    width: 100%;
+    overflow: hidden;
+    padding: var(--dbs-padding-block) 0;
+  }
+
+  .drogo-brand-strap__track {
+    display: flex;
+    width: max-content;
+    align-items: center;
+    will-change: transform;
+    animation: drogo-brand-strap-scroll var(--dbs-duration) linear infinite;
+    animation-direction: var(--dbs-direction);
+  }
+
+  .drogo-brand-strap__group,
+  .drogo-brand-strap__static {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--dbs-item-gap);
+    white-space: nowrap;
+  }
+
+  .drogo-brand-strap__group {
+    padding-inline-end: var(--dbs-item-gap);
+  }
+
+  .drogo-brand-strap__static {
+    max-width: var(--dbs-max-width);
+    margin-inline: auto;
+    padding: var(--dbs-padding-block) var(--dbs-padding-inline);
+    justify-content: var(--dbs-static-align);
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  .drogo-brand-strap__item {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    color: inherit;
+    font-size: var(--dbs-font-size);
+    font-weight: var(--dbs-font-weight);
+    letter-spacing: var(--dbs-letter-spacing);
+    line-height: 1.25;
+    text-decoration: none;
+    text-transform: var(--dbs-transform);
+  }
+
+  .drogo-brand-strap__item:not(:last-child)::after {
+    content: '';
+    display: inline-block;
+    width: var(--dbs-separator-size);
+    height: var(--dbs-separator-size);
+    margin-inline-start: var(--dbs-item-gap);
+    border-radius: 50%;
+    background: var(--dbs-separator);
+  }
+
+  .drogo-brand-strap__item[href]:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .drogo-brand-strap--pause-hover:hover .drogo-brand-strap__track {
+    animation-play-state: paused;
+  }
+
+  .drogo-brand-strap--hide-mobile { display: block; }
+  .drogo-brand-strap--hide-desktop { display: block; }
+
+  @keyframes drogo-brand-strap-scroll {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+
+  @media (max-width: 749px) {
+    .drogo-brand-strap__viewport { padding-block: var(--dbs-mobile-padding-block); }
+    .drogo-brand-strap__static {
+      padding: var(--dbs-mobile-padding-block) var(--dbs-mobile-padding-inline);
+    }
+    .drogo-brand-strap__item { font-size: var(--dbs-font-size-mobile); }
+    .drogo-brand-strap--hide-mobile { display: none; }
+  }
+
+  @media (min-width: 750px) {
+    .drogo-brand-strap--hide-desktop { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drogo-brand-strap--marquee .drogo-brand-strap__track {
+      animation: none;
+      transform: none;
+    }
+    .drogo-brand-strap--marquee .drogo-brand-strap__group:nth-child(2) { display: none; }
+    .drogo-brand-strap--marquee .drogo-brand-strap__viewport { overflow-x: auto; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Drogo brand strap",
+  "tag": "section",
+  "class": "section-drogo-brand-strap",
+  "settings": [
+    { "type": "select", "id": "layout_mode", "label": "Layout", "options": [ { "value": "marquee", "label": "Infinite marquee" }, { "value": "static", "label": "Static strap" } ], "default": "marquee" },
+    { "type": "header", "content": "Content and layout" },
+    { "type": "text", "id": "accessibility_label", "label": "Accessibility label", "default": "Drogo brand highlights" },
+    { "type": "select", "id": "static_alignment", "label": "Static content alignment", "options": [ { "value": "flex-start", "label": "Left" }, { "value": "center", "label": "Center" }, { "value": "flex-end", "label": "Right" } ], "default": "center" },
+    { "type": "range", "id": "content_max_width", "label": "Static content maximum width", "min": 600, "max": 1800, "step": 50, "unit": "px", "default": 1400 },
+    { "type": "checkbox", "id": "uppercase", "label": "Uppercase text", "default": true },
+    { "type": "checkbox", "id": "hide_mobile", "label": "Hide on mobile", "default": false },
+    { "type": "checkbox", "id": "hide_desktop", "label": "Hide on desktop", "default": false },
+    { "type": "header", "content": "Colors and borders" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#FFF000" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#111111" },
+    { "type": "color", "id": "separator_color", "label": "Separator", "default": "#111111" },
+    { "type": "color", "id": "border_color", "label": "Border color", "default": "#E6D900" },
+    { "type": "range", "id": "border_width", "label": "Border width", "min": 0, "max": 4, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "separator_size", "label": "Separator size", "min": 2, "max": 12, "step": 1, "unit": "px", "default": 5 },
+    { "type": "header", "content": "Typography" },
+    { "type": "range", "id": "font_size", "label": "Desktop font size", "min": 10, "max": 24, "step": 1, "unit": "px", "default": 15 },
+    { "type": "range", "id": "mobile_font_size", "label": "Mobile font size", "min": 9, "max": 18, "step": 1, "unit": "px", "default": 12 },
+    { "type": "select", "id": "font_weight", "label": "Font weight", "options": [ { "value": "400", "label": "Regular" }, { "value": "500", "label": "Medium" }, { "value": "600", "label": "Semibold" }, { "value": "700", "label": "Bold" }, { "value": "800", "label": "Extra bold" }, { "value": "900", "label": "Black" } ], "default": "700" },
+    { "type": "select", "id": "letter_spacing", "label": "Letter spacing", "options": [ { "value": "0", "label": "Normal" }, { "value": "0.02", "label": "Slightly loose" }, { "value": "0.04", "label": "Loose" }, { "value": "0.06", "label": "Extra loose" } ], "default": "0.02" },
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "item_gap", "label": "Gap between messages", "min": 12, "max": 100, "step": 2, "unit": "px", "default": 36 },
+    { "type": "range", "id": "padding_vertical", "label": "Desktop vertical padding", "min": 4, "max": 32, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "padding_horizontal", "label": "Desktop horizontal padding", "min": 0, "max": 50, "step": 2, "unit": "px", "default": 20 },
+    { "type": "range", "id": "mobile_padding_vertical", "label": "Mobile vertical padding", "min": 3, "max": 24, "step": 1, "unit": "px", "default": 9 },
+    { "type": "range", "id": "mobile_padding_horizontal", "label": "Mobile horizontal padding", "min": 0, "max": 32, "step": 2, "unit": "px", "default": 12 },
+    { "type": "header", "content": "Marquee motion" },
+    { "type": "range", "id": "marquee_duration", "label": "Scroll duration (higher is slower)", "min": 8, "max": 90, "step": 1, "unit": "s", "default": 28 },
+    { "type": "select", "id": "direction", "label": "Scroll direction", "options": [ { "value": "left", "label": "Right to left" }, { "value": "right", "label": "Left to right" } ], "default": "left" },
+    { "type": "checkbox", "id": "pause_on_hover", "label": "Pause on hover", "default": true }
+  ],
+  "blocks": [
+    { "type": "message", "name": "Strap message", "settings": [
+      { "type": "text", "id": "text", "label": "Text", "default": "INDIA'S NO. 1 FURNITURE BRAND" },
+      { "type": "url", "id": "link", "label": "Optional link" }
+    ] }
+  ],
+  "max_blocks": 20,
+  "presets": [
+    { "name": "Drogo brand strap", "category": "Text", "blocks": [
+      { "type": "message", "settings": { "text": "INDIA'S NO. 1 FURNITURE BRAND" } },
+      { "type": "message", "settings": { "text": "ERGONOMIC COMFORT" } },
+      { "type": "message", "settings": { "text": "PREMIUM QUALITY" } },
+      { "type": "message", "settings": { "text": "DESIGNED FOR EVERY SPACE" } },
+      { "type": "message", "settings": { "text": "UP TO 20% OFF" } }
+    ] }
+  ]
+}
+{% endschema %}
