@@ -41,6 +41,10 @@
 
     {{ 'drogo-breadcrumbs.css' | asset_url | stylesheet_tag }}
     {{ 'drogo-custom-header.css' | asset_url | stylesheet_tag }}
+    {% if request.page_type == 'index' or request.page_type == 'collection' or request.page_type == 'product' or request.page_type == 'list-collections' %}
+      {{ 'drogo-product-series.css' | asset_url | stylesheet_tag }}
+      <script src="{{ 'drogo-product-series.js' | asset_url }}" defer></script>
+    {% endif %}
     {{ content_for_header }}
   </head>
 
