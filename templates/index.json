@@ -127,18 +127,21 @@
       "blocks": {
         "avatar_pb34Dt": {
           "type": "avatar",
+          "disabled": true,
           "settings": {
             "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
           }
         },
         "avatar_cqWafQ": {
           "type": "avatar",
+          "disabled": true,
           "settings": {
             "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
           }
         },
         "avatar_gr3CJq": {
           "type": "avatar",
+          "disabled": true,
           "settings": {
             "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
           }
@@ -148,6 +151,70 @@
         "avatar_pb34Dt",
         "avatar_cqWafQ",
         "avatar_gr3CJq"
+      ],
+      "name": "Drogo: Customer trust",
+      "settings": {
+        "show_avatars": true,
+        "prefix": "",
+        "customer_count": "India's  NO.1  in Ergonomic Furniture Brand",
+        "suffix": "",
+        "alignment": "center",
+        "text_alignment": "left",
+        "mobile_text_alignment": "left",
+        "full_width": false,
+        "content_width": 1200,
+        "content_gap": 18,
+        "mobile_content_gap": 8,
+        "word_gap": 6,
+        "avatar_size": 36,
+        "mobile_avatar_size": 26,
+        "avatar_overlap": 8,
+        "avatar_border_width": 2,
+        "avatar_border_color": "{{ settings.color_palette.background }}",
+        "text_size": 36,
+        "number_size": 19,
+        "mobile_text_size": 12,
+        "mobile_number_size": 12,
+        "text_weight": "400",
+        "number_weight": "600",
+        "letter_spacing": 0,
+        "number_letter_spacing": 0,
+        "mobile_side_padding": 16,
+        "background": "#f7f7f7",
+        "muted_color": "#929292",
+        "number_color": "#111820",
+        "show_border": false,
+        "border_color": "#e5e5e5",
+        "padding_top": 18,
+        "padding_bottom": 18
+      }
+    },
+    "drogo_trust_badges_jEHfLt": {
+      "type": "drogo-trust-badges",
+      "blocks": {
+        "avatar_nxW9bA": {
+          "type": "avatar",
+          "settings": {
+            "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
+          }
+        },
+        "avatar_e6DEpq": {
+          "type": "avatar",
+          "settings": {
+            "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
+          }
+        },
+        "avatar_zgafPH": {
+          "type": "avatar",
+          "settings": {
+            "avatar": "shopify://shop_images/pexels-photo-28114093.avif"
+          }
+        }
+      },
+      "block_order": [
+        "avatar_nxW9bA",
+        "avatar_e6DEpq",
+        "avatar_zgafPH"
       ],
       "name": "Drogo: Customer trust",
       "settings": {
@@ -304,7 +371,7 @@
       ],
       "name": "Shop by category",
       "settings": {
-        "heading": "Shop by Category",
+        "heading": "Explore Category",
         "subheading": "",
         "image_metafield_namespace": "custom",
         "image_metafield_key": "category_image",
@@ -395,8 +462,8 @@
       ],
       "name": "Product series",
       "settings": {
-        "eyebrow": "Shop Your Need",
-        "heading": "Your Posture. Our Obsession. Find Yours",
+        "eyebrow": "Shop Gaming Chairs",
+        "heading": "Enter the Drogo Gaming Zone",
         "description": "",
         "display_mode": "tabbed",
         "show_navigation": true,
@@ -445,12 +512,12 @@
       "type": "drogo-certification-banner",
       "name": "Drogo cert banner",
       "settings": {
-        "subheading": "Made to last",
-        "heading": "BIFMA certified. Twice.",
-        "description": "Our products are BIFMA certified meeting the highest international standards and a warranty to support years of everyday work.",
+        "subheading": "BIFMA | SGS | 3 Years Warranty",
+        "heading": "Trust That’s Got Your Back. Guaranteed.",
+        "description": "BIFMA-Certified Quality. Built for Durability. Backed by Warranty.",
         "badge_one": "SGS",
         "badge_two": "BIFMA",
-        "warranty_text": "3 Years Warranty",
+        "warranty_text": "5 Years Warranty",
         "button_label": "View certificates",
         "button_link": "",
         "padding_top": 20,
@@ -482,8 +549,8 @@
       ],
       "name": "Product series",
       "settings": {
-        "eyebrow": "Shop Your Need",
-        "heading": "Your Posture. Our Obsession. Find Yours",
+        "eyebrow": "Shop Office Chairs",
+        "heading": "Designed for the Way You Perform",
         "description": "",
         "display_mode": "carousel",
         "show_navigation": true,
@@ -704,7 +771,7 @@
       "name": "Drogo flip reviews",
       "settings": {
         "eyebrow": "",
-        "heading": "What our family experiences",
+        "heading": "Talk of the Chair.",
         "description": "<p>Real People. Real Reviews.</p>",
         "content_width": 1400,
         "header_width": 900,
@@ -936,7 +1003,7 @@
           "type": "collection",
           "settings": {
             "collection": "best-for-work",
-            "title": "Best for work",
+            "title": "Gamer’s Favourites",
             "link": "",
             "show_button": true,
             "button_label": "Explore"
@@ -946,7 +1013,7 @@
           "type": "collection",
           "settings": {
             "collection": "",
-            "title": "",
+            "title": "Work Zone",
             "link": "",
             "show_button": true,
             "button_label": "Explore"
@@ -956,7 +1023,7 @@
           "type": "collection",
           "settings": {
             "collection": "",
-            "title": "",
+            "title": "Just Relax",
             "link": "",
             "show_button": true,
             "button_label": "Explore"
@@ -966,7 +1033,7 @@
           "type": "collection",
           "settings": {
             "collection": "",
-            "title": "",
+            "title": "Focus Mode",
             "link": "",
             "show_button": true,
             "button_label": "Explore"
@@ -992,8 +1059,8 @@
       ],
       "name": "Drogo: Curated collections",
       "settings": {
-        "eyebrow": "Curated Collections",
-        "heading": "Discover Our Best Picks",
+        "eyebrow": "Checkout Bestsellers ",
+        "heading": "Drogo’s The Most Wanted ",
         "description": "",
         "metafield_namespace": "custom",
         "metafield_key": "transparent_image",
@@ -1459,6 +1526,7 @@
   "order": [
     "drogo_hero_banner_MQcrjA",
     "drogo_trust_badges_64B9zb",
+    "drogo_trust_badges_jEHfLt",
     "drogo_shop_by_category_mpgzbV",
     "drogo_product_series_F8bzYj",
     "drogo_certification_banner_yUi7nr",
