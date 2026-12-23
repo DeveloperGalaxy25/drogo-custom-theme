@@ -91,10 +91,10 @@
         "card_border": "#f6532c",
         "card_hover_background": "#e94a26",
         "card_hover_border": "#e94a26",
-        "card_description_color": "#ffffff",
+        "card_description_color": "#111111",
         "icon_color": "#ffffff",
         "heading_color": "#24242b",
-        "title_color": "#ffffff",
+        "title_color": "#111111",
         "description_color": "#ffffff",
         "arrow_background": "#ffffff",
         "arrow_color": "#f6532c",
@@ -156,13 +156,13 @@
         "show_view_all": true,
         "view_all_label": "View All Blogs",
         "view_all_background": "#ffffff",
-        "view_all_color": "#f25a2f",
+        "view_all_color": "#b84223",
         "show_mobile_controls": true,
         "arrow_size": 42,
         "mobile_arrow_size": 38,
         "background_color": "#ffffff",
         "text_color": "#111111",
-        "secondary_color": "#777777"
+        "secondary_color": "#757575"
       }
     },
     "drogo_footer": {

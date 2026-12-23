@@ -66,3 +66,30 @@ The two product-series cards used the generic `46vw` size hint even though their
 The mobile report also identified unused JavaScript from Amplitude and Razorpay app scripts. Those scripts are injected by the storefront/apps and affect analytics and Magic Checkout behavior, so this theme-only pass leaves their loading untouched. The reports show the LCP request delay and TTFB together account for substantially more time than the hero transfer; improving those requires fresh storefront measurements and investigation of app/theme bootstrap and server response. The report results above are baseline measurements; no post-change Lighthouse run has been performed, so no improvement is claimed yet.
 
 Validation after this follow-up: Shopify Theme Check passes across 500 files with 77 warnings and no errors; `git diff --check` and `node --check assets/drogo-product-series.js` pass.
+
+## Collection Lighthouse follow-up
+
+The supplied collection reports target `/collections/all-products` on December 23, 2026. Desktop scored 0.88 Performance, 0.86 Accessibility, 0.96 Best Practices, 0.69 SEO, and 0.75 Agentic Browsing. Mobile scored 0.70 Performance, 0.86 Accessibility, 0.96 Best Practices, 0.69 SEO, and 0.75 Agentic Browsing. Desktop LCP was 1.8 s; mobile LCP was 4.8 s. Best Practices was left untouched because it already exceeds the requested threshold.
+
+### Changes applied
+
+- The first collection card image is now explicitly preloaded through Shopify's `image_tag` while retaining eager loading and high fetch priority. Later cards keep lazy loading.
+- Collection filtering, sorting, and infinite-scroll behavior moved from an inline section script into the cached, deferred `assets/drogo-main-collection.js` asset. The script cleans up listeners, requests, and observers when Shopify unloads a section, and can initialize again after an editor reload.
+- Added an accessible name to the collection sort select. In the Shopify preview host, the preview-injected `#PBarNextFrame` iframe receives a descriptive title for the frame-title audit.
+- Corrected the low-contrast theme defaults identified by the report: product-card CTA, discount, feature text, compare price, blog date/excerpt, View All link, collection secondary text, and Why Choose card text. Existing collection/footer settings were updated so the active template uses the corrected values too.
+- Product-card swatch controls now have 24px hit areas while keeping their visible color dots compact; keyboard focus is visible.
+- Removed an explicit article-card accessible name that hid the card's other visible text from its accessible name calculation.
+
+### Report findings intentionally left to their source
+
+- SEO's failing `is-crawlable` audit comes from Shopify's `noindex,nofollow` preview response. Removing that protection would expose a development theme to indexing, so the preview configuration was not changed. Run SEO Lighthouse against the public canonical storefront URL for a meaningful production score.
+- Agentic Browsing failures also reflect preview behavior and third-party storefront tooling. The collection sort control and preview frame issues identified in the report were addressed where theme code can safely name them.
+- Best Practices scored 0.96 on both reports and was not changed. Console errors and failed cache headers came from Shopify preview/app requests.
+- Mobile's long main-thread work and unused-script findings include Shopify Web Pixels, analytics/session replay, and Razorpay Magic Checkout. These scripts affect measurement and payment behavior; they were not delayed or removed in this theme-only pass.
+- The reports' image-byte savings estimate conflicted with the reported device scale factor and rendered widths, so no additional image downscaling was applied without verifying the actual storefront image choice.
+
+### Validation and measurement status
+
+- `shopify theme check --path . --json`: exit code 0, 500 files inspected, 77 warnings, 0 errors. The warning count matches the repository's documented baseline.
+- `node --check assets/drogo-main-collection.js` and `node --check assets/drogo-product-series.js`: passed.
+- A post-change Lighthouse run was not available in this workspace. No score improvement is claimed; re-run the same desktop and mobile collection audits after deploying the preview changes, and use the public canonical URL for SEO.

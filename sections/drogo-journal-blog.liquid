@@ -23,10 +23,10 @@
             endif
           %}
           <article class="djb__item" data-djb-item>
-            <a class="djb__card" href="{{ article.url }}" aria-label="{{ article.title | escape }}">
+            <a class="djb__card" href="{{ article.url }}">
               <div class="djb__media">
                 {% if djb_image != blank %}
-                  {{ djb_image | image_url: width: 1000 | image_tag: loading: 'lazy', widths: '240,360,480,640,800,1000', sizes: '(max-width: 749px) calc(100vw - 32px), (max-width: 989px) 46vw, 24vw', class: 'djb__image', alt: article.title }}
+                  {{ djb_image | image_url: width: 1000 | image_tag: loading: 'lazy', widths: '240,360,480,640,800,1000', sizes: '(max-width: 749px) calc(100vw - 32px), (max-width: 989px) 46vw, 24vw', class: 'djb__image', alt: '' }}
                 {% else %}
                   {{ 'image' | placeholder_svg_tag: 'djb__image djb__image--placeholder' }}
                 {% endif %}
@@ -142,7 +142,7 @@
   -webkit-box-orient: vertical; -webkit-line-clamp: 3;
 }
 #DrogoJournalBlog-{{ section.id }} .djb__date {
-  align-self: flex-end; margin: auto 0 0; color: #929292; font-size: 10px; line-height: 1.2;
+  align-self: flex-end; margin: auto 0 0; color: #6f6f6f; font-size: 10px; line-height: 1.2;
 }
 #DrogoJournalBlog-{{ section.id }} .djb__controls {
   display: {% if section.settings.desktop_horizontal_scroll and section.settings.show_desktop_controls %}flex{% else %}none{% endif %};
@@ -715,7 +715,7 @@
       "type": "color",
       "id": "view_all_color",
       "label": "View All text",
-      "default": "#1673E6"
+      "default": "#B84223"
     },
     {
       "type": "checkbox",
@@ -759,7 +759,7 @@
       "type": "color",
       "id": "secondary_color",
       "label": "Secondary text",
-      "default": "#777777"
+      "default": "#757575"
     }
   ],
   "presets": [

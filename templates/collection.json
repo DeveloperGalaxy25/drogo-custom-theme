@@ -150,7 +150,7 @@
         "card_background": "#f7f8fa",
         "product_card_body_background": "#ffffff",
         "text_color": "#171717",
-        "muted_color": "#777777",
+        "muted_color": "#757575",
         "accent_color": "#f4512a",
         "padding_top": 0,
         "padding_bottom": 0,
@@ -202,7 +202,7 @@
         "background": "#FFFFFF",
         "card_background": "#F7F7F7",
         "text_color": "#111111",
-        "muted_color": "#777777",
+        "muted_color": "#757575",
         "accent_color": "#F4512A",
         "padding_top": 28,
         "padding_bottom": 28
