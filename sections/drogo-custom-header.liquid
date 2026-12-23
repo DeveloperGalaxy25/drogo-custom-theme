@@ -51,15 +51,15 @@
       <div class="dch-actions">
         <button class="dch-icon-btn" type="button" data-drogo-search-toggle aria-controls="DrogoSearchExperience" aria-expanded="false" aria-label="Open search">{{ 'icon-search.svg' | inline_asset_content }}</button>
         {% if shop.customer_accounts_enabled %}<a class="dch-icon-btn" href="{{ routes.account_url }}" aria-label="Account">{{ 'icon-account.svg' | inline_asset_content }}</a>{% endif %}
-        {% if settings.cart_type == 'drawer' and template.name != 'cart' %}<button class="dch-icon-btn dch-cart" type="button" on:click="#cart-drawer/toggle" aria-haspopup="dialog" aria-controls="cart-drawer" aria-label="Cart">{{ 'icon-cart.svg' | inline_asset_content }}{% render 'cart-bubble' %}</button>{% else %}<a class="dch-icon-btn dch-cart" href="{{ routes.cart_url }}" aria-label="Cart">{{ 'icon-cart.svg' | inline_asset_content }}{% render 'cart-bubble' %}</a>{% endif %}
+        {% if settings.cart_type == 'drawer' and template.name != 'cart' %}<button class="dch-icon-btn dch-cart" type="button" data-dch-cart-trigger data-cart-url="{{ routes.cart_url }}" aria-haspopup="dialog" aria-controls="cart-drawer" aria-label="Cart">{{ 'icon-cart.svg' | inline_asset_content }}{% render 'cart-bubble' %}</button>{% else %}<a class="dch-icon-btn dch-cart" href="{{ routes.cart_url }}" aria-label="Cart">{{ 'icon-cart.svg' | inline_asset_content }}{% render 'cart-bubble' %}</a>{% endif %}
       </div>
     </div>
   </div>
   <div class="dch-mobile">
     <div class="dch-mobile-bar">
       <button type="button" class="dch-icon-btn dch-menu-open" data-dch-open aria-expanded="false" aria-label="Open menu"><span class="dch-hamburger"></span></button>
-      <a class="dch-logo" href="{{ section.settings.logo_link | default: routes.root_url }}" aria-label="{{ shop.name | escape }}">{% if section.settings.logo %}{{ section.settings.logo | image_url: width: 360 | image_tag: widths: '100,160,240,360', loading: 'eager', decoding: 'async', alt: shop.name }}{% else %}<span>{{ shop.name }}</span>{% endif %}</a>
-      <div class="dch-actions"> <button class="dch-icon-btn" type="button" data-drogo-search-toggle aria-controls="DrogoSearchExperience" aria-expanded="false" aria-label="Open search">{{ 'icon-search.svg' | inline_asset_content }}</button>{% if settings.cart_type == 'drawer' and template.name != 'cart' %}<button class="dch-icon-btn dch-cart" type="button" on:click="#cart-drawer/toggle" aria-haspopup="dialog" aria-controls="cart-drawer" aria-label="Cart">{{ 'icon-cart.svg' | inline_asset_content }}{% render 'cart-bubble' %}</button>{% else %}<a class="dch-icon-btn dch-cart" href="{{ routes.cart_url }}" aria-label="Cart">{{ 'icon-cart.svg' | inline_asset_content }}{% render 'cart-bubble' %}</a>{% endif %}</div>
+      <a class="dch-logo" href="{{ section.settings.logo_link | default: routes.root_url }}" aria-label="{{ shop.name | escape }}">{% if section.settings.logo %}{{ section.settings.logo | image_url: width: 360 | image_tag: widths: '100,160,240,360', width: 150, height: 30, loading: 'eager', decoding: 'async', alt: shop.name }}{% else %}<span>{{ shop.name }}</span>{% endif %}</a>
+      <div class="dch-actions"> <button class="dch-icon-btn" type="button" data-drogo-search-toggle aria-controls="DrogoSearchExperience" aria-expanded="false" aria-label="Open search">{{ 'icon-search.svg' | inline_asset_content }}</button>{% if settings.cart_type == 'drawer' and template.name != 'cart' %}<button class="dch-icon-btn dch-cart" type="button" data-dch-cart-trigger data-cart-url="{{ routes.cart_url }}" aria-haspopup="dialog" aria-controls="cart-drawer" aria-label="Cart">{{ 'icon-cart.svg' | inline_asset_content }}{% render 'cart-bubble' %}</button>{% else %}<a class="dch-icon-btn dch-cart" href="{{ routes.cart_url }}" aria-label="Cart">{{ 'icon-cart.svg' | inline_asset_content }}{% render 'cart-bubble' %}</a>{% endif %}</div>
     </div>
     <div class="dch-drawer-backdrop" data-dch-backdrop hidden></div>
     <aside class="dch-mobile-drawer" data-dch-drawer aria-label="Mobile navigation" aria-hidden="true" inert>
@@ -73,7 +73,7 @@
             {% assign dch_mobile_manual_count = dch_mobile_manual_count | plus: 0 %}
             {% if dch_mobile_manual_count > 0 %}
               {% for tile in category_blocks %}{% if tile.settings.show_mobile %}
-                <a class="dch-mobile-category" href="{{ tile.settings.link | default: '#' }}">{% if tile.settings.image != blank %}{{ tile.settings.image | image_url: width: 320 | image_tag: loading: 'lazy', alt: tile.settings.title }}{% endif %}<span>{{ tile.settings.title | escape }}</span></a>
+                <a class="dch-mobile-category" href="{{ tile.settings.link | default: '#' }}">{% if tile.settings.image != blank %}{{ tile.settings.image | image_url: width: 240 | image_tag: widths: '80,120,160,240', sizes: '(max-width: 990px) 28vw, 76px', loading: 'lazy', alt: tile.settings.title }}{% endif %}<span>{{ tile.settings.title | escape }}</span></a>
               {% endif %}{% endfor %}
             {% else %}
               {% assign dch_mobile_menu = blank %}
@@ -89,7 +89,7 @@
                   {% assign dch_mobile_metafield_parts = 'custom.transparent_image' | split: '.' %}
                   {% assign dch_mobile_image_field = dch_mobile_resource.metafields[dch_mobile_metafield_parts[0]][dch_mobile_metafield_parts[1]] %}
                   {% assign dch_mobile_image = dch_mobile_image_field.value | default: dch_mobile_resource.image | default: dch_mobile_resource.featured_image %}
-                  <a class="dch-mobile-category" href="{{ dch_mobile_link.url }}">{% if dch_mobile_image != blank %}{{ dch_mobile_image | image_url: width: 320 | image_tag: loading: 'lazy', alt: dch_mobile_link.title }}{% endif %}<span>{{ dch_mobile_link.title | escape }}</span></a>
+                  <a class="dch-mobile-category" href="{{ dch_mobile_link.url }}">{% if dch_mobile_image != blank %}{{ dch_mobile_image | image_url: width: 240 | image_tag: widths: '80,120,160,240', sizes: '(max-width: 990px) 28vw, 76px', loading: 'lazy', alt: dch_mobile_link.title }}{% endif %}<span>{{ dch_mobile_link.title | escape }}</span></a>
                 {% endfor %}
               {% endif %}
             {% endif %}
@@ -141,7 +141,7 @@
                       {% if dch_mobile_combo_variant.compare_at_price > dch_mobile_combo_variant.price %}<span class="dch-combo-offer-card__mrp">MRP {{ dch_mobile_combo_variant.compare_at_price | money }}</span>{% endif %}
                       <span class="dch-combo-offer-card__price">Offer Price {{ dch_mobile_combo_variant.price | money }}</span>
                     </span>
-                    <span class="dch-combo-offer-card__media">{% if dch_mobile_combo_image != blank %}{{ dch_mobile_combo_image | image_url: width: 480 | image_tag: loading: 'lazy', alt: dch_mobile_combo_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}</span>
+                    <span class="dch-combo-offer-card__media">{% if dch_mobile_combo_image != blank %}{{ dch_mobile_combo_image | image_url: width: 320 | image_tag: widths: '160,240,320', sizes: '140px', loading: 'lazy', alt: dch_mobile_combo_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}</span>
                   </a>
                   {% endif %}
                 {% endfor %}
@@ -174,7 +174,7 @@
                       <span class="dch-combo-offer-card__copy">{% if combo_offer.settings.badge != blank %}<span class="dch-combo-offer-card__badge">{{ combo_offer.settings.badge | escape }}</span>{% endif %}<span class="dch-combo-offer-card__title">{{ combo_offer.settings.custom_title | default: dch_mobile_combo_product.title | escape }}</span>
                         {% assign dch_mobile_mrp = combo_offer.settings.mrp_text %}{% if dch_mobile_mrp == blank and dch_mobile_combo_variant.compare_at_price > dch_mobile_combo_variant.price %}{% assign dch_mobile_mrp = dch_mobile_combo_variant.compare_at_price | money %}{% endif %}{% if dch_mobile_mrp != blank %}<span class="dch-combo-offer-card__mrp">MRP {{ dch_mobile_mrp | escape }}</span>{% endif %}
                         {% assign dch_mobile_price = combo_offer.settings.offer_price %}{% if dch_mobile_price == blank %}{% assign dch_mobile_price = dch_mobile_combo_variant.price | money %}{% endif %}<span class="dch-combo-offer-card__price">Offer Price {{ dch_mobile_price | escape }}</span>
-                      </span><span class="dch-combo-offer-card__media">{% if dch_mobile_combo_image != blank %}{{ dch_mobile_combo_image | image_url: width: 480 | image_tag: loading: 'lazy', alt: dch_mobile_combo_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}</span>
+                      </span><span class="dch-combo-offer-card__media">{% if dch_mobile_combo_image != blank %}{{ dch_mobile_combo_image | image_url: width: 320 | image_tag: widths: '160,240,320', sizes: '140px', loading: 'lazy', alt: dch_mobile_combo_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}</span>
                     </a>
                   {% endif %}
                 {% endfor %}
@@ -218,7 +218,7 @@
                           {% if dch_mobile_product_variant.compare_at_price > dch_mobile_product_variant.price %}<span class="dch-combo-offer-card__mrp">MRP {{ dch_mobile_product_variant.compare_at_price | money }}</span>{% endif %}
                           <span class="dch-combo-offer-card__price">Offer Price {{ dch_mobile_product_variant.price | money }}</span>
                         </span>
-                        <span class="dch-combo-offer-card__media">{% if dch_mobile_product_image != blank %}{{ dch_mobile_product_image | image_url: width: 480 | image_tag: loading: 'lazy', alt: dch_mobile_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}</span>
+                        <span class="dch-combo-offer-card__media">{% if dch_mobile_product_image != blank %}{{ dch_mobile_product_image | image_url: width: 320 | image_tag: widths: '160,240,320', sizes: '140px', loading: 'lazy', alt: dch_mobile_product.title, class: 'dch-combo-offer-card__image' }}{% endif %}</span>
                       </a>
                     {% endif %}
                   {% endfor %}

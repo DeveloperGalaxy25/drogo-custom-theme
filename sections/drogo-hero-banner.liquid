@@ -34,7 +34,7 @@
       rel="preload"
       as="image"
       media="(max-width: 749px)"
-      imagesrcset="{{ first_mobile | image_url: width: 480 }} 480w, {{ first_mobile | image_url: width: 720 }} 720w, {{ first_mobile | image_url: width: 960 }} 960w, {{ first_mobile | image_url: width: 1200 }} 1200w"
+      imagesrcset="{{ first_mobile | image_url: width: 480 }} 480w, {{ first_mobile | image_url: width: 640 }} 640w, {{ first_mobile | image_url: width: 720 }} 720w"
       imagesizes="100vw"
       fetchpriority="high"
     >
@@ -115,9 +115,8 @@
                 media="(max-width: 749px)"
                 srcset="
                   {{ mobile_image | image_url: width: 480 }} 480w,
-                  {{ mobile_image | image_url: width: 720 }} 720w,
-                  {{ mobile_image | image_url: width: 960 }} 960w,
-                  {{ mobile_image | image_url: width: 1200 }} 1200w
+                  {{ mobile_image | image_url: width: 640 }} 640w,
+                  {{ mobile_image | image_url: width: 720 }} 720w
                 "
                 sizes="100vw"
               >
@@ -241,6 +240,9 @@
   transition: opacity {{ section.settings.transition_duration }}ms ease;
 }
 #DrogoHero-{{ section.id }} .drogo-hero__slide.is-active { opacity: 1; visibility: visible; z-index: 1; }
+/* Render the first hero frame immediately; keep transitions for later slide changes. */
+#DrogoHero-{{ section.id }}:not([data-ready]) .drogo-hero__slide,
+#DrogoHero-{{ section.id }}:not([data-ready]) .drogo-hero__slide.is-active { transition: none; }
 #DrogoHero-{{ section.id }} .drogo-hero__image {
   position: absolute;
   top: 0;
@@ -426,6 +428,9 @@
   const root = document.getElementById('DrogoHero-{{ section.id }}');
   if (!root || root.dataset.initialized === 'true') return;
   root.dataset.initialized = 'true';
+  // Avoid delaying the initial hero paint with the carousel's fade transition.
+  // Re-enable transitions after the browser has had a chance to paint the first frame.
+  requestAnimationFrame(() => requestAnimationFrame(() => root.setAttribute('data-ready', 'true')));
 
   const viewport = root.querySelector('.drogo-hero__viewport');
   const slides = [...root.querySelectorAll('[data-slide]')];

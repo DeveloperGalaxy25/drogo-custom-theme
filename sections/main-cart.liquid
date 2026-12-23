@@ -282,14 +282,20 @@
   }
   .drogo-cart__items .cart-items__media-container {
     display: block;
-    width: 100%;
+    /* The configured image size is an upper bound, not a fixed width.
+       This prevents the image from escaping its grid column on narrow screens. */
+    width: min(100%, var(--drogo-item-image-size, 132px));
+    max-width: 100%;
+    height: auto;
     aspect-ratio: 1 / 1;
-    width: var(--drogo-item-image-size, 132px);
-    height: var(--drogo-item-image-size, 132px);
-    max-height: var(--drogo-item-image-size, 132px);
     border-radius: var(--drogo-item-image-radius, 10px);
     overflow: hidden;
     background: transparent;
+  }
+  .drogo-cart__items .cart-items__media {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
   }
   .drogo-cart__items .cart-items__media-image {
     display: block;
@@ -407,7 +413,9 @@
     opacity: .72;
   }
   .drogo-cart--empty {
-    min-height: 360px;
+    /* Keep the empty-cart message visually centered in the available page area
+       on both mobile and desktop, without forcing a fixed pixel height. */
+    min-height: clamp(420px, 68svh, 760px);
     justify-content: center;
     align-items: center;
     text-align: center;
