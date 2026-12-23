@@ -2,16 +2,36 @@
   const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const scrollBehavior = () => prefersReducedMotion() ? 'auto' : 'smooth';
   const variantImageCache = new Map();
+  const variantImageWidths = [240, 280, 320, 400, 640, 960, 1200, 1800];
+
+  function getVariantImageSrcset(url) {
+    try {
+      const baseUrl = new URL(url, window.location.href);
+      return variantImageWidths.map(width => {
+        const candidateUrl = new URL(baseUrl.href);
+        candidateUrl.searchParams.set('width', String(width));
+        return `${candidateUrl.href} ${width}w`;
+      }).join(', ');
+    } catch (_) {
+      return '';
+    }
+  }
 
   // Start fetching a swatch image as soon as the shopper shows intent to select it.
   // Reuse the same promise on click so the image is not downloaded twice.
-  function preloadVariantImage(url, priority = 'low') {
+  function preloadVariantImage(url, priority = 'low', sizes = '') {
     if (!url) return Promise.resolve(null);
-    if (variantImageCache.has(url)) return variantImageCache.get(url);
+    const srcset = getVariantImageSrcset(url);
+    const cacheKey = srcset ? `${url}|${sizes}|${srcset}` : url;
+    if (variantImageCache.has(cacheKey)) return variantImageCache.get(cacheKey);
 
     const promise = new Promise((resolve, reject) => {
       const preload = new Image();
       preload.decoding = 'async';
+      if (srcset) {
+        preload.sizes = sizes;
+        preload.srcset = srcset;
+      }
       if ('fetchPriority' in preload) preload.fetchPriority = priority;
       preload.onload = async () => {
         try {
@@ -33,7 +53,7 @@
       }
     });
 
-    variantImageCache.set(url, promise);
+    variantImageCache.set(cacheKey, promise);
     // Keep the cache bounded on long collection pages.
     if (variantImageCache.size > 80) variantImageCache.delete(variantImageCache.keys().next().value);
     return promise;
@@ -197,7 +217,10 @@
       const swatch = event.target.closest('[data-dps-variant-swatch]');
       if (!swatch || !root.contains(swatch)) return;
       const imageUrl = swatch.dataset.variantImage;
-      if (imageUrl) preloadVariantImage(imageUrl, 'low').catch(() => {});
+      if (imageUrl) {
+        const image = swatch.closest('[data-dps-card]')?.querySelector('.dps-card-image');
+        preloadVariantImage(imageUrl, 'low', image?.sizes || '').catch(() => {});
+      }
     };
     root.addEventListener('pointerover', warmSwatchImage, { passive: true });
     root.addEventListener('focusin', warmSwatchImage);
@@ -218,16 +241,7 @@
       const image = card.querySelector('.dps-card-image');
       const imageLink = card.querySelector('.dps-card-image-link');
 
-      // When the card starts with custom.transparent_image, keep that cut-out
-      // image for the first swatch interaction. Later variant changes use the
-      // selected variant's own image. The marker is emitted by the card Liquid.
-      const hasTransparentImage = image?.dataset.dpsTransparentImage === 'true'
-        || card.dataset.dpsTransparentImage === 'true';
-      const firstSwatchInteraction = card.dataset.dpsFirstSwatchHandled !== 'true';
-      if (firstSwatchInteraction) card.dataset.dpsFirstSwatchHandled = 'true';
-
-      if (image && swatch.dataset.variantImage
-          && !(hasTransparentImage && firstSwatchInteraction)) {
+      if (image && swatch.dataset.variantImage) {
         const imageUrl = swatch.dataset.variantImage;
         const loader = card.querySelector('[data-dps-image-loading]');
         const requestId = String((Number(card.dataset.dpsImageRequest || 0) + 1));
@@ -239,12 +253,18 @@
         if (currentUrl !== imageUrl) {
           if (loader) loader.hidden = false;
           image.classList.add('is-loading-variant-image');
-          preloadVariantImage(imageUrl, 'high')
+          const imageSizes = image.sizes || '';
+          preloadVariantImage(imageUrl, 'high', imageSizes)
             .then(preloadedImage => {
               if (card.dataset.dpsImageRequest !== requestId || !preloadedImage) return;
+              if (preloadedImage.srcset) {
+                image.sizes = preloadedImage.sizes || imageSizes;
+                image.srcset = preloadedImage.srcset;
+              } else {
+                image.removeAttribute('srcset');
+                image.removeAttribute('sizes');
+              }
               image.src = imageUrl;
-              image.removeAttribute('srcset');
-              image.removeAttribute('sizes');
               image.alt = swatch.dataset.variantImageAlt || image.alt;
               image.dataset.dpsTransparentImage = 'false';
               image.classList.remove('is-loading-variant-image');

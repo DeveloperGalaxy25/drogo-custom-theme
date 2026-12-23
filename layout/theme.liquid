@@ -40,6 +40,11 @@
     {% endif %}
 
     {{ 'drogo-breadcrumbs.css' | asset_url | stylesheet_tag }}
+    {{ 'drogo-custom-header.css' | asset_url | stylesheet_tag }}
+    {% if request.page_type == 'index' or request.page_type == 'collection' or request.page_type == 'product' or request.page_type == 'list-collections' %}
+      {{ 'drogo-product-series.css' | asset_url | stylesheet_tag }}
+      <script src="{{ 'drogo-product-series.js' | asset_url }}" defer></script>
+    {% endif %}
     {{ content_for_header }}
   </head>
 
@@ -189,5 +194,27 @@
           }
         })();
       </script>
+
+      {% if request.host contains 'shopifypreview.com' %}
+        <script>
+          (() => {
+            const selector = '#PBarNextFrame';
+            const applyTitle = node => {
+              if (node.matches?.(selector) && !node.hasAttribute('title')) {
+                node.setAttribute('title', 'Shopify theme preview controls');
+              }
+              node.querySelectorAll?.(selector).forEach(frame => {
+                if (!frame.hasAttribute('title')) frame.setAttribute('title', 'Shopify theme preview controls');
+              });
+            };
+            applyTitle(document);
+            const observer = new MutationObserver(records => {
+              records.forEach(record => record.addedNodes.forEach(applyTitle));
+            });
+            observer.observe(document.documentElement, { childList: true, subtree: true });
+            window.addEventListener('pagehide', () => observer.disconnect(), { once: true });
+          })();
+        </script>
+      {% endif %}
   </body>
 </html>

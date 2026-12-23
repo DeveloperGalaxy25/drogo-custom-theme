@@ -86,6 +86,7 @@
             <div class="drogo-pain-points__accordion" role="list">
               {% for block in section.blocks %}
                 <article
+                  role="listitem"
                   class="drogo-pain-points__item{% if forloop.first %} is-active{% endif %}"
                   data-dpp-item
                   data-index="{{ forloop.index0 }}"

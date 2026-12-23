@@ -4,7 +4,7 @@
                   {% if dch_manual_categories_count > 0 %}
                     {% for tile in category_blocks %}{% if tile.settings.parent_menu == block.settings.label %}
                       <a class="dch-category-tile" href="{{ tile.settings.link | default: '#' }}">
-                         {% if tile.settings.image != blank %}{{ tile.settings.image | image_url: width: 500 | image_tag: loading: 'lazy', alt: tile.settings.title }}{% else %}<span class="dch-image-placeholder" aria-hidden="true"><span>✦</span></span>{% endif %}
+                         {% if tile.settings.image != blank %}{{ tile.settings.image | image_url: width: 240 | image_tag: widths: '80,120,160,240', sizes: '76px', loading: 'lazy', alt: tile.settings.title }}{% else %}<span class="dch-image-placeholder" aria-hidden="true"><span>✦</span></span>{% endif %}
                         <span>{{ tile.settings.title | escape }}</span>
                       </a>
                     {% endif %}{% endfor %}
@@ -15,7 +15,7 @@
                       {% assign dch_custom_image_field = menu_resource.metafields[dch_metafield_parts[0]][dch_metafield_parts[1]] %}
                       {% assign dch_menu_image = dch_custom_image_field.value | default: menu_resource.image | default: menu_resource.featured_image %}
                       <a class="dch-category-tile" href="{{ menu_link.url }}">
-                        {% if dch_menu_image != blank %}{{ dch_menu_image | image_url: width: 500 | image_tag: loading: 'lazy', alt: menu_link.title }}{% endif %}
+                        {% if dch_menu_image != blank %}{{ dch_menu_image | image_url: width: 240 | image_tag: widths: '80,120,160,240', sizes: '76px', loading: 'lazy', alt: menu_link.title }}{% endif %}
                         <span>{{ menu_link.title | escape }}</span>
                       </a>
                     {% endfor %}

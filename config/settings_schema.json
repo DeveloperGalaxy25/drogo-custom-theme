@@ -2049,6 +2049,419 @@
         "id": "product_card_carousel",
         "label": "t:settings.product_card_carousel",
         "default": true
+      },
+      {
+        "type": "header",
+        "content": "Global product card design"
+      },
+      {
+        "type": "checkbox",
+        "id": "dps_global_card_styles",
+        "label": "Enable global product card styling",
+        "default": true
+      },
+      {
+        "type": "color",
+        "id": "dps_card_background",
+        "label": "Card background",
+        "default": "#FFFFFF"
+      },
+      {
+        "type": "color",
+        "id": "dps_card_text",
+        "label": "Card text color",
+        "default": "#111111"
+      },
+      {
+        "type": "color",
+        "id": "dps_card_border_color",
+        "label": "Card border color",
+        "default": "#EAEAEA"
+      },
+      {
+        "type": "range",
+        "id": "dps_card_border_width",
+        "label": "Card border width",
+        "min": 0,
+        "max": 4,
+        "step": 1,
+        "unit": "px",
+        "default": 1
+      },
+      {
+        "type": "range",
+        "id": "dps_card_radius",
+        "label": "Card corner radius",
+        "min": 0,
+        "max": 28,
+        "step": 1,
+        "unit": "px",
+        "default": 14
+      },
+      {
+        "type": "select",
+        "id": "dps_card_shadow",
+        "label": "Card shadow",
+        "options": [
+          {
+            "value": "none",
+            "label": "None"
+          },
+          {
+            "value": "soft",
+            "label": "Soft"
+          },
+          {
+            "value": "medium",
+            "label": "Medium"
+          }
+        ],
+        "default": "none"
+      },
+      {
+        "type": "range",
+        "id": "dps_card_padding",
+        "label": "Card content padding",
+        "min": 0,
+        "max": 24,
+        "step": 1,
+        "unit": "px",
+        "default": 9
+      },
+      {
+        "type": "select",
+        "id": "dps_card_image_fit",
+        "label": "Product image fit",
+        "options": [
+          {
+            "value": "contain",
+            "label": "Contain"
+          },
+          {
+            "value": "cover",
+            "label": "Cover"
+          }
+        ],
+        "default": "contain"
+      },
+      {
+        "type": "color",
+        "id": "dps_card_title_color",
+        "label": "Product title color",
+        "default": "#111111"
+      },
+      {
+        "type": "range",
+        "id": "dps_card_title_size",
+        "label": "Product title size",
+        "min": 10,
+        "max": 24,
+        "step": 1,
+        "unit": "px",
+        "default": 16
+      },
+      {
+        "type": "select",
+        "id": "dps_card_title_weight",
+        "label": "Product title weight",
+        "options": [
+          {
+            "value": "400",
+            "label": "Regular"
+          },
+          {
+            "value": "500",
+            "label": "Medium"
+          },
+          {
+            "value": "600",
+            "label": "Semi-bold"
+          },
+          {
+            "value": "700",
+            "label": "Bold"
+          }
+        ],
+        "default": "600"
+      },
+      {
+        "type": "range",
+        "id": "dps_card_title_lines",
+        "label": "Product title maximum lines",
+        "min": 1,
+        "max": 4,
+        "step": 1,
+        "default": 2
+      },
+      {
+        "type": "color",
+        "id": "dps_card_price_color",
+        "label": "Price color",
+        "default": "#111111"
+      },
+      {
+        "type": "range",
+        "id": "dps_card_price_size",
+        "label": "Price font size",
+        "min": 10,
+        "max": 22,
+        "step": 1,
+        "unit": "px",
+        "default": 14
+      },
+      {
+        "type": "color",
+        "id": "dps_card_compare_color",
+        "label": "Compare-at price color",
+        "default": "#777777"
+      },
+      {
+        "type": "checkbox",
+        "id": "dps_card_show_swatches",
+        "label": "Show color swatches",
+        "default": true
+      },
+      {
+        "type": "range",
+        "id": "dps_card_swatch_size",
+        "label": "Swatch size",
+        "min": 8,
+        "max": 28,
+        "step": 1,
+        "unit": "px",
+        "default": 14
+      },
+      {
+        "type": "range",
+        "id": "dps_card_swatch_gap",
+        "label": "Swatch spacing",
+        "min": 0,
+        "max": 16,
+        "step": 1,
+        "unit": "px",
+        "default": 5
+      },
+      {
+        "type": "color",
+        "id": "dps_card_swatch_border",
+        "label": "Swatch border color",
+        "default": "#CCCCCC"
+      },
+      {
+        "type": "checkbox",
+        "id": "dps_card_show_product_tags",
+        "label": "Show product tags such as category labels (Drogo cards)",
+        "default": true
+      },
+      {
+        "type": "range",
+        "id": "dps_card_tag_limit",
+        "label": "Maximum product tags per card",
+        "min": 1,
+        "max": 5,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "type": "color",
+        "id": "dps_card_tag_background",
+        "label": "Product tag background",
+        "default": "#EEF3F8"
+      },
+      {
+        "type": "color",
+        "id": "dps_card_tag_text",
+        "label": "Product tag text",
+        "default": "#52718F"
+      },
+      {
+        "type": "range",
+        "id": "dps_card_tag_font_size",
+        "label": "Product tag font size",
+        "min": 8,
+        "max": 14,
+        "step": 1,
+        "unit": "px",
+        "default": 11
+      },
+      {
+        "type": "checkbox",
+        "id": "dps_card_show_features",
+        "label": "Show metafield feature chips (Drogo cards)",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "dps_card_show_rating",
+        "label": "Show product rating",
+        "default": true
+      },
+      {
+        "type": "color",
+        "id": "dps_card_rating_color",
+        "label": "Rating color",
+        "default": "#F5A623"
+      },
+      {
+        "type": "checkbox",
+        "id": "dps_card_show_discount",
+        "label": "Show discount badge",
+        "default": true
+      },
+      {
+        "type": "color",
+        "id": "dps_card_discount_background",
+        "label": "Discount badge background",
+        "default": "#19A83B"
+      },
+      {
+        "type": "color",
+        "id": "dps_card_discount_text",
+        "label": "Discount badge text",
+        "default": "#FFFFFF"
+      },
+      {
+        "type": "range",
+        "id": "dps_card_discount_radius",
+        "label": "Discount badge radius",
+        "min": 0,
+        "max": 20,
+        "step": 1,
+        "unit": "px",
+        "default": 10
+      },
+      {
+        "type": "checkbox",
+        "id": "dps_card_show_quick_add",
+        "label": "Show quick add button",
+        "default": true
+      },
+      {
+        "type": "color",
+        "id": "dps_card_quick_add_hover_background",
+        "label": "Quick add hover background",
+        "default": "#D94320"
+      },
+      {
+        "type": "range",
+        "id": "dps_card_quick_add_radius",
+        "label": "Quick add corner radius",
+        "min": 0,
+        "max": 24,
+        "step": 1,
+        "unit": "px",
+        "default": 7
+      },
+      {
+        "type": "range",
+        "id": "dps_card_quick_add_height",
+        "label": "Quick add minimum height",
+        "min": 28,
+        "max": 60,
+        "step": 2,
+        "unit": "px",
+        "default": 38
+      },
+      {
+        "type": "range",
+        "id": "dps_card_quick_add_font_size",
+        "label": "Quick add font size",
+        "min": 9,
+        "max": 16,
+        "step": 1,
+        "unit": "px",
+        "default": 11
+      },
+      {
+        "type": "select",
+        "id": "dps_card_quick_add_weight",
+        "label": "Quick add font weight",
+        "options": [
+          {
+            "value": "400",
+            "label": "Regular"
+          },
+          {
+            "value": "500",
+            "label": "Medium"
+          },
+          {
+            "value": "600",
+            "label": "Semi-bold"
+          },
+          {
+            "value": "700",
+            "label": "Bold"
+          }
+        ],
+        "default": "700"
+      },
+      {
+        "type": "checkbox",
+        "id": "dps_card_mobile_compact",
+        "label": "Use compact product cards on mobile",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "dps_card_show_image",
+        "label": "Show product image",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "dps_card_show_title",
+        "label": "Show product title",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "dps_card_show_price",
+        "label": "Show product price",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "dps_card_show_compare_price",
+        "label": "Show compare-at price",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "dps_card_show_preorder_badge",
+        "label": "Show preorder badge",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "dps_card_image_ratio",
+        "label": "Global image ratio (Drogo cards)",
+        "options": [
+          {
+            "value": "auto",
+            "label": "Use section setting"
+          },
+          {
+            "value": "1 / 1",
+            "label": "Square"
+          },
+          {
+            "value": "4 / 3",
+            "label": "Landscape"
+          },
+          {
+            "value": "3 / 4",
+            "label": "Portrait"
+          }
+        ],
+        "default": "auto"
+      },
+      {
+        "type": "text",
+        "id": "dps_card_excluded_tags",
+        "label": "Product tags to hide",
+        "default": "preorder, po, MetaobjectDrop",
+        "info": "Comma-separated tags hidden from Drogo product cards. Matching is case-insensitive."
       }
     ]
   },

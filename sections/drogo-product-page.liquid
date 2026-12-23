@@ -4,6 +4,7 @@
 {% endcomment %}
 {% assign current_variant = product.selected_or_first_available_variant %}
 {% assign first_media = product.selected_or_first_available_variant.featured_media | default: product.featured_media %}
+{% assign thumbnail_image_sizes = section.settings.thumbnail_width | append: 'px' %}
 <section id="DrogoPDP-{{ section.id }}" class="drogo-pdp" data-section-id="{{ section.id }}">
   <div class="drogo-pdp__layout">
     <div class="drogo-pdp__gallery" data-dp-gallery>
@@ -17,7 +18,9 @@
           {% for media in product.media %}
             <button class="drogo-pdp__thumb{% if media.id == first_media.id %} is-active{% endif %}" type="button" data-dp-thumb data-media-id="{{ media.id }}" aria-label="Show media {{ forloop.index }}">
               {% if media.preview_image %}
-                {{ media.preview_image | image_url: width: 180 | image_tag: loading: 'lazy', alt: media.alt | default: product.title }}
+                {% assign thumbnail_loading = 'lazy' %}
+                {% if media.id == first_media.id %}{% assign thumbnail_loading = 'eager' %}{% endif %}
+                {{ media.preview_image | image_url: width: 360 | image_tag: loading: thumbnail_loading, widths: '80,120,180,240,300,360', sizes: thumbnail_image_sizes, alt: media.alt | default: product.title }}
               {% endif %}
             </button>
           {% endfor %}
@@ -34,9 +37,15 @@
         </button>
         {% for media in product.media %}
           <div class="drogo-pdp__media{% if media.id == first_media.id %} is-active{% endif %}" data-dp-media data-media-id="{{ media.id }}" {% unless media.id == first_media.id %}hidden{% endunless %}>
+            {% assign main_media_loading = 'lazy' %}
+            {% assign main_media_fetchpriority = 'auto' %}
+            {% if media.id == first_media.id %}
+              {% assign main_media_loading = 'eager' %}
+              {% assign main_media_fetchpriority = 'high' %}
+            {% endif %}
             {% case media.media_type %}
               {% when 'image' %}
-                {{ media | image_url: width: 1800 | image_tag: loading: 'eager', fetchpriority: 'high', alt: media.alt | default: product.title }}
+                {{ media.preview_image | image_url: width: 1800 | image_tag: loading: main_media_loading, fetchpriority: main_media_fetchpriority, widths: '480,640,800,960,1200,1440,1800', sizes: '(min-width: 1440px) 830px, (min-width: 750px) 58vw, 100vw', alt: media.alt | default: product.title }}
               {% when 'video' %}
                 {{ media | video_tag: controls: true, image_size: '1200x' }}
               {% when 'external_video' %}
@@ -96,7 +105,7 @@
               {% when 'emi_badge' %}
                 {% capture emi_badge_content %}
                   {% if block.settings.show_icon %}
-                    <span class="drogo-pdp__emi-icon" aria-hidden="true">{% if block.settings.icon != blank %}{{ block.settings.icon | image_url: width: 80 | image_tag: loading: 'lazy', alt: '' }}{% else %}◷{% endif %}</span>
+                    <span class="drogo-pdp__emi-icon" aria-hidden="true">{% if block.settings.icon != blank %}{{ block.settings.icon | image_url: width: 60 | image_tag: widths: '20,40,60', sizes: '20px', loading: 'lazy', alt: '' }}{% else %}◷{% endif %}</span>
                   {% endif %}
                   <span class="drogo-pdp__emi-copy">
                     {% if block.settings.prefix != blank %}<span>{{ block.settings.prefix | escape }}</span>{% endif %}
@@ -117,7 +126,7 @@
               {% when 'upi_offer' %}
                 {% capture upi_markup %}
                   <span class="drogo-pdp__upi-icon" aria-hidden="true">
-                    {% if block.settings.show_icon %}{% if block.settings.icon != blank %}{{ block.settings.icon | image_url: width: 96 | image_tag: loading: 'lazy', alt: '' }}{% else %}<span>％</span>{% endif %}{% endif %}
+                    {% if block.settings.show_icon %}{% if block.settings.icon != blank %}{{ block.settings.icon | image_url: width: 144 | image_tag: widths: '42,84,126,144', sizes: '(max-width: 749px) 42px, 48px', loading: 'lazy', alt: '' }}{% else %}<span>％</span>{% endif %}{% endif %}
                   </span>
                   <span class="drogo-pdp__upi-copy">
                     {% if block.settings.prefix != blank %}<span>{{ block.settings.prefix | escape }}</span>{% endif %}
@@ -202,7 +211,7 @@
                     {% if block.settings[title_key] != blank or block.settings[copy_key] != blank %}
                       <div>
                         {% if block.settings[icon_image_key] != blank %}
-                          <span class="drogo-pdp__benefits-icon" aria-hidden="true">{{ block.settings[icon_image_key] | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}</span>
+                          <span class="drogo-pdp__benefits-icon" aria-hidden="true">{{ block.settings[icon_image_key] | image_url: width: 84 | image_tag: widths: '28,56,84', sizes: '28px', loading: 'lazy', alt: '' }}</span>
                         {% elsif block.settings[icon_svg_key] != blank %}
                           <span class="drogo-pdp__benefits-icon" aria-hidden="true">{{ block.settings[icon_svg_key] }}</span>
                         {% elsif block.settings[icon_key] != blank %}
@@ -215,9 +224,12 @@
                   {% endfor %}
                 </div>
               {% when 'trust_benefit' %}
+                {% assign trust_icon_size = block.settings.icon_size | default: 44 %}
+                {% assign trust_icon_size_mobile = block.settings.icon_size_mobile | default: 38 %}
+                {% capture trust_icon_sizes %}(max-width: 749px) {{ trust_icon_size_mobile }}px, {{ trust_icon_size }}px{% endcapture %}
                 <div class="drogo-pdp__benefit-item" style="--dp-benefit-bg:{{ block.settings.background }};--dp-benefit-border:{{ block.settings.border }};--dp-benefit-icon-size:{{ block.settings.icon_size }}px;--dp-benefit-icon-size-mobile:{{ block.settings.icon_size_mobile }}px;--dp-benefit-title-size:{{ block.settings.title_size }}px;--dp-benefit-title-size-mobile:{{ block.settings.title_size_mobile }}px;--dp-benefit-copy-size:{{ block.settings.copy_size }}px;--dp-benefit-copy-size-mobile:{{ block.settings.copy_size_mobile }}px;--dp-benefit-title-color:{{ block.settings.title_color }};--dp-benefit-copy-color:{{ block.settings.copy_color }};--dp-benefit-padding:{{ block.settings.padding }}px;--dp-benefit-padding-mobile:{{ block.settings.padding_mobile }}px;--dp-benefit-radius:{{ block.settings.radius }}px;--dp-benefit-border-width:{{ block.settings.border_width }}px;--dp-benefit-align:{{ block.settings.alignment }};--dp-benefit-text-align:{% if block.settings.alignment == 'flex-start' %}left{% elsif block.settings.alignment == 'flex-end' %}right{% else %}center{% endif %}">
                   {% if block.settings.icon_image != blank %}
-                    <span class="drogo-pdp__benefit-icon" aria-hidden="true">{{ block.settings.icon_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}</span>
+                    <span class="drogo-pdp__benefit-icon" aria-hidden="true">{{ block.settings.icon_image | image_url: width: 300 | image_tag: widths: '48,72,96,120,160,200,240,300', sizes: trust_icon_sizes, loading: 'lazy', alt: '' }}</span>
                   {% elsif block.settings.icon_svg != blank %}
                     <span class="drogo-pdp__benefit-icon" aria-hidden="true">{{ block.settings.icon_svg }}</span>
                   {% elsif block.settings.icon_fallback != blank %}
@@ -263,7 +275,9 @@
                     >
                       <span class="drogo-pdp__support-icon" aria-hidden="true">
                         {% if block.settings.whatsapp_icon != blank %}
-                          {{ block.settings.whatsapp_icon | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
+                          {% assign wa_icon_size_mobile = block.settings.whatsapp_icon_size_mobile | default: 28 %}
+                          {% capture wa_icon_sizes %}(max-width: 749px) {{ wa_icon_size_mobile }}px, {{ wa_icon_size }}px{% endcapture %}
+                          {{ block.settings.whatsapp_icon | image_url: width: 192 | image_tag: widths: '28,42,56,84,112,140,168,192', sizes: wa_icon_sizes, loading: 'lazy', alt: '' }}
                         {% else %}
                           {{ block.settings.whatsapp_icon_fallback | default: '●' | escape }}
                         {% endif %}
@@ -294,7 +308,9 @@
                     >
                       <span class="drogo-pdp__support-icon" aria-hidden="true">
                         {% if block.settings.bulk_icon != blank %}
-                          {{ block.settings.bulk_icon | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
+                          {% assign bulk_icon_size_mobile = block.settings.bulk_icon_size_mobile | default: 36 %}
+                          {% capture bulk_icon_sizes %}(max-width: 749px) {{ bulk_icon_size_mobile }}px, {{ bulk_icon_size }}px{% endcapture %}
+                          {{ block.settings.bulk_icon | image_url: width: 192 | image_tag: widths: '28,42,56,84,112,140,168,192', sizes: bulk_icon_sizes, loading: 'lazy', alt: '' }}
                         {% else %}
                           {{ block.settings.bulk_icon_fallback | default: '▣' | escape }}
                         {% endif %}
@@ -323,7 +339,9 @@
                               {% if block.settings[highlight_text_key] != blank %}
                                 <span class="drogo-pdp__highlight-item">
                                   {% if block.settings[highlight_icon_key] != blank %}
-                                    <span class="drogo-pdp__highlight-icon" aria-hidden="true">{{ block.settings[highlight_icon_key] | image_url: width: 96 | image_tag: loading: 'lazy', alt: '' }}</span>
+                                    {% assign highlight_icon_size = block.settings.icon_size | default: 18 %}
+                                    {% assign highlight_icon_sizes = highlight_icon_size | append: 'px' %}
+                                    <span class="drogo-pdp__highlight-icon" aria-hidden="true">{{ block.settings[highlight_icon_key] | image_url: width: 120 | image_tag: widths: '18,36,54,72,96,120', sizes: highlight_icon_sizes, loading: 'lazy', alt: '' }}</span>
                                   {% elsif block.settings[highlight_symbol_key] != blank %}
                                     <span class="drogo-pdp__highlight-icon drogo-pdp__highlight-icon--symbol" aria-hidden="true">{{ block.settings[highlight_symbol_key] | escape }}</span>
                                   {% endif %}
@@ -461,7 +479,7 @@
                               aria-label="{% if combo_variant.available %}Add {{ combo_product.title | escape }} to bundle{% else %}{{ combo_product.title | escape }} is currently unavailable and cannot be added to the bundle{% endif %}"
                             >
                             {% if combo_display_image %}
-                              {{ combo_display_image | image_url: width: 360 | image_tag: loading: 'lazy', alt: combo_product.title, class: 'drogo-pdp__combo-image' }}
+                              {{ combo_display_image | image_url: width: 204 | image_tag: widths: '68,136,204', sizes: '(max-width: 749px) 66px, 68px', loading: 'lazy', alt: combo_product.title, class: 'drogo-pdp__combo-image' }}
                             {% else %}
                               <span class="drogo-pdp__combo-placeholder" aria-hidden="true"></span>
                             {% endif %}

@@ -36,7 +36,7 @@
           "type": "benefit",
           "settings": {
             "icon": "warranty",
-            "title": "3 year warranty*",
+            "title": "5 year warranty*",
             "description": "Long-term Peace Of Mind.",
             "link": ""
           }
@@ -156,13 +156,13 @@
         "show_view_all": true,
         "view_all_label": "View All Blogs",
         "view_all_background": "#ffffff",
-        "view_all_color": "#f25a2f",
+        "view_all_color": "#b84223",
         "show_mobile_controls": true,
         "arrow_size": 42,
         "mobile_arrow_size": 38,
         "background_color": "#ffffff",
         "text_color": "#111111",
-        "secondary_color": "#777777"
+        "secondary_color": "#757575"
       }
     },
     "drogo_footer": {
@@ -402,11 +402,91 @@
         "utility_border_color": "#d8d8d8",
         "background_overlay": 70
       }
+    },
+    "drogo_mobile_navigation_XQ6xPN": {
+      "type": "drogo-mobile-navigation",
+      "blocks": {
+        "nav_item_NExDmg": {
+          "type": "nav_item",
+          "settings": {
+            "icon": "home",
+            "label": "Home",
+            "link": "",
+            "active": false,
+            "custom_svg": ""
+          }
+        },
+        "nav_item_bwLzEn": {
+          "type": "nav_item",
+          "settings": {
+            "icon": "categories",
+            "label": "Categories",
+            "link": "shopify://collections",
+            "active": false,
+            "custom_svg": ""
+          }
+        },
+        "nav_item_Kdkxex": {
+          "type": "nav_item",
+          "settings": {
+            "icon": "offers",
+            "label": "Offers",
+            "link": "",
+            "active": false,
+            "custom_svg": ""
+          }
+        },
+        "nav_item_PfYdUN": {
+          "type": "nav_item",
+          "settings": {
+            "icon": "bestsellers",
+            "label": "Bestsellers",
+            "link": "shopify://collections/best-seller",
+            "active": false,
+            "custom_svg": ""
+          }
+        },
+        "nav_item_D9LfDM": {
+          "type": "nav_item",
+          "settings": {
+            "icon": "account",
+            "label": "Account",
+            "link": "shopify://pages/rzp-account",
+            "active": false,
+            "custom_svg": ""
+          }
+        }
+      },
+      "block_order": [
+        "nav_item_NExDmg",
+        "nav_item_bwLzEn",
+        "nav_item_Kdkxex",
+        "nav_item_PfYdUN",
+        "nav_item_D9LfDM"
+      ],
+      "name": "Drogo mobile navigation",
+      "settings": {
+        "accessibility_label": "Mobile navigation",
+        "desktop_breakpoint": 990,
+        "bar_height": 66,
+        "icon_size": 24,
+        "label_size": 12,
+        "label_weight": "400",
+        "background_color": "#FFFFFF",
+        "border_color": "#EAEAEA",
+        "icon_color": "#999999",
+        "label_color": "#8C8C8C",
+        "active_icon_color": "#F25A2F",
+        "active_label_color": "#F25A2F",
+        "shadow_opacity": 5,
+        "z_index": 50
+      }
     }
   },
   "order": [
     "drogo_why_choose_pdJ34e",
     "drogo_journal_blog_8fVYpg",
-    "drogo_footer"
+    "drogo_footer",
+    "drogo_mobile_navigation_XQ6xPN"
   ]
 }

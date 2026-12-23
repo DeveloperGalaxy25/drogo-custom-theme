@@ -22,7 +22,7 @@
         "text_color": "{{ settings.color_palette.foreground }}",
         "muted_color": "#999999",
         "border_color": "{{ settings.color_palette.color3 }}",
-        "button_color": "#F24A2F",
+        "button_color": "#f24a2f",
         "button_text_color": "{{ settings.color_palette.background }}"
       }
     },
@@ -31,6 +31,7 @@
       "blocks": {
         "help": {
           "type": "contact_action",
+          "disabled": true,
           "settings": {
             "icon": "help",
             "title": "Help Center",
@@ -47,7 +48,7 @@
             "title": "WhatsApp",
             "description": "Chat with our support team - no bots, just helpful humans",
             "link_label": "Let's chat",
-            "link": "",
+            "link": "https://wa.me/917358110278?text=Hi Drogo!",
             "external": false
           }
         },
@@ -56,7 +57,7 @@
           "settings": {
             "icon": "phone",
             "title": "Call Us Here",
-            "description": "You can reach out to us Mon - Sat between 10:00 AM - 07:00 PM",
+            "description": "You can reach out to us Mon - Sat between 10:00 AM - 06:30 PM",
             "link_label": "Call Now",
             "link": "",
             "external": false
@@ -69,12 +70,13 @@
             "title": "Track Your Order",
             "description": "Track your order seamlessly, every step of the way.",
             "link_label": "Track",
-            "link": "",
-            "external": false
+            "link": "shopify://pages/order-tracking",
+            "external": true
           }
         },
         "store": {
           "type": "contact_action",
+          "disabled": true,
           "settings": {
             "icon": "store",
             "title": "Contact Drogo",
@@ -110,7 +112,7 @@
         "store_phone": "+91 73581 12078",
         "email_label": "Email",
         "store_email": "care@drogo.in",
-        "hours": "Working Hours - 10:00 AM - 07:00 PM\nSunday Closed",
+        "hours": "Working Hours - 10:00 AM - 06:30 PM\nSunday Closed",
         "service_heading": "Connect with Drogo Customer Service",
         "service_phone": "+91 73581 12078",
         "service_email": "care@drogo.in",

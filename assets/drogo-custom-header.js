@@ -4,6 +4,21 @@
     root.dataset.dchInitialized = 'true';
     const navItems = [...root.querySelectorAll('.dch-nav-item')];
 
+    // Open Horizon's native cart drawer directly from the custom header.
+    // Avoid relying on delegated `on:click` handling for this custom section.
+    root.querySelectorAll('[data-dch-cart-trigger]').forEach((button) => {
+      button.addEventListener('click', (event) => {
+        event.preventDefault();
+        const cartDrawer = document.getElementById('cart-drawer');
+        if (cartDrawer && typeof cartDrawer.toggle === 'function') {
+          cartDrawer.toggle();
+          return;
+        }
+        const cartUrl = button.getAttribute('data-cart-url');
+        if (cartUrl) window.location.assign(cartUrl);
+      });
+    });
+
     // Desktop combo-offer carousel controls.
     root.querySelectorAll('[data-dch-combo-desktop-carousel]').forEach((carousel) => {
       const track = carousel.querySelector('[data-dch-combo-track-desktop]');
