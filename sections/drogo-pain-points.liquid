@@ -85,7 +85,7 @@
           <div class="drogo-pain-points__left">
             <div class="drogo-pain-points__accordion" role="list">
               {% for block in section.blocks %}
-                <article
+                <div
                   role="listitem"
                   class="drogo-pain-points__item{% if forloop.first %} is-active{% endif %}"
                   data-dpp-item
@@ -117,7 +117,7 @@
                       <div class="drogo-pain-points__description rte">{{ block.settings.description }}</div>
                     {% endif %}
                   </div>
-                </article>
+                </div>
               {% endfor %}
             </div>
 
