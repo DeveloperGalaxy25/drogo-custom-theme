@@ -89,6 +89,15 @@
     "variant_button_radius": 14,
     "variant_button_width": "equal-width-buttons",
     "content_for_index": [],
+    "blocks": {
+      "1990815452989453926": {
+        "type": "shopify://apps/ryviu-product-reviews/blocks/ryviu-js/807ad6ed-1a6a-4559-abea-ed062858d9da",
+        "disabled": false,
+        "settings": {
+          "lazy_load": false
+        }
+      }
+    },
     "color_palette": {
       "background": "#ffffff",
       "foreground": "#000000",
