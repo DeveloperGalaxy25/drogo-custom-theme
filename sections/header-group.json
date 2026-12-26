@@ -179,7 +179,7 @@
           "settings": {
             "parent_menu": "All Categories",
             "image": "shopify://shop_images/dgc205.png",
-            "title": "Category",
+            "title": "Gaming Chairs",
             "link": "",
             "show_mobile": true
           }
@@ -189,7 +189,7 @@
           "settings": {
             "parent_menu": "All Categories",
             "image": "shopify://shop_images/dgc205.png",
-            "title": "Category",
+            "title": "Office Chairs",
             "link": "",
             "show_mobile": true
           }
@@ -447,7 +447,7 @@
             "parent_menu": "Offers",
             "title": "Explore Deals",
             "link": "",
-            "card_color": "#F9B731",
+            "card_color": "#f9b731",
             "text_color": "#ffffff",
             "show_arrow": true,
             "desktop_width": 230,
@@ -473,7 +473,7 @@
             "parent_menu": "Offers",
             "title": "Explore Deals",
             "link": "",
-            "card_color": "#F9B731",
+            "card_color": "#f9b731",
             "text_color": "#ffffff",
             "show_arrow": true,
             "desktop_width": 230,
@@ -499,7 +499,7 @@
             "parent_menu": "Offers",
             "title": "Explore Deals",
             "link": "",
-            "card_color": "#F9B731",
+            "card_color": "#f9b731",
             "text_color": "#ffffff",
             "show_arrow": true,
             "desktop_width": 230,
@@ -525,7 +525,7 @@
             "parent_menu": "Offers",
             "title": "Explore Deals",
             "link": "",
-            "card_color": "#F9B731",
+            "card_color": "#f9b731",
             "text_color": "#ffffff",
             "show_arrow": true,
             "desktop_width": 230,
