@@ -1,0 +1,109 @@
+{%- liquid
+  assign section_id = 'DrogoWarranty-' | append: section.id
+  assign warranty_products = section.settings.product_options | split: ','
+-%}
+<section id="{{ section_id }}" class="drogo-warranty" data-drogo-warranty
+  data-endpoint="{{ section.settings.api_endpoint | escape }}"
+  style="--dw-bg: {{ section.settings.background_color }}; --dw-card: {{ section.settings.card_color }}; --dw-text: {{ section.settings.text_color }}; --dw-muted: {{ section.settings.muted_color }}; --dw-border: {{ section.settings.border_color }}; --dw-accent: {{ section.settings.accent_color }}; --dw-max: {{ section.settings.max_width }}rem; --dw-top: {{ section.settings.padding_top }}px; --dw-bottom: {{ section.settings.padding_bottom }}px;">
+  <div class="drogo-warranty__container">
+    {% if section.settings.eyebrow != blank %}<p class="drogo-warranty__eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+    {% if section.settings.heading != blank %}<h1 class="drogo-warranty__heading">{{ section.settings.heading | escape }}</h1>{% endif %}
+    {% if section.settings.description != blank %}<div class="drogo-warranty__intro rte">{{ section.settings.description }}</div>{% endif %}
+
+    <div class="drogo-warranty__card">
+      <form class="drogo-warranty__form" data-warranty-form enctype="multipart/form-data" novalidate>
+        <div class="drogo-warranty__grid">
+          <div class="drogo-warranty__field">
+            <label for="{{ section_id }}-name">Customer name <span aria-hidden="true">*</span></label>
+            <input id="{{ section_id }}-name" name="customerName" type="text" autocomplete="name" required maxlength="120">
+          </div>
+          <div class="drogo-warranty__field">
+            <label for="{{ section_id }}-order">Order ID <span aria-hidden="true">*</span></label>
+            <input id="{{ section_id }}-order" name="orderId" type="text" autocomplete="off" required maxlength="120" placeholder="Amazon, Flipkart or website order ID">
+          </div>
+          <div class="drogo-warranty__field">
+            <label for="{{ section_id }}-mobile">Mobile number <span aria-hidden="true">*</span></label>
+            <input id="{{ section_id }}-mobile" name="mobileNumber" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20">
+          </div>
+          <div class="drogo-warranty__field">
+            <label for="{{ section_id }}-email">Email address <span aria-hidden="true">*</span></label>
+            <input id="{{ section_id }}-email" name="email" type="email" autocomplete="email" required maxlength="254">
+          </div>
+          <div class="drogo-warranty__field">
+            <label for="{{ section_id }}-source">Purchased from <span aria-hidden="true">*</span></label>
+            <select id="{{ section_id }}-source" name="purchasedFrom" required>
+              <option value="" selected disabled>Select purchase source</option>
+              <option value="Amazon">Amazon</option>
+              <option value="Website">Website</option>
+              <option value="Flipkart">Flipkart</option>
+            </select>
+          </div>
+          <div class="drogo-warranty__field">
+            <label for="{{ section_id }}-product">Purchased product <span aria-hidden="true">*</span></label>
+            <select id="{{ section_id }}-product" name="productChoice" data-product-select required>
+              <option value="" selected disabled>Select your product</option>
+              {% for product_name in warranty_products %}
+                {% assign product_name_clean = product_name | strip %}
+                {% if product_name_clean != blank %}
+                  <option value="{{ product_name_clean | escape }}">{{ product_name_clean | escape }}</option>
+                {% endif %}
+              {% endfor %}
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="drogo-warranty__field drogo-warranty__field--full" data-other-product hidden>
+            <label for="{{ section_id }}-other">Enter product name <span aria-hidden="true">*</span></label>
+            <input id="{{ section_id }}-other" name="otherProduct" type="text" maxlength="160" disabled>
+          </div>
+          <div class="drogo-warranty__field drogo-warranty__field--full">
+            <label for="{{ section_id }}-invoice">Upload invoice <span aria-hidden="true">*</span></label>
+            <input id="{{ section_id }}-invoice" name="invoice" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required>
+            <p class="drogo-warranty__help">{{ section.settings.invoice_help | escape }}</p>
+          </div>
+        </div>
+        <button class="drogo-warranty__submit" type="submit" data-submit>
+          <span data-submit-label>{{ section.settings.button_label | escape }}</span>
+          <span class="drogo-warranty__spinner" aria-hidden="true" hidden></span>
+        </button>
+        <p class="drogo-warranty__status" data-status role="status" aria-live="polite"></p>
+      </form>
+      <div class="drogo-warranty__success" data-success hidden>
+        <span class="drogo-warranty__success-mark" aria-hidden="true">✓</span>
+        <h2>{{ section.settings.success_heading | escape }}</h2>
+        <p>{{ section.settings.success_message | escape }}</p>
+      </div>
+    </div>
+    {% if section.settings.footer_note != blank %}<p class="drogo-warranty__footer-note">{{ section.settings.footer_note | escape }}</p>{% endif %}
+  </div>
+</section>
+{{ 'drogo-warranty.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'drogo-warranty.js' | asset_url }}" defer></script>
+{% schema %}
+{
+  "name": "Drogo warranty reg",
+  "tag": "section",
+  "class": "section-drogo-warranty",
+  "settings": [
+    {"type":"text","id":"api_endpoint","label":"Registration API endpoint","default":"https://drogo-warranty-api.developer-dad.workers.dev/api/warranty/register"},
+    {"type":"text","id":"eyebrow","label":"Eyebrow","default":"DROGO AFTERCARE"},
+    {"type":"text","id":"heading","label":"Heading","default":"Register your warranty"},
+    {"type":"richtext","id":"description","label":"Description","default":"<p>Complete the details below to register your Drogo product warranty.</p>"},
+    {"type":"text","id":"invoice_help","label":"Invoice help text","default":"Accepted formats: PDF, JPG, PNG or WebP. Maximum file size: 10 MB."},
+    {"type":"text","id":"button_label","label":"Submit button label","default":"Submit registration"},
+    {"type":"text","id":"success_heading","label":"Success heading","default":"Registration submitted"},
+    {"type":"text","id":"success_message","label":"Success message","default":"Thank you. Your warranty registration has been received."},
+    {"type":"text","id":"footer_note","label":"Footer note","default":"Please ensure your order details match your purchase invoice."},
+    {"type":"range","id":"max_width","label":"Content width","min":40,"max":90,"step":2,"unit":"rem","default":68},
+    {"type":"range","id":"padding_top","label":"Top spacing","min":0,"max":120,"step":4,"unit":"px","default":64},
+    {"type":"range","id":"padding_bottom","label":"Bottom spacing","min":0,"max":120,"step":4,"unit":"px","default":64},
+    {"type":"color","id":"background_color","label":"Background","default":"#FFFFFF"},
+    {"type":"color","id":"card_color","label":"Form surface","default":"#FFFFFF"},
+    {"type":"color","id":"text_color","label":"Text","default":"#000000"},
+    {"type":"color","id":"muted_color","label":"Muted text","default":"#666666"},
+    {"type":"color","id":"border_color","label":"Borders","default":"#E5E5E5"},
+    {"type":"color","id":"accent_color","label":"Accent","default":"#F25A2F"},
+    {"type":"textarea","id":"product_options","label":"Purchased product options","info":"Separate each product name with a comma.","default":"Office Chair, Gaming Chair, Crossleg Chair, Recliner, Laptop Trays, Electric Desk"}
+  ],
+  "presets":[{"name":"Drogo warranty reg","settings":{"product_options":"Office Chair, Gaming Chair, Crossleg Chair, Recliner, Laptop Trays, Electric Desk"}}]
+}
+{% endschema %}
