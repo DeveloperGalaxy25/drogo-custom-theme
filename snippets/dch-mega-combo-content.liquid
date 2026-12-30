@@ -25,7 +25,7 @@
             {% assign dch_combo_variant = dch_combo_product.selected_or_first_available_variant %}
             {% assign dch_combo_badge = dch_combo_product.metafields.custom.badge.value %}
             {% if block.settings.label == 'Combos' and dch_combo_badge == blank %}{% assign dch_combo_badge = 'Combo Offer' %}{% endif %}
-            <a class="dch-combo-offer-card" href="{{ dch_combo_product.url }}" style="--dch-combo-bg: #FFE66D; --dch-combo-text: #655300; --dch-combo-title: #796300; --dch-combo-badge-bg: #262626; --dch-combo-badge-text: #FFFFFF;">
+            <a class="dch-combo-offer-card" href="{{ dch_combo_product.url }}" style="--dch-combo-bg: #FFE36A; --dch-combo-text: #655300; --dch-combo-title: #796300; --dch-combo-badge-bg: #262626; --dch-combo-badge-text: #FFFFFF;">
               <span class="dch-combo-offer-card__copy">
                 {% if dch_combo_badge != blank %}<span class="dch-combo-offer-card__badge">{{ dch_combo_badge | escape }}</span>{% endif %}
                 <span class="dch-combo-offer-card__title">{{ dch_combo_product.title | escape }}</span>
