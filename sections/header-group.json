@@ -583,6 +583,25 @@
             "view_all_label": "View all"
           }
         },
+        "nav_item_Tn8JtJ": {
+          "type": "nav_item",
+          "settings": {
+            "label": "PreOrders",
+            "nav_link": "",
+            "show_badge": false,
+            "badge_text": "NEW",
+            "badge_bg": "#ff4d5e",
+            "badge_text_color": "#ffffff",
+            "menu": "",
+            "product_collection": "pre-order",
+            "show_on_mobile": true,
+            "product_count": 8,
+            "layout": "product_grid",
+            "show_chevron": true,
+            "show_view_all": true,
+            "view_all_label": "View all"
+          }
+        },
         "dch_more": {
           "type": "nav_item",
           "settings": {
@@ -689,6 +708,7 @@
         "offer_card_emBKjN",
         "dch_new_launches",
         "dch_shop_by_chair",
+        "nav_item_Tn8JtJ",
         "dch_more",
         "icon_text_link_rnrjLp",
         "icon_text_link_WmK7HT",
