@@ -304,7 +304,7 @@
             "badge_bg": "#ff4d5e",
             "badge_text_color": "#ffffff",
             "menu": "",
-            "product_collection": "",
+            "product_collection": "combo-products",
             "show_on_mobile": true,
             "product_count": 8,
             "layout": "promo_cards",
